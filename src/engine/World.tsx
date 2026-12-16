@@ -1,35 +1,16 @@
 import { useEffect, useRef } from 'react'
+import { person } from '../art/person.ts'
+import { sample } from '../rooms/sample.ts'
 import { palette } from '../ui/palette.ts'
+import { runRoom } from './runRoom.ts'
 import styles from './World.module.css'
 
-const SCALE = 2
-const TILE = 16
+// Until there is a player and a crew, two people stand in front of and behind the desk.
+const player = { x: 4, y: 6, ...person(palette.clothes.coral) }
+const crew = { ...sample.crew, ...person(palette.clothes.navy) }
 
-// Place for the room engine. Until then, a plain floor in the shared palette and scale.
 export function World() {
   const ref = useRef<HTMLCanvasElement>(null)
-
-  useEffect(() => {
-    const canvas = ref.current!
-    const place = canvas.parentElement!
-    const observer = new ResizeObserver(() => {
-      // One canvas pixel covers SCALE CSS pixels; the rounded-up remainder is clipped by the place.
-      canvas.width = Math.ceil(place.clientWidth / SCALE)
-      canvas.height = Math.ceil(place.clientHeight / SCALE)
-      canvas.style.width = `${canvas.width * SCALE}px`
-      canvas.style.height = `${canvas.height * SCALE}px`
-
-      const context = canvas.getContext('2d')!
-      for (let y = 0; y < canvas.height; y += TILE) {
-        for (let x = 0; x < canvas.width; x += TILE) {
-          context.fillStyle = (x + y) % (2 * TILE) === 0 ? palette.wood.oak.base : palette.wood.walnut.base
-          context.fillRect(x, y, TILE, TILE)
-        }
-      }
-    })
-    observer.observe(place)
-    return () => observer.disconnect()
-  }, [])
-
+  useEffect(() => runRoom(ref.current!, sample, [player, crew], player), [])
   return <canvas ref={ref} className={styles.canvas} />
 }

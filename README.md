@@ -33,6 +33,16 @@ npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 - The shared pieces are in `src/ui/`.
 - The font is [Jersey 10](https://github.com/scfried/soft-type-jersey), under the SIL Open Font License (`src/ui/fonts/jersey-10-LICENSE.txt`).
 
+## Rooms
+
+A room is data in its own file in `src/rooms/`, with the shape in `src/engine/room.ts`. To add one, copy `src/rooms/sample.ts`; a test checks every room in the folder. `src/engine/World.tsx` chooses the room on the screen.
+
+- Tile `x` grows toward the bottom right of the screen and `y` toward the bottom left. A tile is 32 x 16 art pixels.
+- `floor.tiles` is the only source of where people can walk. Mark the tiles under furniture as blocked (`x`) there too.
+- `walls` is one sprite with the two thick back walls, plus the windows, decorations and signs that hang on each.
+- Each piece of art is a file in `src/art/`, drawn by code with the helpers of `src/engine/sprite.ts`. The engine adds the outline and draws the shadow. A piece with a `drawFront` can have someone on its tiles: they are drawn between the two parts. A test rejects colors outside the palette. For a moving piece, set `animation`: frame 0 is the one shown with reduced motion.
+- `runRoom` in `src/engine/runRoom.ts` draws the room, its characters and the point the view follows. A character has a tile position, which can be between two tiles, and draws itself from its feet. The engine adds its shadow unless it sets `ownShadow`.
+
 ## Publish
 
 After merging, from an up-to-date `main` with no uncommitted changes:
