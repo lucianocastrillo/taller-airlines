@@ -3,11 +3,12 @@ import { turned, type Part } from '../engine/turned.ts'
 import { palette } from '../ui/palette.ts'
 import { drawMate } from './mate.ts'
 
-const { birch } = palette.wood
-const { steel, iron, brass } = palette.metal
+const { pale } = palette.laminate
+const { steel, iron } = palette.metal
 const { smoked } = palette.glass
 const { amber, green } = palette.signal
-const { cream, coral } = palette.clothes
+const { cream } = palette.clothes
+const { teal } = palette.upholstery
 
 function oven(u: number): Part[] {
   return [
@@ -41,14 +42,14 @@ const counter = turned(['SW'], {
       [17, 13, z, 14, 0, 5, steel.shadow],
       [17, 13, z + 1, 13, 0, 4, steel.base],
       [17, 13, z + 4, 13, 0, 1, steel.highlight],
-      [21, 13, z + 2, 6, 0, 1, brass.shadow],
-      [21, 13, z + 3, 6, 0, 1, brass.highlight],
+      [21, 13, z + 2, 6, 0, 1, steel.shadow],
+      [21, 13, z + 3, 6, 0, 1, steel.highlight],
     ]),
     ...oven(33),
-    [0, 2, 23, 48, 12, 3, birch],
-    [0, 14, 25, 48, 0, 1, birch.highlight],
+    [0, 2, 23, 48, 12, 3, pale],
+    [0, 14, 25, 48, 0, 1, pale.highlight],
     // A meal tray and a stack of cups.
-    [4, 5, 26, 14, 7, 1, coral],
+    [4, 5, 26, 14, 7, 1, teal],
     [6, 6, 27, 5, 4, 2, cream],
     [13, 7, 27, 3, 3, 3, steel],
     [40, 5, 26, 4, 4, 7, cream],

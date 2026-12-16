@@ -30,10 +30,10 @@ export const gate: Room = {
       '...........',
       'x..........',
     ],
-    draw: terminalFloor(palette.floor.birch),
+    draw: terminalFloor(palette.floor.ash),
   },
   walls: {
-    sprite: terminalWalls(11, 11, palette.wall.cream),
+    sprite: terminalWalls(11, 11, palette.wall.frost),
     alongX: [
       { at: 0, sprite: gateWindow.SW },
       { at: 5, sprite: directionSign('Galley', 'cup', 'down').SW },

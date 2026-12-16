@@ -3,8 +3,8 @@ import { picture, turned } from '../engine/turned.ts'
 import { palette } from '../ui/palette.ts'
 
 const { iron } = palette.metal
-const { navy } = palette.upholstery
-const { gold, cream } = palette.clothes
+const { slate, teal } = palette.upholstery
+const { cream } = palette.clothes
 const { amber, green } = palette.signal
 
 // "DEPARTURES"
@@ -58,11 +58,11 @@ const still = turned(['SW'], {
   parts: [
     [4, 0, 24, 59, 2, 39, iron],
     [4, 2, 62, 59, 0, 1, iron.highlight],
-    [5, 2, 25, 57, 0, 37, navy.shadow],
-    [5, 2, 53, 57, 0, 9, gold],
-    [5, 2, 53, 57, 0, 1, gold.shadow],
-    ...picture(14, 2, 60, title, { '#': navy.shadow }),
-    ...flights.flatMap((rows, i) => picture(7, 2, 50 - 7 * i, rows, { '#': i === 0 ? gold.highlight : cream.highlight })),
+    [5, 2, 25, 57, 0, 37, slate.shadow],
+    [5, 2, 53, 57, 0, 9, teal],
+    [5, 2, 53, 57, 0, 1, teal.shadow],
+    ...picture(14, 2, 60, title, { '#': cream.highlight }),
+    ...flights.flatMap((rows, i) => picture(7, 2, 50 - 7 * i, rows, { '#': i === 0 ? palette.glass.clear.base : cream.highlight })),
   ],
 }).SW
 

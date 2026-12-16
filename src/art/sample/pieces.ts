@@ -53,10 +53,10 @@ function emptyRoom(width: number, depth: number, onBoard: boolean): Room {
     id: 'sample-piece',
     floor: {
       tiles: Array(depth).fill('.'.repeat(width)),
-      draw: onBoard ? cabinFloor(palette.floor.stone) : terminalFloor(palette.floor.sand),
+      draw: onBoard ? cabinFloor(palette.floor.stone) : terminalFloor(palette.floor.mist),
     },
     walls: {
-      sprite: onBoard ? cabinWalls(width, depth, palette.wall.cream) : terminalWalls(width, depth, palette.wall.sage),
+      sprite: onBoard ? cabinWalls(width, depth, palette.wall.frost) : terminalWalls(width, depth, palette.wall.sea),
       alongX: [],
       alongY: [],
     },

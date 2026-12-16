@@ -1,4 +1,4 @@
-import { dropShadow, outline, palette } from '../ui/palette.ts'
+import { dropShadow, outline, palette, ui } from '../ui/palette.ts'
 import { characterBox, depthOrder, furnitureBox, HALF_HEIGHT, toPixels, type View } from './iso.ts'
 import { hasFloor, type Character, type Placed, type Room, type Tile } from './room.ts'
 import { drawSprite, top, type Sprite } from './sprite.ts'
@@ -44,12 +44,12 @@ export function createRoomDrawer(room: Room) {
     }
 
     context.imageSmoothingEnabled = false
-    context.fillStyle = palette.ui.navy.shadow
+    context.fillStyle = ui.ink
     context.fillRect(0, 0, context.canvas.width, context.canvas.height)
     background.forEach((item) => put(item))
     flat.forEach((item) => put(item))
     const { pointed, destination, refused } = marks
-    if (destination) at(context, screen(destination), () => top(context, 0, 0, 0, 16, 16, palette.ui.moss.highlight))
+    if (destination) at(context, screen(destination), () => top(context, 0, 0, 0, 16, 16, palette.upholstery.teal.highlight))
     if (pointed) at(context, screen(pointed), () => drawEdge(context))
 
     // Every shadow goes before anything that stands, so it never falls on a person or a piece.
@@ -85,7 +85,7 @@ export function createRoomDrawer(room: Room) {
 }
 
 function drawEdge(context: CanvasRenderingContext2D) {
-  const color = palette.ui.navy.base
+  const color = ui.teal
   top(context, 0, 0, 0, 16, 2, color)
   top(context, 0, 14, 0, 16, 2, color)
   top(context, 0, 2, 0, 2, 12, color)

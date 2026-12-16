@@ -5,7 +5,7 @@ import { palette } from '../ui/palette.ts'
 const { steel, iron } = palette.metal
 const { green, amber, red, blue } = palette.signal
 const { cream } = palette.clothes
-const { oak } = palette.wood
+const { walnut } = palette.wood
 
 const speed = ['..####..', '.#....#.', '#....n.#', '#...n..#', '#..n...#', '#......#', '.#....#.', '..####..']
 const altitude = ['..####..', '.#.n..#.', '#..n...#', '#..n...#', '#...nn.#', '#......#', '.#....#.', '..####..']
@@ -26,7 +26,7 @@ const colors = {
   '#': cream.base,
   n: amber.base,
   s: blue.base,
-  g: oak.base,
+  g: walnut.highlight,
   w: cream.highlight,
   r: green.base,
   b: green.highlight,

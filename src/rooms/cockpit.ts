@@ -31,7 +31,7 @@ export const cockpit: Room = {
     draw: cabinFloor(palette.floor.stone),
   },
   walls: {
-    sprite: cabinWalls(11, 10, palette.wall.sage),
+    sprite: cabinWalls(11, 10, palette.wall.sea),
     alongX: [
       { at: 0, sprite: cockpitWindow.SW },
       { at: 6, sprite: cockpitCountdown },

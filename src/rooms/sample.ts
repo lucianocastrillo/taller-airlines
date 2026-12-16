@@ -37,10 +37,10 @@ export const sample: Room = {
       '.x...xx.x.',
       'xx....x...',
     ],
-    draw: terminalFloor(palette.floor.sand),
+    draw: terminalFloor(palette.floor.mist),
   },
   walls: {
-    sprite: terminalWalls(10, 10, palette.wall.sage),
+    sprite: terminalWalls(10, 10, palette.wall.sea),
     alongX: [
       { at: 0, sprite: areaSign('Check-in', 'ticket').SW },
       { at: 5, sprite: terminalWindow.SW },

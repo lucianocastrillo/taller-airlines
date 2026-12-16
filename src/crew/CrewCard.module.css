@@ -1,10 +1,10 @@
 .heading {
-  color: var(--ui-plum);
+  color: var(--ui-muted-text);
 }
 
 .blocked {
   margin-top: 0.5rem;
   padding: 0.5rem 0.75rem;
-  background: var(--ui-rose);
-  color: var(--outline);
+  background: var(--ui-blocked);
+  color: var(--ui-text);
 }

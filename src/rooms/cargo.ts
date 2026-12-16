@@ -33,7 +33,7 @@ export const cargo: Room = {
     draw: cabinFloor(palette.floor.stone),
   },
   walls: {
-    sprite: cabinWalls(9, 9, palette.wall.terracotta),
+    sprite: cabinWalls(9, 9, palette.wall.slate),
     alongX: [
       { at: 1, sprite: areaSign('Cargo', 'crate').SW },
       { at: 6, sprite: cargoBeacon },

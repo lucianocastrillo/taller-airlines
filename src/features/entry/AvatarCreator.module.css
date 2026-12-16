@@ -10,7 +10,7 @@
   z-index: 1;
   display: flex;
   align-items: center;
-  background: var(--ui-cream);
+  background: var(--ui-paper);
 }
 
 .actions {

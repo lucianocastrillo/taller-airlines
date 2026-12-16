@@ -1,5 +1,7 @@
 .page {
   display: grid;
+  /* Wide content scrolls inside its panel instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 1rem;
   max-width: 64rem;

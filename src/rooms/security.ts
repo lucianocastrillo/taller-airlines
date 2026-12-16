@@ -39,7 +39,7 @@ export const security: Room = {
     draw: terminalFloor(palette.floor.stone),
   },
   walls: {
-    sprite: terminalWalls(10, 12, palette.wall.azure),
+    sprite: terminalWalls(10, 12, palette.wall.haze),
     alongX: [
       { at: 0, sprite: terminalWindow.SW },
       { at: 5, sprite: terminalDoor.SW },

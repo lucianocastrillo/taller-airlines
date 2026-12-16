@@ -27,10 +27,10 @@ export const galley: Room = {
       '..x.......',
       '..........',
     ],
-    draw: cabinFloor(palette.floor.sand),
+    draw: cabinFloor(palette.floor.mist),
   },
   walls: {
-    sprite: cabinWalls(10, 9, palette.wall.azure),
+    sprite: cabinWalls(10, 9, palette.wall.haze),
     // The direction signs have no text: with it, three of them would leave no wall for the windows.
     // The label of each door already has the name.
     alongX: [

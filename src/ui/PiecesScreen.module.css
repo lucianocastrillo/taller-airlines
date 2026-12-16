@@ -10,7 +10,7 @@
 .tones {
   display: flex;
   height: 32px;
-  border: var(--pixel) solid var(--outline);
+  border: var(--pixel) solid var(--ui-muted);
 }
 
 .tones > * {

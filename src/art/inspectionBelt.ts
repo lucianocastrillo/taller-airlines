@@ -23,7 +23,7 @@ export const inspectionBelt: Sprite = {
     for (const u of [2, 60, 80]) box(context, u, 4, 0, 4, 10, 6, metal.iron)
     box(context, 0, 2, 6, LENGTH, 12, BELT - 6, metal.steel)
     left(context, 0, 14, 11, LENGTH, 1, metal.steel.highlight)
-    left(context, 0, 14, 7, LENGTH, 2, upholstery.navy.base)
+    left(context, 0, 14, 7, LENGTH, 2, upholstery.teal.base)
     top(context, 0, 4, BELT, LENGTH, 9, metal.iron.base)
     for (let u = frame % 8; u < LENGTH; u += 8) top(context, u, 4, BELT, 1, 9, metal.iron.shadow)
 
@@ -40,7 +40,7 @@ export const inspectionBelt: Sprite = {
 function endBox(context: CanvasRenderingContext2D, u: number) {
   box(context, u, 1, 0, BOX, 14, 19, metal.steel)
   left(context, u, 15, 18, BOX, 1, metal.steel.highlight)
-  left(context, u, 15, 7, BOX, 2, upholstery.navy.base)
+  left(context, u, 15, 7, BOX, 2, upholstery.teal.base)
 }
 
 // Only what is between these two places along the belt.
@@ -85,7 +85,7 @@ function scanner(context: CanvasRenderingContext2D, frame: number) {
   box(context, start, 1, 0, length, 14, 38, steel)
   left(context, start, 15, 37, length, 1, steel.highlight)
   left(context, start, 15, 0, length, 3, iron.base)
-  left(context, start, 15, 7, length, 2, upholstery.navy.base)
+  left(context, start, 15, 7, length, 2, upholstery.teal.base)
   for (let u = start + 1; u < end - 1; u += 4) left(context, u, 15, 11, 2, 2, signal.amber.base)
 
   // The screen, with a line that goes over the suitcase.

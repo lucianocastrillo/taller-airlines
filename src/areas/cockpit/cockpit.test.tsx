@@ -116,12 +116,13 @@ function drawn(sprite: Sprite, frame = 0) {
 }
 
 const { green, amber, red } = palette.signal
-const { cream, gold, navy } = palette.clothes
+const { cream } = palette.clothes
+const countdown = palette.glass.clear.base
 
 test.each([
-  { name: 'Martina López', time: new Date(2026, 11, 30, 12), colors: [gold.highlight, cream.highlight] },
-  { name: 'Facundo Díaz', time: new Date(2026, 11, 30, 12), colors: [gold.highlight, green.base] },
-  { name: 'Facundo Díaz', time: new Date(2027, 0, 1, 0, 10), colors: [gold.highlight, green.base] },
+  { name: 'Martina López', time: new Date(2026, 11, 30, 12), colors: [countdown, cream.highlight] },
+  { name: 'Facundo Díaz', time: new Date(2026, 11, 30, 12), colors: [countdown, green.base] },
+  { name: 'Facundo Díaz', time: new Date(2027, 0, 1, 0, 10), colors: [countdown, green.base] },
   { name: 'Camila Sosa', time: new Date(2026, 11, 30, 12), colors: [amber.base] },
   { name: 'Tomás Herrera', time: new Date(2026, 11, 30, 12), colors: [green.base] },
   { name: 'Tomás Herrera', time: new Date(2026, 11, 30, 12), colors: [green.base], played: true },
@@ -130,8 +131,8 @@ test.each([
   if (played) markTakeoffPlayed(getCurrentTalent().id)
   vi.setSystemTime(time)
   const spans = drawn(cockpitCountdown)
-  const [left, right] = spans.get(navy.shadow)!
-  for (const color of [gold.highlight, cream.highlight, green.base, amber.base]) expect(spans.has(color), color).toBe(colors.includes(color))
+  const [left, right] = spans.get(palette.upholstery.slate.shadow)!
+  for (const color of [countdown, cream.highlight, green.base, amber.base]) expect(spans.has(color), color).toBe(colors.includes(color))
   for (const color of colors) {
     expect(spans.get(color)![0]).toBeGreaterThan(left)
     expect(spans.get(color)![1]).toBeLessThan(right)

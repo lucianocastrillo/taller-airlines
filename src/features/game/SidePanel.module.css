@@ -19,13 +19,11 @@
   padding-inline: 0.5rem;
 }
 
-/* Pressed in, with a square before the name. */
+/* Light with a teal edge, and a square before the name. */
 .areas button[aria-current] {
-  --light: var(--ui-sand-highlight);
-  --dark: var(--ui-sand-shadow);
-  background: var(--ui-sand);
-  color: var(--outline);
-  box-shadow: var(--outline-edge), var(--sunken);
+  background: var(--ui-paper);
+  color: var(--ui-text);
+  box-shadow: var(--outline-edge), inset 0 0 0 var(--pixel) var(--ui-teal);
 }
 
 .areas button[aria-current]::before {
@@ -33,7 +31,7 @@
   flex: none;
   width: 8px;
   height: 8px;
-  background: var(--ui-brick);
+  background: var(--ui-teal);
 }
 
 /* Same width as in GameScreen.module.css: from here on the Navigator has its own column. */

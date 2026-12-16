@@ -1,4 +1,4 @@
-import { cloud, plane } from '../../art/pictures/aircraft.ts'
+import { cloud, plane, planeColors } from '../../art/pictures/aircraft.ts'
 import { drawAvatar, type AvatarLook } from '../../avatar/avatar.ts'
 import { outline, palette } from '../../ui/palette.ts'
 
@@ -83,10 +83,10 @@ const belt = [
 function drawSeatbelt(context: Context, width: number, height: number, time: number) {
   const x = Math.floor(width / 2)
   const y = Math.floor(height / 2) - 14
-  rect(context, 0, 0, width, height, wall.cream.base)
-  rect(context, 0, y - 44, width, 2, wall.cream.shadow)
-  rect(context, 0, y + 42, width, 2, wall.cream.shadow)
-  rect(context, 0, y + 44, width, 2, wall.cream.highlight)
+  rect(context, 0, 0, width, height, wall.frost.base)
+  rect(context, 0, y - 44, width, 2, wall.frost.shadow)
+  rect(context, 0, y + 42, width, 2, wall.frost.shadow)
+  rect(context, 0, y + 44, width, 2, wall.frost.highlight)
   // Air vents at both sides.
   for (const side of [-72, 72]) {
     rect(context, x + side - 9, y - 9, 18, 18, outline)
@@ -116,15 +116,7 @@ function drawClouds(context: Context, width: number, time: number, clouds: numbe
   }
 }
 
-const wheels = { k: metal.iron.shadow }
-const planeColors = {
-  c: clothes.coral.base,
-  w: clothes.cream.highlight,
-  s: clothes.cream.shadow,
-  g: glass.smoked.shadow,
-  m: metal.steel.shadow,
-  e: metal.iron.base,
-}
+const { k: _wheels, ...withoutWheels } = planeColors
 
 // The plane speeds up along the runway, points up and leaves the ground.
 function drawLiftoff(context: Context, width: number, height: number, time: number) {
@@ -154,9 +146,9 @@ function drawLiftoff(context: Context, width: number, height: number, time: numb
   const air = Math.max(0, time - ROTATE_MS) / 1000
   const climb = Math.min(air * 0.5, 0.3)
   const x = Math.floor(width * 0.08 + (time / 4500) * width * 0.35 + air * air * 20)
-  const y = Math.floor(horizon - 4 - air * air * height * 0.16)
+  const y = Math.floor(horizon - 18 - air * air * height * 0.16)
   // The wheels go in soon after leaving the ground.
-  outlined(context, x, y, plane, air < 1.2 ? { ...planeColors, ...wheels } : planeColors, climb)
+  outlined(context, x, y, plane, air < 1.2 ? planeColors : withoutWheels, climb)
 }
 
 // From one window, or one seat, to the next.
@@ -180,16 +172,16 @@ function drawCabin(context: Context, width: number, height: number, time: number
     [160, top + 4, 450],
     [280, top + 28, 360],
   ])
-  rect(context, 0, 0, width, top, wall.cream.base)
-  rect(context, 0, top + WINDOW.height, width, height - top - WINDOW.height, wall.cream.base)
-  rect(context, 0, top - 14, width, 2, wall.cream.shadow)
+  rect(context, 0, 0, width, top, wall.frost.base)
+  rect(context, 0, top + WINDOW.height, width, height - top - WINDOW.height, wall.frost.base)
+  rect(context, 0, top - 14, width, 2, wall.frost.shadow)
   const half = PITCH / 2
   // Enough to each side for any width, with the talent between two windows.
   const count = Math.ceil(center / PITCH) + 1
   for (let i = -count; i < count; i++) {
     const x = center + i * PITCH + half - WINDOW.width / 2
     const { width: w, height: h } = WINDOW
-    rect(context, x + w, top, PITCH - w, h, wall.cream.base)
+    rect(context, x + w, top, PITCH - w, h, wall.frost.base)
     for (const [cornerX, cornerY] of [[x, top], [x + w - 2, top], [x, top + h - 2], [x + w - 2, top + h - 2]]) {
       rect(context, cornerX, cornerY, 2, 2, outline)
     }
@@ -197,10 +189,10 @@ function drawCabin(context: Context, width: number, height: number, time: number
     rect(context, x + w, top, 1, h, outline)
     rect(context, x, top - 1, w, 1, outline)
     rect(context, x, top + h, w, 1, outline)
-    rect(context, x - 2, top - 2, 1, h + 4, wall.cream.shadow)
-    rect(context, x - 2, top - 2, w + 4, 1, wall.cream.shadow)
-    rect(context, x + w + 1, top - 2, 1, h + 4, wall.cream.highlight)
-    rect(context, x - 2, top + h + 1, w + 4, 1, wall.cream.highlight)
+    rect(context, x - 2, top - 2, 1, h + 4, wall.frost.shadow)
+    rect(context, x - 2, top - 2, w + 4, 1, wall.frost.shadow)
+    rect(context, x + w + 1, top - 2, 1, h + 4, wall.frost.highlight)
+    rect(context, x - 2, top + h + 1, w + 4, 1, wall.frost.highlight)
     // The shade, half way up into the wall.
     rect(context, x + 2, top, w - 4, 4, glass.clear.highlight)
     rect(context, x + 2, top + 4, w - 4, 1, glass.clear.shadow)
@@ -214,10 +206,10 @@ function drawCabin(context: Context, width: number, height: number, time: number
 function drawSeat(context: Context, x: number, y: number, height: number) {
   rect(context, x - 25, y + 1, 50, height, outline)
   rect(context, x - 23, y - 1, 46, 2, outline)
-  rect(context, x - 24, y + 2, 48, height, upholstery.navy.base)
-  rect(context, x - 22, y, 44, 2, upholstery.navy.highlight)
-  rect(context, x - 24, y + 2, 1, height, upholstery.navy.highlight)
-  rect(context, x + 22, y + 2, 2, height, upholstery.navy.shadow)
+  rect(context, x - 24, y + 2, 48, height, upholstery.slate.base)
+  rect(context, x - 22, y, 44, 2, upholstery.slate.highlight)
+  rect(context, x - 24, y + 2, 1, height, upholstery.slate.highlight)
+  rect(context, x + 22, y + 2, 2, height, upholstery.slate.shadow)
   // The cloth for the head.
   rect(context, x - 14, y, 28, 9, clothes.cream.base)
   rect(context, x - 14, y + 8, 28, 1, clothes.cream.shadow)

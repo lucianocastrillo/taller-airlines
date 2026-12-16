@@ -1,9 +1,9 @@
 import { picture, turned, type Part } from '../engine/turned.ts'
 import { palette } from '../ui/palette.ts'
 
-const { oak, birch } = palette.wood
-const { brass, iron, steel } = palette.metal
-const { pine } = palette.upholstery
+const { gray, pale } = palette.laminate
+const { iron, steel } = palette.metal
+const { teal } = palette.upholstery
 const { cream, azure, navy, brick } = palette.clothes
 const { blue, green } = palette.signal
 
@@ -26,15 +26,15 @@ function screen(u: number): Part[] {
 function desk(u: number): Part[] {
   return [
     [u, 4, 0, 32, 8, 3, iron],
-    [u, 3, 3, 32, 10, 20, oak],
+    [u, 3, 3, 32, 10, 20, gray],
     ...[1, 17].flatMap((panel): Part[] => [
-      [u + panel, 13, 5, 14, 0, 14, oak.shadow],
-      [u + panel + 1, 13, 5, 13, 0, 13, pine],
-      [u + panel + 1, 13, 17, 13, 0, 1, pine.highlight],
+      [u + panel, 13, 5, 14, 0, 14, gray.shadow],
+      [u + panel + 1, 13, 5, 13, 0, 13, teal],
+      [u + panel + 1, 13, 17, 13, 0, 1, teal.highlight],
     ]),
-    [u, 13, 20, 32, 0, 1, brass],
-    [u, 2, 23, 32, 12, 3, birch],
-    [u, 14, 25, 32, 0, 1, birch.highlight],
+    [u, 13, 20, 32, 0, 1, steel],
+    [u, 2, 23, 32, 12, 3, pale],
+    [u, 14, 25, 32, 0, 1, pale.highlight],
   ]
 }
 

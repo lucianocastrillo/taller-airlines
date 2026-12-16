@@ -2,7 +2,7 @@ import { turned, type Part } from '../engine/turned.ts'
 import { palette } from '../ui/palette.ts'
 
 const { steel, iron } = palette.metal
-const { navy, gold } = palette.upholstery
+const { slate, teal } = palette.upholstery
 
 // Three seats that share their arms.
 export const seatRow = turned(['SW', 'SE', 'NE', 'NW'], {
@@ -18,11 +18,11 @@ export const seatRow = turned(['SW', 'SE', 'NE', 'NW'], {
     ...[0, 1, 2].flatMap((i): Part[] => {
       const u = 2 + 15 * i
       return [
-        [u, 4, 7, 13, 10, 3, navy],
-        [u, 14, 9, 13, 0, 1, navy.highlight],
-        [u, 1, 7, 13, 3, 13, navy],
-        [u, 1, 20, 13, 3, 4, gold],
-        [u + 6, 4, 11, 1, 0, 8, navy.shadow],
+        [u, 4, 7, 13, 10, 3, slate],
+        [u, 14, 9, 13, 0, 1, slate.highlight],
+        [u, 1, 7, 13, 3, 13, slate],
+        [u, 1, 20, 13, 3, 4, teal],
+        [u + 6, 4, 11, 1, 0, 8, slate.shadow],
         [u + 2, 1, 10, 9, 0, 8, steel],
       ]
     }),

@@ -9,7 +9,7 @@
   padding: 0;
   border: 0;
   overflow: hidden auto;
-  background: var(--ui-navy-shadow);
+  background: var(--ui-ink-dark);
 }
 
 /* Up to one art pixel larger than the screen, which cuts what is left over. */
@@ -33,9 +33,9 @@
 
 .message,
 .controls {
-  background: var(--ui-cream);
-  color: var(--outline);
-  box-shadow: 0 0 0 var(--pixel) var(--outline);
+  background: var(--ui-paper);
+  color: var(--ui-text);
+  box-shadow: 0 0 0 var(--pixel) var(--ui-ink);
 }
 
 .message {

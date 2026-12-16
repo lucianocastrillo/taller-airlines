@@ -4,7 +4,7 @@ import { textPixels } from '../ui/fonts/pixelFont.ts'
 import { palette } from '../ui/palette.ts'
 
 const { iron } = palette.metal
-const { navy } = palette.upholstery
+const { slate } = palette.upholstery
 const { green, amber } = palette.signal
 
 const text = textPixels('Boarding')
@@ -17,7 +17,7 @@ function screen(light: string) {
     parts: [
       [2, 0, 22, 60, 2, 21, iron],
       [2, 2, 42, 60, 0, 1, iron.highlight],
-      [3, 2, 23, 58, 0, 19, navy.shadow],
+      [3, 2, 23, 58, 0, 19, slate.shadow],
       ...picture(4, 2, 40, text, { '#': amber.base }),
       ...[5, 15, 24, 34, 43, 53].map((u): Part => [u, 2, 25, 6, 0, 2, light]),
     ],

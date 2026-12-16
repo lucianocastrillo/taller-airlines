@@ -59,7 +59,7 @@ export function EntryScreen() {
 
   return (
     <main className={page.page}>
-      <h1>Taller Airlines: Your Onboarding Flight</h1>
+      <h1 className={styles.title}>Taller Airlines: Your Onboarding Flight</h1>
       <p>Everything shown here is demo data. The people, dates and deliveries are invented.</p>
 
       <div key={step} ref={stepRef} className={styles.step} role="group" aria-label={stepTitles[step]} tabIndex={-1}>

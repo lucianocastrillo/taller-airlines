@@ -3,9 +3,10 @@ import type { Sprite } from '../engine/sprite.ts'
 import { picture, turned, type Part } from '../engine/turned.ts'
 import { palette } from '../ui/palette.ts'
 
-const { birch, walnut } = palette.wood
+const { pale, slate } = palette.laminate
+const { teal } = palette.upholstery
 const { steel, iron } = palette.metal
-const { cream, coral, moss, charcoal } = palette.clothes
+const { cream, moss, charcoal } = palette.clothes
 const { clear, smoked } = palette.glass
 
 const piece = (height: number, parts: Part[]) =>
@@ -17,9 +18,9 @@ export const cargoLaptopBox: Record<LaptopStatus, Sprite> = {
   preparing: piece(36, [
     ...[1, 13].flatMap((u): Part[] => [2, 12].map((v) => [u, v, 0, 2, 2, 11, iron])),
     [1, 2, 11, 14, 12, 2, steel],
-    [2, 3, 13, 12, 9, 9, birch],
-    [3, 4, 22, 10, 7, 0, walnut.shadow],
-    [2, 12, 18, 12, 1, 4, birch.highlight],
+    [2, 3, 13, 12, 9, 9, pale],
+    [3, 4, 22, 10, 7, 0, slate.shadow],
+    [2, 12, 18, 12, 1, 4, pale.highlight],
     [3, 7, 22, 10, 1, 10, steel],
     [4, 8, 23, 8, 0, 8, smoked],
     [5, 8, 29, 2, 0, 1, smoked.highlight],
@@ -29,12 +30,12 @@ export const cargoLaptopBox: Record<LaptopStatus, Sprite> = {
     [2, 2, 0, 2, 12, 3, charcoal],
     [12, 2, 0, 2, 12, 3, charcoal],
     [1, 2, 3, 14, 12, 1, steel],
-    [2, 2, 4, 2, 1, 28, coral],
-    [12, 2, 4, 2, 1, 28, coral],
+    [2, 2, 4, 2, 1, 28, teal],
+    [12, 2, 4, 2, 1, 28, teal],
     [2, 2, 32, 12, 1, 2, iron],
-    [2, 4, 4, 12, 9, 15, birch],
-    [7, 4, 19, 2, 9, 0, coral],
-    [7, 13, 14, 2, 0, 5, coral],
+    [2, 4, 4, 12, 9, 15, pale],
+    [7, 4, 19, 2, 9, 0, teal],
+    [7, 13, 14, 2, 0, 5, teal],
     [3, 13, 6, 8, 0, 7, cream],
     [4, 13, 11, 6, 0, 1, charcoal],
     [4, 13, 9, 4, 0, 1, charcoal],
@@ -43,7 +44,7 @@ export const cargoLaptopBox: Record<LaptopStatus, Sprite> = {
   ]),
   // On the floor with a ribbon, and the laptop open on top, with a check on its screen.
   delivered: piece(28, [
-    [1, 2, 0, 14, 12, 10, birch],
+    [1, 2, 0, 14, 12, 10, pale],
     [3, 14, 0, 2, 0, 10, moss],
     [11, 14, 0, 2, 0, 10, moss],
     [15, 7, 0, 0, 2, 10, moss],

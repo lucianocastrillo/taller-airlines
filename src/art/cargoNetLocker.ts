@@ -20,6 +20,6 @@ export const cargoNetLocker = turned(['SE'], {
     [16, 2, 24, 13, 0, 10, clothes.azure],
     [18, 2, 34, 9, 0, 9, clothes.gold],
     ...picture(2, 2, 51, netRows, { '#': clothes.cream }),
-    ...[2, 15, 28].flatMap((u): Part[] => [24, 50].map((z) => [u, 2, z, 2, 0, 2, metal.brass.highlight])),
+    ...[2, 15, 28].flatMap((u): Part[] => [24, 50].map((z) => [u, 2, z, 2, 0, 2, metal.steel.highlight])),
   ],
 }).SE

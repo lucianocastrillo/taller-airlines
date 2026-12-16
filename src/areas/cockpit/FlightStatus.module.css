@@ -2,14 +2,13 @@
 .screen {
   margin: 0.5rem 0;
   padding: 0.5rem 0.75rem;
-  background: var(--ui-navy-shadow);
-  color: var(--ui-cream);
+  background: var(--ui-ink);
+  color: var(--ui-on-ink);
   text-align: center;
 }
 
 .countdown {
-  color: var(--clothes-gold-highlight);
-  font-size: calc(2 * 56rem / 48);
+  font-size: 2rem;
   line-height: 1.2;
 }
 

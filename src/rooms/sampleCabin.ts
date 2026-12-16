@@ -30,7 +30,7 @@ export const sampleCabin: Room = {
     draw: cabinFloor(palette.floor.stone),
   },
   walls: {
-    sprite: cabinWalls(8, 8, palette.wall.cream),
+    sprite: cabinWalls(8, 8, palette.wall.frost),
     alongX: [
       { at: 0, sprite: wallLamp.SW },
       { at: 1, sprite: cockpitWindow.SW },

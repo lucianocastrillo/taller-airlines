@@ -1,3 +1,8 @@
+/* The only text of the interface in the pixel font. Its own pixel is 3/56 em: this size makes it 2 px. */
+.title {
+  font: calc(2 * 56rem / 48) / 1.2 'Jersey 10', system-ui, sans-serif;
+}
+
 .step {
   display: grid;
   justify-items: start;
@@ -25,13 +30,11 @@
   display: grid;
 }
 
-/* Pressed in, as the current area in the Navigator. */
+/* Light with a teal edge, as the current area in the Navigator. */
 .profiles button[aria-current] {
-  --light: var(--ui-sand-highlight);
-  --dark: var(--ui-sand-shadow);
-  background: var(--ui-sand);
-  color: var(--outline);
-  box-shadow: var(--outline-edge), var(--sunken);
+  background: var(--ui-paper);
+  color: var(--ui-text);
+  box-shadow: var(--outline-edge), inset 0 0 0 var(--pixel) var(--ui-teal);
 }
 
 .profile {
@@ -41,6 +44,6 @@
 }
 
 .name {
-  font-size: calc(1.5 * 56rem / 48);
+  font-size: 1.25rem;
   line-height: 1.2;
 }

@@ -3,7 +3,7 @@ import { Button } from './Button.tsx'
 import { ColorSwatchPicker } from './ColorSwatchPicker.tsx'
 import { Dialog } from './Dialog.tsx'
 import { Dropdown } from './Dropdown.tsx'
-import { dropShadow, outline, palette } from './palette.ts'
+import { dropShadow, logoCoral, outline, palette, ui } from './palette.ts'
 import { Panel } from './Panel.tsx'
 import { ProgressBar } from './ProgressBar.tsx'
 import { StatusBadge } from './StatusBadge.tsx'
@@ -113,6 +113,15 @@ export function PiecesScreen() {
           <ul className={pieces.ramps}>
             <Tones name="outline" colors={[outline]} />
             <Tones name="drop shadow" colors={[dropShadow]} />
+            <Tones name="logo coral" colors={[logoCoral]} />
+          </ul>
+        </section>
+        <section>
+          <h3>ui</h3>
+          <ul className={pieces.ramps}>
+            {Object.entries(ui).map(([name, color]) => (
+              <Tones key={name} name={name} colors={[color]} />
+            ))}
           </ul>
         </section>
         {Object.entries(palette).map(([material, ramps]) => (

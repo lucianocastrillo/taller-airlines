@@ -6,7 +6,8 @@ import { palette } from '../ui/palette.ts'
 import { readFlight } from '../areas/cockpit/flight.ts'
 
 const { iron } = palette.metal
-const { navy, cream, gold } = palette.clothes
+const { cream } = palette.clothes
+const { slate } = palette.upholstery
 const { green, amber } = palette.signal
 
 // The texts of the boarding pass, in lines that fit.
@@ -20,7 +21,7 @@ const messages: Record<FlightState, { lines: string[]; color: string }> = {
 
 function screenWith({ state, countdown }: ReturnType<typeof readFlight>) {
   const { lines, color } = messages[state]
-  const texts = [...(countdown ? [{ text: countdown, color: gold.highlight }] : []), ...lines.map((text) => ({ text, color }))]
+  const texts = [...(countdown ? [{ text: countdown, color: palette.glass.clear.base }] : []), ...lines.map((text) => ({ text, color }))]
   return turned(['SW'], {
     size: [5, 1],
     height: 68,
@@ -28,7 +29,7 @@ function screenWith({ state, countdown }: ReturnType<typeof readFlight>) {
     parts: [
       [0, 0, 22, 80, 2, 41, iron],
       [0, 2, 62, 80, 0, 1, iron.highlight],
-      [1, 2, 23, 78, 0, 39, navy.shadow],
+      [1, 2, 23, 78, 0, 39, slate.shadow],
       ...texts.flatMap(({ text, color }, i) => {
         const rows = textPixels(text)
         return picture(Math.floor((81 - rows[0].length) / 2), 2, 42 + 6 * texts.length - 12 * i, rows, { '#': color })

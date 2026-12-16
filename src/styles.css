@@ -1,4 +1,19 @@
 @font-face {
+  font-family: 'DM Sans';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./ui/fonts/dm-sans-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  font-weight: 500;
+  font-display: swap;
+  src: url('./ui/fonts/dm-sans-latin-500.woff2') format('woff2');
+}
+
+/* Only for the title of the game. The signs in rooms have their own copy, in pixelFont.ts. */
+@font-face {
   font-family: 'Jersey 10';
   font-display: swap;
   src: url('./ui/fonts/jersey-10-latin.woff2') format('woff2');
@@ -17,10 +32,9 @@
 
 body {
   margin: 0;
-  background: var(--ui-birch);
-  color: var(--outline);
-  /* The font's own pixel is 3/56 em: this size makes it 1 px, and twice this size 2 px. */
-  font: calc(56rem / 48) / 1.4 'Jersey 10', ui-monospace, monospace;
+  background: var(--ui-ink);
+  color: var(--ui-on-ink);
+  font: 1rem / 1.5 'DM Sans', system-ui, sans-serif;
   overflow-wrap: anywhere;
 }
 
@@ -34,16 +48,16 @@ p {
 h1,
 h2,
 h3 {
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.2;
 }
 
 h1 {
-  font-size: calc(2 * 56rem / 48);
+  font-size: 2rem;
 }
 
 h2 {
-  font-size: calc(1.5 * 56rem / 48);
+  font-size: 1.25rem;
 }
 
 h3 {
@@ -59,6 +73,6 @@ select {
 /* data-show lets the sample page hold a state that normally needs a pointer or the keyboard. */
 :focus-visible,
 [data-show='focus'] {
-  outline: calc(2 * var(--pixel)) solid var(--ui-navy);
+  outline: calc(2 * var(--pixel)) solid var(--ui-teal);
   outline-offset: calc(2 * var(--pixel));
 }

@@ -14,7 +14,6 @@
 }
 
 .stages li[aria-current] {
-  background: var(--ui-azure);
-  color: var(--outline);
-  box-shadow: inset 0 0 0 var(--pixel) var(--outline);
+  background: var(--ui-teal);
+  color: var(--ui-on-ink);
 }

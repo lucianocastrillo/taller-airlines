@@ -1,23 +1,17 @@
 import { opening } from '../engine/walls.ts'
 import { outline, palette } from '../ui/palette.ts'
-import { plane } from './pictures/aircraft.ts'
+import { plane, planeColors } from './pictures/aircraft.ts'
 import { cloudySky } from './sky.ts'
 
-const { wood, sky, clothes, floor, signal, metal, glass } = palette
+const { laminate, sky, clothes, floor, signal, upholstery } = palette
 
 const LOOP = 240
 const HORIZON = 35
 const colors: Record<string, string> = {
-  c: clothes.coral.base,
-  w: clothes.cream.highlight,
-  s: clothes.cream.shadow,
-  g: glass.smoked.shadow,
-  m: metal.steel.shadow,
-  e: metal.iron.base,
-  k: metal.iron.shadow,
+  ...planeColors,
   o: outline,
-  n: clothes.navy.base,
-  h: clothes.navy.highlight,
+  n: upholstery.slate.base,
+  h: upholstery.slate.highlight,
 }
 // Beyond the plane, with the name of the airline.
 const hangar = [
@@ -50,12 +44,12 @@ function look(rows: string[], start: number, high: number, along: number, z: num
 export const gateWindow = opening({
   tiles: 5,
   inside: (along, z) => along >= 3 && along < 77 && z >= 24 && z < 60,
-  frame: wood.birch,
-  side: wood.birch,
-  sill: wood.birch.highlight,
+  frame: laminate.pale,
+  side: laminate.pale,
+  sill: laminate.pale.highlight,
   animation: { frames: LOOP, frameMs: 100 },
   view(along, z, frame) {
-    const planeAt = (i: number, j: number) => look(plane, 8, 41, along + i, z + j)
+    const planeAt = (i: number, j: number) => look(plane, 8, 48, along + i, z + j)
     const key = planeAt(0, 0)
     if (key !== '.') return colors[key]
     if ([[-1, 0], [1, 0], [0, -1], [0, 1]].some(([i, j]) => planeAt(i, j) !== '.')) return outline

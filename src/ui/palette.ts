@@ -9,15 +9,43 @@ function ramp(highlight: string, base: string, shadow: string): Ramp {
   return { highlight, base, shadow }
 }
 
-// Dark plum, never pure black. Also the color of body text.
-export const outline = '#24172a'
+// Cool ink, never pure black.
+export const outline = '#151a22'
 // The flat shadow an object throws on the floor.
-export const dropShadow = '#5a3d4a'
+export const dropShadow = '#4a5462'
+// The red of the Taller logo. Only for a drawing of the logo, never for the interface or other art.
+export const logoCoral = '#ff4040'
+
+// The interface, by role. Flat colors: the last two digits of an eight digit one are its opacity.
+export const ui = {
+  // The page, the frames of panels, and their darker parts.
+  ink: '#0a0e12',
+  'ink-dark': '#06090c',
+  'on-ink': '#ffffffeb',
+  'on-ink-muted': '#ffffff99',
+  // Dims the page behind a dialog.
+  scrim: '#06090cb3',
+  // Light panels, and their alternate areas.
+  paper: '#f7f8fa',
+  'paper-alt': '#ebeef2',
+  border: '#dbe0e8',
+  text: '#0f1115',
+  // The edge of controls, and the same gray darkened just enough for small text on paper-alt.
+  muted: '#64748b',
+  'muted-text': '#5d6d83',
+  // The only accent: buttons, active states, progress and focus.
+  teal: '#0d7c78',
+  'teal-hover': '#0a6560',
+  // Status of a step. Always with an icon and text.
+  pending: '#dde2ea',
+  'in-progress': '#bfd2e6',
+  done: '#c0dac8',
+  blocked: '#e8cbc9',
+  error: '#8f3a40',
+}
 
 // Ramps that more than one material uses, so the whole game stays on few colors.
 const cream = ramp('#fffdf4', '#fff4dc', '#dcbf94')
-const sand = ramp('#fbeacb', '#f0d9ae', '#c9a473')
-const birch = ramp('#f3d9a8', '#d9b27c', '#a67c50')
 const brown = ramp('#8f5f3e', '#6b432c', '#4a2c24')
 const charcoal = ramp('#74667f', '#4e4359', '#362b40')
 const silver = ramp('#f2ecec', '#c4bcc8', '#8f869c')
@@ -26,7 +54,6 @@ const brick = ramp('#c4544a', '#96302c', '#661f2b')
 const rose = ramp('#fbdcd4', '#f4bdb3', '#c88482')
 const gold = ramp('#ffd778', '#f2b84b', '#c07f35')
 const moss = ramp('#9cc46a', '#6f9a4a', '#486e40')
-const sage = ramp('#d3e6c0', '#adcba0', '#789b7e')
 const pine = ramp('#4a9486', '#22605a', '#173f45')
 const navy = ramp('#5a6ca8', '#2c3a6b', '#1f2549')
 const azure = ramp('#d0eef4', '#8cc7e0', '#5a93bf')
@@ -52,19 +79,35 @@ export const palette = {
   },
   clothes: { cream, rose, coral, brick, gold, moss, pine, azure, navy, plum, charcoal },
   shoes: { brown, charcoal, cream, brick, navy },
-  wall: { cream, sage, azure, terracotta: ramp('#e8a684', '#cb7f60', '#9b5650') },
-  floor: { sand, birch, stone: ramp('#d8cfc4', '#b3a79e', '#857a7c'), navy, brick },
-  wood: {
-    birch,
-    oak: ramp('#e0ae72', '#b87f4a', '#865434'),
-    walnut: ramp('#9a6644', '#6b4226', '#482b24'),
+  wall: {
+    frost: ramp('#eff2f6', '#dde3ea', '#b5bfcb'),
+    sea: ramp('#bdd0d2', '#9fb8bb', '#789396'),
+    haze: ramp('#c5ced9', '#a7b3c2', '#7f8c9e'),
+    slate: ramp('#94a0b0', '#748192', '#556172'),
   },
+  floor: {
+    mist: ramp('#d5dbe3', '#c0c9d4', '#98a4b3'),
+    ash: ramp('#c6ced8', '#aeb9c6', '#8692a2'),
+    stone: ramp('#b9c2cd', '#9fabb9', '#778494'),
+  },
+  // Painted furniture, frames and rails.
+  laminate: {
+    pale: ramp('#eceff4', '#d0d7e0', '#9ca7b6'),
+    gray: ramp('#b0bbc8', '#8a98a9', '#647285'),
+    slate: ramp('#6f7c8d', '#4d5969', '#353f4d'),
+  },
+  // Only what is known by it, such as the mate.
+  wood: { walnut: ramp('#9a6644', '#6b4226', '#482b24') },
   metal: {
     steel: ramp('#dfe6ec', '#a3afc0', '#6a7390'),
     brass: ramp('#ffe39a', '#d4a244', '#94662f'),
     iron: ramp('#7c8098', '#52546e', '#35344c'),
   },
-  upholstery: { coral, gold, moss, pine, navy, plum },
+  upholstery: {
+    teal: ramp('#3aa39c', '#0d7c78', '#0a5450'),
+    slate: ramp('#6b7a90', '#465366', '#303a49'),
+    moss,
+  },
   glass: {
     clear: ramp('#e6f8f5', '#a9dbdd', '#6fa9bd'),
     smoked: ramp('#8d9fb5', '#5c6d8c', '#3e4868'),
@@ -81,11 +124,11 @@ export const palette = {
     red: ramp('#ffb09a', '#ee4b43', '#7d2636'),
     blue: ramp('#bdf0ff', '#4aaef0', '#2c4c86'),
   },
-  ui: { cream, sand, birch, moss, pine, navy, plum, brick, azure, sage, rose },
 }
 
 // Every color by the name of its CSS variable, without the leading dashes.
-export const cssColors: Record<string, string> = { outline, 'drop-shadow': dropShadow }
+export const cssColors: Record<string, string> = { outline, 'drop-shadow': dropShadow, 'logo-coral': logoCoral }
+for (const [role, color] of Object.entries(ui)) cssColors[`ui-${role}`] = color
 for (const [material, ramps] of Object.entries(palette)) {
   for (const [name, { highlight, base, shadow }] of Object.entries(ramps)) {
     cssColors[`${material}-${name}`] = base

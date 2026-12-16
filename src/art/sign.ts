@@ -3,8 +3,8 @@ import { textPixels } from '../ui/fonts/pixelFont.ts'
 import { palette, type Ramp } from '../ui/palette.ts'
 
 const { cream } = palette.clothes
-const { brass, iron } = palette.metal
-const { gold, pine, navy } = palette.upholstery
+const { steel, iron } = palette.metal
+const { teal, slate } = palette.upholstery
 
 const icons = {
   ticket: ['...........', '##########.', '##.####.##.', '#######.##.', '##.####.##.', '##.#######.', '##.####.##.', '##########.', '...........'],
@@ -40,8 +40,8 @@ function board(width: number, frame: Ramp, plate: Ramp, content: (start: number)
 // The name of an area with its icon. As long as its text needs: its size says how many tiles.
 export function areaSign(text: string, icon: keyof typeof icons) {
   const rows = textPixels(text)
-  return board(rows[0].length + 19, brass, pine, (start) => [
-    ...picture(start + 3, 2, 58, icons[icon], { '#': gold.highlight }),
+  return board(rows[0].length + 19, steel, teal, (start) => [
+    ...picture(start + 3, 2, 58, icons[icon], { '#': cream.highlight }),
     ...picture(start + 17, 2, 59, rows, { '#': cream.highlight }),
   ])
 }
@@ -50,11 +50,11 @@ export function areaSign(text: string, icon: keyof typeof icons) {
 export function directionSign(text: string, icon: keyof typeof icons, arrow: keyof typeof arrows) {
   const rows = textPixels(text)
   const width = rows[0].length + 32
-  return board(width, iron, navy, (start) => {
+  return board(width, iron, slate, (start) => {
     const arrowStart = arrow === 'left' ? start + 3 : start + width - 12
     const iconStart = arrow === 'left' ? start + 15 : start + 3
     return [
-      ...picture(arrowStart, 2, 57, arrows[arrow], { '#': gold.highlight }),
+      ...picture(arrowStart, 2, 57, arrows[arrow], { '#': palette.glass.clear.base }),
       ...picture(iconStart, 2, 58, icons[icon], { '#': cream.highlight }),
       ...picture(iconStart + 14, 2, 59, rows, { '#': cream.highlight }),
     ]

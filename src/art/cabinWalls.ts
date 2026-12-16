@@ -21,7 +21,7 @@ export function cabinWalls(tilesX: number, tilesY: number, panels: Ramp) {
     line(0, 17, length, 1, steel, 'highlight')
     line(0, 19, length, 1, iron, 'highlight')
     line(0, 60, length, 1, panels, 'shadow')
-    line(0, 61, length, 3, palette.signal.amber, 'highlight')
+    line(0, 61, length, 3, palette.upholstery.teal, 'highlight')
     line(0, 67, length, 1, steel, 'highlight')
   })
 }

@@ -9,7 +9,7 @@
 
 /* Inside the canvas: its place clips what is outside. */
 .canvas:focus-visible {
-  outline-color: var(--ui-cream);
+  outline-color: var(--ui-on-ink);
   outline-offset: calc(-4 * var(--pixel));
 }
 
@@ -19,13 +19,15 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--outline);
+  color: var(--ui-text);
   cursor: pointer;
   touch-action: manipulation;
 }
 
+/* White and ink together, because it is over the art of the room, which is light and dark. */
 .crew:focus-visible {
-  outline-color: var(--ui-cream);
+  outline-color: var(--ui-on-ink);
+  box-shadow: 0 0 0 calc(2 * var(--pixel)) var(--ui-ink);
 }
 
 /* Above the head. */
@@ -41,8 +43,8 @@
   display: block;
   box-sizing: content-box;
   padding: var(--pixel);
-  background: var(--ui-cream);
-  box-shadow: 0 0 0 var(--pixel) var(--outline);
+  background: var(--ui-paper);
+  box-shadow: 0 0 0 var(--pixel) var(--ui-ink);
 }
 
 /* runRoom places it over its door and decides when it shows. */
@@ -50,9 +52,9 @@
   position: absolute;
   visibility: hidden;
   padding: 0 0.5rem;
-  background: var(--ui-cream);
-  color: var(--outline);
-  box-shadow: 0 0 0 var(--pixel) var(--outline);
+  background: var(--ui-paper);
+  color: var(--ui-text);
+  box-shadow: 0 0 0 var(--pixel) var(--ui-ink);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -61,7 +63,7 @@
 .cover {
   position: absolute;
   inset: 0;
-  background: var(--ui-navy-shadow);
+  background: var(--ui-ink-dark);
   animation-fill-mode: both;
 }
 

@@ -1,8 +1,8 @@
 import { turned, type Part } from '../engine/turned.ts'
 import { palette } from '../ui/palette.ts'
 
-const { oak, birch } = palette.wood
-const { steel, iron, brass } = palette.metal
+const { gray, pale } = palette.laminate
+const { steel, iron } = palette.metal
 const { glass, signal, clothes } = palette
 
 // Whoever works at it is at its front, where the screen and the drawers look.
@@ -11,16 +11,16 @@ export const desk = turned(['SW', 'SE', 'NE', 'NW'], {
   height: 40,
   base: [2, 3, 28, 10],
   parts: [
-    [2, 3, 0, 3, 10, 18, oak],
-    [5, 3, 5, 14, 2, 13, oak],
-    [19, 3, 0, 11, 10, 18, oak],
+    [2, 3, 0, 3, 10, 18, gray],
+    [5, 3, 5, 14, 2, 13, gray],
+    [19, 3, 0, 11, 10, 18, gray],
     ...[1, 7, 13].flatMap((z): Part[] => [
-      [20, 13, z, 9, 0, 5, oak.shadow],
-      [20, 13, z + 1, 8, 0, 4, birch],
-      [23, 13, z + 3, 3, 0, 1, brass.shadow],
+      [20, 13, z, 9, 0, 5, gray.shadow],
+      [20, 13, z + 1, 8, 0, 4, pale],
+      [23, 13, z + 3, 3, 0, 1, steel.shadow],
     ]),
-    [1, 2, 18, 30, 12, 3, birch],
-    [1, 14, 20, 30, 0, 1, birch.highlight],
+    [1, 2, 18, 30, 12, 3, pale],
+    [1, 14, 20, 30, 0, 1, pale.highlight],
     [7, 4, 21, 8, 4, 1, iron],
     [10, 5, 22, 2, 2, 3, iron],
     [3, 5, 25, 16, 2, 11, iron],

@@ -34,10 +34,10 @@ export const checkIn: Room = {
       '............',
       'x..........x',
     ],
-    draw: terminalFloor(palette.floor.sand),
+    draw: terminalFloor(palette.floor.mist),
   },
   walls: {
-    sprite: terminalWalls(12, 12, palette.wall.sage),
+    sprite: terminalWalls(12, 12, palette.wall.sea),
     alongX: [
       { at: 0, sprite: departuresBoard.SW },
       { at: 4, sprite: wallLamp.SW },

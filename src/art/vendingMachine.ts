@@ -1,7 +1,7 @@
 import { box, left, right, type Sprite } from '../engine/sprite.ts'
 import { palette } from '../ui/palette.ts'
 
-const { clothes, glass, metal, signal } = palette
+const { clothes, glass, metal, signal, upholstery } = palette
 const SNACKS = [clothes.coral, clothes.gold, clothes.moss, clothes.azure]
 
 // Taller than a person. Its front looks to the bottom left.
@@ -11,9 +11,9 @@ export const vendingMachine: Sprite = {
   shadow: [4, 2, 13, 13],
   draw(context) {
     box(context, 2, 2, 0, 12, 12, 3, metal.iron)
-    box(context, 1, 1, 3, 14, 14, 45, clothes.brick)
-    left(context, 1, 15, 47, 14, 1, clothes.brick.highlight)
-    left(context, 1, 15, 3, 1, 44, clothes.brick.highlight)
+    box(context, 1, 1, 3, 14, 14, 45, upholstery.teal)
+    left(context, 1, 15, 47, 14, 1, upholstery.teal.highlight)
+    left(context, 1, 15, 3, 1, 44, upholstery.teal.highlight)
     // Lit name strip, shelves and the slot below.
     left(context, 3, 15, 40, 11, 5, signal.amber.base)
     left(context, 4, 15, 42, 8, 1, signal.amber.highlight)

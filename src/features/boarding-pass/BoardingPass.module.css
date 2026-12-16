@@ -8,8 +8,8 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.25rem 0.75rem;
-  background: var(--ui-navy);
-  color: var(--ui-cream);
+  background: var(--ui-ink);
+  color: var(--ui-on-ink);
 }
 
 .airline > svg {
@@ -28,17 +28,17 @@
 }
 
 .details dt {
-  color: var(--ui-plum);
+  color: var(--ui-muted-text);
 }
 
 .details dd {
   margin: 0;
 }
 
-/* The holes where the stub with the steps is torn off. */
+/* Where the stub with the steps is torn off. */
 .tearLine {
-  height: calc(2 * var(--pixel));
-  background: repeating-linear-gradient(90deg, var(--ui-birch-shadow) 0 8px, transparent 0 16px);
+  height: var(--pixel);
+  background: var(--ui-border);
 }
 
 .steps {

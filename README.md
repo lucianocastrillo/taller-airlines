@@ -30,7 +30,7 @@ npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 | `#/room-art` | Sample page with two sample rooms and every piece of room art, in each facing | `src/art/sample/RoomArtScreen.tsx` |
 
 - Each place of the game screen has its own file: the world in `src/engine/World.tsx`, and `TopBar` (compact boarding pass and the way back to the entry), `SidePanel` (Navigator), `BottomBar` (chat and emotes) and `Dialogs` (crew card) in `src/features/game/`. Fill a place by editing only its file, with its styles in a `.module.css` next to it.
-- Colors come only from `src/ui/palette.ts`: `palette.wood.oak.shadow` on the canvas, `var(--wood-oak-shadow)` in CSS. A test rejects any other color.
+- Colors come only from `src/ui/palette.ts`: `palette.laminate.gray.shadow` on the canvas, `var(--laminate-gray-shadow)` in CSS. A test rejects any other color.
 - Before drawing anything, read the pixel style rules in `src/ui/pixel-style.md`.
 - The shared pieces are in `src/ui/`.
 - The boarding pass of the current talent is `<BoardingPass />` in `src/features/boarding-pass/`. It takes no props and updates itself.
@@ -38,7 +38,7 @@ npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 - The avatar is in `src/avatar/`: `drawAvatarImage` for the world (it draws its own drop shadow, so set `ownShadow` on the character), `<AvatarCanvas>` for a panel, and every choice with its art in `wardrobe.ts`. To walk without sliding feet, move it as `walkStep` says.
 - The avatar's gestures are the actions `wave`, `thumbs-up` and `dance`. Pass the time since the gesture started: the first two play once and then draw it standing, and `dance` repeats until you pass another action.
 - To dress a crew member, set `uniform` in its look to the id of its area: `{ ...look, uniform: 'gate' }`. The uniforms are in `src/avatar/uniforms.ts`, apart from the wardrobe, so a creator that lists the wardrobe never offers them.
-- The font is [Jersey 10](https://github.com/scfried/soft-type-jersey), under the SIL Open Font License (`src/ui/fonts/jersey-10-LICENSE.txt`).
+- The interface is in [DM Sans](https://github.com/googlefonts/dm-fonts), weights 400 and 500 (`src/ui/fonts/dm-sans-LICENSE.txt`). The game title and the signs in rooms are in [Jersey 10](https://github.com/scfried/soft-type-jersey) (`src/ui/fonts/jersey-10-LICENSE.txt`). Both are under the SIL Open Font License and served from this repo.
 
 ## Rooms
 
@@ -57,14 +57,14 @@ Look at every piece, in each facing, at `#/room-art`. Then, in the file of your 
 
 | Pick | Terminal | Plane |
 | --- | --- | --- |
-| Walls, in `walls.sprite` | `terminalWalls(8, 8, palette.wall.sage)` | `cabinWalls(8, 8, palette.wall.cream)` |
-| Floor, in `floor.draw` | `terminalFloor(palette.floor.sand)` | `cabinFloor(palette.floor.stone)` |
+| Walls, in `walls.sprite` | `terminalWalls(8, 8, palette.wall.sea)` | `cabinWalls(8, 8, palette.wall.frost)` |
+| Floor, in `floor.draw` | `terminalFloor(palette.floor.mist)` | `cabinFloor(palette.floor.stone)` |
 | Window | `terminalWindow` (5 tiles) | `cabinWindow` (1 tile), `cockpitWindow` (6 tiles) |
 | Door | `terminalDoor` | `cabinDoor` |
 
 ```ts
 walls: {
-  sprite: terminalWalls(8, 8, palette.wall.sage), // length in tiles along x and y
+  sprite: terminalWalls(8, 8, palette.wall.sea), // length in tiles along x and y
   // The wall along x goes to the right and takes .SW; the one along y goes to the left and takes .SE.
   alongX: [{ at: 0, sprite: terminalWindow.SW }],
   alongY: [

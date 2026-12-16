@@ -8,7 +8,7 @@ main.staff {
   align-items: center;
   justify-self: start;
   min-height: 44px;
-  color: var(--ui-navy);
+  color: inherit;
 }
 
 .table {
@@ -18,7 +18,7 @@ main.staff {
 }
 
 .table th {
-  font-weight: 400;
+  font-weight: 500;
   text-align: left;
 }
 
@@ -29,7 +29,7 @@ main.staff {
 }
 
 .table thead th {
-  color: var(--ui-plum);
+  color: var(--ui-muted-text);
 }
 
 .table thead th:nth-child(5),
@@ -38,7 +38,7 @@ main.staff {
 }
 
 .table tbody tr {
-  border-top: var(--pixel) solid var(--ui-birch-shadow);
+  border-top: var(--pixel) solid var(--ui-border);
 }
 
 .fields {
@@ -47,8 +47,13 @@ main.staff {
   gap: 0.25rem 0.5rem;
 }
 
+/* Room for the longest courier. */
+.fields input {
+  padding-inline: 0.5rem;
+}
+
 .missing {
-  color: var(--ui-brick);
+  color: var(--ui-error);
 }
 
 .notice {
@@ -60,8 +65,9 @@ main.staff {
 
 .notice p {
   padding: 0.5rem 1rem;
-  background: var(--ui-navy);
-  color: var(--ui-cream);
+  background: var(--ui-ink);
+  color: var(--ui-on-ink);
+  box-shadow: 0 0 0 var(--pixel) var(--ui-on-ink-muted);
 }
 
 /* Each talent is a card. */
@@ -83,7 +89,7 @@ main.staff {
   }
 
   .table tbody th {
-    font-size: calc(1.5 * 56rem / 48);
+    font-size: 1.25rem;
   }
 
   .table tbody th,
@@ -93,6 +99,6 @@ main.staff {
 
   .table td[data-label]::before {
     content: attr(data-label) ': ';
-    color: var(--ui-plum);
+    color: var(--ui-muted-text);
   }
 }
