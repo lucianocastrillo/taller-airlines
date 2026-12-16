@@ -2,11 +2,10 @@ import { useSyncExternalStore } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { CrewCard } from '../../crew/CrewCard.tsx'
-import { getCurrentTalent, LAPTOP_STATUSES, resetDemo, setLaptop, setStep } from '../../data/talents.ts'
+import { getCurrentTalent, LAPTOP_STATUSES, resetDemo, setLaptop } from '../../data/talents.ts'
 import { cargoLaptopBox } from '../../art/cargoLaptopBox.ts'
 import { findRoute, sameTile, steps } from '../../engine/route.ts'
 import { cargo } from '../../rooms/cargo.ts'
-import { cargoCrew } from './crew.ts'
 import { copyNumber } from './LaptopProgress.tsx'
 
 // Works as always, and lets a test see what the card subscribes to.
@@ -88,14 +87,6 @@ test('copying the number confirms it, or says that it was not possible', async (
   expect(writeText).toHaveBeenCalledWith('NMB-1')
   writeText.mockRejectedValue(new Error('denied'))
   expect(await copyNumber('NMB-1')).toMatch('Could not copy')
-})
-
-test('when the step is blocked the card says so above the stages, with how to reach the team', () => {
-  expect(read()).not.toContain('Your laptop is blocked')
-  setStep(id(), 'cargo', 'blocked')
-  const notice = read().split('Your laptop is blocked')[1].split('Preparing In transit Delivered')[0]
-  expect(notice).toContain('The Asset Management team is on it')
-  for (const line of cargoCrew.howToReach) expect(notice).toContain(line)
 })
 
 test('the open card draws itself again when the laptop changes', () => {

@@ -24,6 +24,8 @@ export interface Talent {
   id: string
   name: string
   role: string
+  /** Where the flight goes: a city in Argentina. */
+  destination: string
   /** Local calendar day, as YYYY-MM-DD. */
   startDate: string
   steps: Record<StepId, StepStatus>
@@ -41,8 +43,8 @@ interface State {
 }
 
 const STORAGE_KEY = 'taller-airlines'
-// Raise it when the saved shape changes: data from another version is replaced by the demo profiles.
-const VERSION = 1
+// Raise it when the saved shape or the demo profiles change: data from another version is replaced by the demo profiles.
+const VERSION = 2
 
 function localDay(date: Date, daysLater = 0) {
   const day = new Date(date.getFullYear(), date.getMonth(), date.getDate() + daysLater)
@@ -55,9 +57,10 @@ function demoState(): State {
   const today = new Date()
   const talents: Talent[] = [
     {
-      id: 'nova-quillmere',
-      name: 'Nova Quillmere',
+      id: 'martina-lopez',
+      name: 'Martina López',
       role: 'Frontend Engineer',
+      destination: 'Buenos Aires',
       startDate: localDay(today, 5),
       steps: { 'check-in': 'done', security: 'in_progress', gate: 'pending', cargo: 'in_progress', galley: 'pending' },
       laptop: { status: 'in_transit', courier: 'Nimbus Parcel', trackingNumber: 'NMB-204817' },
@@ -65,9 +68,10 @@ function demoState(): State {
       takeoffPlayed: false,
     },
     {
-      id: 'bruno-skylarken',
-      name: 'Bruno Skylarken',
+      id: 'tomas-herrera',
+      name: 'Tomás Herrera',
       role: 'Backend Engineer',
+      destination: 'Córdoba',
       startDate: localDay(today),
       steps: { 'check-in': 'done', security: 'done', gate: 'done', cargo: 'done', galley: 'done' },
       laptop: { status: 'delivered', courier: 'Paper Kite Post', trackingNumber: 'PKP-550132' },
@@ -75,9 +79,10 @@ function demoState(): State {
       takeoffPlayed: false,
     },
     {
-      id: 'imani-driftwell',
-      name: 'Imani Driftwell',
+      id: 'camila-sosa',
+      name: 'Camila Sosa',
       role: 'Product Designer',
+      destination: 'Buenos Aires',
       startDate: localDay(today),
       steps: { 'check-in': 'done', security: 'blocked', gate: 'done', cargo: 'in_progress', galley: 'done' },
       laptop: { status: 'in_transit', courier: 'Cloudhop Couriers', trackingNumber: 'CHC-718406' },
@@ -85,9 +90,10 @@ function demoState(): State {
       takeoffPlayed: false,
     },
     {
-      id: 'teo-marrowind',
-      name: 'Teo Marrowind',
+      id: 'facundo-diaz',
+      name: 'Facundo Díaz',
       role: 'QA Engineer',
+      destination: 'Córdoba',
       startDate: localDay(today, 3),
       steps: { 'check-in': 'done', security: 'done', gate: 'done', cargo: 'done', galley: 'done' },
       laptop: { status: 'delivered', courier: 'Nimbus Parcel', trackingNumber: 'NMB-204590' },
@@ -95,9 +101,10 @@ function demoState(): State {
       takeoffPlayed: false,
     },
     {
-      id: 'saskia-pemberfly',
-      name: 'Saskia Pemberfly',
+      id: 'agustina-romero',
+      name: 'Agustina Romero',
       role: 'Data Analyst',
+      destination: 'Córdoba',
       startDate: localDay(today, 14),
       steps: { 'check-in': 'pending', security: 'pending', gate: 'pending', cargo: 'pending', galley: 'pending' },
       laptop: { status: 'preparing', courier: '', trackingNumber: '' },
@@ -105,9 +112,10 @@ function demoState(): State {
       takeoffPlayed: false,
     },
     {
-      id: 'kenji-altobar',
-      name: 'Kenji Altobar',
+      id: 'lautaro-medina',
+      name: 'Lautaro Medina',
       role: 'Project Manager',
+      destination: 'Buenos Aires',
       startDate: localDay(today, 8),
       steps: { 'check-in': 'done', security: 'done', gate: 'in_progress', cargo: 'blocked', galley: 'pending' },
       laptop: { status: 'preparing', courier: 'Paper Kite Post', trackingNumber: '' },
@@ -125,7 +133,7 @@ function isValid(saved: any): saved is State {
     saved.talents.some((t: any) => t.id === saved.currentId) &&
     saved.talents.every(
       (t: any) =>
-        [t.id, t.name, t.role, t.laptop.courier, t.laptop.trackingNumber].every((v) => typeof v === 'string') &&
+        [t.id, t.name, t.role, t.destination, t.laptop.courier, t.laptop.trackingNumber].every((v) => typeof v === 'string') &&
         /^\d{4}-\d{2}-\d{2}$/.test(t.startDate) &&
         STEP_IDS.every((step) => STEP_STATUSES.includes(t.steps[step])) &&
         LAPTOP_STATUSES.includes(t.laptop.status) &&

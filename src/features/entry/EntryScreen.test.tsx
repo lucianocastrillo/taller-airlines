@@ -14,6 +14,8 @@ test('a first visit offers the two roles and says that the data is demo data', (
   const html = renderToStaticMarkup(<EntryScreen />)
   expect(buttons(html)).toEqual(["I'm a new talent", "I'm Taller staff"])
   expect(html).toContain('demo data')
+  expect(html).toContain('Welcome to Taller')
+  expect(html).toContain('brand/taller-wordmark-full-color.svg"')
 })
 
 test('a talent who already created an avatar can continue, or change profile or avatar', () => {

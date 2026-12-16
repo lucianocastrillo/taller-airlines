@@ -62,7 +62,6 @@ test('the lights of the screen blink, and are on in the still frame', () => {
   expect(count(gateScreen.SE, 1, palette.signal.green.shadow)).toBeGreaterThan(0)
 })
 
-test('the card explains the welcome call and the onboarding session, and who is on a blocked step', () => {
-  expect(gateCrew.team).toBe('Onboarding team')
-  for (const text of ['welcome call', 'onboarding session', 'Blocked, the Onboarding team is on it']) expect(gateCrew.whatWeDo).toContain(text)
+test('the card explains the welcome call and the onboarding session', () => {
+  for (const text of ['welcome call', 'onboarding session']) expect(gateCrew.whatWeDo).toContain(text)
 })

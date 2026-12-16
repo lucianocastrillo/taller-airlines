@@ -1,5 +1,7 @@
+import type { Sprite } from '../engine/sprite.ts'
 import { turned, type Part } from '../engine/turned.ts'
 import { palette } from '../ui/palette.ts'
+import { drawMate } from './mate.ts'
 
 const { birch } = palette.wood
 const { steel, iron, brass } = palette.metal
@@ -27,8 +29,7 @@ function oven(u: number): Part[] {
   ]
 }
 
-// Two ovens with drawers between them. Meals are served over its top.
-export const galleyCounter = turned(['SW'], {
+const counter = turned(['SW'], {
   size: [3, 1],
   height: 34,
   base: [0, 3, 48, 10],
@@ -55,3 +56,12 @@ export const galleyCounter = turned(['SW'], {
     [40, 9, 30, 4, 0, 1, cream.shadow],
   ],
 }).SW
+
+// Two ovens with drawers between them. Meals are served over its top, beside a mate.
+export const galleyCounter: Sprite = {
+  ...counter,
+  draw(context, frame) {
+    counter.draw(context, frame)
+    drawMate(context, 21, -5)
+  },
+}

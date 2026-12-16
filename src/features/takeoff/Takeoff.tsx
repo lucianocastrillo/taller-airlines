@@ -20,6 +20,17 @@ export function Takeoff() {
   )
 }
 
+export function Welcome({ name }: { name: string }) {
+  return (
+    <>
+      <h1>Welcome aboard, {name}!</h1>
+      <p>Welcome to Taller</p>
+      {/* The line above is its text alternative. */}
+      <img src={`${import.meta.env.BASE_URL}brand/taller-wordmark-full-color.svg`} alt="" width={240} />
+    </>
+  )
+}
+
 function Sequence({ talent }: { talent: Talent }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const sound = useRef<Sound>(null)
@@ -84,9 +95,9 @@ function Sequence({ talent }: { talent: Talent }) {
     >
       <canvas ref={canvas} className={styles.canvas} />
       <div className={styles.over}>
-        <h1 className={styles.message} aria-live="polite">
-          {welcome && `Welcome aboard, ${talent.name}!`}
-        </h1>
+        <div className={styles.message} aria-live="polite">
+          {welcome && <Welcome name={talent.name} />}
+        </div>
         <div className={styles.controls}>
           <Button onClick={closeTakeoff}>{ended ? 'Back to the game' : 'Skip'}</Button>
           <Button

@@ -38,6 +38,19 @@ test('the first visit has six different talents that show every status', async (
   expect(getCurrentTalent()).toBe(talents[0])
 })
 
+test('the talents are the six of the demo, flying to Córdoba or Buenos Aires', async () => {
+  const { getTalents } = await openPage()
+  expect(getTalents().map(({ name, role }) => [name, role])).toEqual([
+    ['Martina López', 'Frontend Engineer'],
+    ['Tomás Herrera', 'Backend Engineer'],
+    ['Camila Sosa', 'Product Designer'],
+    ['Facundo Díaz', 'QA Engineer'],
+    ['Agustina Romero', 'Data Analyst'],
+    ['Lautaro Medina', 'Project Manager'],
+  ])
+  expect(new Set(getTalents().map((t) => t.destination))).toEqual(new Set(['Buenos Aires', 'Córdoba']))
+})
+
 test('one talent can take off today, one is held today and the rest start later', async () => {
   const { getTalents, getFlightState } = await openPage()
   const today = getTalents().filter((t) => t.startDate === '2026-12-30')
@@ -152,10 +165,10 @@ test('resetting restores the original profiles with fresh dates', async () => {
 test.each<[string, (json: string) => string]>([
   ['not JSON', (json) => json.slice(0, 50)],
   ['null', () => 'null'],
-  ['from an older version', (json) => json.replace('"version":1', '"version":0')],
+  ['from an older version', (json) => json.replace('"version":2', '"version":1')],
   ['missing a field', (json) => json.replace('"steps"', '"stages"')],
   ['using an unknown status', (json) => json.replace('"blocked"', '"lost"')],
-  ['without talents', () => '{"version":1,"currentId":"","talents":[]}'],
+  ['without talents', () => '{"version":2,"currentId":"","talents":[]}'],
 ])('starts with the demo profiles when the saved data is %s', async (_, damage) => {
   const page = await openPage()
   const original = page.getTalents()
@@ -220,7 +233,7 @@ test('invalid data and other keys from another tab change nothing', async () => 
 
   receive(key, null)
   receive(key, json.slice(0, 50))
-  receive(key, json.replace('"version":1', '"version":0'))
+  receive(key, json.replace('"version":2', '"version":1'))
   receive('another-key', json)
 
   expect(page.getTalents()).toBe(before)

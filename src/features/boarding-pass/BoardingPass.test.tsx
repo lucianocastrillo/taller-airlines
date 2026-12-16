@@ -38,13 +38,27 @@ afterEach(() => {
 })
 
 test('the pass shows who flies, when, and the five steps with their status', () => {
-  choose('Kenji Altobar')
+  choose('Lautaro Medina')
   const text = read(<BoardingPass />)
 
   expect(text).toContain('Taller Airlines')
-  expect(text).toContain('Passenger Kenji Altobar Role Project Manager Start date Jan 7, 2027')
+  expect(text).toContain('Passenger Lautaro Medina Role Project Manager Destination Buenos Aires')
+  expect(text).toContain('Your first day at Taller Jan 7, 2027')
   expect(text).toContain('2 of 5 steps done')
   expect(text).toContain('Check-in Done Security Done Gate In progress Cargo Blocked Galley Pending')
+})
+
+test('the time in Argentina is right in any time zone', () => {
+  vi.stubEnv('TZ', 'Asia/Tokyo')
+  vi.setSystemTime(new Date('2026-12-30T20:05:00Z'))
+  expect(new Date().getHours()).toBe(5)
+  expect(read(<BoardingPass />)).toContain('Time in Argentina 17:05 ART')
+  vi.setSystemTime(new Date('2026-12-31T03:07:00Z'))
+  expect(read(<BoardingPass />)).toContain('Time in Argentina 00:07 ART')
+})
+
+test('the pass has the arrow mark', () => {
+  expect(renderToStaticMarkup(<BoardingPass />)).toContain('brand/taller-mark-color.svg"')
 })
 
 test('the flight state is in words, also in the compact version', () => {
@@ -53,13 +67,13 @@ test('the flight state is in words, also in the compact version', () => {
     expect(read(<TopBar />)).toContain(words)
   }
 
-  choose('Nova Quillmere')
+  choose('Martina López')
   expectFlight('Boarding')
-  choose('Teo Marrowind')
+  choose('Facundo Díaz')
   expectFlight('Ready for takeoff')
-  choose('Imani Driftwell')
+  choose('Camila Sosa')
   expectFlight('Holding for clearance')
-  choose('Bruno Skylarken')
+  choose('Tomás Herrera')
   expectFlight('Ready for takeoff')
   markTakeoffPlayed(getCurrentTalent().id)
   expectFlight('Departed')

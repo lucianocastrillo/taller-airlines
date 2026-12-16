@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-const CLEARED = 'bruno-skylarken'
-const READY = 'teo-marrowind'
-const HOLDING = 'imani-driftwell'
+const CLEARED = 'tomas-herrera'
+const READY = 'facundo-diaz'
+const HOLDING = 'camila-sosa'
 
 const saved = new Map<string, string>()
 

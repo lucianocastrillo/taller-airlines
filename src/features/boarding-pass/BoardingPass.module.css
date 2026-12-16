@@ -6,11 +6,14 @@
 .airline {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem;
   padding: 0.25rem 0.75rem;
   background: var(--ui-navy);
   color: var(--ui-cream);
+}
+
+.airline > svg {
+  margin-left: auto;
 }
 
 .details {

@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import {
   getCurrentTalent,
   getFlightState,
@@ -49,6 +49,25 @@ export function formatStartDate(startDate: Talent['startDate']) {
   return new Date(`${startDate}T00:00`).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+function readArgentinaTime() {
+  const time = new Date().toLocaleTimeString('en-US', {
+    timeZone: 'America/Argentina/Buenos_Aires',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  })
+  return `${time} ART`
+}
+
+function ArgentinaTime() {
+  const [time, setTime] = useState(readArgentinaTime)
+  useEffect(() => {
+    const timer = setInterval(() => setTime(readArgentinaTime()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  return time
+}
+
 // The pass of the current talent, for any screen.
 export function BoardingPass() {
   const { talent, done, progressText, flightText } = useBoardingPass()
@@ -56,6 +75,8 @@ export function BoardingPass() {
     <Panel title="Boarding pass">
       <div className={styles.pass}>
         <p className={styles.airline}>
+          {/* The name beside it is its text alternative. */}
+          <img src={`${import.meta.env.BASE_URL}brand/taller-mark-color.svg`} alt="" height={24} />
           Taller Airlines
           <Icon name="plane" />
         </p>
@@ -69,7 +90,17 @@ export function BoardingPass() {
             <dd>{talent.role}</dd>
           </div>
           <div>
-            <dt>Start date</dt>
+            <dt>Destination</dt>
+            <dd>{talent.destination}</dd>
+          </div>
+          <div>
+            <dt>Time in Argentina</dt>
+            <dd>
+              <ArgentinaTime />
+            </dd>
+          </div>
+          <div>
+            <dt>Your first day at Taller</dt>
             <dd>{formatStartDate(talent.startDate)}</dd>
           </div>
           <div>

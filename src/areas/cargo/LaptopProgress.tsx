@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import styles from '../../crew/CrewCard.module.css'
 import { LAPTOP_STATUSES, type LaptopStatus } from '../../data/talents.ts'
-import { areas } from '../../engine/areas.ts'
 import { useBoardingPass } from '../../features/boarding-pass/BoardingPass.tsx'
 import { Button } from '../../ui/Button.tsx'
 import { Icon } from '../../ui/Icon.tsx'
@@ -18,18 +17,8 @@ export function LaptopProgress() {
   const { talent } = useBoardingPass()
   const { status, courier, trackingNumber } = talent.laptop
   const current = LAPTOP_STATUSES.indexOf(status)
-  const { team, howToReach } = areas.cargo.crew
   return (
     <>
-      {talent.steps.cargo === 'blocked' && (
-        <section className={progress.blocked}>
-          <h3>Your laptop is blocked</h3>
-          <p>The {team} team is on it. You can reach them here:</p>
-          {howToReach.map((line) => (
-            <p key={line}>{line}</p>
-          ))}
-        </section>
-      )}
       <section>
         <h3 className={styles.heading}>Your laptop</h3>
         <ol className={progress.stages}>

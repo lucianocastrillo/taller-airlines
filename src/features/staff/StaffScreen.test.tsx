@@ -32,12 +32,12 @@ test('each talent has a row with every field, labelled with their name', () => {
     for (const label of ['Check-in', 'Security', 'Gate', 'Cargo', 'Galley', 'Laptop', 'Courier', 'Tracking number'])
       expect(html).toContain(`aria-label="${label}, ${name}"`)
   }
-  expect(chosen('Security', 'Imani Driftwell')).toBe('Blocked')
-  expect(row('Imani Driftwell')).toContain('Holding for clearance')
+  expect(chosen('Security', 'Camila Sosa')).toBe('Blocked')
+  expect(row('Camila Sosa')).toContain('Holding for clearance')
 })
 
 test('the cargo step and the laptop agree in the row', () => {
-  const name = 'Nova Quillmere'
+  const name = 'Martina López'
   setLaptop(idOf(name), { status: 'delivered' })
   expect(chosen('Cargo', name)).toBe('Done')
   setStep(idOf(name), 'cargo', 'in_progress')
@@ -47,7 +47,7 @@ test('the cargo step and the laptop agree in the row', () => {
 })
 
 test('only a laptop in transit shows what is missing', () => {
-  const name = 'Saskia Pemberfly'
+  const name = 'Agustina Romero'
   expect(row(name)).not.toContain('Missing')
   setLaptop(idOf(name), { status: 'in_transit' })
   expect(row(name)).toContain('Missing courier and tracking number')

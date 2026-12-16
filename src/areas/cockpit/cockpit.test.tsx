@@ -61,15 +61,15 @@ test('a clock change on the way does not move the days', () => {
 })
 
 test('the card shows the countdown with the state while the date is ahead', () => {
-  choose('Nova Quillmere')
+  choose('Martina López')
   expect(read()).toContain('5 days Boarding')
-  choose('Teo Marrowind')
+  choose('Facundo Díaz')
   expect(read()).toContain('3 days Ready for takeoff')
   expect(html()).not.toContain('<li>')
 })
 
 test('the card lists each missing step with its status and the way to its area', () => {
-  choose('Imani Driftwell')
+  choose('Camila Sosa')
   const { id } = getCurrentTalent()
   for (const step of ['check-in', 'security', 'gate'] as const) setStep(id, step, 'done')
   setStep(id, 'cargo', 'blocked')
@@ -85,7 +85,7 @@ test('the card lists each missing step with its status and the way to its area',
 })
 
 test('once the takeoff has played the card says Departed and Welcome aboard', () => {
-  choose('Bruno Skylarken')
+  choose('Tomás Herrera')
   expect(read()).toMatch(/first day Ready for takeoff $/)
   markTakeoffPlayed(getCurrentTalent().id)
   expect(read()).toMatch(/first day Departed Welcome aboard $/)
@@ -119,12 +119,12 @@ const { green, amber, red } = palette.signal
 const { cream, gold, navy } = palette.clothes
 
 test.each([
-  { name: 'Nova Quillmere', time: new Date(2026, 11, 30, 12), colors: [gold.highlight, cream.highlight] },
-  { name: 'Teo Marrowind', time: new Date(2026, 11, 30, 12), colors: [gold.highlight, green.base] },
-  { name: 'Teo Marrowind', time: new Date(2027, 0, 1, 0, 10), colors: [gold.highlight, green.base] },
-  { name: 'Imani Driftwell', time: new Date(2026, 11, 30, 12), colors: [amber.base] },
-  { name: 'Bruno Skylarken', time: new Date(2026, 11, 30, 12), colors: [green.base] },
-  { name: 'Bruno Skylarken', time: new Date(2026, 11, 30, 12), colors: [green.base], played: true },
+  { name: 'Martina López', time: new Date(2026, 11, 30, 12), colors: [gold.highlight, cream.highlight] },
+  { name: 'Facundo Díaz', time: new Date(2026, 11, 30, 12), colors: [gold.highlight, green.base] },
+  { name: 'Facundo Díaz', time: new Date(2027, 0, 1, 0, 10), colors: [gold.highlight, green.base] },
+  { name: 'Camila Sosa', time: new Date(2026, 11, 30, 12), colors: [amber.base] },
+  { name: 'Tomás Herrera', time: new Date(2026, 11, 30, 12), colors: [green.base] },
+  { name: 'Tomás Herrera', time: new Date(2026, 11, 30, 12), colors: [green.base], played: true },
 ])('the instrument of $name fits its texts, in palette colors, at $time', ({ name, time, colors, played }) => {
   choose(name)
   if (played) markTakeoffPlayed(getCurrentTalent().id)
@@ -139,7 +139,7 @@ test.each([
 })
 
 test('the instrument is painted again only when what it says changes, also by itself at midnight', () => {
-  choose('Nova Quillmere')
+  choose('Martina López')
   vi.setSystemTime(new Date(2027, 0, 3, 23, 59, 10))
   const last = cockpitCountdown.draw
   vi.setSystemTime(new Date(2027, 0, 3, 23, 59, 50))

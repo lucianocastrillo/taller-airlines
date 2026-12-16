@@ -65,6 +65,10 @@ export function EntryScreen() {
       <div key={step} ref={stepRef} className={styles.step} role="group" aria-label={stepTitles[step]} tabIndex={-1}>
         {step === 'role' && (
           <>
+            <Panel title="Welcome to Taller">
+              {/* The title is its text alternative. */}
+              <img src={`${import.meta.env.BASE_URL}brand/taller-wordmark-full-color.svg`} alt="" width={240} />
+            </Panel>
             {current.avatarCreated && (
               <Panel title={`Welcome back, ${current.name}`}>
                 <div className={page.row}>

@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, beforeEach, expect, test } from 'vitest'
-import { getCurrentTalent, markTakeoffPlayed, resetDemo, setCurrentTalent, setStep, STEP_IDS } from '../data/talents.ts'
+import { beforeEach, expect, test } from 'vitest'
+import { getCurrentTalent, markTakeoffPlayed, resetDemo, setCurrentTalent, setStep } from '../data/talents.ts'
 import { areas } from '../engine/areas.ts'
 import type { AreaId } from '../engine/room.ts'
 import { CrewCard } from './CrewCard.tsx'
@@ -10,25 +10,44 @@ function read(area: AreaId) {
   return renderToStaticMarkup(<CrewCard area={area} onClose={() => {}} />)
     .replace(/<[^>]*>/g, ' ')
     .replaceAll('&amp;', '&')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#x27;', "'")
     .replace(/\s+/g, ' ')
 }
 
-beforeEach(resetDemo)
-afterEach(() => {
+const REACH = "Ask your Onboarding Specialist or find the team in Taller's Slack."
+
+beforeEach(() => {
+  resetDemo()
   delete areas.cargo.crew.Extra
 })
 
-test.each(STEP_IDS)('the card of %s says who they are, what they do, how to reach them and the status of the step', (area) => {
-  const { name, team, whatWeDo, howToReach } = areas[area].crew
+test.each([
+  ['check-in', 'Sofi Giménez', 'Onboarding', 'Onboarding'],
+  ['security', 'Nico Ferreyra', 'Compliance & Screening', 'Compliance & Screening'],
+  ['gate', 'Maxi Rossi', 'Onboarding (welcome call)', 'Onboarding'],
+  ['cargo', 'Lu Benítez', 'Asset Management', 'Asset Management'],
+  ['galley', 'Juli Paz', 'Talent Care', 'Talent Care'],
+] as const)('the card of %s says who they are, what they do, how to reach them and, only when blocked, who is on it', (area, name, team, onIt) => {
+  const rest = `What we do for you ${areas[area].crew.whatWeDo} How to reach us ${REACH}`
+  for (const [status, text] of [['pending', 'Pending'], ['in_progress', 'In progress'], ['done', 'Done']] as const) {
+    setStep(getCurrentTalent().id, area, status)
+    expect(read(area).trim()).toBe(`${name} ${team} Your status ${text} ${rest}`)
+  }
   setStep(getCurrentTalent().id, area, 'blocked')
   expect(read(area).trim()).toBe(
-    `${name} ${team} Your status Blocked What we do for you ${whatWeDo} How to reach us ${howToReach.join(' ')}`,
+    `${name} ${team} Your status Blocked The ${onIt} team is on it. See "How to reach us" on this card. ${rest}`,
   )
+})
+
+test('the captain is reached in the same way', () => {
+  expect(read('cockpit')).toContain('Captain Fede Luna Flight crew')
+  expect(read('cockpit')).toContain(`How to reach us ${REACH}`)
 })
 
 test('the status is the one of the current talent', () => {
   expect(read('cargo')).toContain('Your status In progress')
-  setCurrentTalent('kenji-altobar')
+  setCurrentTalent('lautaro-medina')
   expect(read('cargo')).toContain('Your status Blocked')
 })
 
@@ -43,10 +62,4 @@ test('an area can add its own content', () => {
   areas.cargo.crew.Extra = () => <p>Tracking {getCurrentTalent().laptop.trackingNumber}</p>
   expect(read('cargo')).toContain('Tracking NMB-204817')
   expect(read('galley')).not.toContain('Tracking')
-})
-
-test('every contact is invented', () => {
-  for (const { crew } of Object.values(areas)) {
-    for (const [, domain] of crew.howToReach.join(' ').matchAll(/@(\S+)/g)) expect(domain).toBe('example.com')
-  }
 })

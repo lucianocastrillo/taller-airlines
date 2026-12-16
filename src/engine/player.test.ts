@@ -17,7 +17,7 @@ test('it looks like the current talent, with the choices saved last', () => {
   expect(drawn(0).look).toEqual(getCurrentTalent().avatar)
   setAvatar(getCurrentTalent().id, { top: 'blazer' })
   expect(drawn(0).look.top).toBe('blazer')
-  setCurrentTalent('kenji-altobar')
+  setCurrentTalent('lautaro-medina')
   expect(drawn(0).look).toMatchObject({ hairStyle: 'bald' })
 })
 
