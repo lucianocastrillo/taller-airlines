@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 import { App, screenFor } from './App.tsx'
+import { AvatarsScreen } from './avatar/AvatarsScreen.tsx'
 import { EntryScreen } from './features/entry/EntryScreen.tsx'
 import { GameScreen } from './features/game/GameScreen.tsx'
 import { StaffScreen } from './features/staff/StaffScreen.tsx'
@@ -15,6 +16,7 @@ test('each address opens its screen, and any other opens the entry', () => {
   expect(screenFor('#/game')).toBe(GameScreen)
   expect(screenFor('#/staff')).toBe(StaffScreen)
   expect(screenFor('#/pieces')).toBe(PiecesScreen)
+  expect(screenFor('#/avatars')).toBe(AvatarsScreen)
   expect(screenFor('')).toBe(EntryScreen)
   expect(screenFor('#/nowhere')).toBe(EntryScreen)
 })

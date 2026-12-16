@@ -1,4 +1,5 @@
 import { useSyncExternalStore, type ComponentType } from 'react'
+import { AvatarsScreen } from './avatar/AvatarsScreen.tsx'
 import { EntryScreen } from './features/entry/EntryScreen.tsx'
 import { GameScreen } from './features/game/GameScreen.tsx'
 import { StaffScreen } from './features/staff/StaffScreen.tsx'
@@ -10,6 +11,7 @@ const screens: Record<string, ComponentType> = {
   '#/game': GameScreen,
   '#/staff': StaffScreen,
   '#/pieces': PiecesScreen,
+  '#/avatars': AvatarsScreen,
 }
 
 export function screenFor(hash: string) {
