@@ -1,4 +1,4 @@
-import { pixelsAlongY, right, type Sprite } from '../engine/sprite.ts'
+import { picture, turned } from '../engine/turned.ts'
 import { palette } from '../ui/palette.ts'
 
 const { pine } = palette.upholstery
@@ -12,16 +12,16 @@ const text = [
   '.#. #.# ### ### ### #.# ... #.# ### #.# ### ### #.# ### ##.',
 ]
 
-// "TALLER AIRLINES", on the wall along y.
-export const airlineSign: Sprite = {
-  size: [1, 4],
+// "TALLER AIRLINES"
+export const airlineSign = turned(['SW', 'SE'], {
+  size: [4, 1],
   height: 60,
-  draw(context) {
-    right(context, 0, 0, 38, 64, 15, brass.shadow)
-    right(context, 0, 0, 52, 64, 1, brass.highlight)
-    right(context, 0, 63, 38, 1, 15, brass.highlight)
-    right(context, 0, 1, 39, 62, 13, pine.base)
-    right(context, 0, 1, 39, 62, 1, pine.shadow)
-    pixelsAlongY(context, 61, 47, text, { '#': palette.clothes.cream.highlight })
-  },
-}
+  hung: true,
+  parts: [
+    [0, 0, 38, 64, 1, 15, brass],
+    [0, 1, 52, 64, 0, 1, brass.highlight],
+    [1, 1, 39, 62, 0, 13, pine],
+    [1, 1, 39, 62, 0, 1, pine.shadow],
+    ...picture(2, 1, 47, text, { '#': palette.clothes.cream.highlight }),
+  ],
+})

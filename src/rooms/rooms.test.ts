@@ -1,39 +1,55 @@
 import { expect, test } from 'vitest'
+import { pieces, sets } from '../art/sample/pieces.ts'
 import { hasFloor, type Room } from '../engine/room.ts'
 import { findRoute, sameTile, steps } from '../engine/route.ts'
 import type { Sprite } from '../engine/sprite.ts'
-import { cssColors } from '../ui/palette.ts'
+import { cssColors, palette } from '../ui/palette.ts'
 
 const files = import.meta.glob<Record<string, Room>>(['./*.ts', '!./*.test.ts'], { eager: true })
 const rooms = Object.values(files).flatMap((file) => Object.values(file))
 const colors = new Set(Object.values(cssColors))
 
 // Stands for the canvas. It only has flat rectangles, so art that uses gradients, curves or images fails too.
-function checkedContext(name: string) {
+function checkedContext(name: string, used = new Set<string>()) {
   const context = {
     fillStyle: 'no color',
     fillRect(...numbers: number[]) {
       if (!colors.has(context.fillStyle)) throw new Error(`${name} uses ${context.fillStyle}, which is not in the palette`)
+      used.add(context.fillStyle)
       if (!numbers.every(Number.isInteger)) throw new Error(`${name} draws on part of a pixel: ${numbers}`)
     },
   }
   return context as unknown as CanvasRenderingContext2D
 }
 
+// Returns the colors it uses.
 function checkSprite(sprite: Sprite, name: string) {
+  const used = new Set<string>()
   for (let frame = 0; frame < (sprite.animation?.frames ?? 1); frame++) {
-    sprite.draw(checkedContext(name), frame)
-    sprite.drawFront?.(checkedContext(name), frame)
+    sprite.draw(checkedContext(name, used), frame)
+    sprite.drawFront?.(checkedContext(name, used), frame)
   }
+  return used
 }
 
-test.each(rooms)('all the art of room $id uses only palette colors, on whole pixels', (room) => {
+test.each([...rooms, ...Object.values(sets)])('all the art of room $id uses only palette colors, on whole pixels', (room) => {
   const { walls } = room
   checkSprite(walls.sprite, 'the walls')
   for (const { at, sprite } of walls.alongX) checkSprite(sprite, `what hangs along x at ${at}`)
   for (const { at, sprite } of walls.alongY) checkSprite(sprite, `what hangs along y at ${at}`)
   for (const { x, y, sprite } of [...room.furniture, ...room.decor]) checkSprite(sprite, `the piece at ${x}, ${y}`)
   room.floor.tiles.forEach((row, y) => [...row].forEach((_, x) => room.floor.draw(checkedContext('floor'), x, y)))
+})
+
+test.each(pieces)('$name uses only palette colors in every facing, with its three tones and a shadow', ({ name, sprites }) => {
+  for (const [facing, sprite] of Object.entries(sprites)) {
+    const used = checkSprite(sprite, `${name} ${facing}`)
+    // Only one face of it is seen.
+    if (sprite.flat) continue
+    const ramps = Object.values(palette).flatMap((ramps) => Object.values(ramps))
+    expect(ramps.some((ramp) => Object.values(ramp).every((color) => used.has(color))), `${facing} has the three tones`).toBe(true)
+    expect(sprite.shadow ?? sprite.hung, `${facing} has a shadow`).toBeTruthy()
+  }
 })
 
 test('art with any other color fails the check', () => {

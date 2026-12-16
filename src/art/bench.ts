@@ -1,14 +1,18 @@
-import { box, type Sprite } from '../engine/sprite.ts'
+import { turned } from '../engine/turned.ts'
 import { palette } from '../ui/palette.ts'
 
-// Its back is at the top left, so it looks to the bottom right.
-export const bench: Sprite = {
-  size: [1, 2],
+const { coral } = palette.upholstery
+const { steel } = palette.metal
+
+export const bench = turned(['SW', 'SE', 'NE', 'NW'], {
+  size: [2, 1],
   height: 24,
-  shadow: [3, 3, 13, 28],
-  draw(context) {
-    for (const v of [3, 26]) box(context, 2, v, 0, 10, 3, 7, palette.metal.steel)
-    box(context, 1, 2, 7, 3, 28, 16, palette.upholstery.coral)
-    for (const v of [2, 16]) box(context, 4, v, 7, 10, 14, 4, palette.upholstery.coral)
-  },
-}
+  base: [2, 0, 28, 13],
+  parts: [
+    [3, 2, 0, 3, 10, 7, steel],
+    [26, 2, 0, 3, 10, 7, steel],
+    [2, 1, 7, 28, 3, 16, coral],
+    [2, 4, 7, 14, 10, 4, coral],
+    [16, 4, 7, 14, 10, 4, coral],
+  ],
+})

@@ -1,0 +1,20 @@
+.canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* A room keeps its size on a narrow screen, and scrolls. */
+.wide {
+  overflow-x: auto;
+}
+
+.facings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+}

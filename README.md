@@ -27,6 +27,7 @@ npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 | `#/staff` | Staff | `src/features/staff/StaffScreen.tsx` |
 | `#/pieces` | Sample page with every shared piece | `src/ui/PiecesScreen.tsx` |
 | `#/avatars` | Sample page with every avatar choice, uniform and action, and a mix of them | `src/avatar/AvatarsScreen.tsx` |
+| `#/room-art` | Sample page with two sample rooms and every piece of room art, in each facing | `src/art/sample/RoomArtScreen.tsx` |
 
 - Each place of the game screen has its own file: the world in `src/engine/World.tsx`, and `TopBar` (compact boarding pass), `SidePanel` (Navigator), `BottomBar` (chat and emotes) and `Dialogs` (crew card) in `src/features/game/`. Fill a place by editing only its file, with its styles in a `.module.css` next to it.
 - Colors come only from `src/ui/palette.ts`: `palette.wood.oak.shadow` on the canvas, `var(--wood-oak-shadow)` in CSS. A test rejects any other color.
@@ -40,13 +41,44 @@ npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 
 ## Rooms
 
-A room is data in its own file in `src/rooms/`, with the shape in `src/engine/room.ts`. To add one, copy `src/rooms/sample.ts`; a test checks every room in the folder. `src/engine/World.tsx` shows the room of the current area.
+A room is data in its own file in `src/rooms/`, with the shape in `src/engine/room.ts`. To add one, copy `src/rooms/sample.ts` (terminal) or `src/rooms/sampleCabin.ts` (plane); a test checks every room in the folder. `src/engine/World.tsx` shows the room of the current area.
 
 - Tile `x` grows toward the bottom right of the screen and `y` toward the bottom left. A tile is 32 x 16 art pixels.
 - `floor.tiles` is the only source of where people can walk. Mark the tiles under furniture as blocked (`x`) there too, also under a seat: a route would go through its back. Nobody can step on the crew's tile either.
 - `walls` is one sprite with the two thick back walls, plus the windows, decorations and signs that hang on each.
 - Each piece of art is a file in `src/art/`, drawn by code with the helpers of `src/engine/sprite.ts`. The engine adds the outline and draws the shadow. A piece with a `drawFront` can have someone on its tiles: they are drawn between the two parts. A test rejects colors outside the palette. For a moving piece, set `animation`: frame 0 is the one shown with reduced motion.
+- To draw a new piece, describe it once as boxes with `turned` (`src/engine/turned.ts`), or with `opening` (`src/engine/walls.ts`) for a hole in the wall. Export it from its own file in `src/art/`: the sample page and the tests find it there.
 - `runRoom` in `src/engine/runRoom.ts` draws the room and its characters, follows the player with the view, and turns clicks, taps and arrow keys into walks. A character has a tile position, which can be between two tiles, and draws itself from its feet. The engine adds its shadow unless it sets `ownShadow`.
+
+### Furnish an area
+
+Look at every piece, in each facing, at `#/room-art`. Then, in the file of your room in `src/rooms/`:
+
+| Pick | Terminal | Plane |
+| --- | --- | --- |
+| Walls, in `walls.sprite` | `terminalWalls(8, 8, palette.wall.sage)` | `cabinWalls(8, 8, palette.wall.cream)` |
+| Floor, in `floor.draw` | `terminalFloor(palette.floor.sand)` | `cabinFloor(palette.floor.stone)` |
+| Window | `terminalWindow` (5 tiles) | `cabinWindow` (1 tile), `cockpitWindow` (6 tiles) |
+| Door | `terminalDoor` | `cabinDoor` |
+
+```ts
+walls: {
+  sprite: terminalWalls(8, 8, palette.wall.sage), // length in tiles along x and y
+  // The wall along x goes to the right and takes .SW; the one along y goes to the left and takes .SE.
+  alongX: [{ at: 0, sprite: terminalWindow.SW }],
+  alongY: [
+    { at: 1, sprite: directionSign('Gate', 'plane', 'down').SE },
+    { at: 2, sprite: terminalDoor.SE },
+  ],
+},
+furniture: [{ x: 3, y: 5, sprite: counter.SW }], // the facing is where its front looks
+```
+
+- **On a wall:** `at` is the first tile it takes, counted from the back corner. Leave a free tile between two signs.
+- **Signs:** `areaSign(text, icon)` is the name of an area and `directionSign(text, icon, arrow)` the way to one. The icons are `ticket`, `shield`, `plane`, `crate`, `cup` and `wheel`, and the arrows `left`, `right` and `down`. A sign is as long as its text: 4 tiles for "Gate" with an arrow, 5 for "Check-in". It fits over a door. `airlineSign` is the name of the airline.
+- **On the floor:** `seatRow`, `bench`, `armchair`, `counter`, `desk`, `trashBin` and `luggage` have the four facings. `barrier` has `SW` and `SE`. `plant` and `rug` have one, so they go without it: `sprite: plant`. `poster` and `wallLamp` hang on a wall.
+- **Size:** a piece starts at its `x`, `y` and grows along x and y. Facing SW or NE it is long along x; facing SE or NW, along y. Mark its tiles with `x` in `floor.tiles`.
+- **What only your area has** goes in its own file in `src/art/`. Use a shared piece before drawing another like it.
 
 ### Walking
 
@@ -69,7 +101,7 @@ Check-in counter - Security checkpoint - Boarding gate - Galley - Cargo hold
                                                          Cockpit
 ```
 
-- A door is on a back wall, with `doorway` (wall along y) or `doorwayAlongX` hung at its tile. The area it leads to needs a door back.
+- A door is on a back wall, with `terminalDoor` or `cabinDoor` hung at its tile. The area it leads to needs a door back.
 - Walking to a door goes through it. A route to any other tile goes around the doors.
 - `src/engine/travel.ts` moves the player: `getArea()`, `travelTo(area)` to jump to the entry of an area, and `subscribe(listener)`. During the transition, clicks, arrow keys and other jumps do nothing.
 - The current area is saved in the browser, so a reload returns to its entry.

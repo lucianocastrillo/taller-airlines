@@ -1,66 +1,76 @@
 import { airlineSign } from '../art/airlineSign.ts'
 import { armchair } from '../art/armchair.ts'
-import { backWalls } from '../art/backWalls.ts'
 import { baggageBelt } from '../art/baggageBelt.ts'
+import { barrier } from '../art/barrier.ts'
 import { bench } from '../art/bench.ts'
+import { counter } from '../art/counter.ts'
 import { desk } from '../art/desk.ts'
-import { doorway } from '../art/doorway.ts'
+import { luggage } from '../art/luggage.ts'
 import { plant } from '../art/plant.ts'
 import { rug } from '../art/rug.ts'
-import { runwayWindow } from '../art/runwayWindow.ts'
 import { scannerArch } from '../art/scannerArch.ts'
+import { seatRow } from '../art/seatRow.ts'
+import { areaSign, directionSign } from '../art/sign.ts'
+import { terminalDoor } from '../art/terminalDoor.ts'
+import { terminalFloor } from '../art/terminalFloor.ts'
+import { terminalWalls } from '../art/terminalWalls.ts'
+import { terminalWindow } from '../art/terminalWindow.ts'
+import { trashBin } from '../art/trashBin.ts'
 import { vendingMachine } from '../art/vendingMachine.ts'
+import { wallLamp } from '../art/wallLamp.ts'
 import type { Room } from '../engine/room.ts'
-import { box, top } from '../engine/sprite.ts'
 import { palette } from '../ui/palette.ts'
 
-const { sand, birch } = palette.floor
-
-// Example for the areas: copy this file to start a room.
+// Example for the areas in the terminal: copy this file to start a room.
 export const sample: Room = {
   id: 'sample',
   floor: {
     tiles: [
-      'x..xxxxx.x',
+      'xxx.xxxxxx',
       '..........',
-      '..........',
+      'x....xx...',
+      'x......x..',
       'x.........',
-      'x.........',
-      '...xxx....',
+      'x..xxx....',
       '........x.',
       '..........',
-      'x.x.....x.',
-      '..x.......',
+      '.x...xx.x.',
+      'xx....x...',
     ],
-    draw(context, x, y) {
-      const tone = (x + y) % 2 ? sand.base : sand.highlight
-      box(context, 0, 0, -6, 16, 16, 6, birch)
-      top(context, 0, 0, 0, 16, 16, sand.shadow)
-      top(context, 0, 0, 0, 15, 15, tone)
-      if ((x * 5 + y * 3) % 7 === 0) top(context, 4, 9, 0, 3, 1, (x + y) % 2 ? sand.highlight : sand.base)
-    },
+    draw: terminalFloor(palette.floor.sand),
   },
   walls: {
-    sprite: backWalls(10, 10, palette.wall.sage),
-    alongX: [{ at: 3, sprite: runwayWindow }],
+    sprite: terminalWalls(10, 10, palette.wall.sage),
+    alongX: [
+      { at: 0, sprite: areaSign('Check-in', 'ticket').SW },
+      { at: 5, sprite: terminalWindow.SW },
+    ],
     alongY: [
-      { at: 1, sprite: airlineSign },
-      { at: 6, sprite: doorway },
+      { at: 0, sprite: airlineSign.SE },
+      { at: 5, sprite: directionSign('Gate', 'plane', 'down').SE },
+      { at: 6, sprite: terminalDoor.SE },
+      { at: 9, sprite: wallLamp.SE },
     ],
   },
   furniture: [
-    { x: 3, y: 5, sprite: desk },
-    { x: 0, y: 3, sprite: bench },
+    { x: 3, y: 5, sprite: counter.SW },
+    { x: 0, y: 2, sprite: seatRow.SE },
+    { x: 1, y: 0, sprite: bench.SW },
+    { x: 5, y: 2, sprite: barrier.SW },
     { x: 8, y: 6, sprite: scannerArch },
-    { x: 2, y: 8, sprite: armchair },
-    { x: 2, y: 9, sprite: armchair },
+    { x: 1, y: 8, sprite: armchair.SE },
+    { x: 1, y: 9, sprite: armchair.SE },
+    { x: 5, y: 8, sprite: armchair.SE },
+    { x: 6, y: 8, sprite: desk.NW },
     { x: 9, y: 0, sprite: vendingMachine },
   ],
   decor: [
-    { x: 3, y: 0, sprite: baggageBelt },
+    { x: 4, y: 0, sprite: baggageBelt },
     { x: 0, y: 0, sprite: plant },
-    { x: 0, y: 8, sprite: plant },
-    { x: 3, y: 8, sprite: rug },
+    { x: 0, y: 5, sprite: trashBin.SE },
+    { x: 7, y: 3, sprite: luggage.SW },
+    { x: 0, y: 9, sprite: plant },
+    { x: 2, y: 8, sprite: rug },
   ],
   entry: { x: 9, y: 7 },
   doors: [{ x: 0, y: 6, to: 'security', facing: 'SE' }],

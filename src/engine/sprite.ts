@@ -1,4 +1,4 @@
-import { outline, type Ramp } from '../ui/palette.ts'
+import { dropShadow, outline, type Ramp } from '../ui/palette.ts'
 import { HALF_HEIGHT, HALF_WIDTH } from './iso.ts'
 
 // Art is drawn by code, in floor units: 16 to a tile, u along x, v along y, z up, all whole numbers.
@@ -12,6 +12,8 @@ export type Sprite = {
   flat?: boolean
   // Its flat shadow on the floor: u, v, width, depth. The engine adds the outline by itself.
   shadow?: [number, number, number, number]
+  // Hangs on a wall: its flat shadow falls there instead, two pixels to the right and two down.
+  hung?: boolean
   // Frame 0 is the still one, shown with reduced motion: a blinking light is on.
   animation?: { frames: number; frameMs: number }
   draw: (context: CanvasRenderingContext2D, frame: number) => void
@@ -56,7 +58,16 @@ function paint(sprite: Sprite, part: Paint, frame: number) {
   result.fillRect(0, 0, result.canvas.width, result.canvas.height)
   result.globalCompositeOperation = 'source-over'
   result.drawImage(art.canvas, 0, 0)
-  return result.canvas
+  if (!sprite.hung) return result.canvas
+
+  const shadow = layer()
+  shadow.drawImage(result.canvas, 2, 2)
+  shadow.globalCompositeOperation = 'source-in'
+  shadow.fillStyle = dropShadow
+  shadow.fillRect(0, 0, shadow.canvas.width, shadow.canvas.height)
+  shadow.globalCompositeOperation = 'source-over'
+  shadow.drawImage(result.canvas, 0, 0)
+  return shadow.canvas
 }
 
 // Fills one column of pixels. A pixel belongs to the shape when its center does, as in tileAt.

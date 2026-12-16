@@ -26,8 +26,8 @@ export function tileAt(room: Room, view: View, pointX: number, pointY: number): 
   return hasFloor(room, tile) ? tile : null
 }
 
-// How far a doorway and the sign over it rise above the floor.
-export const DOOR_HEIGHT = 60
+// How far a door and the sign over it rise above the floor: the top of the signs in src/art/sign.ts.
+export const DOOR_HEIGHT = 63
 
 // The tile of the door whose doorway, on the wall, is under a point in CSS pixels from the canvas corner.
 export function doorAt(room: Room, view: View, pointX: number, pointY: number): Tile | null {

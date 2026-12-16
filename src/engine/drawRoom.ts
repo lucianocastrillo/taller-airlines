@@ -53,7 +53,7 @@ export function createRoomDrawer(room: Room) {
     if (pointed) at(context, screen(pointed), () => drawEdge(context))
 
     // Every shadow goes before anything that stands, so it never falls on a person or a piece.
-    for (const item of standing) {
+    for (const item of [background[0], ...standing]) {
       const { shadow } = item.sprite
       if (shadow) at(context, screen(item), () => top(context, shadow[0], shadow[1], 0, shadow[2], shadow[3], dropShadow))
     }

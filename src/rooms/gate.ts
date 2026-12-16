@@ -1,6 +1,6 @@
-import { backWalls } from '../art/backWalls.ts'
-import { doorway, doorwayAlongX } from '../art/doorway.ts'
-import { tiledFloor } from '../art/tiledFloor.ts'
+import { terminalDoor } from '../art/terminalDoor.ts'
+import { terminalFloor } from '../art/terminalFloor.ts'
+import { terminalWalls } from '../art/terminalWalls.ts'
 import type { Room } from '../engine/room.ts'
 import { palette } from '../ui/palette.ts'
 
@@ -18,12 +18,12 @@ export const gate: Room = {
       '........',
       '........',
     ],
-    draw: tiledFloor(palette.floor.birch),
+    draw: terminalFloor(palette.floor.birch),
   },
   walls: {
-    sprite: backWalls(8, 8, palette.wall.cream),
-    alongX: [{ at: 5, sprite: doorwayAlongX }],
-    alongY: [{ at: 4, sprite: doorway }],
+    sprite: terminalWalls(8, 8, palette.wall.cream),
+    alongX: [{ at: 5, sprite: terminalDoor.SW }],
+    alongY: [{ at: 4, sprite: terminalDoor.SE }],
   },
   furniture: [],
   decor: [],

@@ -12,3 +12,25 @@ For everything drawn on the canvas or in the interface. The colors are in [palet
 8. **Shadows on the floor** are one flat shape in `dropShadow`, without an outline, to the bottom right of the object.
 9. **Blinking lights** use `palette.signal`: `base` is on, `highlight` is its bright center, `shadow` is off. With reduced motion they stay on.
 10. **All art is original.** Nothing is copied or traced from another game.
+
+## Rooms
+
+See every piece at `#/room-art`. Heights are in art pixels above the floor.
+
+| What | Height |
+| --- | --- |
+| Walls | 68, and 6 thick (`WALL_HEIGHT` and `WALL_THICKNESS` in `src/engine/walls.ts`) |
+| Lower part of a wall, with its rail | 21 in the terminal, 20 in the cabin |
+| Opening of a door | 42 |
+| Signs | from 45 to 63, so one fits over a door |
+| Seat | 8 to 11, and 22 to 24 at the top of its back |
+| Desk top | 21 |
+| Counter top | 26 |
+
+- **Highlight:** the whole top face, plus a line one pixel wide along the top edge of a front face. A shine on a front face is also one pixel wide.
+- **Shadow tone:** the whole right face, plus a line one pixel wide under an edge that sticks out or in a seam.
+- **The wall along y looks to the right**, so each of its tones is one step darker than on the wall along x.
+- **Shadow on the floor:** the base of the piece moved 3 floor units along x and 1 along y.
+- **Shadow on a wall:** the silhouette of what hangs there, 2 pixels to the right and 2 down, in `dropShadow`. The engine draws it for a piece with `hung`.
+- **Turn a piece, never mirror it.** Mirroring moves the light to the right. `turned` in `src/engine/turned.ts` changes the place of the parts and shades each face again.
+- **Text in a room** is drawn with `textPixels` in `src/ui/fonts/pixelFont.ts`: capitals 10 pixels high, in a light color on a dark board.

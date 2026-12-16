@@ -1,6 +1,6 @@
-import { backWalls } from '../art/backWalls.ts'
-import { doorway, doorwayAlongX } from '../art/doorway.ts'
-import { tiledFloor } from '../art/tiledFloor.ts'
+import { cabinDoor } from '../art/cabinDoor.ts'
+import { cabinFloor } from '../art/cabinFloor.ts'
+import { cabinWalls } from '../art/cabinWalls.ts'
 import type { Room } from '../engine/room.ts'
 import { palette } from '../ui/palette.ts'
 
@@ -18,12 +18,12 @@ export const galley: Room = {
       '........',
       '........',
     ],
-    draw: tiledFloor(palette.floor.sand),
+    draw: cabinFloor(palette.floor.sand),
   },
   walls: {
-    sprite: backWalls(8, 8, palette.wall.azure),
-    alongX: [{ at: 1, sprite: doorwayAlongX }, { at: 6, sprite: doorwayAlongX }],
-    alongY: [{ at: 4, sprite: doorway }],
+    sprite: cabinWalls(8, 8, palette.wall.azure),
+    alongX: [{ at: 1, sprite: cabinDoor.SW }, { at: 6, sprite: cabinDoor.SW }],
+    alongY: [{ at: 4, sprite: cabinDoor.SE }],
   },
   furniture: [],
   decor: [],

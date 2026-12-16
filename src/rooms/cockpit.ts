@@ -1,6 +1,6 @@
-import { backWalls } from '../art/backWalls.ts'
-import { doorway } from '../art/doorway.ts'
-import { tiledFloor } from '../art/tiledFloor.ts'
+import { cabinDoor } from '../art/cabinDoor.ts'
+import { cabinFloor } from '../art/cabinFloor.ts'
+import { cabinWalls } from '../art/cabinWalls.ts'
 import type { Room } from '../engine/room.ts'
 import { palette } from '../ui/palette.ts'
 
@@ -18,12 +18,12 @@ export const cockpit: Room = {
       '........',
       '........',
     ],
-    draw: tiledFloor(palette.floor.stone),
+    draw: cabinFloor(palette.floor.stone),
   },
   walls: {
-    sprite: backWalls(8, 8, palette.wall.sage),
+    sprite: cabinWalls(8, 8, palette.wall.sage),
     alongX: [],
-    alongY: [{ at: 4, sprite: doorway }],
+    alongY: [{ at: 4, sprite: cabinDoor.SE }],
   },
   furniture: [],
   decor: [],
