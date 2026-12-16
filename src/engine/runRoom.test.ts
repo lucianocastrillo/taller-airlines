@@ -56,8 +56,16 @@ function createPlayer() {
   return Object.assign(createWalker(sample, start), { draw() {} })
 }
 
-function run(labels: object[] = []) {
-  return runRoom(canvas as unknown as HTMLCanvasElement, sample, player, [], labels as HTMLElement[], crewButton as unknown as HTMLElement)
+function run(labels: object[] = [], bubbles: object[] = []) {
+  return runRoom(
+    canvas as unknown as HTMLCanvasElement,
+    sample,
+    player,
+    [],
+    labels as HTMLElement[],
+    crewButton as unknown as HTMLElement,
+    { children: bubbles } as unknown as HTMLElement,
+  )
 }
 
 // The middle of a tile, in CSS pixels of the window.
@@ -250,4 +258,53 @@ test('without a mouse a door says where it leads while it is in view, with its l
   Object.assign(player, { x: 9, y: 2 })
   nextFrame(0)
   expect(label.style.visibility).toBe('hidden')
+})
+
+function createBubble(offsetWidth: number, offsetHeight: number) {
+  const style = { setProperty: vi.fn() } as Record<string, unknown>
+  const sides = () => {
+    const [left, top] = [parseFloat(style.left as string), parseFloat(style.top as string)]
+    return { left, top, right: left + offsetWidth, bottom: top + offsetHeight }
+  }
+  return { offsetWidth, offsetHeight, style, sides }
+}
+
+test('speech bubbles stack above the player without covering each other, the newest lowest', () => {
+  place = { left: 8, top: 70, width: 800, height: 600 }
+  const [first, second, third] = [createBubble(100, 30), createBubble(200, 80), createBubble(40, 30)]
+  run([], [first, second, third])
+  const { view } = nextFrame(0)
+  const head = pointOf(player, view).clientY - place.top - 38 * view.scale
+  expect(third.sides().bottom).toBeLessThan(head)
+  expect(second.sides().bottom).toBeLessThan(third.sides().top)
+  expect(first.sides().bottom).toBeLessThan(second.sides().top)
+})
+
+test('a speech bubble follows the player as it walks', () => {
+  place = { left: 8, top: 70, width: 800, height: 600 }
+  const bubble = createBubble(40, 30)
+  run([], [bubble])
+  const center = () => (bubble.sides().left + bubble.sides().right) / 2
+  nextFrame(1000)
+  const before = center()
+  player.walkTo({ x: 5, y: 6 })
+  nextFrame(1100)
+  const { view } = nextFrame(1200)
+  expect(center()).toBeGreaterThan(before)
+  expect(center()).toBe(pointOf(player, view).clientX - place.left)
+})
+
+test('speech bubbles stay whole inside the place, and the oldest ones without room are hidden', () => {
+  place = { left: 8, top: 70, width: 300, height: 200 }
+  for (const tile of [{ x: 0, y: 6 }, { x: 9, y: 2 }, { x: 0, y: 0 }]) {
+    Object.assign(player, tile)
+    const [old, newest] = [createBubble(290, 110), createBubble(290, 110)]
+    run([], [old, newest])
+    nextFrame(0)
+    const { left, top, right, bottom } = newest.sides()
+    expect(Math.min(left, top)).toBeGreaterThanOrEqual(0)
+    expect(right).toBeLessThanOrEqual(300)
+    expect(bottom).toBeLessThanOrEqual(200)
+    expect([old.style.visibility, newest.style.visibility]).toEqual(['hidden', 'visible'])
+  }
 })

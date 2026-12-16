@@ -1,0 +1,37 @@
+/* runRoom places it above the player, hidden until then, and sets where its tail goes. */
+.bubble {
+  --tail: 50%;
+  position: absolute;
+  visibility: hidden;
+  width: max-content;
+  max-width: min(20rem, calc(100% - 8px));
+  padding: 0.125rem 0.5rem;
+  background: var(--ui-cream);
+  color: var(--outline);
+  /* Notched corners, as in ui.module.css. */
+  box-shadow:
+    0 calc(-1 * var(--pixel)) var(--outline),
+    0 var(--pixel) var(--outline),
+    calc(-1 * var(--pixel)) 0 var(--outline),
+    var(--pixel) 0 var(--outline);
+  /* Keeps the spaces as typed. */
+  white-space: pre-wrap;
+  pointer-events: none;
+}
+
+/* The tail of the newest one, which points at the player: three rows of pixels, over its bottom outline. */
+.bubble:last-child::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(var(--tail) - 6px);
+  width: 12px;
+  height: 6px;
+  background:
+    linear-gradient(var(--ui-cream), var(--ui-cream)) 2px 0 / 8px 2px,
+    linear-gradient(var(--ui-cream), var(--ui-cream)) 4px 2px / 4px 2px,
+    linear-gradient(var(--outline), var(--outline)) 0 0 / 12px 2px,
+    linear-gradient(var(--outline), var(--outline)) 2px 2px / 8px 2px,
+    linear-gradient(var(--outline), var(--outline)) 4px 4px / 4px 2px;
+  background-repeat: no-repeat;
+}

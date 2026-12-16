@@ -1,0 +1,26 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+  /* Quick taps on the buttons do not zoom in. */
+  touch-action: manipulation;
+}
+
+.form {
+  display: flex;
+  flex: 1 1 16rem;
+  align-items: flex-end;
+}
+
+.message {
+  position: relative;
+  flex: 1;
+}
+
+/* On the line of the label, so nothing moves when it shows. */
+.limit {
+  position: absolute;
+  top: 0;
+  right: calc(2 * var(--pixel));
+}

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { createCrewMember, talkTo } from '../crew/crewMember.ts'
 import { getCurrentTalent, subscribe as subscribeToTalents } from '../data/talents.ts'
+import { SpeechBubbles } from '../features/chat/SpeechBubbles.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { StatusBadge } from '../ui/StatusBadge.tsx'
 import { areas } from './areas.ts'
@@ -13,6 +14,7 @@ export function World() {
   const ref = useRef<HTMLCanvasElement>(null)
   const labels = useRef<HTMLDivElement>(null)
   const crewButton = useRef<HTMLButtonElement>(null)
+  const bubbles = useRef<HTMLDivElement>(null)
   const area = useSyncExternalStore(subscribe, getArea)
   const phase = useSyncExternalStore(subscribe, getPhase)
   const talent = useSyncExternalStore(subscribeToTalents, getCurrentTalent, getCurrentTalent)
@@ -20,7 +22,8 @@ export function World() {
   const member = useMemo(() => createCrewMember(area), [area])
   // Before the next frame, which would draw the player of the new room in the old one.
   useLayoutEffect(
-    () => runRoom(ref.current!, room, player, [member], [...labels.current!.children] as HTMLElement[], crewButton.current!),
+    () =>
+      runRoom(ref.current!, room, player, [member], [...labels.current!.children] as HTMLElement[], crewButton.current!, bubbles.current!),
     [room, member],
   )
   return (
@@ -52,6 +55,7 @@ export function World() {
           </span>
         ))}
       </div>
+      <SpeechBubbles ref={bubbles} />
       {phase && <div className={`${styles.cover} ${styles[phase]}`} style={{ animationDuration: `${COVER_MS}ms` }} />}
     </>
   )
