@@ -1,0 +1,15 @@
+body {
+  margin: 0;
+  background: #10243e;
+  color: #fff;
+  font-family: ui-monospace, monospace;
+}
+
+main {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 1rem;
+  box-sizing: border-box;
+  text-align: center;
+}

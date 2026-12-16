@@ -1,0 +1,31 @@
+{
+  "name": "taller-airlines",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "npm run test && npm run typecheck && npm run build",
+    "deploy": "node scripts/deploy.ts",
+    "deploy:dry-run": "node scripts/deploy.ts --dry-run"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
