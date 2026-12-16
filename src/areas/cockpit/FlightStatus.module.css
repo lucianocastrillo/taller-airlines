@@ -1,0 +1,33 @@
+/* The same screen that hangs in the room. */
+.screen {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--ui-navy-shadow);
+  color: var(--ui-cream);
+  text-align: center;
+}
+
+.countdown {
+  color: var(--clothes-gold-highlight);
+  font-size: calc(2 * 56rem / 48);
+  line-height: 1.2;
+}
+
+.missing {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.missing li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+}
+
+.missing button {
+  margin-left: auto;
+}
