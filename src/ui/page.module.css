@@ -1,0 +1,16 @@
+.page {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  max-width: 64rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}

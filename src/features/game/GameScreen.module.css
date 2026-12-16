@@ -1,0 +1,43 @@
+/* Every place is its own grid cell, so none can cover another. A short window scrolls down instead. */
+.game {
+  display: grid;
+  grid-template:
+    'top' auto
+    'world' minmax(12rem, 1fr)
+    'side' fit-content(35%)
+    'bottom' auto
+    / minmax(0, 1fr);
+  gap: 0.5rem;
+  height: max(100dvh, 36rem);
+  padding: 0.5rem;
+}
+
+.top {
+  grid-area: top;
+}
+
+.world {
+  grid-area: world;
+  position: relative;
+  overflow: hidden;
+}
+
+.side {
+  grid-area: side;
+  min-height: 8rem;
+  overflow: auto;
+}
+
+.bottom {
+  grid-area: bottom;
+}
+
+@media (min-width: 60rem) {
+  .game {
+    grid-template:
+      'top top' auto
+      'world side' minmax(12rem, 1fr)
+      'bottom side' auto
+      / minmax(0, 1fr) 20rem;
+  }
+}
