@@ -10,12 +10,12 @@ export const statuses = {
 
 export type Status = keyof typeof statuses
 
-export function StatusBadge({ status }: { status: Status }) {
+export function StatusBadge({ status, iconOnly }: { status: Status; iconOnly?: boolean }) {
   const { text, className } = statuses[status]
   return (
     <span className={`${styles.badge} ${className}`}>
       <Icon name={status} />
-      {text}
+      {!iconOnly && text}
     </span>
   )
 }

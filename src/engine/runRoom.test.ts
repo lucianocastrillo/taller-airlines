@@ -18,12 +18,17 @@ const canvas = {
   width: 300,
   height: 150,
   style: {} as Record<string, string>,
-  parentElement: { getBoundingClientRect: () => place },
+  parentElement: {
+    getBoundingClientRect: () => place,
+    addEventListener: (type: string, listener: (event: object) => void) => (send[type] = listener),
+    removeEventListener: vi.fn(),
+  },
   getContext: () => ({}),
   getBoundingClientRect: () => ({ left: place.left + parseFloat(canvas.style.left), top: place.top + parseFloat(canvas.style.top) }),
   addEventListener: (type: string, listener: (event: object) => void) => (send[type] = listener),
   removeEventListener: vi.fn(),
 }
+const crewButton = { style: {} as Record<string, string> }
 const send: Record<string, (event: object) => void> = {}
 const motion = { matches: false }
 const noHover = { matches: false }
@@ -52,7 +57,7 @@ function createPlayer() {
 }
 
 function run(labels: object[] = []) {
-  return runRoom(canvas as unknown as HTMLCanvasElement, sample, player, [], labels as HTMLElement[])
+  return runRoom(canvas as unknown as HTMLCanvasElement, sample, player, [], labels as HTMLElement[], crewButton as unknown as HTMLElement)
 }
 
 // The middle of a tile, in CSS pixels of the window.
@@ -213,6 +218,21 @@ test('a door says where it leads under the mouse, on its tile or its doorway, an
   expect(label.style.visibility).toBe('hidden')
   send.click(doorway)
   expect(player.destination).toEqual(door)
+})
+
+test('the crew button stays over the crew member when the view moves', () => {
+  place = { left: 8, top: 70, width: 200, height: 200 }
+  run()
+  const lefts = [{ x: 4, y: 6 }, { x: 9, y: 2 }].map((tile) => {
+    Object.assign(player, tile)
+    const { view } = nextFrame(0)
+    const [left, top, width, height] = ['left', 'top', 'width', 'height'].map((side) => parseFloat(crewButton.style[side]))
+    const feet = pointOf(sample.crew, view)
+    expect(left + width / 2).toBe(feet.clientX - place.left)
+    expect(top + height).toBe(feet.clientY - place.top)
+    return left
+  })
+  expect(lefts[0]).not.toBe(lefts[1])
 })
 
 test('without a mouse a door says where it leads while it is in view, with its label whole', () => {

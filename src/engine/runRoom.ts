@@ -8,6 +8,9 @@ import type { Walker } from './walker.ts'
 const REFUSED_MS = 600
 // Between a door label and the edge of the place, in CSS pixels.
 const LABEL_GAP = 4
+// What the crew button covers, in art pixels: the body, up to the top of the tallest hat.
+const CREW_WIDTH = 24
+const CREW_HEIGHT = 38
 
 // Each arrow is the direction to its right on the screen: up goes to the top right.
 const arrows: Record<string, Facing> = { ArrowUp: 'NE', ArrowRight: 'SE', ArrowDown: 'SW', ArrowLeft: 'NW' }
@@ -15,8 +18,15 @@ const arrows: Record<string, Facing> = { ArrowUp: 'NE', ArrowRight: 'SE', ArrowD
 // Draws the room on the canvas, filling its parent, until the returned function is called.
 // The view follows the player, who walks with clicks, taps and the arrow keys.
 // The other characters are read on every frame, so moving them is changing their x and y.
-// The labels are one per door, in the same order, next to the canvas.
-export function runRoom(canvas: HTMLCanvasElement, room: Room, player: Walker & Character, others: Character[], labels: HTMLElement[]) {
+// The labels are one per door, in the same order, next to the canvas. The crew button goes over the crew member.
+export function runRoom(
+  canvas: HTMLCanvasElement,
+  room: Room,
+  player: Walker & Character,
+  others: Character[],
+  labels: HTMLElement[],
+  crewButton: HTMLElement,
+) {
   const place = canvas.parentElement!
   const context = canvas.getContext('2d')!
   const drawRoom = createRoomDrawer(room)
@@ -59,7 +69,16 @@ export function runRoom(canvas: HTMLCanvasElement, room: Room, player: Walker & 
     }
     drawRoom(context, view, [player, ...others], marks, reducedMotion.matches ? 0 : time)
     labels.forEach((label, i) => placeLabel(label, room.doors[i], marks.pointed))
+    placeCrewButton()
   })
+
+  function placeCrewButton() {
+    const corner = toPixels(room.crew)
+    crewButton.style.left = `${(view.x + corner.x - CREW_WIDTH / 2) * view.scale}px`
+    crewButton.style.top = `${(view.y + corner.y + HALF_HEIGHT - CREW_HEIGHT) * view.scale}px`
+    crewButton.style.width = `${CREW_WIDTH * view.scale}px`
+    crewButton.style.height = `${CREW_HEIGHT * view.scale}px`
+  }
 
   // Over its doorway, moved as needed to stay whole inside the place.
   function placeLabel(label: HTMLElement, door: Room['doors'][number], pointed: Tile | null) {
@@ -104,13 +123,14 @@ export function runRoom(canvas: HTMLCanvasElement, room: Room, player: Walker & 
   canvas.addEventListener('click', onClick)
   canvas.addEventListener('pointermove', onPointerMove)
   canvas.addEventListener('pointerleave', onPointerLeave)
-  canvas.addEventListener('keydown', onKeyDown)
+  // On the place, so that the arrows also walk while the crew button has the focus.
+  place.addEventListener('keydown', onKeyDown)
 
   return () => {
     cancelAnimationFrame(request)
     canvas.removeEventListener('click', onClick)
     canvas.removeEventListener('pointermove', onPointerMove)
     canvas.removeEventListener('pointerleave', onPointerLeave)
-    canvas.removeEventListener('keydown', onKeyDown)
+    place.removeEventListener('keydown', onKeyDown)
   }
 }

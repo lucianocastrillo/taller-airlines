@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useRef, type MouseEvent, type ReactNode } from 'react'
 import { Icon } from './Icon.tsx'
 import styles from './ui.module.css'
 
@@ -8,9 +8,16 @@ function showModal(dialog: HTMLDialogElement | null) {
   return () => dialog!.close()
 }
 
+// The area around the dialog is part of it for the browser.
+function isOutside({ target, currentTarget, clientX, clientY }: MouseEvent) {
+  const { left, right, top, bottom } = currentTarget.getBoundingClientRect()
+  return target === currentTarget && (clientX < left || clientX > right || clientY < top || clientY > bottom)
+}
+
 // Render it to open it; stop rendering it in onClose.
 export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const titleId = useId()
+  const pressedOutside = useRef(false)
   return (
     <dialog
       ref={showModal}
@@ -19,6 +26,13 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
       onCancel={(event) => {
         event.preventDefault()
         onClose()
+      }}
+      // Both ends of the click: selecting text can end outside.
+      onPointerDown={(event) => {
+        pressedOutside.current = isOutside(event)
+      }}
+      onClick={(event) => {
+        if (pressedOutside.current && isOutside(event)) onClose()
       }}
     >
       <div className={styles.dialogContent}>

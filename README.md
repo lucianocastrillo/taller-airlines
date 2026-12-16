@@ -74,6 +74,14 @@ Check-in counter - Security checkpoint - Boarding gate - Galley - Cargo hold
 - `src/engine/travel.ts` moves the player: `getArea()`, `travelTo(area)` to jump to the entry of an area, and `subscribe(listener)`. During the transition, clicks, arrow keys and other jumps do nothing.
 - The current area is saved in the browser, so a reload returns to its entry.
 
+### Crew
+
+Each area has a crew member, who opens a card about its team. What they say is data in the area's own folder, `src/areas/<area>/crew.ts`, with the shape in `src/crew/crew.ts`: name, look, team, what we do for you and how to reach us. The site is public, so every name and contact is invented, with emails at `example.com`.
+
+- Where they stand and look is the `crew` spot of the room. The uniform of the area is added to the look.
+- To add content at the end of the card, set `Extra` to a component without props (rename the file to `crew.tsx` if you write it there, and its import in `src/engine/areas.ts`).
+- The card and the icon over the crew member show the current talent's status for that step. The cockpit, which is not a step, shows the flight state in the card and a plane over the crew member.
+
 ## Publish
 
 After merging, from an up-to-date `main` with no uncommitted changes:
