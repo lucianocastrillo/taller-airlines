@@ -75,6 +75,15 @@ test('changes survive a reload', async () => {
   })
 })
 
+test('only a talent with a saved avatar counts as having created one, also after a reload', async () => {
+  const page = await openPage()
+  const { id } = page.getTalents()[4]
+  expect(page.getTalents().filter((t) => t.avatarCreated)).toEqual([])
+  page.setAvatar(id, { top: 'shirt' })
+
+  expect((await openPage()).getTalents().filter((t) => t.avatarCreated).map((t) => t.id)).toEqual([id])
+})
+
 test('cargo is done exactly when the laptop is delivered', async () => {
   const { getCurrentTalent, setStep, setLaptop } = await openPage()
   const { id } = getCurrentTalent()

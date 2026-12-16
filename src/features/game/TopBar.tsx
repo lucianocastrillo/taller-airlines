@@ -4,22 +4,23 @@ import { Dialog } from '../../ui/Dialog.tsx'
 import { BoardingPass, useBoardingPass } from '../boarding-pass/BoardingPass.tsx'
 import styles from './TopBar.module.css'
 
-// The compact boarding pass, which opens the full one.
+// The compact boarding pass, which opens the full one, and the way back to the entry.
 export function TopBar() {
   const { talent, progressText, flightText } = useBoardingPass()
   const [open, setOpen] = useState(false)
   return (
-    <>
+    <div className={styles.bar}>
       <Button aria-haspopup="dialog" onClick={() => setOpen(true)}>
         <span className={styles.compact}>
           <span>Boarding pass</span> <span>{talent.name}</span> <span>{progressText}</span> <span>{flightText}</span>
         </span>
       </Button>
+      <Button onClick={() => (window.location.hash = '#/entry')}>Switch profile or role</Button>
       {open && (
         <Dialog title="Your flight" onClose={() => setOpen(false)}>
           <BoardingPass />
         </Dialog>
       )}
-    </>
+    </div>
   )
 }

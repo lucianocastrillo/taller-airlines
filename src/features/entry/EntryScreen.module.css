@@ -1,0 +1,46 @@
+.step {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+/* It takes the focus only so that the keyboard continues from here. */
+.step:focus {
+  outline: none;
+}
+
+.step > section {
+  justify-self: stretch;
+}
+
+.profiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.profiles li {
+  display: grid;
+}
+
+/* Pressed in, as the current area in the Navigator. */
+.profiles button[aria-current] {
+  --light: var(--ui-sand-highlight);
+  --dark: var(--ui-sand-shadow);
+  background: var(--ui-sand);
+  color: var(--outline);
+  box-shadow: var(--outline-edge), var(--sunken);
+}
+
+.profile {
+  display: grid;
+  width: 100%;
+  text-align: left;
+}
+
+.name {
+  font-size: calc(1.5 * 56rem / 48);
+  line-height: 1.2;
+}

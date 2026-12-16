@@ -29,6 +29,8 @@ export interface Talent {
   steps: Record<StepId, StepStatus>
   laptop: Laptop
   avatar: Avatar
+  /** Missing until the visitor saves an avatar: the demo profiles come with a ready-made one. */
+  avatarCreated?: boolean
   takeoffPlayed: boolean
 }
 
@@ -230,7 +232,7 @@ export function setLaptop(id: Talent['id'], changes: Partial<Laptop>) {
 }
 
 export function setAvatar(id: Talent['id'], changes: Partial<Avatar>) {
-  updateTalent(id, ({ avatar }) => ({ avatar: { ...avatar, ...changes } }))
+  updateTalent(id, ({ avatar }) => ({ avatar: { ...avatar, ...changes }, avatarCreated: true }))
 }
 
 export function markTakeoffPlayed(id: Talent['id']) {
