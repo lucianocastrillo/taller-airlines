@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { characterBox, depthOrder, furnitureBox, scaleFor, tileAt, toPixels, viewOf } from './iso.ts'
+import { characterBox, depthOrder, doorAt, furnitureBox, scaleFor, tileAt, toPixels, viewOf } from './iso.ts'
 import type { Room } from './room.ts'
 import type { Sprite } from './sprite.ts'
 
@@ -47,6 +47,27 @@ test.each([2, 2.4])('a point maps to the tile under it, at a scale of %s', (scal
   expect(at({ x: 2, y: 2 }, -9, 12)).toBeNull()
   expect(at({ x: 2, y: 2 }, 8, 12)).toBeNull()
   expect(at({ x: 2, y: 1 }, 0, 8)).toBeNull()
+})
+
+test('a point on a doorway maps to the tile of its door', () => {
+  const doors: Room['doors'] = [
+    { x: 2, y: 0, to: 'gate', facing: 'SW' },
+    { x: 0, y: 1, to: 'cargo', facing: 'SE' },
+  ]
+  const view = { x: 100, y: 80, scale: 2 }
+  const at = (tile: { x: number; y: number }, x: number, y: number) => {
+    const corner = toPixels(tile)
+    return doorAt({ ...room, doors }, view, (view.x + corner.x + x + 0.5) * 2, (view.y + corner.y + y + 0.5) * 2)
+  }
+  // The one along x goes to the right of the back corner of its tile, and the one along y to the left.
+  for (const y of [2, -50]) {
+    expect(at(doors[0], 8, y)).toEqual({ x: 2, y: 0 })
+    expect(at(doors[0], -8, y)).toBeNull()
+    expect(at(doors[1], -8, y)).toEqual({ x: 0, y: 1 })
+    expect(at(doors[1], 8, y)).toBeNull()
+  }
+  expect(at(doors[0], 8, -60)).toBeNull()
+  expect(at(doors[0], 8, 8)).toBeNull()
 })
 
 test('an art pixel always takes a whole number of device pixels, 2 CSS pixels when possible', () => {

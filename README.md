@@ -38,7 +38,7 @@ npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 
 ## Rooms
 
-A room is data in its own file in `src/rooms/`, with the shape in `src/engine/room.ts`. To add one, copy `src/rooms/sample.ts`; a test checks every room in the folder. `src/engine/World.tsx` chooses the room on the screen.
+A room is data in its own file in `src/rooms/`, with the shape in `src/engine/room.ts`. To add one, copy `src/rooms/sample.ts`; a test checks every room in the folder. `src/engine/World.tsx` shows the room of the current area.
 
 - Tile `x` grows toward the bottom right of the screen and `y` toward the bottom left. A tile is 32 x 16 art pixels.
 - `floor.tiles` is the only source of where people can walk. Mark the tiles under furniture as blocked (`x`) there too, also under a seat: a route would go through its back. Nobody can step on the crew's tile either.
@@ -56,6 +56,21 @@ const result = await player.walkTo({ x: 0, y: 6 }) // or walkNextTo, to stop bes
 
 const stop = player.onArrive((tile) => {}) // every walk that ends, also those the person starts
 ```
+
+### Areas and travel
+
+The six areas, with their names and rooms, are listed in `src/engine/areas.ts`. Each room is a placeholder in its own file: furnish it there, and keep its id and its doors.
+
+```
+Check-in counter - Security checkpoint - Boarding gate - Galley - Cargo hold
+                                                            |
+                                                         Cockpit
+```
+
+- A door is on a back wall, with `doorway` (wall along y) or `doorwayAlongX` hung at its tile. The area it leads to needs a door back.
+- Walking to a door goes through it. A route to any other tile goes around the doors.
+- `src/engine/travel.ts` moves the player: `getArea()`, `travelTo(area)` to jump to the entry of an area, and `subscribe(listener)`. During the transition, clicks, arrow keys and other jumps do nothing.
+- The current area is saved in the browser, so a reload returns to its entry.
 
 ## Publish
 

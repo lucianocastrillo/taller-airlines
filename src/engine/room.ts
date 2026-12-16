@@ -27,7 +27,9 @@ export type Room = {
   furniture: Placed[]
   decor: Placed[]
   entry: Tile
-  doors: (Tile & { to: AreaId })[]
+  // On a back wall, facing into the room: SE on the wall along y, SW on the one along x.
+  // The room it leads to has a door back to this one.
+  doors: (Tile & { to: AreaId; facing: 'SE' | 'SW' })[]
   crew: Tile & { facing: Facing; id: string }
 }
 

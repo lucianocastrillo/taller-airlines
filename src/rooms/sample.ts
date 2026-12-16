@@ -63,6 +63,6 @@ export const sample: Room = {
     { x: 3, y: 8, sprite: rug },
   ],
   entry: { x: 9, y: 7 },
-  doors: [{ x: 0, y: 6, to: 'security' }],
+  doors: [{ x: 0, y: 6, to: 'security', facing: 'SE' }],
   crew: { x: 4, y: 4, facing: 'SW', id: 'sample-crew' },
 }

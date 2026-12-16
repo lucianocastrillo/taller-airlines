@@ -26,6 +26,20 @@ export function tileAt(room: Room, view: View, pointX: number, pointY: number): 
   return hasFloor(room, tile) ? tile : null
 }
 
+// How far a doorway and the sign over it rise above the floor.
+export const DOOR_HEIGHT = 60
+
+// The tile of the door whose doorway, on the wall, is under a point in CSS pixels from the canvas corner.
+export function doorAt(room: Room, view: View, pointX: number, pointY: number): Tile | null {
+  const door = room.doors.find((door) => {
+    const corner = toPixels(door)
+    const across = (pointX / view.scale - view.x - corner.x) * (door.facing === 'SW' ? 1 : -1)
+    const up = corner.y + across / 2 - (pointY / view.scale - view.y)
+    return across >= 0 && across < HALF_WIDTH && up >= 0 && up < DOOR_HEIGHT
+  })
+  return door ? { x: door.x, y: door.y } : null
+}
+
 // Space around the floor for the thickness of the walls and of the floor itself.
 const EDGE = 8
 

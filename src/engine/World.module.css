@@ -12,3 +12,52 @@
   outline-color: var(--ui-cream);
   outline-offset: calc(-4 * var(--pixel));
 }
+
+/* runRoom places it over its door and decides when it shows. */
+.doorLabel {
+  position: absolute;
+  visibility: hidden;
+  padding: 0 0.5rem;
+  background: var(--ui-cream);
+  color: var(--outline);
+  box-shadow: 0 0 0 var(--pixel) var(--outline);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Goes down over the old room and on down from the new one. */
+.cover {
+  position: absolute;
+  inset: 0;
+  background: var(--ui-navy-shadow);
+  animation-fill-mode: both;
+}
+
+/* The first step is immediate, so the last one comes before the room changes. */
+.covering {
+  animation-name: cover;
+  animation-timing-function: steps(8, start);
+}
+
+.uncovering {
+  animation-name: uncover;
+  animation-timing-function: steps(8, end);
+}
+
+@keyframes cover {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes uncover {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover {
+    display: none;
+  }
+}

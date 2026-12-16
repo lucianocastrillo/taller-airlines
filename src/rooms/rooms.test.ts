@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { hasFloor, type Room } from '../engine/room.ts'
+import { findRoute, sameTile, steps } from '../engine/route.ts'
 import type { Sprite } from '../engine/sprite.ts'
 import { cssColors } from '../ui/palette.ts'
 
@@ -52,6 +53,19 @@ test.each(rooms)('room $id is consistent', (room) => {
   const tileOf = (x: number, y: number) => room.floor.tiles[y]?.[x]
 
   for (const { x, y } of [room.entry, room.crew, ...room.doors]) expect(tileOf(x, y), `${x}, ${y} is walkable`).toBe('.')
+
+  expect(sameTile(room.entry, room.crew), 'the entry is free').toBe(false)
+  for (const door of room.doors) {
+    expect(door.facing === 'SE' ? door.x : door.y, 'a door is on its back wall').toBe(0)
+    expect(sameTile(door, room.crew), 'the door is free').toBe(false)
+    // Walking up to the crew must not leave the room.
+    expect(Math.abs(door.x - room.crew.x) + Math.abs(door.y - room.crew.y), 'the crew is not beside a door').toBeGreaterThan(1)
+    const inside = { x: door.x + steps[door.facing].x, y: door.y + steps[door.facing].y }
+    for (const from of [room.entry, ...room.doors]) {
+      expect(findRoute(room, from, (tile) => sameTile(tile, door)), `there is a way to the door to ${door.to}`).not.toBeNull()
+      expect(findRoute(room, from, (tile) => sameTile(tile, inside)), 'the tile in front of it is free').not.toBeNull()
+    }
+  }
 
   const { sprite: wallSprite, alongX, alongY } = room.walls
   for (const { at, sprite } of alongX) expect(at + sprite.size[0], 'it fits on the wall').toBeLessThanOrEqual(wallSprite.size[0])

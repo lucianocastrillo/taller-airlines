@@ -44,6 +44,14 @@ export function createWalker(room: Room, start: Tile) {
         listeners.delete(listener)
       }
     },
+    // Puts it in another room, standing. The walk it was on ends as replaced.
+    enter(next: Room, { x, y }: Tile, facing: Facing) {
+      room = next
+      route = []
+      Object.assign(walker, { x, y, facing, tile: { x, y }, destination: null, stepMs: 0 })
+      finish?.('replaced')
+      finish = undefined
+    },
     // Moves it. Call it once per frame, with less time than a tile takes.
     advance(ms: number) {
       if (!route.length) return

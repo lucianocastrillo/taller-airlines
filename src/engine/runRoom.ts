@@ -1,10 +1,13 @@
 import { createRoomDrawer, type Marks } from './drawRoom.ts'
-import { scaleFor, tileAt, viewOf, type View } from './iso.ts'
+import { DOOR_HEIGHT, doorAt, HALF_HEIGHT, HALF_WIDTH, scaleFor, tileAt, toPixels, viewOf, type View } from './iso.ts'
 import type { Character, Facing, Room, Tile } from './room.ts'
-import { steps } from './route.ts'
+import { sameTile, steps } from './route.ts'
+import { getPhase } from './travel.ts'
 import type { Walker } from './walker.ts'
 
 const REFUSED_MS = 600
+// Between a door label and the edge of the place, in CSS pixels.
+const LABEL_GAP = 4
 
 // Each arrow is the direction to its right on the screen: up goes to the top right.
 const arrows: Record<string, Facing> = { ArrowUp: 'NE', ArrowRight: 'SE', ArrowDown: 'SW', ArrowLeft: 'NW' }
@@ -12,11 +15,13 @@ const arrows: Record<string, Facing> = { ArrowUp: 'NE', ArrowRight: 'SE', ArrowD
 // Draws the room on the canvas, filling its parent, until the returned function is called.
 // The view follows the player, who walks with clicks, taps and the arrow keys.
 // The other characters are read on every frame, so moving them is changing their x and y.
-export function runRoom(canvas: HTMLCanvasElement, room: Room, player: Walker & Character, others: Character[]) {
+// The labels are one per door, in the same order, next to the canvas.
+export function runRoom(canvas: HTMLCanvasElement, room: Room, player: Walker & Character, others: Character[], labels: HTMLElement[]) {
   const place = canvas.parentElement!
   const context = canvas.getContext('2d')!
   const drawRoom = createRoomDrawer(room)
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const noHover = window.matchMedia('(hover: none)')
   let view: View
   let lastTime: number | undefined
   // Where the mouse is, in CSS pixels of the window.
@@ -53,13 +58,29 @@ export function runRoom(canvas: HTMLCanvasElement, room: Room, player: Walker & 
       refused: refused && time < refused.until ? refused.tile : null,
     }
     drawRoom(context, view, [player, ...others], marks, reducedMotion.matches ? 0 : time)
+    labels.forEach((label, i) => placeLabel(label, room.doors[i], marks.pointed))
   })
 
+  // Over its doorway, moved as needed to stay whole inside the place.
+  function placeLabel(label: HTMLElement, door: Room['doors'][number], pointed: Tile | null) {
+    const { width, height } = place.getBoundingClientRect()
+    const corner = toPixels(door)
+    const x = (view.x + corner.x + (door.facing === 'SW' ? HALF_WIDTH : -HALF_WIDTH) / 2) * view.scale
+    const foot = (view.y + corner.y + HALF_HEIGHT / 2) * view.scale
+    const top = foot - DOOR_HEIGHT * view.scale
+    const inView = x >= 0 && x <= width && foot >= 0 && top <= height
+    label.style.visibility = inView && (noHover.matches || (pointed && sameTile(pointed, door))) ? 'visible' : 'hidden'
+    const maxLeft = width - label.offsetWidth - LABEL_GAP
+    label.style.left = `${Math.round(Math.max(LABEL_GAP, Math.min(maxLeft, x - label.offsetWidth / 2)))}px`
+    label.style.top = `${Math.round(Math.max(LABEL_GAP, top - label.offsetHeight))}px`
+  }
   function tileUnder({ clientX, clientY }: { clientX: number; clientY: number }) {
     const corner = canvas.getBoundingClientRect()
-    return tileAt(room, view, clientX - corner.left, clientY - corner.top)
+    const point = [clientX - corner.left, clientY - corner.top] as const
+    return tileAt(room, view, ...point) ?? doorAt(room, view, ...point)
   }
   async function walkTo(tile: Tile) {
+    if (getPhase()) return
     if ((await player.walkTo(tile)) === 'unreachable') refused = { tile, until: lastTime! + REFUSED_MS }
   }
 

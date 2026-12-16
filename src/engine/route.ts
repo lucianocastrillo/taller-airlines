@@ -26,6 +26,8 @@ export function findRoute(room: Room, from: Tile, isGoal: (tile: Tile) => boolea
       const next = { x: tile.x + step.x, y: tile.y + step.y }
       const key = `${next.x},${next.y}`
       if (seen.has(key) || !isFree(room, next)) continue
+      // A door is only a destination: nobody leaves the room by passing in front of it.
+      if (room.doors.some((door) => sameTile(door, next)) && !isGoal(next)) continue
       seen.add(key)
       queue.push({ tile: next, route: [...route, next] })
     }

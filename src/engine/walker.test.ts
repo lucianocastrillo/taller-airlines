@@ -5,6 +5,7 @@ import { createWalker, TILE_MS } from './walker.ts'
 const room = {
   floor: { tiles: ['....', '.xx.', '.x x'] },
   crew: { x: 3, y: 0 },
+  doors: [],
 } as unknown as Room
 
 function start(x = 0, y = 0) {
@@ -100,4 +101,18 @@ test('a listener can start the next walk, and stops hearing when it asks', () =>
   expect(walker.destination).toEqual({ x: 0, y: 0 })
   walker.advance(TILE_MS)
   expect(walker.destination).toBeNull()
+})
+
+test('entering another room ends the walk, and the next one uses the new floor', async () => {
+  const { walker, arrived } = start()
+  const walk = walker.walkTo({ x: 2, y: 0 })
+  walker.advance(TILE_MS / 2)
+  walker.enter({ ...room, floor: { ...room.floor, tiles: ['x..'] } }, { x: 1, y: 0 }, 'SE')
+  expect(await walk).toBe('replaced')
+  walker.advance(TILE_MS)
+  expect(walker).toMatchObject({ x: 1, y: 0, tile: { x: 1, y: 0 }, facing: 'SE', destination: null, stepMs: 0 })
+  expect(arrived).not.toHaveBeenCalled()
+  expect(await walker.walkTo({ x: 0, y: 0 })).toBe('unreachable')
+  walker.walkTo({ x: 2, y: 0 })
+  expect(walker.destination).toEqual({ x: 2, y: 0 })
 })

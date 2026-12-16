@@ -6,6 +6,8 @@ import { runRoom } from './runRoom.ts'
 import { createWalker, TILE_MS } from './walker.ts'
 
 const draw = vi.hoisted(() => vi.fn())
+const getPhase = vi.hoisted(() => vi.fn())
+vi.mock('./travel.ts', () => ({ getPhase }))
 vi.mock('./drawRoom.ts', () => ({ createRoomDrawer: () => draw }))
 
 const start = { x: 4, y: 6 }
@@ -24,13 +26,16 @@ const canvas = {
 }
 const send: Record<string, (event: object) => void> = {}
 const motion = { matches: false }
+const noHover = { matches: false }
 
 beforeEach(() => {
   requests = []
   player = createPlayer()
   draw.mockClear()
   motion.matches = false
-  vi.stubGlobal('window', { devicePixelRatio: 1, matchMedia: () => motion })
+  noHover.matches = false
+  getPhase.mockReturnValue(null)
+  vi.stubGlobal('window', { devicePixelRatio: 1, matchMedia: (query: string) => (query.includes('hover') ? noHover : motion) })
   vi.stubGlobal('requestAnimationFrame', (callback: (time: number) => void) => requests.push(callback))
   vi.stubGlobal('cancelAnimationFrame', vi.fn())
 })
@@ -46,8 +51,8 @@ function createPlayer() {
   return Object.assign(createWalker(sample, start), { draw() {} })
 }
 
-function run() {
-  return runRoom(canvas as unknown as HTMLCanvasElement, sample, player, [])
+function run(labels: object[] = []) {
+  return runRoom(canvas as unknown as HTMLCanvasElement, sample, player, [], labels as HTMLElement[])
 }
 
 // The middle of a tile, in CSS pixels of the window.
@@ -175,4 +180,54 @@ test('each arrow key moves one tile, and holding it does not skip any', () => {
   expect(press('ArrowLeft', { altKey: true })).not.toHaveBeenCalled()
   expect(press('Tab')).not.toHaveBeenCalled()
   expect(player.destination).toBeNull()
+})
+
+test('during a transition, clicks and arrow keys do nothing', () => {
+  run()
+  const { view } = nextFrame(0)
+  getPhase.mockReturnValue('uncovering')
+  send.click(pointOf({ x: 6, y: 6 }, view))
+  send.keydown({ key: 'ArrowRight', preventDefault() {} })
+  expect(player.destination).toBeNull()
+  getPhase.mockReturnValue(null)
+  send.click(pointOf({ x: 6, y: 6 }, view))
+  expect(player.destination).toEqual({ x: 6, y: 6 })
+})
+
+test('a door says where it leads under the mouse, on its tile or its doorway, and a click there walks to it', () => {
+  place = { left: 8, top: 70, width: 800, height: 600 }
+  const label = { offsetWidth: 90, offsetHeight: 26, style: {} as Record<string, string> }
+  run([label])
+  const { view } = nextFrame(0)
+  expect(label.style.visibility).toBe('hidden')
+  const door = { x: 0, y: 6 }
+  const tile = pointOf(door, view)
+  const doorway = { clientX: tile.clientX - 8 * view.scale, clientY: tile.clientY - 30 * view.scale }
+  for (const point of [tile, doorway]) {
+    send.pointermove({ pointerType: 'mouse', ...point })
+    nextFrame(0)
+    expect(label.style.visibility).toBe('visible')
+  }
+  send.pointermove({ pointerType: 'mouse', ...pointOf(start, view) })
+  nextFrame(0)
+  expect(label.style.visibility).toBe('hidden')
+  send.click(doorway)
+  expect(player.destination).toEqual(door)
+})
+
+test('without a mouse a door says where it leads while it is in view, with its label whole', () => {
+  noHover.matches = true
+  const label = { offsetWidth: 90, offsetHeight: 26, style: {} as Record<string, string> }
+  const size = { width: 200, height: 300 }
+  place = { left: 8, top: 70, ...size }
+  run([label])
+  Object.assign(player, { x: 0, y: 6 })
+  nextFrame(0)
+  expect(label.style.visibility).toBe('visible')
+  expect(parseFloat(label.style.left)).toBeGreaterThanOrEqual(0)
+  expect(parseFloat(label.style.left) + 90).toBeLessThanOrEqual(size.width)
+  expect(parseFloat(label.style.top)).toBeGreaterThanOrEqual(0)
+  Object.assign(player, { x: 9, y: 2 })
+  nextFrame(0)
+  expect(label.style.visibility).toBe('hidden')
 })

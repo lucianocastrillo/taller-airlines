@@ -2,13 +2,17 @@ import { expect, test } from 'vitest'
 import type { Room, Tile } from './room.ts'
 import { findRoute, sameTile } from './route.ts'
 
-// S: start, G: goal, C: crew, x: blocked.
+// S: start, G: goal, C: crew, D: a door, x: blocked.
 function solve(...map: string[]) {
   const find = (letter: string): Tile => {
     const y = map.findIndex((row) => row.includes(letter))
     return { x: y < 0 ? -1 : map[y].indexOf(letter), y }
   }
-  const room = { floor: { tiles: map.map((row) => row.replaceAll(/[SGC]/g, '.')) }, crew: find('C') } as unknown as Room
+  const room = {
+    floor: { tiles: map.map((row) => row.replaceAll(/[SGCD]/g, '.')) },
+    crew: find('C'),
+    doors: [find('D')],
+  } as unknown as Room
   const goal = find('G')
   return findRoute(room, find('S'), (tile) => sameTile(tile, goal))?.map(({ x, y }) => `${x},${y}`) ?? null
 }
@@ -38,6 +42,11 @@ test('there is no route to a blocked tile, outside the floor or past a wall', ()
 test('the crew takes up its tile', () => {
   expect(solve('SCG')).toBeNull()
   expect(solve('SCG', '...')).toEqual(['0,1', '1,1', '2,1', '2,0'])
+})
+
+test('it goes around a door on the way to another tile', () => {
+  expect(solve('SDG')).toBeNull()
+  expect(solve('SDG', '...')).toEqual(['0,1', '1,1', '2,1', '2,0'])
 })
 
 test('already at the destination, the route is empty', () => {
