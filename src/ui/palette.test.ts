@@ -93,6 +93,12 @@ test.each([
   expect(contrast(ui[color], ui[background])).toBeGreaterThanOrEqual(3)
 })
 
+test('text and the edges of buttons stand out from a scene dimmed by the scrim, even over white', () => {
+  const background = over(ui.scrim, '#ffffff')
+  expect(contrast(ui['on-ink'], background)).toBeGreaterThanOrEqual(4.5)
+  expect(contrast(ui['on-ink-muted'], background)).toBeGreaterThanOrEqual(3)
+})
+
 test('the coral of the logo is only in the drawing of the logo', () => {
   expect(logoCoral).toBe('#ff4040')
   const named = Object.entries(cssColors).filter(([, color]) => color.slice(0, 7).toLowerCase() === logoCoral)

@@ -3,6 +3,145 @@
   font: calc(2 * 56rem / 48) / 1.2 'Jersey 10', system-ui, sans-serif;
 }
 
+/* The first screen: the text, the area it leaves free for the plane, and what goes below. */
+.welcome {
+  display: grid;
+  grid-template: auto minmax(12.5rem, 1fr) auto / minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.welcome:focus {
+  outline: none;
+}
+
+/* Light, because the scene behind can have any color. */
+.welcome :focus-visible {
+  outline-color: var(--ui-on-ink);
+}
+
+/* Up to one art pixel larger than the window, which cuts what is left over. */
+.scene {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* Dims the scene enough to read over its brightest lights. */
+.intro,
+.below {
+  background: var(--ui-scrim);
+}
+
+.intro {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+
+.intro img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.25rem;
+}
+
+.intro .title {
+  line-height: 1;
+}
+
+.roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+}
+
+.roles button {
+  --edge: var(--ui-on-ink);
+  min-height: 3.5rem;
+  padding: 0.25rem;
+  font-size: 1.125rem;
+}
+
+.below {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+}
+
+.back {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+}
+
+.back h2 {
+  grid-column: 1 / -1;
+  font-size: 1rem;
+}
+
+.back button {
+  --edge: var(--ui-on-ink-muted);
+  padding: 0.25rem 0.5rem;
+  background: var(--ui-ink);
+  color: var(--ui-on-ink);
+  font-size: 0.875rem;
+  line-height: 1.2;
+  box-shadow: var(--outline-edge);
+}
+
+@media (min-width: 40rem) {
+  .welcome {
+    grid-template: 1fr auto / minmax(0, min(50%, 38rem)) minmax(0, 1fr);
+  }
+
+  .intro {
+    align-content: center;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+
+  .free {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .below {
+    padding: 0.5rem 1.5rem 1rem;
+  }
+}
+
+@media (min-width: 75rem) {
+  .intro,
+  .below {
+    padding-inline: 2.5rem;
+  }
+
+  .intro {
+    gap: 1.5rem;
+    font-size: 1.25rem;
+  }
+
+  .intro .title {
+    font-size: calc(3 * 56rem / 48);
+  }
+
+  .roles {
+    gap: 1rem;
+  }
+
+  .roles button {
+    min-height: 4.5rem;
+    font-size: 1.5rem;
+  }
+
+  .below {
+    font-size: 0.875rem;
+  }
+}
+
 .step {
   display: grid;
   justify-items: start;

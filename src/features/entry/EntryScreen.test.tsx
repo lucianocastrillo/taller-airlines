@@ -14,8 +14,13 @@ test('a first visit offers the two roles and says that the data is demo data', (
   const html = renderToStaticMarkup(<EntryScreen />)
   expect(buttons(html)).toEqual(["I'm a new talent", "I'm Taller staff"])
   expect(html).toContain('demo data')
-  expect(html).toContain('Welcome to Taller')
-  expect(html).toContain('brand/taller-wordmark-full-color.svg"')
+  expect(html).toMatch(/Welcome to <img src="[^"]*brand\/taller-wordmark-white-color\.svg" alt="Taller"/)
+  expect(html).toContain('Every new hire is a flight. No laptop, no takeoff.')
+})
+
+test('the night scene is hidden from screen readers and has nothing to focus', () => {
+  const html = renderToStaticMarkup(<EntryScreen />)
+  expect(html).toMatch(/<div class="[^"]*" aria-hidden="true"><canvas class="[^"]*"><\/canvas><\/div>/)
 })
 
 test('a talent who already created an avatar can continue, or change profile or avatar', () => {
@@ -23,7 +28,7 @@ test('a talent who already created an avatar can continue, or change profile or 
   const html = renderToStaticMarkup(<EntryScreen />)
   expect(html).toContain(`Welcome back, ${getCurrentTalent().name}`)
   expect(buttons(html)).toEqual([
-    'Continue to the game', 'Change profile', 'Change avatar', "I'm a new talent", "I'm Taller staff",
+    "I'm a new talent", "I'm Taller staff", 'Continue to the game', 'Change profile', 'Change avatar',
   ])
 })
 

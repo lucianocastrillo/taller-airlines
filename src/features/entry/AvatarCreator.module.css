@@ -1,4 +1,6 @@
 .creator {
+  /* The creator sets the one that fits the screen. */
+  --avatar-scale: 3;
   display: grid;
   gap: 1rem;
 }
@@ -32,7 +34,16 @@
 
 /* Same width as above. Keeps a choice reached with the keyboard from hiding under the preview. */
 @media (max-width: 39.99rem) {
+  .preview {
+    flex-direction: column;
+  }
+
+  .actions {
+    grid-auto-flow: column;
+  }
+
   .choices :is(input, select) {
-    scroll-margin-top: 13rem;
+    /* 54 art pixels high, of 2 CSS pixels each, and the buttons. */
+    scroll-margin-top: calc(var(--avatar-scale) * 108px + 5rem);
   }
 }

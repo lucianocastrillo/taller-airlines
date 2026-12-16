@@ -21,7 +21,7 @@ Calm and flat: one color per area, no checkerboard, stripes or gradients. Use th
 | --- | --- |
 | `ink`, `ink-dark` | The page and the frames of panels, and their darker parts |
 | `on-ink`, `on-ink-muted` | Text and secondary text on ink |
-| `scrim` | What dims the page behind a dialog |
+| `scrim` | What dims the page behind a dialog, or a scene behind text |
 | `paper`, `paper-alt`, `border` | Light panels, their alternate areas and the lines between them |
 | `text`, `muted-text` | Text and secondary text on paper |
 | `muted` | The edge of controls |
@@ -33,6 +33,10 @@ Calm and flat: one color per area, no checkerboard, stripes or gradients. Use th
 - **Coral is only for the logo.** `logoCoral` is for a drawing of the Taller arrow, like the one on the tail of the plane. Never for the interface or other art.
 - **DM Sans is for all interface text**, also speech bubbles and the labels of doors: 400 for text, 500 for headings and buttons.
 - **Jersey 10, the pixel font, is only for the game title** and the signs and screens in rooms.
+
+## Night
+
+The scene of the first screen uses `palette.night` for the sky, the ground and the buildings. Warm colors are for what is lit (windows, lamps and signal lights) and for luggage.
 
 ## Rooms
 

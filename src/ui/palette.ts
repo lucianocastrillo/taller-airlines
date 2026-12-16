@@ -117,6 +117,13 @@ export const palette = {
     dusk: ramp('#ffd0a0', '#f09a80', '#a8628c'),
     night: ramp('#4f5c9a', '#2f3a70', '#1e234a'),
   },
+  // The airport at night, seen from outside.
+  night: {
+    sky: ramp('#31445c', '#202d40', '#1a2433'),
+    apron: ramp('#4b5a68', '#394653', '#2b3540'),
+    grass: ramp('#2c5654', '#224243', '#1c3236'),
+    building: ramp('#5f7283', '#43525f', '#2f3b47'),
+  },
   // Blinking lights: base is on, highlight is its bright center, shadow is off.
   signal: {
     green: ramp('#c8ffb0', '#62d26f', '#2c6b4c'),

@@ -14,6 +14,7 @@ import { Panel } from '../../ui/Panel.tsx'
 import { BoardingPass, formatStartDate } from '../boarding-pass/BoardingPass.tsx'
 import { AvatarCreator } from './AvatarCreator.tsx'
 import styles from './EntryScreen.module.css'
+import { NightScene } from './NightScene.tsx'
 
 const stepTitles = {
   role: 'Who is flying?',
@@ -44,6 +45,8 @@ export function EntryScreen() {
     if (shownStep.current === step) return
     shownStep.current = step
     window.scrollTo(0, 0)
+    // So the whole avatar and an option are in view at once.
+    if (step === 'avatar') stepRef.current!.scrollIntoView()
     stepRef.current!.focus({ preventScroll: true })
   }, [step])
 
@@ -57,36 +60,48 @@ export function EntryScreen() {
     goTo('avatar')
   }
 
+  const title = <h1 className={styles.title}>Taller Airlines: Your Onboarding Flight</h1>
+  const demoNote = 'Everything shown here is demo data. The people, dates and deliveries are invented.'
+
+  if (step === 'role') {
+    return (
+      <main>
+        <div key={step} ref={stepRef} className={styles.welcome} role="group" aria-label={stepTitles.role} tabIndex={-1}>
+          <div className={styles.intro}>
+            <p>
+              Welcome to{' '}
+              <img src={`${import.meta.env.BASE_URL}brand/taller-wordmark-white-color.svg`} alt="Taller" width={960} height={120} />
+            </p>
+            {title}
+            <p>Every new hire is a flight. No laptop, no takeoff.</p>
+            <div className={styles.roles}>
+              <Button onClick={() => goTo('profile')}>I'm a new talent</Button>
+              <Button onClick={() => open('#/staff')}>I'm Taller staff</Button>
+            </div>
+          </div>
+          <NightScene />
+          <div className={styles.below}>
+            {current.avatarCreated && (
+              <section className={styles.back} aria-labelledby="welcome-back">
+                <h2 id="welcome-back">Welcome back, {current.name}</h2>
+                <Button onClick={() => open('#/game')}>Continue to the game</Button>
+                <Button onClick={() => goTo('profile')}>Change profile</Button>
+                <Button onClick={() => createAvatar(current)}>Change avatar</Button>
+              </section>
+            )}
+            <p>{demoNote}</p>
+          </div>
+        </div>
+      </main>
+    )
+  }
+
   return (
     <main className={page.page}>
-      <h1 className={styles.title}>Taller Airlines: Your Onboarding Flight</h1>
-      <p>Everything shown here is demo data. The people, dates and deliveries are invented.</p>
+      {title}
+      <p>{demoNote}</p>
 
       <div key={step} ref={stepRef} className={styles.step} role="group" aria-label={stepTitles[step]} tabIndex={-1}>
-        {step === 'role' && (
-          <>
-            <Panel title="Welcome to Taller">
-              {/* The title is its text alternative. */}
-              <img src={`${import.meta.env.BASE_URL}brand/taller-wordmark-full-color.svg`} alt="" width={240} />
-            </Panel>
-            {current.avatarCreated && (
-              <Panel title={`Welcome back, ${current.name}`}>
-                <div className={page.row}>
-                  <Button onClick={() => open('#/game')}>Continue to the game</Button>
-                  <Button onClick={() => goTo('profile')}>Change profile</Button>
-                  <Button onClick={() => createAvatar(current)}>Change avatar</Button>
-                </div>
-              </Panel>
-            )}
-            <Panel title={stepTitles.role}>
-              <div className={page.row}>
-                <Button onClick={() => goTo('profile')}>I'm a new talent</Button>
-                <Button onClick={() => open('#/staff')}>I'm Taller staff</Button>
-              </div>
-            </Panel>
-          </>
-        )}
-
         {step === 'profile' && (
           <Panel title={stepTitles.profile}>
             <ul className={styles.profiles}>
