@@ -4,6 +4,7 @@ export const gateCrew: Crew = {
   name: 'Lumi Harrowgate',
   look: { skin: 'light', hairStyle: 'long', hairColor: 'blonde' },
   team: 'Onboarding team',
-  whatWeDo: 'We plan your first day with you: when it starts, who you will meet and where to join.',
+  whatWeDo:
+    'We host your welcome call, where you meet us and hear what comes next, and your onboarding session, where we show you how we work. If your status is Blocked, the Onboarding team is on it: write to us below.',
   howToReach: ['Chat: #demo-boarding', 'Email: demo-boarding@example.com'],
 }
