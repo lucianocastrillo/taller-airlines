@@ -1,4 +1,5 @@
 import { World } from '../../engine/World.tsx'
+import { Takeoff } from '../takeoff/Takeoff.tsx'
 import { BottomBar } from './BottomBar.tsx'
 import { Dialogs } from './Dialogs.tsx'
 import { SidePanel } from './SidePanel.tsx'
@@ -11,6 +12,7 @@ export function GameScreen() {
     <main className={styles.game}>
       <div className={styles.top}>
         <TopBar />
+        <Takeoff />
       </div>
       <div className={styles.world}>
         <World />

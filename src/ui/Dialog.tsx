@@ -3,7 +3,7 @@ import { Icon } from './Icon.tsx'
 import styles from './ui.module.css'
 
 // Closing before the element leaves the page gives the focus back to whatever opened the dialog.
-function showModal(dialog: HTMLDialogElement | null) {
+export function showModal(dialog: HTMLDialogElement | null) {
   dialog!.showModal()
   return () => dialog!.close()
 }

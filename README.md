@@ -33,6 +33,7 @@ npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 - Before drawing anything, read the pixel style rules in `src/ui/pixel-style.md`.
 - The shared pieces are in `src/ui/`.
 - The boarding pass of the current talent is `<BoardingPass />` in `src/features/boarding-pass/`. It takes no props and updates itself.
+- The takeoff is in `src/features/takeoff/`: when it plays in `takeoff.ts`, its scenes and their times in `scenes.ts`, and its sounds, all made by code, in `sound.ts`.
 - The avatar is in `src/avatar/`: `drawAvatarImage` for the world (it draws its own drop shadow, so set `ownShadow` on the character), `<AvatarCanvas>` for a panel, and every choice with its art in `wardrobe.ts`. To walk without sliding feet, move it as `walkStep` says.
 - The avatar's gestures are the actions `wave`, `thumbs-up` and `dance`. Pass the time since the gesture started: the first two play once and then draw it standing, and `dance` repeats until you pass another action.
 - To dress a crew member, set `uniform` in its look to the id of its area: `{ ...look, uniform: 'gate' }`. The uniforms are in `src/avatar/uniforms.ts`, apart from the wardrobe, so a creator that lists the wardrobe never offers them.

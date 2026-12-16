@@ -11,7 +11,7 @@ const HORIZON = GLASS.z + 8
 // Frames until everything is back where it started, as long as no thing moves a fraction of it.
 const LOOP = 240
 
-const plane = [
+export const plane = [
   'ccc.........................................',
   'cccc........................................',
   'ccccc.......................................',
@@ -26,7 +26,7 @@ const plane = [
   '............mmmmm.eee.......kk..............',
   '...........mmm....eee.......kk..............',
 ]
-const cloud = ['.....wwww.......', '..wwwwwwwwww....', '.wwwwwwwwwwwwww.', 'ssssssssssssssss']
+export const cloud = ['.....wwww.......', '..wwwwwwwwww....', '.wwwwwwwwwwwwww.', 'ssssssssssssssss']
 
 // On the wall along x, five tiles long.
 export const runwayWindow: Sprite = {
