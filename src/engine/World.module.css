@@ -3,4 +3,12 @@
   top: 0;
   left: 0;
   image-rendering: pixelated;
+  /* Quick taps walk instead of zooming in. */
+  touch-action: manipulation;
+}
+
+/* Inside the canvas: its place clips what is outside. */
+.canvas:focus-visible {
+  outline-color: var(--ui-cream);
+  outline-offset: calc(-4 * var(--pixel));
 }

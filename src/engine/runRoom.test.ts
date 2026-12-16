@@ -1,12 +1,15 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { sample } from '../rooms/sample.ts'
 import { toPixels, type View } from './iso.ts'
+import type { Tile } from './room.ts'
 import { runRoom } from './runRoom.ts'
+import { createWalker, TILE_MS } from './walker.ts'
 
 const draw = vi.hoisted(() => vi.fn())
 vi.mock('./drawRoom.ts', () => ({ createRoomDrawer: () => draw }))
 
-const focus = { x: 4, y: 6 }
+const start = { x: 4, y: 6 }
+let player: ReturnType<typeof createPlayer>
 let place = { left: 0, top: 0, width: 0, height: 0 }
 let requests: ((time: number) => void)[] = []
 const canvas = {
@@ -16,14 +19,15 @@ const canvas = {
   parentElement: { getBoundingClientRect: () => place },
   getContext: () => ({}),
   getBoundingClientRect: () => ({ left: place.left + parseFloat(canvas.style.left), top: place.top + parseFloat(canvas.style.top) }),
-  addEventListener: (_: string, listener: (event: object) => void) => (click = listener),
+  addEventListener: (type: string, listener: (event: object) => void) => (send[type] = listener),
   removeEventListener: vi.fn(),
 }
-let click: (event: object) => void
+const send: Record<string, (event: object) => void> = {}
 const motion = { matches: false }
 
 beforeEach(() => {
   requests = []
+  player = createPlayer()
   draw.mockClear()
   motion.matches = false
   vi.stubGlobal('window', { devicePixelRatio: 1, matchMedia: () => motion })
@@ -34,18 +38,28 @@ afterEach(() => vi.unstubAllGlobals())
 
 function nextFrame(time: number) {
   requests.pop()!(time)
-  const [, view, , marked, drawnTime] = draw.mock.lastCall!
-  return { view: view as View, marked, time: drawnTime as number }
+  const [, view, , marks, drawnTime] = draw.mock.lastCall!
+  return { view: view as View, marks, time: drawnTime as number }
 }
 
-function start() {
-  return runRoom(canvas as unknown as HTMLCanvasElement, sample, [], focus)
+function createPlayer() {
+  return Object.assign(createWalker(sample, start), { draw() {} })
+}
+
+function run() {
+  return runRoom(canvas as unknown as HTMLCanvasElement, sample, player, [])
+}
+
+// The middle of a tile, in CSS pixels of the window.
+function pointOf(tile: Tile, view: View) {
+  const { x, y } = toPixels(tile)
+  return { clientX: place.left + (view.x + x) * view.scale, clientY: place.top + (view.y + y + 8) * view.scale }
 }
 
 test.each([1, 1.25, 1.5, 2, 3])('at a density of %s, art pixels are whole device pixels and fill the place', (density) => {
   place = { left: 8.3, top: 74.13, width: 803.7, height: 501.2 }
   window.devicePixelRatio = density
-  start()
+  run()
   nextFrame(0)
 
   const { left, top } = canvas.getBoundingClientRect()
@@ -60,24 +74,25 @@ test.each([1, 1.25, 1.5, 2, 3])('at a density of %s, art pixels are whole device
 })
 
 test('after turning the device, the next frame fits the new size and a click still finds its tile', () => {
-  start()
+  run()
   for (const size of [{ width: 360, height: 520 }, { width: 780, height: 300 }]) {
     place = { left: 8, top: 70, ...size }
     const { view } = nextFrame(0)
-    const corner = toPixels(focus)
-    // The middle of the focus tile is inside the place.
-    const x = (view.x + corner.x) * view.scale
-    const y = (view.y + corner.y + 8) * view.scale
+    const point = pointOf(player, view)
+    const [x, y] = [point.clientX - place.left, point.clientY - place.top]
     expect(x > 0 && x < size.width && y > 0 && y < size.height).toBe(true)
-    click({ clientX: place.left + x, clientY: place.top + y })
-    expect(nextFrame(0).marked).toEqual(focus)
-    click({ clientX: place.left + (view.x - 170) * view.scale, clientY: place.top + y })
-    expect(nextFrame(0).marked).toBeNull()
+    const next = { x: player.x, y: player.y + 1 }
+    send.click(pointOf(next, view))
+    expect(nextFrame(0).marks.destination).toEqual(next)
+    // Outside the floor there is no tile, so the walk goes on.
+    send.click({ ...point, clientX: place.left + (view.x - 170) * view.scale })
+    expect(nextFrame(0).marks).toEqual({ pointed: null, destination: next, refused: null })
+    while (player.destination) player.advance(100)
   }
 })
 
 test('time only advances with the frames the browser gives, and stands still with reduced motion', () => {
-  const stop = start()
+  const stop = run()
   expect(nextFrame(1000).time).toBe(1000)
   // A hidden tab gets no frames: exactly one request is waiting, and nothing is drawn until it is answered.
   expect(requests).toHaveLength(1)
@@ -88,4 +103,76 @@ test('time only advances with the frames the browser gives, and stands still wit
   expect(nextFrame(3000).time).toBe(3000)
   stop()
   expect(cancelAnimationFrame).toHaveBeenCalledOnce()
+})
+
+test('a click walks there at the pace of the frames, and a hidden tab does not make it jump', () => {
+  run()
+  const { view } = nextFrame(1000)
+  send.click(pointOf({ x: 6, y: 6 }, view))
+  nextFrame(1016)
+  expect(player.x).toBeCloseTo(4 + 16 / TILE_MS)
+  nextFrame(60_000)
+  expect(player.x).toBeLessThan(4.5)
+  for (let time = 60_000; player.destination; time += 16) nextFrame(time)
+  expect(player).toMatchObject({ x: 6, y: 6 })
+  expect(nextFrame(70_000).marks.destination).toBeNull()
+})
+
+test('with reduced motion the player still arrives, at the same pace', () => {
+  motion.matches = true
+  run()
+  const { view } = nextFrame(1000)
+  send.click(pointOf({ x: 6, y: 6 }, view))
+  for (let time = 1000; time < 1000 + 2 * TILE_MS; time += 16) expect(nextFrame(time).time).toBe(0)
+  nextFrame(1000 + 2 * TILE_MS)
+  expect(player).toMatchObject({ x: 6, y: 6, destination: null })
+})
+
+test('a blocked tile is marked for a moment and the player stays', async () => {
+  run()
+  const { view } = nextFrame(1000)
+  send.click(pointOf({ x: 4, y: 5 }, view))
+  await Promise.resolve()
+  expect(nextFrame(1016).marks).toEqual({ pointed: null, destination: null, refused: { x: 4, y: 5 } })
+  expect(nextFrame(2000).marks.refused).toBeNull()
+  expect(player).toMatchObject(start)
+})
+
+test('the tile under the mouse is marked, also when the room moves, but not under a finger', () => {
+  place = { left: 8, top: 70, width: 300, height: 200 }
+  run()
+  const { view } = nextFrame(0)
+  send.pointermove({ pointerType: 'touch', ...pointOf(start, view) })
+  expect(nextFrame(0).marks.pointed).toBeNull()
+  send.pointermove({ pointerType: 'mouse', ...pointOf(start, view) })
+  expect(nextFrame(0).marks.pointed).toEqual(start)
+  player.walkTo({ x: 5, y: 6 })
+  while (player.destination) player.advance(100)
+  expect(nextFrame(0).marks.pointed).toEqual({ x: 5, y: 6 })
+  send.pointerleave({})
+  expect(nextFrame(0).marks.pointed).toBeNull()
+})
+
+test('each arrow key moves one tile, and holding it does not skip any', () => {
+  run()
+  const press = (key: string, more = {}) => {
+    const preventDefault = vi.fn()
+    send.keydown({ key, preventDefault, ...more })
+    return preventDefault
+  }
+  for (const [key, x, y] of [['ArrowDown', 4, 7], ['ArrowRight', 5, 7], ['ArrowUp', 5, 6], ['ArrowLeft', 4, 6]] as const) {
+    expect(press(key)).toHaveBeenCalled()
+    expect(player.destination).toEqual({ x, y })
+    while (player.destination) player.advance(100)
+  }
+  press('ArrowRight')
+  player.advance(100)
+  press('ArrowRight')
+  press('ArrowRight')
+  expect(player.destination).toEqual({ x: 6, y: 6 })
+  while (player.destination) player.advance(100)
+
+  expect(press('ArrowLeft', { altKey: true })).not.toHaveBeenCalled()
+  expect(press('Tab')).not.toHaveBeenCalled()
+  expect(player.destination).toBeNull()
 })

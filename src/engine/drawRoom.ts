@@ -1,10 +1,12 @@
-import { dropShadow, palette } from '../ui/palette.ts'
+import { dropShadow, outline, palette } from '../ui/palette.ts'
 import { characterBox, depthOrder, furnitureBox, HALF_HEIGHT, toPixels, type View } from './iso.ts'
 import { hasFloor, type Character, type Placed, type Room, type Tile } from './room.ts'
 import { drawSprite, top, type Sprite } from './sprite.ts'
 
 // Half the width of each row of a character's shadow.
 const CHARACTER_SHADOW = [5, 8, 9, 10, 9, 8, 5]
+
+export type Marks = Record<'pointed' | 'destination' | 'refused', Tile | null>
 
 // Returns the function that draws one moment of the room. Time is in milliseconds; a fixed time holds the animation.
 export function createRoomDrawer(room: Room) {
@@ -31,7 +33,7 @@ export function createRoomDrawer(room: Room) {
   const flat = objects.filter(({ sprite }) => sprite.flat)
   const standing = objects.filter(({ sprite }) => !sprite.flat)
 
-  return (context: CanvasRenderingContext2D, view: View, characters: Character[], marked: Tile | null, time: number) => {
+  return (context: CanvasRenderingContext2D, view: View, characters: Character[], marks: Marks, time: number) => {
     function screen(tile: Tile) {
       const { x, y } = toPixels(tile)
       return { x: view.x + x, y: view.y + y }
@@ -46,7 +48,9 @@ export function createRoomDrawer(room: Room) {
     context.fillRect(0, 0, context.canvas.width, context.canvas.height)
     background.forEach((item) => put(item))
     flat.forEach((item) => put(item))
-    if (marked) at(context, screen(marked), () => top(context, 0, 0, 0, 16, 16, palette.ui.moss.highlight))
+    const { pointed, destination, refused } = marks
+    if (destination) at(context, screen(destination), () => top(context, 0, 0, 0, 16, 16, palette.ui.moss.highlight))
+    if (pointed) at(context, screen(pointed), () => drawEdge(context))
 
     // Every shadow goes before anything that stands, so it never falls on a person or a piece.
     for (const item of standing) {
@@ -75,6 +79,25 @@ export function createRoomDrawer(room: Room) {
       })),
     ]
     for (const item of depthOrder(items)) item.draw()
+    // Over everything, because the piece that blocks the tile would hide it.
+    if (refused) at(context, screen(refused), () => drawCross(context))
+  }
+}
+
+function drawEdge(context: CanvasRenderingContext2D) {
+  const color = palette.ui.navy.base
+  top(context, 0, 0, 0, 16, 2, color)
+  top(context, 0, 14, 0, 16, 2, color)
+  top(context, 0, 2, 0, 2, 12, color)
+  top(context, 14, 2, 0, 2, 12, color)
+}
+
+function drawCross(context: CanvasRenderingContext2D) {
+  for (const [color, edge] of [[outline, 1], [palette.signal.red.base, 0]] as const) {
+    context.fillStyle = color
+    for (let i = -4; i <= 4; i++) {
+      for (const x of [i, -i]) context.fillRect(x - 1 - edge, HALF_HEIGHT + i - edge, 2 + 2 * edge, 1 + 2 * edge)
+    }
   }
 }
 

@@ -69,8 +69,12 @@ function isBehind(a: Box, b: Box) {
   const after = b.x + b.width <= a.x || b.y + b.depth <= a.y
   // On the same tiles: the back part, then the character, then the front part.
   if (!before && !after) return layer(a) < layer(b)
-  // Both at once means side by side on the screen, where the order does not matter.
-  return before && !after
+  if (!before || !after) return before
+  // Both at once means side by side on the screen, where the order only matters for someone walking past a
+  // corner: less than a tile away they still overlap, and whoever has the larger gap on their side wins.
+  const gapBefore = Math.max(b.x - a.x - a.width, b.y - a.y - a.depth)
+  const gapAfter = Math.max(a.x - b.x - b.width, a.y - b.y - b.depth)
+  return gapBefore + gapAfter < 1 && gapBefore > gapAfter
 }
 
 function layer(box: Box) {

@@ -29,8 +29,8 @@ export const sample: Room = {
       '...xxx....',
       '........x.',
       '..........',
-      'x.......x.',
-      '..........',
+      'x.x.....x.',
+      '..x.......',
     ],
     draw(context, x, y) {
       const tone = (x + y) % 2 ? sand.base : sand.highlight

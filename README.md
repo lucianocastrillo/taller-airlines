@@ -32,7 +32,7 @@ npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 - Colors come only from `src/ui/palette.ts`: `palette.wood.oak.shadow` on the canvas, `var(--wood-oak-shadow)` in CSS. A test rejects any other color.
 - Before drawing anything, read the pixel style rules in `src/ui/pixel-style.md`.
 - The shared pieces are in `src/ui/`.
-- The avatar is in `src/avatar/`: `drawAvatar` for the world (it draws its own drop shadow, so do not add one), `<AvatarCanvas>` for a panel, and every choice with its art in `wardrobe.ts`. To walk without sliding feet, move it as `walkStep` says.
+- The avatar is in `src/avatar/`: `drawAvatarImage` for the world (it draws its own drop shadow, so set `ownShadow` on the character), `<AvatarCanvas>` for a panel, and every choice with its art in `wardrobe.ts`. To walk without sliding feet, move it as `walkStep` says.
 - The font is [Jersey 10](https://github.com/scfried/soft-type-jersey), under the SIL Open Font License (`src/ui/fonts/jersey-10-LICENSE.txt`).
 
 ## Rooms
@@ -40,10 +40,21 @@ npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 A room is data in its own file in `src/rooms/`, with the shape in `src/engine/room.ts`. To add one, copy `src/rooms/sample.ts`; a test checks every room in the folder. `src/engine/World.tsx` chooses the room on the screen.
 
 - Tile `x` grows toward the bottom right of the screen and `y` toward the bottom left. A tile is 32 x 16 art pixels.
-- `floor.tiles` is the only source of where people can walk. Mark the tiles under furniture as blocked (`x`) there too.
+- `floor.tiles` is the only source of where people can walk. Mark the tiles under furniture as blocked (`x`) there too, also under a seat: a route would go through its back. Nobody can step on the crew's tile either.
 - `walls` is one sprite with the two thick back walls, plus the windows, decorations and signs that hang on each.
 - Each piece of art is a file in `src/art/`, drawn by code with the helpers of `src/engine/sprite.ts`. The engine adds the outline and draws the shadow. A piece with a `drawFront` can have someone on its tiles: they are drawn between the two parts. A test rejects colors outside the palette. For a moving piece, set `animation`: frame 0 is the one shown with reduced motion.
-- `runRoom` in `src/engine/runRoom.ts` draws the room, its characters and the point the view follows. A character has a tile position, which can be between two tiles, and draws itself from its feet. The engine adds its shadow unless it sets `ownShadow`.
+- `runRoom` in `src/engine/runRoom.ts` draws the room and its characters, follows the player with the view, and turns clicks, taps and arrow keys into walks. A character has a tile position, which can be between two tiles, and draws itself from its feet. The engine adds its shadow unless it sets `ownShadow`.
+
+### Walking
+
+`player` in `src/engine/player.ts` is the avatar of the current talent. Any feature can import it:
+
+```ts
+const result = await player.walkTo({ x: 0, y: 6 }) // or walkNextTo, to stop beside a tile
+// 'arrived', 'unreachable', or 'replaced' when another walk was asked for before this one ended
+
+const stop = player.onArrive((tile) => {}) // every walk that ends, also those the person starts
+```
 
 ## Publish
 

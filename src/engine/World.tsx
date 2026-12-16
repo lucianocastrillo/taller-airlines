@@ -1,16 +1,31 @@
 import { useEffect, useRef } from 'react'
-import { person } from '../art/person.ts'
+import { defaultLook } from '../avatar/avatar.ts'
+import { drawAvatarImage } from '../avatar/avatarImage.ts'
 import { sample } from '../rooms/sample.ts'
-import { palette } from '../ui/palette.ts'
+import { player } from './player.ts'
+import type { Character } from './room.ts'
 import { runRoom } from './runRoom.ts'
 import styles from './World.module.css'
 
-// Until there is a player and a crew, two people stand in front of and behind the desk.
-const player = { x: 4, y: 6, ...person(palette.clothes.coral) }
-const crew = { ...sample.crew, ...person(palette.clothes.navy) }
+const crewLook = { ...defaultLook, hairStyle: 'bun', top: 'blazer', bottom: 'chinos', shoes: 'loafers', accessory: 'scarf' }
+const crew: Character = {
+  ...sample.crew,
+  ownShadow: true,
+  // Half a blink cycle later, so that it does not blink together with the player.
+  draw: (context, time) => drawAvatarImage(context, crewLook, sample.crew.facing, 'stand', time + 1800),
+}
 
 export function World() {
   const ref = useRef<HTMLCanvasElement>(null)
-  useEffect(() => runRoom(ref.current!, sample, [player, crew], player), [])
-  return <canvas ref={ref} className={styles.canvas} />
+  useEffect(() => runRoom(ref.current!, sample, player, [crew]), [])
+  return (
+    <canvas
+      ref={ref}
+      className={styles.canvas}
+      tabIndex={0}
+      // Lets the arrow keys through when a screen reader is on.
+      role="application"
+      aria-label="Room. Click a tile or use the arrow keys to walk."
+    />
+  )
 }

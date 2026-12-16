@@ -142,3 +142,26 @@ test('a character stays on the same screen pixel while the view follows it betwe
     expect([view.x + corner.x, view.y + corner.y + 8]).toEqual([51, 31])
   }
 })
+
+test('walking past a corner, the character stays behind or in front while they overlap', () => {
+  const sprite: Sprite = { size: [2, 2], height: 50, draw() {} }
+  const piece = { box: furnitureBox({ x: 4, y: 4, sprite }) }
+  // Along each side of the piece, from one tile before it to one tile after.
+  for (const [along, isBehind] of [
+    [(i: number) => ({ x: i, y: 3 }), true],
+    [(i: number) => ({ x: 3, y: i }), true],
+    [(i: number) => ({ x: i, y: 6 }), false],
+    [(i: number) => ({ x: 6, y: i }), false],
+  ] as const) {
+    for (let i = 3.1; i < 6; i += 0.1) {
+      const character = { box: characterBox(along(i)) }
+      const expected = isBehind ? [character, piece] : [piece, character]
+      // Where the side of the avatar is past the corner of the piece, the order is free.
+      const { x, y } = character.box
+      const gap = Math.max(x - y - 2, y - x - 2)
+      if (gap * 16 > 12) continue
+      expect(depthOrder([character, piece]), `${x}, ${y}`).toEqual(expected)
+      expect(depthOrder([piece, character]), `${x}, ${y}`).toEqual(expected)
+    }
+  }
+})
