@@ -15,7 +15,7 @@ import { ProgressBar } from '../../ui/ProgressBar.tsx'
 import { StatusBadge } from '../../ui/StatusBadge.tsx'
 import styles from './BoardingPass.module.css'
 
-const stepNames: Record<StepId, string> = {
+export const stepNames: Record<StepId, string> = {
   'check-in': 'Check-in',
   security: 'Security',
   gate: 'Gate',
@@ -23,7 +23,7 @@ const stepNames: Record<StepId, string> = {
   galley: 'Galley',
 }
 
-const flightTexts: Record<FlightState, string> = {
+export const flightTexts: Record<FlightState, string> = {
   boarding: 'Boarding',
   ready: 'Ready for takeoff',
   holding: 'Holding for clearance',
@@ -44,7 +44,7 @@ export function useBoardingPass() {
   }
 }
 
-function formatStartDate(startDate: Talent['startDate']) {
+export function formatStartDate(startDate: Talent['startDate']) {
   // With a time, the day is read as local. Without it, as UTC, which is the day before in the Americas.
   return new Date(`${startDate}T00:00`).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
 }
