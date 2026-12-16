@@ -12,6 +12,12 @@ export function sameTile(a: Tile, b: Tile) {
   return a.x === b.x && a.y === b.y
 }
 
+// From a tile to one of the four around it.
+export function facingTo(from: Tile, to: Tile) {
+  const facings = Object.keys(steps) as Facing[]
+  return facings.find((facing) => sameTile(to, { x: from.x + steps[facing].x, y: from.y + steps[facing].y }))!
+}
+
 function isFree(room: Room, tile: Tile) {
   return room.floor.tiles[tile.y]?.[tile.x] === '.' && !sameTile(tile, room.crew)
 }

@@ -1,0 +1,38 @@
+.creator {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Stays in view above the choices, so every change shows at once. */
+.preview {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  background: var(--ui-cream);
+}
+
+.actions {
+  display: grid;
+}
+
+.choices {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .creator {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 2rem;
+  }
+}
+
+/* Same width as above. Keeps a choice reached with the keyboard from hiding under the preview. */
+@media (max-width: 39.99rem) {
+  .choices :is(input, select) {
+    scroll-margin-top: 13rem;
+  }
+}

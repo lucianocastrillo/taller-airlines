@@ -1,7 +1,7 @@
 import { walkStep } from '../avatar/avatar.ts'
 import { HALF_WIDTH } from './iso.ts'
 import type { Facing, Room, Tile } from './room.ts'
-import { findRoute, sameTile, steps } from './route.ts'
+import { facingTo, findRoute, sameTile, steps } from './route.ts'
 
 // The pace of the walk animation.
 export const TILE_MS = (HALF_WIDTH / walkStep.x) * walkStep.frameMs
@@ -84,10 +84,8 @@ export function createWalker(room: Room, start: Tile) {
   }
 
   function enterNext() {
-    const { x, y } = walker.tile
-    const facings = Object.keys(steps) as Facing[]
+    walker.facing = facingTo(walker.tile, route[0])
     walker.tile = route[0]
-    walker.facing = facings.find((facing) => sameTile(walker.tile, { x: x + steps[facing].x, y: y + steps[facing].y }))!
   }
 
   function arrive() {

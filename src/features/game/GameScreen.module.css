@@ -14,12 +14,15 @@
 
 .top {
   grid-area: top;
+  display: flex;
+  flex-wrap: wrap;
 }
 
 .world {
   grid-area: world;
   position: relative;
-  overflow: hidden;
+  /* Unlike hidden, it does not scroll when the focus goes to a crew member out of view. */
+  overflow: clip;
 }
 
 .side {

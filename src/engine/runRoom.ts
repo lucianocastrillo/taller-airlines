@@ -8,6 +8,11 @@ import type { Walker } from './walker.ts'
 const REFUSED_MS = 600
 // Between a door label and the edge of the place, in CSS pixels.
 const LABEL_GAP = 4
+// What the crew button covers, in art pixels: the body, up to the top of the tallest hat.
+const CREW_WIDTH = 24
+const CREW_HEIGHT = 38
+// Between speech bubbles, and between the last one and the head: room for their outlines and the tail. In CSS pixels.
+const BUBBLE_GAP = 8
 
 // Each arrow is the direction to its right on the screen: up goes to the top right.
 const arrows: Record<string, Facing> = { ArrowUp: 'NE', ArrowRight: 'SE', ArrowDown: 'SW', ArrowLeft: 'NW' }
@@ -15,8 +20,17 @@ const arrows: Record<string, Facing> = { ArrowUp: 'NE', ArrowRight: 'SE', ArrowD
 // Draws the room on the canvas, filling its parent, until the returned function is called.
 // The view follows the player, who walks with clicks, taps and the arrow keys.
 // The other characters are read on every frame, so moving them is changing their x and y.
-// The labels are one per door, in the same order, next to the canvas.
-export function runRoom(canvas: HTMLCanvasElement, room: Room, player: Walker & Character, others: Character[], labels: HTMLElement[]) {
+// The labels are one per door, in the same order, next to the canvas. The crew button goes over the crew member.
+// The children of bubbles, oldest first, go above the player. They are read on every frame.
+export function runRoom(
+  canvas: HTMLCanvasElement,
+  room: Room,
+  player: Walker & Character,
+  others: Character[],
+  labels: HTMLElement[],
+  crewButton: HTMLElement,
+  bubbles: HTMLElement,
+) {
   const place = canvas.parentElement!
   const context = canvas.getContext('2d')!
   const drawRoom = createRoomDrawer(room)
@@ -59,7 +73,39 @@ export function runRoom(canvas: HTMLCanvasElement, room: Room, player: Walker & 
     }
     drawRoom(context, view, [player, ...others], marks, reducedMotion.matches ? 0 : time)
     labels.forEach((label, i) => placeLabel(label, room.doors[i], marks.pointed))
+    placeCrewButton()
+    placeBubbles()
   })
+
+  function placeCrewButton() {
+    const corner = toPixels(room.crew)
+    crewButton.style.left = `${(view.x + corner.x - CREW_WIDTH / 2) * view.scale}px`
+    crewButton.style.top = `${(view.y + corner.y + HALF_HEIGHT - CREW_HEIGHT) * view.scale}px`
+    crewButton.style.width = `${CREW_WIDTH * view.scale}px`
+    crewButton.style.height = `${CREW_HEIGHT * view.scale}px`
+  }
+
+  // The newest just above the head and the older ones over it, each moved as needed to stay whole inside the place.
+  // An older one that no longer fits under the top edge is hidden.
+  function placeBubbles() {
+    const { width } = place.getBoundingClientRect()
+    const corner = toPixels(player)
+    const x = (view.x + corner.x) * view.scale
+    // The player is as tall as the crew.
+    let bottom = (view.y + corner.y + HALF_HEIGHT - CREW_HEIGHT) * view.scale - BUBBLE_GAP
+    const newestFirst = ([...bubbles.children] as HTMLElement[]).reverse()
+    newestFirst.forEach((bubble, i) => {
+      const above = Math.round(bottom - bubble.offsetHeight)
+      const top = i === 0 ? Math.max(LABEL_GAP, above) : above
+      const maxLeft = width - bubble.offsetWidth - LABEL_GAP
+      const left = Math.round(Math.max(LABEL_GAP, Math.min(maxLeft, x - bubble.offsetWidth / 2)))
+      bubble.style.visibility = top >= LABEL_GAP ? 'visible' : 'hidden'
+      bubble.style.left = `${left}px`
+      bubble.style.top = `${top}px`
+      bubble.style.setProperty('--tail', `${Math.round(x - left)}px`)
+      bottom = top - BUBBLE_GAP
+    })
+  }
 
   // Over its doorway, moved as needed to stay whole inside the place.
   function placeLabel(label: HTMLElement, door: Room['doors'][number], pointed: Tile | null) {
@@ -104,13 +150,14 @@ export function runRoom(canvas: HTMLCanvasElement, room: Room, player: Walker & 
   canvas.addEventListener('click', onClick)
   canvas.addEventListener('pointermove', onPointerMove)
   canvas.addEventListener('pointerleave', onPointerLeave)
-  canvas.addEventListener('keydown', onKeyDown)
+  // On the place, so that the arrows also walk while the crew button has the focus.
+  place.addEventListener('keydown', onKeyDown)
 
   return () => {
     cancelAnimationFrame(request)
     canvas.removeEventListener('click', onClick)
     canvas.removeEventListener('pointermove', onPointerMove)
     canvas.removeEventListener('pointerleave', onPointerLeave)
-    canvas.removeEventListener('keydown', onKeyDown)
+    place.removeEventListener('keydown', onKeyDown)
   }
 }

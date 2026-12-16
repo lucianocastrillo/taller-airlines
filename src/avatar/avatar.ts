@@ -187,10 +187,16 @@ type Pixel = { x: number; y: number; color: string }
 // Building a picture takes about half a millisecond, too long to repeat for every avatar on every screen frame.
 const built = new Map<string, Pixel[]>()
 
+// Whether a gesture that plays once has ended. time counts from the moment it starts.
+export function isOver(action: Action, time: number) {
+  const { frameMs, once, poses } = actions[action]
+  return once === true && time >= frameMs * poses.length
+}
+
 // time is in milliseconds. For a gesture, it counts from the moment it starts.
 export function avatarPixels(look: AvatarLook, facing: Facing, action: Action, time: number): Pixel[] {
-  const { frameMs, once, poses } = actions[action]
-  if (once && time >= frameMs * poses.length) return avatarPixels(look, facing, 'stand', time)
+  const { frameMs, poses } = actions[action]
+  if (isOver(action, time)) return avatarPixels(look, facing, 'stand', time)
   const frame = Math.floor(time / frameMs) % poses.length
   const blinking = action === 'stand' && time % BLINK_EVERY_MS >= BLINK_EVERY_MS - BLINK_MS
   const slots = Object.keys(wardrobe) as Slot[]

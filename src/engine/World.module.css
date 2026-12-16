@@ -13,6 +13,38 @@
   outline-offset: calc(-4 * var(--pixel));
 }
 
+/* runRoom places it over the crew member, who is drawn on the canvas. */
+.crew {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--outline);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.crew:focus-visible {
+  outline-color: var(--ui-cream);
+}
+
+/* Above the head. */
+.crewStatus {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* The cockpit has no step status, so no badge around its icon. */
+.crewStatus > svg {
+  display: block;
+  box-sizing: content-box;
+  padding: var(--pixel);
+  background: var(--ui-cream);
+  box-shadow: 0 0 0 var(--pixel) var(--outline);
+}
+
 /* runRoom places it over its door and decides when it shows. */
 .doorLabel {
   position: absolute;

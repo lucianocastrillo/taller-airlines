@@ -1,0 +1,104 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import type { Talent } from '../../data/talents.ts'
+import { scaleFor } from '../../engine/iso.ts'
+import { Button } from '../../ui/Button.tsx'
+import { showModal } from '../../ui/Dialog.tsx'
+import { cues, drawScene, MIN_SIZE, sceneAt, TOTAL_MS } from './scenes.ts'
+import { createSound, loadMuted, saveMuted, type Sound } from './sound.ts'
+import { closeTakeoff, endTakeoff, getPlaying, previewTakeoff, subscribe, watchFlight } from './takeoff.ts'
+import styles from './Takeoff.module.css'
+
+// The button of the preview, and the takeoff itself when it plays.
+export function Takeoff() {
+  const playing = useSyncExternalStore(subscribe, getPlaying, getPlaying)
+  useEffect(watchFlight, [])
+  return (
+    <>
+      <Button onClick={previewTakeoff}>Preview takeoff</Button>
+      {playing && <Sequence talent={playing.talent} />}
+    </>
+  )
+}
+
+function Sequence({ talent }: { talent: Talent }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const sound = useRef<Sound>(null)
+  const [muted, setMuted] = useState(loadMuted)
+  const [welcome, setWelcome] = useState(false)
+  const [ended, setEnded] = useState(false)
+
+  useEffect(() => {
+    const { play, unblock, close } = (sound.current = createSound())
+    // Enough when the takeoff starts from a click, or after one.
+    unblock()
+    const context = canvas.current!.getContext('2d')!
+    const place = canvas.current!.parentElement!
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let time = 0
+    let lastFrame: number | undefined
+    let request = requestAnimationFrame(function frame(now) {
+      request = requestAnimationFrame(frame)
+      const before = time
+      // After a hidden tab it goes on from where it was, instead of jumping ahead.
+      time += Math.min(now - (lastFrame ?? now), 100)
+      lastFrame = now
+      for (const { at, sound } of cues) if (before < at && time >= at) play(sound)
+      if (sceneAt(time).name === 'welcome') setWelcome(true)
+      if (before < TOTAL_MS && time >= TOTAL_MS) {
+        setEnded(true)
+        endTakeoff()
+      }
+
+      const { clientWidth, clientHeight } = place
+      // Larger art pixels on a larger screen, so the scene always fills it.
+      const smallest = scaleFor(window.devicePixelRatio)
+      const times = Math.floor(Math.min(clientWidth / MIN_SIZE.width, clientHeight / MIN_SIZE.height) / smallest)
+      const scale = smallest * Math.max(1, times)
+      const width = Math.ceil(clientWidth / scale)
+      const height = Math.ceil(clientHeight / scale)
+      if (context.canvas.width !== width) context.canvas.width = width
+      if (context.canvas.height !== height) context.canvas.height = height
+      context.canvas.style.width = `${width * scale}px`
+      context.canvas.style.height = `${height * scale}px`
+      drawScene(context, width, height, time, talent.avatar, reducedMotion.matches)
+    })
+    return () => {
+      cancelAnimationFrame(request)
+      close()
+    }
+  }, [talent])
+
+  useEffect(() => sound.current!.setMuted(muted), [muted])
+
+  return (
+    <dialog
+      ref={showModal}
+      className={styles.takeoff}
+      aria-label="Takeoff"
+      onClick={() => sound.current!.unblock()}
+      // Escape closes it, and without a previous click some browsers send no cancel event.
+      // In development React opens it twice, and the first closing arrives when it is open again.
+      onClose={(event) => {
+        if (!event.currentTarget.open) closeTakeoff()
+      }}
+    >
+      <canvas ref={canvas} className={styles.canvas} />
+      <div className={styles.over}>
+        <h1 className={styles.message} aria-live="polite">
+          {welcome && `Welcome aboard, ${talent.name}!`}
+        </h1>
+        <div className={styles.controls}>
+          <Button onClick={closeTakeoff}>{ended ? 'Back to the game' : 'Skip'}</Button>
+          <Button
+            onClick={() => {
+              saveMuted(!muted)
+              setMuted(!muted)
+            }}
+          >
+            {muted ? 'Unmute' : 'Mute'}
+          </Button>
+        </div>
+      </div>
+    </dialog>
+  )
+}

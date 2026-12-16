@@ -29,11 +29,12 @@ npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 | `#/avatars` | Sample page with every avatar choice, uniform and action, and a mix of them | `src/avatar/AvatarsScreen.tsx` |
 | `#/room-art` | Sample page with two sample rooms and every piece of room art, in each facing | `src/art/sample/RoomArtScreen.tsx` |
 
-- Each place of the game screen has its own file: the world in `src/engine/World.tsx`, and `TopBar` (compact boarding pass), `SidePanel` (Navigator), `BottomBar` (chat and emotes) and `Dialogs` (crew card) in `src/features/game/`. Fill a place by editing only its file, with its styles in a `.module.css` next to it.
+- Each place of the game screen has its own file: the world in `src/engine/World.tsx`, and `TopBar` (compact boarding pass and the way back to the entry), `SidePanel` (Navigator), `BottomBar` (chat and emotes) and `Dialogs` (crew card) in `src/features/game/`. Fill a place by editing only its file, with its styles in a `.module.css` next to it.
 - Colors come only from `src/ui/palette.ts`: `palette.wood.oak.shadow` on the canvas, `var(--wood-oak-shadow)` in CSS. A test rejects any other color.
 - Before drawing anything, read the pixel style rules in `src/ui/pixel-style.md`.
 - The shared pieces are in `src/ui/`.
 - The boarding pass of the current talent is `<BoardingPass />` in `src/features/boarding-pass/`. It takes no props and updates itself.
+- The takeoff is in `src/features/takeoff/`: when it plays in `takeoff.ts`, its scenes and their times in `scenes.ts`, and its sounds, all made by code, in `sound.ts`.
 - The avatar is in `src/avatar/`: `drawAvatarImage` for the world (it draws its own drop shadow, so set `ownShadow` on the character), `<AvatarCanvas>` for a panel, and every choice with its art in `wardrobe.ts`. To walk without sliding feet, move it as `walkStep` says.
 - The avatar's gestures are the actions `wave`, `thumbs-up` and `dance`. Pass the time since the gesture started: the first two play once and then draw it standing, and `dance` repeats until you pass another action.
 - To dress a crew member, set `uniform` in its look to the id of its area: `{ ...look, uniform: 'gate' }`. The uniforms are in `src/avatar/uniforms.ts`, apart from the wardrobe, so a creator that lists the wardrobe never offers them.
@@ -105,6 +106,14 @@ Check-in counter - Security checkpoint - Boarding gate - Galley - Cargo hold
 - Walking to a door goes through it. A route to any other tile goes around the doors.
 - `src/engine/travel.ts` moves the player: `getArea()`, `travelTo(area)` to jump to the entry of an area, and `subscribe(listener)`. During the transition, clicks, arrow keys and other jumps do nothing.
 - The current area is saved in the browser, so a reload returns to its entry.
+
+### Crew
+
+Each area has a crew member, who opens a card about its team. What they say is data in the area's own folder, `src/areas/<area>/crew.ts`, with the shape in `src/crew/crew.ts`: name, look, team, what we do for you and how to reach us. The site is public, so every name and contact is invented, with emails at `example.com`.
+
+- Where they stand and look is the `crew` spot of the room. The uniform of the area is added to the look.
+- To add content at the end of the card, set `Extra` to a component without props (rename the file to `crew.tsx` if you write it there, and its import in `src/engine/areas.ts`).
+- The card and the icon over the crew member show the current talent's status for that step. The cockpit, which is not a step, shows the flight state in the card and a plane over the crew member.
 
 ## Publish
 

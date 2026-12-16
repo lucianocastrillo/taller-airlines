@@ -1,26 +1,12 @@
 import { opening } from '../engine/walls.ts'
 import { palette } from '../ui/palette.ts'
+import { plane } from './pictures/aircraft.ts'
 import { cloudySky } from './sky.ts'
 
 const { wood, sky, clothes, floor, signal, metal, glass } = palette
 
 const LOOP = 240
 const HORIZON = 32
-const plane = [
-  'ccc.........................................',
-  'cccc........................................',
-  'ccccc.......................................',
-  'cccccc......................................',
-  '.cccccwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww......',
-  '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww....',
-  '.wwwwwgwwgwwgwwgwwgwwgwwgwwgwwgwwgwwgggww...',
-  '..wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww..',
-  '..ccccccccccccmmmmmmmmcccccccccccccccccccc..',
-  '....ssssssssssmmmmmmmsssssssssssssssssss....',
-  '.............mmmmmm.........................',
-  '............mmmmm.eee.......kk..............',
-  '...........mmm....eee.......kk..............',
-]
 const planeColors: Record<string, string> = {
   c: clothes.coral.base,
   w: clothes.cream.highlight,

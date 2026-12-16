@@ -1,0 +1,58 @@
+.takeoff {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden auto;
+  background: var(--ui-navy-shadow);
+}
+
+/* Up to one art pixel larger than the screen, which cuts what is left over. */
+.canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+}
+
+.over {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 100%;
+  padding: 0.5rem;
+}
+
+.message,
+.controls {
+  background: var(--ui-cream);
+  color: var(--outline);
+  box-shadow: 0 0 0 var(--pixel) var(--outline);
+}
+
+.message {
+  padding: 0.25rem 1rem;
+  text-align: center;
+}
+
+/* Still on the page, so screen readers announce the text when it comes. */
+.message:empty {
+  background: none;
+  box-shadow: none;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}

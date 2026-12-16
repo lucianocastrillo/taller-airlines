@@ -1,3 +1,10 @@
+import { cargoCrew } from '../areas/cargo/crew.ts'
+import { checkInCrew } from '../areas/check-in/crew.ts'
+import { cockpitCrew } from '../areas/cockpit/crew.ts'
+import { galleyCrew } from '../areas/galley/crew.ts'
+import { gateCrew } from '../areas/gate/crew.ts'
+import { securityCrew } from '../areas/security/crew.ts'
+import type { Crew } from '../crew/crew.ts'
 import { cargo } from '../rooms/cargo.ts'
 import { checkIn } from '../rooms/checkIn.ts'
 import { cockpit } from '../rooms/cockpit.ts'
@@ -7,11 +14,11 @@ import { security } from '../rooms/security.ts'
 import type { AreaId, Room } from './room.ts'
 
 // The six areas. AREA_IDS in src/data/talents.ts has them in journey order.
-export const areas: Record<AreaId, { name: string; room: Room }> = {
-  'check-in': { name: 'Check-in counter', room: checkIn },
-  security: { name: 'Security checkpoint', room: security },
-  gate: { name: 'Boarding gate', room: gate },
-  cargo: { name: 'Cargo hold', room: cargo },
-  galley: { name: 'Galley', room: galley },
-  cockpit: { name: 'Cockpit', room: cockpit },
+export const areas: Record<AreaId, { name: string; room: Room; crew: Crew }> = {
+  'check-in': { name: 'Check-in counter', room: checkIn, crew: checkInCrew },
+  security: { name: 'Security checkpoint', room: security, crew: securityCrew },
+  gate: { name: 'Boarding gate', room: gate, crew: gateCrew },
+  cargo: { name: 'Cargo hold', room: cargo, crew: cargoCrew },
+  galley: { name: 'Galley', room: galley, crew: galleyCrew },
+  cockpit: { name: 'Cockpit', room: cockpit, crew: cockpitCrew },
 }
