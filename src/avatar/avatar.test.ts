@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import { dropShadow, cssColors, palette } from '../ui/palette.ts'
 import { avatarPixels, defaultLook, drawAvatar, walkStep, type Action, type AvatarLook, type Facing } from './avatar.ts'
 import { CANVAS_SIZE, FEET } from './AvatarCanvas.tsx'
+import { uniforms } from './uniforms.ts'
 import { wardrobe } from './wardrobe.ts'
 
 const facings: Facing[] = ['NE', 'NW', 'SE', 'SW']
@@ -10,11 +11,25 @@ const ids = (slot: keyof typeof wardrobe) => Object.keys(wardrobe[slot])
 const colors = new Set(Object.values(cssColors))
 const blink = 3599
 
-// Every moment that looks different: standing, blinking and the four walk frames.
-const moments: [Action, number][] = [['stand', 0], ['stand', blink], ...[0, 1, 2, 3].map((frame): [Action, number] => ['walk', frame * walkStep.frameMs])]
+const gestures = { wave: 1200, dance: 1280, 'thumbs-up': 1350 }
+const gestureNames = Object.keys(gestures) as (keyof typeof gestures)[]
 
 const picture = (look: AvatarLook, facing: Facing = 'SE', action: Action = 'stand', time = 0) =>
   avatarPixels(look, facing, action, time).map(({ x, y, color }) => `${x},${y},${color}`).toSorted().join(' ')
+
+// The first time of each different picture of a gesture.
+function framesOf(name: keyof typeof gestures, facing: Facing) {
+  const times = Array.from({ length: gestures[name] / 10 }, (_, i) => i * 10)
+  return [...new Map(times.toReversed().map((time) => [picture({}, facing, name, time), time])).values()]
+}
+
+// Every moment that looks different: standing, blinking, the four walk frames and the gestures.
+const moments: [Action, number][] = [
+  ['stand', 0],
+  ['stand', blink],
+  ...[0, 1, 2, 3].map((frame): [Action, number] => ['walk', frame * walkStep.frameMs]),
+  ...gestureNames.flatMap((name) => framesOf(name, 'SE').map((time): [Action, number] => [name, time])),
+]
 
 function record(look: AvatarLook, at: Parameters<typeof drawAvatar>[2]) {
   const rects: { color: string; box: number[] }[] = []
@@ -28,6 +43,8 @@ const touching = [['hairStyle', 'accessory'], ['hairStyle', 'top'], ['top', 'acc
 const looks: AvatarLook[] = touching.flatMap(([one, other]) =>
   ids(one).flatMap((id) => ids(other).map((otherId) => ({ [one]: id, [other]: otherId }))),
 )
+const uniformIds = Object.keys(uniforms) as (keyof typeof uniforms)[]
+looks.push(...uniformIds.flatMap((uniform) => ids('hairStyle').map((hairStyle) => ({ uniform, hairStyle }))))
 
 test('every combination of parts that touch is one piece, fits its canvas and uses only palette colors', () => {
   for (const look of looks) {
@@ -101,6 +118,41 @@ test('the back shows no face, and is not the front mirrored', () => {
   expect(shape('NW', true)).toEqual(shape('NE', false))
   expect(shape('NE', false)).not.toEqual(shape('SE', false))
   expect(shape('NE', false)).not.toEqual(shape('SE', true))
+})
+
+test('wave and thumbs up play once and return to standing, and dance repeats', () => {
+  for (const facing of facings) {
+    for (const name of gestureNames) {
+      const length = gestures[name]
+      expect(framesOf(name, facing).length, `${name} ${facing}`).toBeGreaterThanOrEqual(name === 'dance' ? 8 : 4)
+      const after = name === 'dance' ? picture({}, facing, 'dance', 0) : picture({}, facing, 'stand', 0)
+      expect(picture({}, facing, name, length), `${name} ${facing}`).toBe(after)
+      expect(picture({}, facing, name, length - 10), `${name} ${facing}`).not.toBe(after)
+    }
+  }
+})
+
+test('the hand of a gesture shows beside the body in the four facings', () => {
+  const skinColors = Object.values(palette.skin.peach)
+  for (const facing of facings) {
+    for (const name of ['wave', 'thumbs-up'] as const) {
+      const side = facing === 'SE' || facing === 'NW' ? -1 : 1
+      const hand = avatarPixels({}, facing, name, 320).filter(({ x, color }) => x * side > 11 && skinColors.includes(color))
+      expect(hand.length, `${name} ${facing}`).toBeGreaterThanOrEqual(8)
+    }
+  }
+})
+
+test('each area has its own uniform, over the garments of the look and outside the talent choices', () => {
+  expect(uniformIds.toSorted()).toEqual(['cargo', 'check-in', 'cockpit', 'galley', 'gate', 'security'])
+  expect(slots).not.toContain('uniform')
+  for (const facing of facings) {
+    const pictures = uniformIds.map((uniform) => picture({ uniform }, facing))
+    expect(new Set([picture({}, facing), ...pictures]).size, facing).toBe(7)
+  }
+  for (const uniform of uniformIds) {
+    expect(picture({ uniform, top: 'hoodie', bottom: 'shorts', shoes: 'boots' })).toBe(picture({ uniform }))
+  }
 })
 
 test('a planted foot stays in place while the avatar walks', () => {

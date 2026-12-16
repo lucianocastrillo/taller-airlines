@@ -26,7 +26,7 @@ npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 | `#/game` | Game | `src/features/game/GameScreen.tsx` (layout only) |
 | `#/staff` | Staff | `src/features/staff/StaffScreen.tsx` |
 | `#/pieces` | Sample page with every shared piece | `src/ui/PiecesScreen.tsx` |
-| `#/avatars` | Sample page with every avatar choice and a mix of them | `src/avatar/AvatarsScreen.tsx` |
+| `#/avatars` | Sample page with every avatar choice, uniform and action, and a mix of them | `src/avatar/AvatarsScreen.tsx` |
 
 - Each place of the game screen has its own file: the world in `src/engine/World.tsx`, and `TopBar` (compact boarding pass), `SidePanel` (Navigator), `BottomBar` (chat and emotes) and `Dialogs` (crew card) in `src/features/game/`. Fill a place by editing only its file, with its styles in a `.module.css` next to it.
 - Colors come only from `src/ui/palette.ts`: `palette.wood.oak.shadow` on the canvas, `var(--wood-oak-shadow)` in CSS. A test rejects any other color.
@@ -34,6 +34,8 @@ npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 - The shared pieces are in `src/ui/`.
 - The boarding pass of the current talent is `<BoardingPass />` in `src/features/boarding-pass/`. It takes no props and updates itself.
 - The avatar is in `src/avatar/`: `drawAvatarImage` for the world (it draws its own drop shadow, so set `ownShadow` on the character), `<AvatarCanvas>` for a panel, and every choice with its art in `wardrobe.ts`. To walk without sliding feet, move it as `walkStep` says.
+- The avatar's gestures are the actions `wave`, `thumbs-up` and `dance`. Pass the time since the gesture started: the first two play once and then draw it standing, and `dance` repeats until you pass another action.
+- To dress a crew member, set `uniform` in its look to the id of its area: `{ ...look, uniform: 'gate' }`. The uniforms are in `src/avatar/uniforms.ts`, apart from the wardrobe, so a creator that lists the wardrobe never offers them.
 - The font is [Jersey 10](https://github.com/scfried/soft-type-jersey), under the SIL Open Font License (`src/ui/fonts/jersey-10-LICENSE.txt`).
 
 ## Rooms

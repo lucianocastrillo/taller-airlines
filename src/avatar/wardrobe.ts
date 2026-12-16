@@ -7,6 +7,7 @@ import { palette, type Ramp } from '../ui/palette.ts'
 // of the middle, y 0 the floor. The letters:
 //   #  main color, shaded at its edges     h s  main highlight, main shadow
 //   +  accent color, shaded at its edges   o    outline     .  nothing
+//   *  the gold of the airline, only for uniforms
 export type Art = { x: number; y: number; rows: string[] }
 // front is the view facing south-east, back the one facing north-east.
 type Views = { front: Art; back: Art }
@@ -16,7 +17,11 @@ export type HairStyle = Views & {
   // Hair that hangs behind the body in the front view. The back view draws it all in front.
   behind?: Art
 }
-export type Top = Garment & { sleeve: number } // part of the arm it covers, from 0 to 1
+export type Top = Garment & {
+  sleeve: number // part of the arm it covers, from 0 to 1
+  sleeves?: Ramp // when they are not the main color
+  cuff?: Ramp
+}
 export type Bottom = Garment & { leg: number } // part of the leg it covers, from 0 to 1
 export type Accessory = Garment & {
   // neck is drawn under the chin and face under the hair. Without it, over the hair.
@@ -25,7 +30,7 @@ export type Accessory = Garment & {
   flattensHairAbove?: number
 }
 
-function art(x: number, y: number, ...rows: string[]): Art {
+export function art(x: number, y: number, ...rows: string[]): Art {
   return { x, y, rows }
 }
 

@@ -1,11 +1,14 @@
 import { dropShadow, outline, type Ramp } from '../ui/palette.ts'
+import type { AreaId } from '../engine/room.ts'
+import { airlineGold, uniforms } from './uniforms.ts'
 import { wardrobe, type Accessory, type Art, type Bottom, type Garment, type HairStyle, type Top } from './wardrobe.ts'
 
 type Slot = keyof typeof wardrobe
 // Ids come from saved data, so any string is accepted: an unknown or missing one draws the default.
-export type AvatarLook = Partial<Record<Slot, string>>
+// A uniform goes over the garments of the look.
+export type AvatarLook = Partial<Record<Slot, string>> & { uniform?: AreaId }
 export type Facing = 'NE' | 'NW' | 'SE' | 'SW'
-export type Action = keyof typeof actions
+export type Action = 'stand' | 'walk' | 'wave' | 'dance' | 'thumbs-up'
 
 export const defaultLook = {
   skin: 'medium',
@@ -18,9 +21,11 @@ export const defaultLook = {
 } satisfies { [S in Slot]: keyof (typeof wardrobe)[S] }
 
 // Where a hand or a foot is, in art pixels: ahead of the body, and above the hip or shoulder it hangs from
-// (hands) or above the floor (feet).
+// (hands) or above the floor (feet). Hands can also go out, away from the side of the body.
 type Reach = { ahead: number; up: number }
-type Pose = { rise: number; nearArm: Reach; farArm: Reach; nearLeg: Reach; farLeg: Reach }
+type ArmReach = Reach & { out?: number; hand?: Art }
+// sway moves everything but the feet, ahead.
+type Pose = { rise: number; sway?: number; nearArm: ArmReach; farArm: ArmReach; nearLeg: Reach; farLeg: Reach }
 
 const down = { ahead: 0, up: -6 }
 const planted = { ahead: 0, up: 0 }
@@ -35,11 +40,34 @@ const lifted = { ahead: 0, up: 2 }
 const armAhead = { ahead: 3, up: -5 }
 const armBehind = { ahead: -3, up: -5 }
 
-// To add an action, add its poses: every garment follows them.
-const actions = {
+// Placed from the end of the arm.
+const openHand: Art = { x: -1, y: -4, rows: ['#.#.#', '#.#.#', '#####', '####s', '.###.'] }
+const fist: Art = { x: -1, y: -2, rows: ['.####', '##sss', '#####', '##sss'] }
+const thumb: Art = { x: -1, y: -4, rows: ['.##..', '.##..', ...fist.rows] }
+
+// The gestures reach out to the side, so the body never hides them from behind.
+const waveOut = { ahead: 0, out: 8, up: 8, hand: openHand }
+const waveMiddle = { ahead: 0, out: 7, up: 10, hand: openHand }
+const waveIn = { ahead: 0, out: 5, up: 10, hand: openHand }
+const halfRaised = { ahead: 0, out: 5, up: 0 }
+const fistOut = { ahead: 0, out: 7, up: 3, hand: fist }
+const thumbOut = { ahead: 0, out: 7, up: 3, hand: thumb }
+const thumbHigh = { ahead: 0, out: 7, up: 5, hand: thumb }
+
+const armHigh = { ahead: 0, out: 7, up: 10 }
+// The far shoulder is higher on the screen. The hand clears the widest hair.
+const farArmHigh = { ahead: 0, out: 8, up: 6 }
+const armMiddle = { ahead: 0, out: 7, up: 3 }
+const armLow = { ahead: 0, out: 4, up: -5 }
+const kick = { ahead: 2, up: 3 }
+
+const standing: Pose = { rise: 0, nearArm: down, farArm: down, nearLeg: planted, farLeg: planted }
+
+// To add an action, add its poses: every garment follows them. One that plays once goes back to standing.
+const actions: Record<Action, { frameMs: number; once?: boolean; poses: Pose[] }> = {
   stand: {
     frameMs: 1000,
-    poses: [{ rise: 0, nearArm: down, farArm: down, nearLeg: planted, farLeg: planted }],
+    poses: [standing],
   },
   walk: {
     frameMs: walkStep.frameMs,
@@ -50,7 +78,39 @@ const actions = {
       { rise: 1, nearArm: down, farArm: down, nearLeg: lifted, farLeg: planted },
     ],
   },
-} satisfies Record<string, { frameMs: number; poses: Pose[] }>
+  wave: {
+    frameMs: 120,
+    once: true,
+    poses: [halfRaised, waveOut, waveMiddle, waveIn, waveMiddle, waveOut, waveMiddle, waveIn, waveMiddle, halfRaised].map(
+      (nearArm) => ({ ...standing, nearArm }),
+    ),
+  },
+  'thumbs-up': {
+    frameMs: 150,
+    once: true,
+    poses: [
+      { ...standing, nearArm: halfRaised },
+      { ...standing, nearArm: fistOut },
+      { ...standing, rise: 1, nearArm: thumbHigh },
+      ...Array<Pose>(5).fill({ ...standing, nearArm: thumbOut }),
+      { ...standing, nearArm: halfRaised },
+    ],
+  },
+  // From side to side with one arm up, then both arms up.
+  dance: {
+    frameMs: 160,
+    poses: [
+      { rise: 0, sway: -2, nearArm: armHigh, farArm: armLow, nearLeg: planted, farLeg: kick },
+      { rise: 1, nearArm: armMiddle, farArm: armMiddle, nearLeg: planted, farLeg: planted },
+      { rise: 0, sway: 2, nearArm: armLow, farArm: farArmHigh, nearLeg: kick, farLeg: planted },
+      { rise: 1, nearArm: armLow, farArm: armLow, nearLeg: planted, farLeg: planted },
+      { rise: 0, sway: -2, nearArm: armHigh, farArm: farArmHigh, nearLeg: planted, farLeg: planted },
+      { rise: 1, nearArm: armHigh, farArm: armMiddle, nearLeg: kick, farLeg: planted },
+      { rise: 0, sway: 2, nearArm: armHigh, farArm: farArmHigh, nearLeg: planted, farLeg: planted },
+      { rise: 1, nearArm: armMiddle, farArm: farArmHigh, nearLeg: planted, farLeg: kick },
+    ],
+  },
+}
 
 const BLINK_EVERY_MS = 3600
 const BLINK_MS = 150
@@ -97,13 +157,15 @@ type Cell = { x: number; y: number; letter: string; color: Ramp }
 function cellsOf({ x, y, rows }: Art, color: Ramp, accent = color, dx = 0, dy = 0): Cell[] {
   return rows.flatMap((row, j) =>
     [...row].flatMap((letter, i) =>
-      letter === '.' ? [] : [{ x: x + dx + i, y: y + dy + j, letter, color: letter === '+' ? accent : color }],
+      letter === '.'
+        ? []
+        : [{ x: x + dx + i, y: y + dy + j, letter, color: letter === '+' ? accent : letter === '*' ? airlineGold : color }],
     ),
   )
 }
 
 // An arm or a leg: a thick line, with cloth up to a part of its length and skin after it.
-function limb(x: number, y: number, toX: number, toY: number, width: number, cloth: Ramp, cover: number, skin: Ramp) {
+function limb(x: number, y: number, toX: number, toY: number, width: number, cloth: Ramp, cover: number, skin: Ramp, cuff = cloth) {
   const cells = new Map<string, Cell>()
   const steps = Math.max(Math.abs(toX - x), Math.abs(toY - y))
   for (let step = 0; step <= steps; step++) {
@@ -113,7 +175,7 @@ function limb(x: number, y: number, toX: number, toY: number, width: number, clo
     for (let j = 0; j < 2; j++) {
       for (let i = 0; i < width; i++) {
         const key = `${left + i},${top + j}`
-        if (!cells.has(key)) cells.set(key, { x: left + i, y: top + j, letter: '#', color: part < cover ? cloth : skin })
+        if (!cells.has(key)) cells.set(key, { x: left + i, y: top + j, letter: '#', color: part < cover - 0.2 ? cloth : part < cover ? cuff : skin })
       }
     }
   }
@@ -125,12 +187,14 @@ type Pixel = { x: number; y: number; color: string }
 // Building a picture takes about half a millisecond, too long to repeat for every avatar on every screen frame.
 const built = new Map<string, Pixel[]>()
 
-export function avatarPixels(look: AvatarLook, facing: Facing, action: Action, time: number) {
-  const { frameMs, poses } = actions[action]
+// time is in milliseconds. For a gesture, it counts from the moment it starts.
+export function avatarPixels(look: AvatarLook, facing: Facing, action: Action, time: number): Pixel[] {
+  const { frameMs, once, poses } = actions[action]
+  if (once && time >= frameMs * poses.length) return avatarPixels(look, facing, 'stand', time)
   const frame = Math.floor(time / frameMs) % poses.length
   const blinking = action === 'stand' && time % BLINK_EVERY_MS >= BLINK_EVERY_MS - BLINK_MS
   const slots = Object.keys(wardrobe) as Slot[]
-  const key = JSON.stringify([slots.map((slot) => look[slot]), facing, action, frame, blinking])
+  const key = JSON.stringify([slots.map((slot) => look[slot]), look.uniform, facing, action, frame, blinking])
   let pixels = built.get(key)
   if (!pixels) {
     pixels = build(look, facing, poses[frame], blinking)
@@ -148,10 +212,13 @@ function build(look: AvatarLook, facing: Facing, pose: Pose, blinking: boolean) 
   const skin = pick('skin') as Ramp
   const hairColor = pick('hairColor') as Ramp
   const hair = pick('hairStyle') as HairStyle
-  const top = pick('top') as Top
-  const bottom = pick('bottom') as Bottom
-  const shoes = pick('shoes') as Garment
-  const accessory = pick('accessory') as Accessory
+  const { top, bottom, shoes, accessory } = {
+    top: pick('top') as Top,
+    bottom: pick('bottom') as Bottom,
+    shoes: pick('shoes') as Garment,
+    accessory: pick('accessory') as Accessory,
+    ...(look.uniform && uniforms[look.uniform]),
+  }
 
   const front = facing === 'SE' || facing === 'SW'
   const west = facing === 'SW' || facing === 'NW'
@@ -185,19 +252,25 @@ function build(look: AvatarLook, facing: Facing, pose: Pose, blinking: boolean) 
   // Forward goes down the screen in the front views and up in the back ones.
   const slope = front ? 0.5 : -0.5
   const rise = -pose.rise
+  const sway = pose.sway ?? 0
 
-  function arm({ ahead, up }: Reach, x: number, y: number) {
+  function arm({ ahead, up, out = 0, hand }: ArmReach, x: number, y: number) {
+    const shoulderX = x + sway
     const shoulderY = y + rise
-    paint(limb(x, shoulderY, x + ahead, shoulderY + ahead * slope - up, 3, top.color, top.sleeve, skin), outline)
+    // The near side of the body goes down the screen and the far one up.
+    const handX = shoulderX + ahead + (x < 0 ? -out : out)
+    const handY = shoulderY + ahead * slope + (x < 0 === front ? out : -out) / 2 - up
+    paint(limb(shoulderX, shoulderY, handX, handY, 3, top.sleeves ?? top.color, top.sleeve, skin, top.cuff), outline)
+    if (hand) paint(cellsOf(hand, skin, skin, handX, Math.round(handY)), outline)
   }
   function leg({ ahead, up }: Reach, x: number, y: number) {
     const footX = x + ahead
     const footY = y + ahead * slope - up
-    paint(limb(x, -8, footX, footY - 3, 4, bottom.color, bottom.leg, skin), outline)
+    paint(limb(x + sway, -8, footX, footY - 3, 4, bottom.color, bottom.leg, skin), outline)
     paint(cellsOf(shoes[view], shoes.color, shoes.accent, footX + 2, footY))
   }
   function body(art: Art, color: Ramp, accent?: Ramp, edge?: string) {
-    paint(cellsOf(art, color, accent, 0, rise), edge)
+    paint(cellsOf(art, color, accent, sway, rise), edge)
   }
 
   // The near side of the body is at the left facing south-east, and at the right facing north-east.
@@ -207,17 +280,21 @@ function build(look: AvatarLook, facing: Facing, pose: Pose, blinking: boolean) 
   leg(pose.nearLeg, front ? -3 : 0, 0)
   body(bottom[view], bottom.color, bottom.accent)
   body(top[view], top.color, top.accent, outline)
-  arm(pose.nearArm, front ? -7 : 4, -14)
+  const nearArm = () => arm(pose.nearArm, front ? -7 : 4, -14)
+  const raised = pose.nearArm.up >= 0
+  if (!raised) nearArm()
   if (accessory.layer === 'neck') body(accessory[view], accessory.color, accessory.accent, outline)
   body(head, skin, undefined, outline)
   body(front ? (blinking ? faceBlinking : face) : backOfHead, skin, hairColor)
   if (accessory.layer === 'face') body(accessory[view], accessory.color, accessory.accent)
 
-  const worn = accessory.layer ? [] : cellsOf(accessory[view], accessory.color, accessory.accent, 0, rise)
+  const worn = accessory.layer ? [] : cellsOf(accessory[view], accessory.color, accessory.accent, sway, rise)
   const inside = new Set(worn.map(({ x, y }) => `${x},${y}`))
   const flat = (accessory.flattensHairAbove ?? -Infinity) + rise
-  paint(cellsOf(hair[view], hairColor, hairColor, 0, rise).filter(({ x, y }) => y >= flat || inside.has(`${x},${y}`)))
+  paint(cellsOf(hair[view], hairColor, hairColor, sway, rise).filter(({ x, y }) => y >= flat || inside.has(`${x},${y}`)))
   paint(worn)
+  // In front of the hair and of what is on the head.
+  if (raised) nearArm()
 
   for (const { x, y } of [...pixels.values()]) {
     for (const [dx, dy] of sides) {
