@@ -1,0 +1,54 @@
+.pass {
+  display: grid;
+  gap: 1rem;
+}
+
+.airline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0.75rem;
+  background: var(--ui-navy);
+  color: var(--ui-cream);
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0;
+}
+
+.wide {
+  flex-basis: 100%;
+}
+
+.details dt {
+  color: var(--ui-plum);
+}
+
+.details dd {
+  margin: 0;
+}
+
+/* The holes where the stub with the steps is torn off. */
+.tearLine {
+  height: calc(2 * var(--pixel));
+  background: repeating-linear-gradient(90deg, var(--ui-birch-shadow) 0 8px, transparent 0 16px);
+}
+
+.steps {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}

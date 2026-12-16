@@ -1,6 +1,93 @@
+import { useSyncExternalStore } from 'react'
+import {
+  getCurrentTalent,
+  getFlightState,
+  getMissingSteps,
+  STEP_IDS,
+  subscribe,
+  type FlightState,
+  type StepId,
+  type Talent,
+} from '../../data/talents.ts'
+import { Icon } from '../../ui/Icon.tsx'
 import { Panel } from '../../ui/Panel.tsx'
+import { ProgressBar } from '../../ui/ProgressBar.tsx'
+import { StatusBadge } from '../../ui/StatusBadge.tsx'
+import styles from './BoardingPass.module.css'
 
-// Fills the top bar of the game screen.
+const stepNames: Record<StepId, string> = {
+  'check-in': 'Check-in',
+  security: 'Security',
+  gate: 'Gate',
+  cargo: 'Cargo',
+  galley: 'Galley',
+}
+
+const flightTexts: Record<FlightState, string> = {
+  boarding: 'Boarding',
+  ready: 'Ready for takeoff',
+  holding: 'Holding for clearance',
+  // Same words as ready: what changes is that the start date has arrived.
+  cleared: 'Ready for takeoff',
+  departed: 'Departed',
+}
+
+/** What the pass and its compact version say about the current talent, always up to date. */
+export function useBoardingPass() {
+  const talent = useSyncExternalStore(subscribe, getCurrentTalent, getCurrentTalent)
+  const done = STEP_IDS.length - getMissingSteps(talent).length
+  return {
+    talent,
+    done,
+    progressText: `${done} of ${STEP_IDS.length} steps done`,
+    flightText: flightTexts[getFlightState(talent)],
+  }
+}
+
+function formatStartDate(startDate: Talent['startDate']) {
+  // With a time, the day is read as local. Without it, as UTC, which is the day before in the Americas.
+  return new Date(`${startDate}T00:00`).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+// The pass of the current talent, for any screen.
 export function BoardingPass() {
-  return <Panel title="Boarding pass" />
+  const { talent, done, progressText, flightText } = useBoardingPass()
+  return (
+    <Panel title="Boarding pass">
+      <div className={styles.pass}>
+        <p className={styles.airline}>
+          Taller Airlines
+          <Icon name="plane" />
+        </p>
+        <dl className={styles.details}>
+          <div className={styles.wide}>
+            <dt>Passenger</dt>
+            <dd>{talent.name}</dd>
+          </div>
+          <div className={styles.wide}>
+            <dt>Role</dt>
+            <dd>{talent.role}</dd>
+          </div>
+          <div>
+            <dt>Start date</dt>
+            <dd>{formatStartDate(talent.startDate)}</dd>
+          </div>
+          <div>
+            <dt>Flight</dt>
+            <dd>{flightText}</dd>
+          </div>
+        </dl>
+        <div className={styles.tearLine} />
+        <ProgressBar label="Steps" value={done} max={STEP_IDS.length} text={progressText} />
+        <ul className={styles.steps}>
+          {STEP_IDS.map((step) => (
+            <li key={step}>
+              {stepNames[step]}
+              <StatusBadge status={talent.steps[step]} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Panel>
+  )
 }
