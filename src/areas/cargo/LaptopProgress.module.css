@@ -1,0 +1,26 @@
+.blocked {
+  padding: 0.5rem 0.75rem;
+  background: var(--ui-rose);
+  color: var(--outline);
+}
+
+.stages {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stages li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.125rem 0.75rem;
+}
+
+.stages li[aria-current] {
+  background: var(--ui-azure);
+  color: var(--outline);
+  box-shadow: inset 0 0 0 var(--pixel) var(--outline);
+}
