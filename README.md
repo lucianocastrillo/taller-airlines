@@ -18,6 +18,21 @@ npm run build      # produce the production build in dist/
 npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 ```
 
+## Screens and shared pieces
+
+| Address | Screen | File |
+| --- | --- | --- |
+| `#/entry` (also the default) | Entry | `src/features/entry/EntryScreen.tsx` |
+| `#/game` | Game | `src/features/game/GameScreen.tsx` (layout only) |
+| `#/staff` | Staff | `src/features/staff/StaffScreen.tsx` |
+| `#/pieces` | Sample page with every shared piece | `src/ui/PiecesScreen.tsx` |
+
+- Each place of the game screen has its own file: the world in `src/engine/World.tsx`, the top bar in `src/features/boarding-pass/BoardingPass.tsx`, and `SidePanel` (Navigator), `BottomBar` (chat and emotes) and `Dialogs` (crew card) in `src/features/game/`. Fill a place by editing only its file, with its styles in a `.module.css` next to it.
+- Colors come only from `src/ui/palette.ts`: `palette.wood.oak.shadow` on the canvas, `var(--wood-oak-shadow)` in CSS. A test rejects any other color.
+- Before drawing anything, read the pixel style rules in `src/ui/pixel-style.md`.
+- The shared pieces are in `src/ui/`.
+- The font is [Jersey 10](https://github.com/scfried/soft-type-jersey), under the SIL Open Font License (`src/ui/fonts/jersey-10-LICENSE.txt`).
+
 ## Publish
 
 After merging, from an up-to-date `main` with no uncommitted changes:

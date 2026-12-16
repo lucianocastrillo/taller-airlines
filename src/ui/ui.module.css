@@ -1,0 +1,284 @@
+/*
+ * Pixel edges, all hard shadows: an outline with notched corners, a light edge and a dark edge.
+ * Each piece sets --light and --dark from the ramp of its background.
+ */
+.button,
+.panel,
+.dialog,
+.control,
+.swatch,
+.progressTrack,
+.badge {
+  --outline-edge: 0 calc(-1 * var(--pixel)) var(--outline), 0 var(--pixel) var(--outline),
+    calc(-1 * var(--pixel)) 0 var(--outline), var(--pixel) 0 var(--outline);
+  --raised: inset var(--pixel) var(--pixel) var(--light), inset calc(-1 * var(--pixel)) calc(-1 * var(--pixel)) var(--dark);
+  --sunken: inset var(--pixel) var(--pixel) var(--dark), inset calc(-1 * var(--pixel)) calc(-1 * var(--pixel)) var(--light);
+  --cast: 0 calc(2 * var(--pixel)) var(--drop-shadow);
+  margin: calc(2 * var(--pixel));
+  border: 0;
+  box-shadow: var(--outline-edge), var(--raised);
+}
+
+/* Button */
+.button {
+  --light: var(--ui-pine-highlight);
+  --dark: var(--ui-pine-shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.25rem 1rem;
+  background: var(--ui-pine);
+  color: var(--ui-cream);
+  box-shadow: var(--outline-edge), var(--raised), inset 0 calc(-2 * var(--pixel)) var(--dark), var(--cast);
+  cursor: pointer;
+}
+
+.button:hover,
+.button[data-show='hover'] {
+  --light: var(--ui-navy-highlight);
+  --dark: var(--ui-navy-shadow);
+  background: var(--ui-navy);
+  color: var(--ui-cream);
+}
+
+.button:active,
+.button[data-show='pressed'] {
+  box-shadow: var(--outline-edge), var(--sunken), inset 0 calc(2 * var(--pixel)) var(--dark);
+}
+
+.button:disabled {
+  --light: var(--ui-sand-highlight);
+  --dark: var(--ui-sand-shadow);
+  background: var(--ui-sand);
+  color: var(--ui-plum);
+  box-shadow: var(--outline-edge), var(--raised);
+  cursor: not-allowed;
+}
+
+/* Panel and dialog: paper in a wooden frame */
+.panel,
+.dialog {
+  --light: var(--ui-birch-highlight);
+  --dark: var(--ui-birch-shadow);
+  padding: 1.25rem;
+  background: var(--ui-cream);
+  color: var(--outline);
+  box-shadow:
+    var(--outline-edge),
+    var(--raised),
+    inset 0 0 0 calc(3 * var(--pixel)) var(--ui-birch),
+    inset 0 0 0 calc(4 * var(--pixel)) var(--dark),
+    var(--cast);
+}
+
+.panel > * + *,
+.dialogContent > * + * {
+  margin-top: 1rem;
+}
+
+.dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: calc(4 * var(--pixel));
+}
+
+/* Scrolls inside the frame, so long content does not slide over it. */
+.dialogContent {
+  max-height: calc(100dvh - 3rem);
+  padding: 0.75rem;
+  overflow: auto;
+}
+
+/* Every other art pixel is dark, which dims the page without a color outside the palette. */
+.dialog::backdrop {
+  background: repeating-conic-gradient(var(--outline) 0 25%, transparent 0 50%) 0 0 / calc(2 * var(--pixel))
+    calc(2 * var(--pixel));
+}
+
+.dialogHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Text field and dropdown */
+.control {
+  --light: var(--ui-sand-highlight);
+  --dark: var(--ui-sand-shadow);
+  display: block;
+  width: calc(100% - 4 * var(--pixel));
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0;
+  background: var(--ui-sand);
+  color: var(--outline);
+  box-shadow: var(--outline-edge), var(--sunken);
+}
+
+.control::placeholder {
+  color: var(--ui-plum);
+  opacity: 1;
+}
+
+.control:disabled {
+  --light: var(--ui-birch-highlight);
+  --dark: var(--ui-birch-shadow);
+  background: var(--ui-birch);
+  color: var(--outline);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.control[aria-invalid] {
+  --light: var(--ui-rose-highlight);
+  --dark: var(--ui-rose-shadow);
+  background: var(--ui-rose);
+  color: var(--outline);
+}
+
+.error {
+  background: var(--ui-cream);
+  color: var(--ui-brick);
+}
+
+.select {
+  appearance: none;
+  padding-right: 2.5rem;
+  /* A stepped pixel arrow of two flat bars. */
+  background-image: linear-gradient(var(--outline), var(--outline)), linear-gradient(var(--outline), var(--outline));
+  background-size:
+    16px 4px,
+    8px 4px;
+  background-position:
+    right 12px top calc(50% - 2px),
+    right 16px top calc(50% + 2px);
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+/* Color swatch picker */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+
+.swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  cursor: pointer;
+}
+
+.swatchMark {
+  display: grid;
+  padding: 4px;
+  background: var(--ui-cream);
+  color: var(--outline);
+  pointer-events: none;
+}
+
+/* Progress bar */
+.progressText {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.progressTrack {
+  --light: var(--ui-sand-highlight);
+  --dark: var(--ui-sand-shadow);
+  height: 16px;
+  background: var(--ui-sand);
+  box-shadow: var(--outline-edge), var(--sunken);
+}
+
+/* Flat stripes: the stops are hard, so no blended color appears. The tile is as wide as one loop of the animation. */
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ui-moss) 50%, var(--ui-pine) 50%) 0 0 / 32px 100%;
+  box-shadow:
+    inset 0 var(--pixel) var(--ui-moss-highlight),
+    inset 0 calc(-1 * var(--pixel)) var(--ui-pine-shadow);
+}
+
+/* Status badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.125rem 0.625rem;
+}
+
+.pending {
+  --light: var(--ui-sand-highlight);
+  --dark: var(--ui-sand-shadow);
+  background: var(--ui-sand);
+  color: var(--outline);
+}
+
+.inProgress {
+  --light: var(--ui-azure-highlight);
+  --dark: var(--ui-azure-shadow);
+  background: var(--ui-azure);
+  color: var(--outline);
+}
+
+.done {
+  --light: var(--ui-sage-highlight);
+  --dark: var(--ui-sage-shadow);
+  background: var(--ui-sage);
+  color: var(--outline);
+}
+
+.blocked {
+  --light: var(--ui-rose-highlight);
+  --dark: var(--ui-rose-shadow);
+  background: var(--ui-rose);
+  color: var(--outline);
+}
+
+/* Decorative animation, in whole steps so it stays on the pixel grid. */
+@media (prefers-reduced-motion: no-preference) {
+  .progressFill {
+    animation: march 2s steps(16) infinite;
+  }
+
+  .inProgress svg {
+    animation: nudge 1s steps(1) infinite;
+  }
+}
+
+@keyframes march {
+  to {
+    background-position-x: 32px;
+  }
+}
+
+@keyframes nudge {
+  50% {
+    transform: translateX(var(--pixel));
+  }
+}
