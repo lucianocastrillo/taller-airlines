@@ -22,3 +22,8 @@ export const areas: Record<AreaId, { name: string; room: Room; crew: Crew }> = {
   galley: { name: 'Galley', room: galley, crew: galleyCrew },
   cockpit: { name: 'Cockpit', room: cockpit, crew: cockpitCrew },
 }
+
+/** Whether the door between two areas is on the way to another one. The doors make no loops. */
+export function leadsTo(target: AreaId, from: AreaId, to: AreaId): boolean {
+  return to === target || areas[to].room.doors.some((door) => door.to !== from && leadsTo(target, to, door.to))
+}

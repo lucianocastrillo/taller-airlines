@@ -179,7 +179,7 @@
   display: grid;
 }
 
-/* Light with a teal edge, as the current area in the Navigator. */
+/* Light with a teal edge, as the current area in the airport map. */
 .profiles button[aria-current] {
   background: var(--ui-paper);
   color: var(--ui-text);

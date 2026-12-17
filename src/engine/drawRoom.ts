@@ -6,6 +6,9 @@ import { drawSprite, top, type Sprite } from './sprite.ts'
 // Half the width of each row of a character's shadow.
 const CHARACTER_SHADOW = [5, 8, 9, 10, 9, 8, 5]
 
+// Each tone of the light on the tile of a door. The sign of the door changes at the same pace, in World.module.css.
+const GLOW_MS = 600
+
 export type Marks = Record<'pointed' | 'destination' | 'refused', Tile | null>
 
 // Returns the function that draws one moment of the room. Time is in milliseconds; a fixed time holds the animation.
@@ -49,8 +52,16 @@ export function createRoomDrawer(room: Room) {
     background.forEach((item) => put(item))
     flat.forEach((item) => put(item))
     const { pointed, destination, refused } = marks
+    const { amber } = palette.signal
+    const glow = Math.floor(time / GLOW_MS) % 2 ? amber.highlight : amber.base
+    for (const door of room.doors) {
+      at(context, screen(door), () => {
+        drawEdge(context, glow)
+        top(context, 4, 4, 0, 8, 8, glow)
+      })
+    }
     if (destination) at(context, screen(destination), () => top(context, 0, 0, 0, 16, 16, palette.upholstery.teal.highlight))
-    if (pointed) at(context, screen(pointed), () => drawEdge(context))
+    if (pointed) at(context, screen(pointed), () => drawEdge(context, ui.teal))
 
     // Every shadow goes before anything that stands, so it never falls on a person or a piece.
     for (const item of [background[0], ...standing]) {
@@ -84,8 +95,7 @@ export function createRoomDrawer(room: Room) {
   }
 }
 
-function drawEdge(context: CanvasRenderingContext2D) {
-  const color = ui.teal
+function drawEdge(context: CanvasRenderingContext2D, color: string) {
   top(context, 0, 0, 0, 16, 2, color)
   top(context, 0, 14, 0, 16, 2, color)
   top(context, 0, 2, 0, 2, 12, color)

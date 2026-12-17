@@ -306,6 +306,11 @@ export function getMissingSteps(talent: Talent) {
   return STEP_IDS.filter((step) => talent.steps[step] !== 'done')
 }
 
+/** Where the mission goes next: the first area without a stamp, or the cockpit with the five. */
+export function getNextArea(talent: Talent): AreaId {
+  return getMissingSteps(talent)[0] ?? 'cockpit'
+}
+
 export function getFlightState(talent: Talent): FlightState {
   if (talent.takeoffPlayed) return 'departed'
   const started = talent.startDate <= localDay(new Date())

@@ -47,16 +47,87 @@
   box-shadow: 0 0 0 var(--pixel) var(--ui-ink);
 }
 
-/* runRoom places it over its door and decides when it shows. */
-.doorLabel {
+/* The sign of a door, with a glowing arrow. runRoom places it, hidden until then. */
+.door {
   position: absolute;
   visibility: hidden;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 32px;
   padding: 0 0.5rem;
+  border: 0;
   background: var(--ui-paper);
   color: var(--ui-text);
-  box-shadow: 0 0 0 var(--pixel) var(--ui-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
   white-space: nowrap;
-  pointer-events: none;
+  box-shadow:
+    0 0 0 var(--pixel) var(--ui-ink),
+    0 0 0 calc(2 * var(--pixel)) var(--signal-amber);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* A finger needs more than what is seen. */
+.door::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.door > svg {
+  box-sizing: content-box;
+  padding: var(--pixel);
+  background: var(--ui-ink);
+  color: var(--signal-amber);
+}
+
+/* The door on the wall to the left has its arrow on that side. */
+.door[data-facing='SE'] {
+  flex-direction: row-reverse;
+}
+
+.door[data-facing='SE'] > svg {
+  transform: scaleX(-1);
+}
+
+/* On the way to the next area of the mission. */
+.onTheWay {
+  background: var(--signal-amber);
+}
+
+.door:hover {
+  background: var(--signal-amber-highlight);
+}
+
+.door:focus-visible {
+  outline-color: var(--ui-on-ink);
+}
+
+/* Two tones, at the pace of the light on the floor in drawRoom.ts. */
+@media (prefers-reduced-motion: no-preference) {
+  .door {
+    animation: glow 1200ms steps(1) infinite;
+  }
+
+  .door > svg {
+    animation: glowingArrow 1200ms steps(1) infinite;
+  }
+}
+
+@keyframes glow {
+  50% {
+    box-shadow:
+      0 0 0 var(--pixel) var(--ui-ink),
+      0 0 0 calc(3 * var(--pixel)) var(--signal-amber-highlight);
+  }
+}
+
+@keyframes glowingArrow {
+  50% {
+    color: var(--signal-amber-highlight);
+  }
 }
 
 /* runRoom places them over the heads, of another visitor and of the player. Out of view until then. */

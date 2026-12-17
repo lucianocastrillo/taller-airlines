@@ -58,7 +58,6 @@ const crewButton = { style: {} as Record<string, string> }
 let playerName: ReturnType<typeof createBubble>
 const send: Record<string, (event: object) => void> = {}
 const motion = { matches: false }
-const noHover = { matches: false }
 
 beforeEach(() => {
   requests = []
@@ -67,9 +66,8 @@ beforeEach(() => {
   playerName = createBubble(60, 16)
   draw.mockClear()
   motion.matches = false
-  noHover.matches = false
   getPhase.mockReturnValue(null)
-  vi.stubGlobal('window', { devicePixelRatio: 1, matchMedia: (query: string) => (query.includes('hover') ? noHover : motion) })
+  vi.stubGlobal('window', { devicePixelRatio: 1, matchMedia: () => motion })
   vi.stubGlobal('requestAnimationFrame', (callback: (time: number) => void) => requests.push(callback))
   vi.stubGlobal('cancelAnimationFrame', vi.fn())
 })
@@ -85,13 +83,13 @@ function createPlayer() {
   return Object.assign(createWalker(sample, start), { draw() {} })
 }
 
-function run(labels: object[] = [], bubbles: object[] = []) {
+function run(signs: object[] = [], bubbles: object[] = [], room = sample) {
   return runRoom(
     canvas as unknown as HTMLCanvasElement,
-    sample,
+    room,
     player,
     [],
-    labels as HTMLElement[],
+    signs as HTMLElement[],
     crewButton as unknown as HTMLElement,
     playerName as unknown as HTMLElement,
     { children: bubbles } as unknown as HTMLElement,
@@ -238,24 +236,13 @@ test('during a transition, clicks and arrow keys do nothing', () => {
   expect(player.destination).toEqual({ x: 6, y: 6 })
 })
 
-test('a door says where it leads under the mouse, on its tile or its doorway, and a click there walks to it', () => {
+test('a click on a doorway walks to its door', () => {
   place = { left: 8, top: 70, width: 800, height: 600 }
-  const label = { offsetWidth: 90, offsetHeight: 26, style: {} as Record<string, string> }
-  run([label])
+  run()
   const { view } = nextFrame(0)
-  expect(label.style.visibility).toBe('hidden')
   const door = { x: 0, y: 6 }
   const tile = pointOf(door, view)
-  const doorway = { clientX: tile.clientX - 8 * view.scale, clientY: tile.clientY - 30 * view.scale }
-  for (const point of [tile, doorway]) {
-    send.pointermove({ pointerType: 'mouse', ...point })
-    nextFrame(0)
-    expect(label.style.visibility).toBe('visible')
-  }
-  send.pointermove({ pointerType: 'mouse', ...pointOf(start, view) })
-  nextFrame(0)
-  expect(label.style.visibility).toBe('hidden')
-  send.click(doorway)
+  send.click({ clientX: tile.clientX - 8 * view.scale, clientY: tile.clientY - 30 * view.scale })
   expect(player.destination).toEqual(door)
 })
 
@@ -274,21 +261,44 @@ test('the crew button stays over the crew member when the view moves', () => {
   expect(lefts[0]).not.toBe(lefts[1])
 })
 
-test('without a mouse a door says where it leads while it is in view, with its label whole', () => {
-  noHover.matches = true
-  const label = { offsetWidth: 90, offsetHeight: 26, style: {} as Record<string, string> }
-  const size = { width: 200, height: 300 }
-  place = { left: 8, top: 70, ...size }
-  run([label])
-  Object.assign(player, { x: 0, y: 6 })
-  nextFrame(0)
-  expect(label.style.visibility).toBe('visible')
-  expect(parseFloat(label.style.left)).toBeGreaterThanOrEqual(0)
-  expect(parseFloat(label.style.left) + 90).toBeLessThanOrEqual(size.width)
-  expect(parseFloat(label.style.top)).toBeGreaterThanOrEqual(0)
-  Object.assign(player, { x: 9, y: 2 })
-  nextFrame(0)
-  expect(label.style.visibility).toBe('hidden')
+test('the sign of a door is over its doorway', () => {
+  place = { left: 8, top: 70, width: 800, height: 600 }
+  const sign = createBubble(90, 32)
+  run([sign])
+  const { view } = nextFrame(0)
+  const { left, right, bottom } = sign.sides()
+  const door = pointOf({ x: 0, y: 6 }, view)
+  expect(sign.style.visibility).toBe('visible')
+  expect((left + right) / 2).toBe(door.clientX - place.left - 8 * view.scale)
+  expect(bottom).toBeLessThan(door.clientY - place.top - 50 * view.scale)
+})
+
+test('wherever the player is, the signs stay whole in the place and cover neither the crew, the player nor each other', () => {
+  place = { left: 8, top: 70, width: 344, height: 300 }
+  const signs = [createBubble(90, 32), createBubble(110, 32)]
+  // Two doors that are close, as in the galley.
+  const doors = [...sample.doors, { x: 0, y: 5, to: 'gate', facing: 'SE' } as const]
+  run(signs, [], { ...sample, doors })
+  for (let x = 0; x < 10; x++) {
+    for (let y = 0; y < 10; y++) {
+      Object.assign(player, { x, y })
+      const { view } = nextFrame(0)
+      const body = (tile: Tile) => {
+        const { clientX, clientY } = pointOf(tile, view)
+        const [middle, feet] = [clientX - place.left, clientY - place.top]
+        return { left: middle - 24, right: middle + 24, top: feet - 76, bottom: feet }
+      }
+      const boxes = [...signs.map((sign) => sign.sides()), body(sample.crew), body(player), playerName.sides()]
+      signs.forEach((_, i) => {
+        const sign = boxes[i]
+        expect(Math.min(sign.left, sign.top, place.width - sign.right, place.height - sign.bottom)).toBeGreaterThanOrEqual(0)
+        for (const box of boxes.slice(i + 1)) {
+          const apart = sign.right <= box.left || sign.left >= box.right || sign.bottom <= box.top || sign.top >= box.bottom
+          expect(apart, `at ${x}, ${y}`).toBe(true)
+        }
+      })
+    }
+  }
 })
 
 function createBubble(offsetWidth: number, offsetHeight: number) {

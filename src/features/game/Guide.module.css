@@ -1,0 +1,35 @@
+/* As high as two lines of the hint on a phone, so the room below does not move when the text changes. */
+.guide {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 52px;
+}
+
+.hint {
+  flex: 1;
+  padding-left: 0.25rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.online {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.online::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--ui-done);
+}
+
+@media (max-width: 39.99rem) {
+  .hint,
+  .online {
+    font-size: 0.875rem;
+  }
+}

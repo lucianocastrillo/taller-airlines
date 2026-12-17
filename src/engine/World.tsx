@@ -1,11 +1,12 @@
 import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { createCrewMember, talkTo } from '../crew/crewMember.ts'
-import { getCurrentTalent, subscribe as subscribeToTalents } from '../data/talents.ts'
+import { getCurrentTalent, getNextArea, subscribe as subscribeToTalents } from '../data/talents.ts'
+import { areaNames } from '../features/boarding-pass/BoardingPass.tsx'
 import { SpeechBubbles } from '../features/chat/SpeechBubbles.tsx'
 import { advancePeople, getPeople, subscribe as subscribeToPeople } from '../live/people.ts'
 import { Icon } from '../ui/Icon.tsx'
 import { StatusBadge } from '../ui/StatusBadge.tsx'
-import { areas } from './areas.ts'
+import { areas, leadsTo } from './areas.ts'
 import { player } from './player.ts'
 import { runRoom } from './runRoom.ts'
 import { COVER_MS, getArea, getPhase, subscribe } from './travel.ts'
@@ -13,7 +14,7 @@ import styles from './World.module.css'
 
 export function World() {
   const ref = useRef<HTMLCanvasElement>(null)
-  const labels = useRef<HTMLDivElement>(null)
+  const signs = useRef<HTMLDivElement>(null)
   const crewButton = useRef<HTMLButtonElement>(null)
   const playerName = useRef<HTMLParagraphElement>(null)
   const bubbles = useRef<HTMLDivElement>(null)
@@ -31,7 +32,7 @@ export function World() {
         room,
         player,
         [member],
-        [...labels.current!.children] as HTMLElement[],
+        [...signs.current!.children] as HTMLElement[],
         crewButton.current!,
         playerName.current!,
         bubbles.current!,
@@ -79,11 +80,23 @@ export function World() {
           {area === 'cockpit' ? <Icon name="plane" /> : <StatusBadge status={talent.steps[area]} iconOnly />}
         </span>
       </button>
-      <div ref={labels}>
-        {room.doors.map(({ to }) => (
-          <span key={to} className={styles.doorLabel}>
-            {areas[to].name}
-          </span>
+      <div ref={signs}>
+        {room.doors.map((door) => (
+          <button
+            key={door.to}
+            type="button"
+            className={`${styles.door} ${leadsTo(getNextArea(talent), area, door.to) ? styles.onTheWay : ''}`}
+            data-facing={door.facing}
+            aria-label={`Go to ${areas[door.to].name}`}
+            onClick={() => {
+              // The sign goes away with the room, and the arrow keys have to go on working.
+              ref.current!.focus({ preventScroll: true })
+              if (!getPhase()) player.walkTo(door)
+            }}
+          >
+            {areaNames[door.to]}
+            <Icon name="arrow" />
+          </button>
         ))}
       </div>
       <SpeechBubbles ref={bubbles} />

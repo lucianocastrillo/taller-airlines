@@ -16,8 +16,8 @@ Built with Chiron for the Chiron Challenge. It is a static web game: TypeScript,
 
 1. Press **Start your flight** and type your first name, or pick an invented one with **Use a demo profile**.
 2. Build your avatar and get your boarding pass.
-3. Enter the airport. Click or tap a tile to walk, or use the arrow keys. Go through a door, or use the **Navigator**, to change area.
-4. Collect your 5 stamps: click the crew member of each area and win their mini-game of 10 to 15 seconds, with the mouse, a finger or the keyboard. A miss costs nothing: try again. The Navigator shows which areas are missing, and talking to the crew of a stamped area shows what their team does for you.
+3. Enter the airport. Click or tap a tile to walk, or use the arrow keys. To change area, click or tap the glowing sign of a door, or walk through it. The line over the game says where to go next, and the map button beside it opens the **airport map**, which goes to any area.
+4. Collect your 5 stamps: click the crew member of each area and win their mini-game of 10 to 15 seconds, with the mouse, a finger or the keyboard. A miss costs nothing: try again. The airport map shows which areas are missing, and talking to the crew of a stamped area shows what their team does for you.
    - **Check-in:** sign the contract and put 3 documents in their slots.
    - **Security:** walk through the scanner only on green.
    - **Boarding gate:** answer the phone 3 times in a row, each call shorter.
@@ -33,7 +33,7 @@ Two profiles start today, Tomás Herrera and Camila Sosa: the flight shows "Hold
 
 1. Follow the small **Staff demo** link at the bottom of the entry. From the game, **Switch profile or role** takes you back there.
 2. Change a step of any talent, or the status, courier and tracking number of their laptop.
-3. Open the game as that talent with the link under their name. The step is on their boarding pass and in the Navigator. Winning the mini-game of the cargo hold delivers the laptop.
+3. Open the game as that talent with the link under their name. The step is on their boarding pass and on the airport map. Winning the mini-game of the cargo hold delivers the laptop.
 4. **Reset demo data** brings back the first data and clears the best time.
 
 ## Fonts and art
@@ -71,7 +71,7 @@ The journeys are in `e2e/`. They need a browser, which you install once: `npx pl
 | `#/avatars` | Sample page with every avatar choice, uniform and action, and a mix of them | `src/avatar/AvatarsScreen.tsx` |
 | `#/room-art` | Sample page with every piece of room art, in each facing | `src/art/sample/RoomArtScreen.tsx` |
 
-- Each place of the game screen has its own file: the world in `src/engine/World.tsx`, and `TopBar` (compact boarding pass and the way back to the entry), `SidePanel` (Navigator), `BottomBar` (chat and emotes) and `Dialogs` (mission, mini-games, their celebration and crew card) in `src/features/game/`. Fill a place by editing only its file, with its styles in a `.module.css` next to it.
+- Each place of the game screen has its own file: the world in `src/engine/World.tsx`, and `TopBar` (compact boarding pass and the way back to the entry), `Guide` (where to go next, the people online and the button of `AirportMap`), `BottomBar` (chat and emotes) and `Dialogs` (mission, mini-games, their celebration and crew card) in `src/features/game/`. Fill a place by editing only its file, with its styles in a `.module.css` next to it.
 - Colors come only from `src/ui/palette.ts`: `palette.laminate.gray.shadow` on the canvas, `var(--laminate-gray-shadow)` in CSS. A test rejects any other color.
 - Before drawing anything, read the pixel style rules in `src/ui/pixel-style.md`.
 - The shared pieces are in `src/ui/`.
@@ -162,7 +162,7 @@ Each area has a crew member, who starts the mini-game of the area or, once it is
 
 While someone is in the game, `src/live/` tells the other visitors who and where they are. It uses [Supabase Realtime](https://supabase.com/docs/guides/realtime), only Presence and Broadcast, with no database tables. It opens after the room is on screen and closes on leaving the game. The entry and the staff view do not connect.
 
-- **If it fails, nobody notices:** the other people, the counter and the numbers of the Navigator hide, the rest goes on, and the game tries again by itself with longer and longer waits.
+- **If it fails, nobody notices:** the other people, the counter and the numbers of the airport map hide, the rest goes on, and the game tries again by itself with longer and longer waits.
 - **To turn it off,** set `LIVE` to `false` in `src/live/config.ts`. The game never connects.
 - **The key in that file is public.** It is the publishable key of the project, made to be in the browser. No other key is needed: never add one. Anyone can send anything with it, so `contract.ts` checks all that arrives and ignores the rest.
 - **Channels:** only the published site uses `airport`. Any other copy, such as `npm run dev`, uses `airport-local`.

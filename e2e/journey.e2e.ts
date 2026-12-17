@@ -1,6 +1,6 @@
-import { expect, test as base, type Page } from '@playwright/test'
+import { expect, test as base, type Locator, type Page } from '@playwright/test'
 import { createStandIn, type StandIn } from '../src/live/standIn.ts'
-import { earnLastStamp, earnStamp, finishMiniGame, missMiniGame, startMiniGame } from './miniGames.ts'
+import { earnLastStamp, earnStamp, finishMiniGame, missMiniGame, startMiniGame, type Input } from './miniGames.ts'
 
 const areas = ['Check-in counter', 'Security checkpoint', 'Boarding gate', 'Cargo hold', 'Galley', 'Cockpit']
 
@@ -89,14 +89,57 @@ async function closeMission(page: Page) {
 }
 
 async function goTo(page: Page, area: string) {
-  await expect(page.getByRole('application')).toBeVisible()
-  // On a narrow screen the list starts closed.
-  const toggle = page.getByRole('button', { name: 'Show areas' })
-  if (await toggle.isVisible()) await toggle.click()
-  await page.getByRole('listitem').getByRole('button', { name: area }).click()
+  const map = await openMap(page)
+  await map.getByRole('button', { name: area }).click()
+  await expect(map).toBeHidden()
+  await expectArea(page, area)
+}
+
+async function openMap(page: Page) {
+  await page.getByRole('button', { name: 'Airport map' }).click()
+  const map = page.getByRole('dialog', { name: 'Airport map' })
+  await expect(map).toBeVisible()
+  return map
+}
+
+async function expectArea(page: Page, area: string) {
   await expect(page.getByRole('application', { name: area })).toBeVisible()
   // Clicks do nothing until the new room is uncovered.
   await expect(page.locator('[class*=cover]')).toHaveCount(0)
+}
+
+// The talent walks to the door, so it takes longer than the map.
+async function goThroughDoor(page: Page, area: string, input: Input) {
+  const sign = page.getByRole('button', { name: `Go to ${area}` })
+  if (input === 'keyboard') {
+    await sign.focus()
+    await page.keyboard.press('Enter')
+  } else await sign[input]()
+  await expectArea(page, area)
+}
+
+// Whole inside the world, and off the crew member, the player, the hint and the map button.
+async function expectClearSigns(page: Page) {
+  const signs = page.getByRole('button', { name: /^Go to / })
+  await expect(signs.first()).toBeVisible()
+  const boxOf = (element: Locator) => element.evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect)
+  const world = await boxOf(page.getByRole('application').locator('..'))
+  // Its text, which is shorter than its place.
+  const text = await page.locator('[class*=hint]').evaluate((node) => {
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    return range.getBoundingClientRect().toJSON() as DOMRect
+  })
+  const map = await boxOf(page.getByRole('button', { name: 'Airport map' }))
+  const others = [await boxOf(page.getByRole('button', { name: 'Talk to' })), await boxOf(page.locator('[class*=playerName]'))]
+  for (const box of others) {
+    for (const over of [text, map]) expect(box.right <= over.left || box.left >= over.right || box.bottom <= over.top || box.top >= over.bottom).toBe(true)
+  }
+  for (const sign of await signs.all()) {
+    const { left, right, top, bottom } = await boxOf(sign)
+    expect(Math.min(left - world.left, top - world.top, world.right - right, world.bottom - bottom)).toBeGreaterThanOrEqual(0)
+    for (const box of [...others, text, map]) expect(right <= box.left || left >= box.right || bottom <= box.top || top >= box.bottom).toBe(true)
+  }
 }
 
 // Clicks where the crew member is, so it fails when they are out of view.
@@ -256,6 +299,91 @@ test('the whole flight: five mini-games, one of them twice, the takeoff with its
   await page.getByRole('button', { name: 'Reset demo data' }).click()
   await page.getByRole('button', { name: 'Reset', exact: true }).click()
   expect(await page.evaluate(() => localStorage.getItem('taller-airlines-best-time'))).toBeNull()
+})
+
+test('from check-in to the final card through the doors and with the map, following the hint', async ({ page, hasTouch }) => {
+  const input = hasTouch ? 'tap' : 'click'
+  const hint = page.locator('[class*=hint]')
+  await enterAs(page, 'Martina López')
+  await closeMission(page)
+  await expect(hint).toHaveText('Talk to Sofi Giménez and win their game.')
+  await goThroughDoor(page, 'Security checkpoint', input)
+  await expect(hint).toHaveText('Next: Check-in. Walk through the glowing door.')
+  await goThroughDoor(page, 'Check-in counter', input)
+
+  await earnStamp(page, 'Check-in counter')
+  await expect(hint).toHaveText('Next: Security. Walk through the glowing door.')
+  await goThroughDoor(page, 'Security checkpoint', input)
+  await earnStamp(page, 'Security checkpoint')
+  await expect(hint).toHaveText('Next: Gate. Walk through the glowing door.')
+  await goThroughDoor(page, 'Boarding gate', input)
+  // From this door the crew member is out of view on a phone: some steps into the room find them.
+  if (hasTouch) await page.getByRole('application').tap({ position: { x: 275, y: 280 } })
+  await earnStamp(page, 'Boarding gate')
+  await expect(hint).toHaveText('Next: Cargo. Walk through the glowing door.')
+  await goThroughDoor(page, 'Galley', input)
+  await goThroughDoor(page, 'Cargo hold', input)
+  await earnStamp(page, 'Cargo hold')
+  await expect(hint).toHaveText('Next: Galley. Walk through the glowing door.')
+
+  const map = page.getByRole('dialog', { name: 'Airport map' })
+  await expect(map).toHaveCount(0)
+  await page.getByRole('button', { name: 'Airport map' })[input]()
+  await expect(map.getByRole('listitem')).toHaveCount(6)
+  for (const area of await map.getByRole('listitem').getByRole('button').all()) await expect(area).toBeInViewport({ ratio: 1 })
+  expect(await map.locator('[class*=dialogContent]').evaluate((content) => content.scrollHeight - content.clientHeight)).toBe(0)
+  await expectNoSidewaysScroll(page)
+  await expect(map.locator('[aria-current=location]')).toContainText('Cargo hold')
+  await expect(map.getByText('Stamped', { exact: true })).toHaveCount(4)
+  await expect(map.getByRole('button', { name: 'Cockpit' })).toContainText('Takeoff locked')
+  await map.getByRole('button', { name: 'Galley' })[input]()
+  await expect(map).toHaveCount(0)
+  await expectArea(page, 'Galley')
+
+  await earnLastStamp(page, 'Galley')
+  await expect(page.getByRole('region', { name: 'Stamped boarding pass' })).toBeInViewport({ ratio: 1 })
+  await backToTheGame(page)
+  await expect(hint).toHaveText('Next: Cockpit. Walk through the glowing door and take off.')
+  await goThroughDoor(page, 'Cockpit', input)
+  await expect(hint).toHaveText('Ready for takeoff! Talk to Captain Fede Luna and take off.')
+})
+
+for (const input of ['pointer', 'keyboard'] as const) {
+  test(`every door of every room has a clear sign that goes through it, with the ${input}`, async ({ page, hasTouch }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await enterAs(page, 'Martina López')
+    await closeMission(page)
+    const [checkIn, security, gate, cargo, galley, cockpit] = areas
+    await expectClearSigns(page)
+    for (const area of [security, gate, galley, cargo, galley, cockpit, galley, gate, security, checkIn]) {
+      await goThroughDoor(page, area, input === 'keyboard' ? input : hasTouch ? 'tap' : 'click')
+      await expectClearSigns(page)
+    }
+    // The signs glow without moving.
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+  })
+}
+
+test('the map opens, closes and travels with the keyboard alone', async ({ page }) => {
+  await enterAs(page, 'Martina López')
+  await closeMission(page)
+  const opener = page.getByRole('button', { name: 'Airport map' })
+  const map = page.getByRole('dialog', { name: 'Airport map' })
+  await opener.focus()
+  await page.keyboard.press('Enter')
+  await expect(map).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(map).toHaveCount(0)
+  await expect(opener).toBeFocused()
+  await page.keyboard.press('Enter')
+  const galley = map.getByRole('button', { name: 'Galley' })
+  for (let i = 0; !(await galley.evaluate((element) => element === document.activeElement)); i++) {
+    expect(i).toBeLessThan(10)
+    await page.keyboard.press('Tab')
+  }
+  await page.keyboard.press('Enter')
+  await expect(map).toHaveCount(0)
+  await expectArea(page, 'Galley')
 })
 
 test('the five mini-games are lost and won with the keyboard alone', async ({ page }) => {
@@ -456,8 +584,7 @@ const soon = { timeout: 3000 }
 test('two visitors see how many are online and where, until one leaves', async ({ page, secondPage, service }) => {
   const counter = page.getByText(/^\d+ online$/)
   const secondCounter = secondPage.getByText(/^\d+ online$/)
-  // On a phone the list is closed.
-  const peopleIn = (area: string, people: number) => page.getByRole('button', { name: new RegExp(`^${area}, .*${people} here$`), includeHidden: true })
+  const peopleIn = (area: string, people: number) => page.getByRole('button', { name: new RegExp(`${area} .*${people} online$`) })
 
   await enterAs(page, 'Martina López')
 
@@ -471,10 +598,12 @@ test('two visitors see how many are online and where, until one leaves', async (
   await expect(counter).toBeInViewport({ ratio: 1 })
   await expectNoSidewaysScroll(page)
 
+  const map = await openMap(page)
   await expect(peopleIn('Check-in counter', 2)).toHaveCount(1)
   await goTo(secondPage, 'Galley')
   await expect(peopleIn('Check-in counter', 1)).toHaveCount(1)
   await expect(peopleIn('Galley', 1)).toHaveCount(1)
+  await map.getByRole('button', { name: 'Close' }).click()
 
   // What they type stays with them.
   await secondPage.getByLabel('Message').fill('Nobody else reads this')
@@ -534,7 +663,9 @@ test('a typed name is seen by the others as a visitor and never leaves the devic
   await closeMission(secondPage)
   await expect(page.getByText(/^\d+ online$/)).toHaveText('2 online', soon)
   await goTo(page, 'Galley')
-  await expect(secondPage.getByRole('button', { name: /^Galley, .*1 here$/, includeHidden: true })).toHaveCount(1)
+  const map = await openMap(secondPage)
+  await expect(map.getByRole('button', { name: /^Galley .*1 online$/ })).toBeVisible()
+  await map.getByRole('button', { name: 'Close' }).click()
   await goTo(secondPage, 'Galley')
   await expect(secondPage.getByText('Visitor', { exact: true })).toBeVisible(soon)
   await expect(page.getByText('Camila', { exact: true })).toBeVisible(soon)

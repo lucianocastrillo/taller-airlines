@@ -20,34 +20,3 @@
     white-space: nowrap;
   }
 }
-
-/* It comes and goes with the connection, so it never moves the rest: it is the last of the bar. */
-.online {
-  order: 1;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0.5rem;
-  white-space: nowrap;
-}
-
-.online::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  background: var(--ui-done);
-}
-
-/* Same width as in GameScreen.module.css. The bar has no free place, so it hangs from its edge. */
-@media (max-width: 59.99rem) {
-  .online {
-    position: absolute;
-    z-index: 1;
-    top: 100%;
-    right: 0;
-    margin: 0;
-    padding: 0 0.5rem;
-    background: var(--ui-ink);
-    pointer-events: none;
-  }
-}

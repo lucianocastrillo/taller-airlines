@@ -2,16 +2,20 @@ import type { Person } from '../live/people.ts'
 import { createRoomDrawer, type Marks } from './drawRoom.ts'
 import { DOOR_HEIGHT, doorAt, HALF_HEIGHT, HALF_WIDTH, scaleFor, tileAt, toPixels, viewOf, type View } from './iso.ts'
 import type { Character, Facing, Room, Tile } from './room.ts'
-import { sameTile, steps, straightEnd } from './route.ts'
+import { steps, straightEnd } from './route.ts'
 import { getPhase } from './travel.ts'
 import type { Walker } from './walker.ts'
 
 const REFUSED_MS = 600
-// Between a door label and the edge of the place, in CSS pixels.
+// Between a name or a bubble and the edge of the place, in CSS pixels.
 const LABEL_GAP = 4
+// Around the sign of a door, for its glow. In CSS pixels.
+const SIGN_GAP = 8
 // What the crew button covers, in art pixels: the body, up to the top of the tallest hat.
 const CREW_WIDTH = 24
 const CREW_HEIGHT = 38
+// The status over the crew member, in CSS pixels.
+const CREW_STATUS_HEIGHT = 28
 // Between speech bubbles, and between the last one and the head: room for their outlines and the tail. In CSS pixels.
 const BUBBLE_GAP = 8
 
@@ -21,7 +25,8 @@ const arrows: Record<string, Facing> = { ArrowUp: 'NE', ArrowRight: 'SE', ArrowD
 // Draws the room on the canvas, filling its parent, until the returned function is called.
 // The view follows the player, who walks with clicks, taps and the arrow keys.
 // The other characters are read on every frame, so moving them is changing their x and y.
-// The labels are one per door, in the same order, next to the canvas. The crew button goes over the crew member.
+// The signs are one per door, in the same order, next to the canvas.
+// The one of a door out of view waits at the edge. The crew button goes over the crew member.
 // The name of the player goes above them, and over it the children of bubbles, oldest first. They are read on every frame.
 // advancePeople moves the other visitors of the room and returns them. Their names go over their heads.
 export function runRoom(
@@ -29,7 +34,7 @@ export function runRoom(
   room: Room,
   player: Walker & Character,
   others: Character[],
-  labels: HTMLElement[],
+  signs: HTMLElement[],
   crewButton: HTMLElement,
   playerName: HTMLElement,
   bubbles: HTMLElement,
@@ -39,7 +44,6 @@ export function runRoom(
   const context = canvas.getContext('2d')!
   const drawRoom = createRoomDrawer(room)
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-  const noHover = window.matchMedia('(hover: none)')
   let view: View
   let lastTime: number | undefined
   // Where the mouse is, in CSS pixels of the window.
@@ -78,10 +82,10 @@ export function runRoom(
       refused: refused && time < refused.until ? refused.tile : null,
     }
     drawRoom(context, view, [player, ...others, ...people], marks, reducedMotion.matches ? 0 : time)
-    labels.forEach((label, i) => placeLabel(label, room.doors[i], marks.pointed))
     placeCrewButton()
     people.forEach(placeName)
     placeBubbles(people)
+    placeSigns()
   })
 
   function placeName(person: Person) {
@@ -130,18 +134,56 @@ export function runRoom(
     })
   }
 
-  // Over its doorway, moved as needed to stay whole inside the place.
-  function placeLabel(label: HTMLElement, door: Room['doors'][number], pointed: Tile | null) {
+  // Each over its doorway, moved as little as needed to stay whole inside the place, off the crew member, the player and
+  // the other signs.
+  function placeSigns() {
     const { width, height } = place.getBoundingClientRect()
-    const corner = toPixels(door)
-    const x = (view.x + corner.x + (door.facing === 'SW' ? HALF_WIDTH : -HALF_WIDTH) / 2) * view.scale
-    const foot = (view.y + corner.y + HALF_HEIGHT / 2) * view.scale
-    const top = foot - DOOR_HEIGHT * view.scale
-    const inView = x >= 0 && x <= width && foot >= 0 && top <= height
-    label.style.visibility = inView && (noHover.matches || (pointed && sameTile(pointed, door))) ? 'visible' : 'hidden'
-    const maxLeft = width - label.offsetWidth - LABEL_GAP
-    label.style.left = `${Math.round(Math.max(LABEL_GAP, Math.min(maxLeft, x - label.offsetWidth / 2)))}px`
-    label.style.top = `${Math.round(Math.max(LABEL_GAP, top - label.offsetHeight))}px`
+    const person = (tile: Tile, halfWidth: number, over: number) => {
+      const corner = toPixels(tile)
+      const x = (view.x + corner.x) * view.scale
+      const feet = (view.y + corner.y + HALF_HEIGHT) * view.scale
+      return {
+        left: x - halfWidth - SIGN_GAP,
+        right: x + halfWidth + SIGN_GAP,
+        top: feet - CREW_HEIGHT * view.scale - over - SIGN_GAP,
+        bottom: feet + SIGN_GAP,
+      }
+    }
+    const body = (CREW_WIDTH / 2) * view.scale
+    const taken = [
+      person(room.crew, body, CREW_STATUS_HEIGHT),
+      person(player, Math.max(body, playerName.offsetWidth / 2), BUBBLE_GAP + playerName.offsetHeight),
+    ]
+    signs.forEach((sign, i) => {
+      const door = room.doors[i]
+      const corner = toPixels(door)
+      const { offsetWidth, offsetHeight } = sign
+      const maxLeft = width - offsetWidth - SIGN_GAP
+      const maxTop = height - offsetHeight - SIGN_GAP
+      const x = (view.x + corner.x + (door.facing === 'SW' ? HALF_WIDTH : -HALF_WIDTH) / 2) * view.scale - offsetWidth / 2
+      const y = (view.y + corner.y + HALF_HEIGHT / 2 - DOOR_HEIGHT) * view.scale - offsetHeight
+      const wanted = { left: Math.max(SIGN_GAP, Math.min(maxLeft, x)), top: Math.max(SIGN_GAP, Math.min(maxTop, y)) }
+      const lefts = [wanted.left, ...taken.flatMap(({ left, right }) => [left - offsetWidth, right])]
+      const tops = [wanted.top, ...taken.flatMap(({ top, bottom }) => [top - offsetHeight, bottom])]
+      const moved = (spot: typeof wanted) => Math.hypot(spot.left - wanted.left, spot.top - wanted.top)
+      const [spot = wanted] = lefts
+        .flatMap((left) => tops.map((top) => ({ left, top })))
+        .filter(
+          ({ left, top }) =>
+            left >= SIGN_GAP &&
+            left <= maxLeft &&
+            top >= SIGN_GAP &&
+            top <= maxTop &&
+            taken.every((box) => left + offsetWidth <= box.left || left >= box.right || top + offsetHeight <= box.top || top >= box.bottom),
+        )
+        .sort((a, b) => moved(a) - moved(b))
+      sign.style.visibility = 'visible'
+      sign.style.left = `${Math.round(spot.left)}px`
+      sign.style.top = `${Math.round(spot.top)}px`
+      // Twice the gap, so that a finger does not press both.
+      const gap = 2 * SIGN_GAP
+      taken.push({ left: spot.left - gap, right: spot.left + offsetWidth + gap, top: spot.top - gap, bottom: spot.top + offsetHeight + gap })
+    })
   }
   function tileUnder({ clientX, clientY }: { clientX: number; clientY: number }) {
     const corner = canvas.getBoundingClientRect()
@@ -185,7 +227,7 @@ export function runRoom(
   canvas.addEventListener('click', onClick)
   canvas.addEventListener('pointermove', onPointerMove)
   canvas.addEventListener('pointerleave', onPointerLeave)
-  // On the place, so that the arrows also walk while the crew button has the focus.
+  // On the place, so that the arrows also walk while the crew button or a sign has the focus.
   place.addEventListener('keydown', onKeyDown)
   place.addEventListener('keyup', onKeyUp)
   place.addEventListener('focusout', onRelease)

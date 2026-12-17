@@ -4,6 +4,7 @@ import {
   getFlightState,
   STEP_IDS,
   subscribe,
+  type AreaId,
   type FlightState,
   type LaptopStatus,
   type StepId,
@@ -23,6 +24,9 @@ export const stepNames: Record<StepId, string> = {
   cargo: 'Cargo',
   galley: 'Galley',
 }
+
+// Short, as on the signs of the rooms.
+export const areaNames: Record<AreaId, string> = { ...stepNames, cockpit: 'Cockpit' }
 
 export const flightTexts: Record<FlightState, string> = {
   boarding: 'Boarding',
