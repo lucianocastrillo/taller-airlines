@@ -78,13 +78,15 @@
   }
 }
 
-/* The way back and the preview share a line under the pass. */
+/* The way back and the two takeoffs share a line under the pass, each in up to two lines of text. */
 @media (max-width: 39.99rem) {
   /* Not those of the dialogs, which open in here too. */
   .top > button,
   .top > div > button {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     padding-inline: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.2;
   }
 
   .top > div > button:first-child {

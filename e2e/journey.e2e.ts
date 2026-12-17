@@ -783,6 +783,7 @@ for (const mode of ['blocked', 'full', 'silent'] as const) {
     await goTo(page, 'Cockpit')
     await expect(await openCrewCard(page)).toContainText('you still need the stamps of')
     await expect(page.getByText(/ online$/)).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Taller takeoff', includeHidden: true })).toHaveCount(0)
     await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
     await page.getByRole('button', { name: 'Dance' }).click()
     await page.getByRole('button', { name: 'Hi!' }).click()
@@ -802,3 +803,100 @@ test('the code of the live part loads after the game, which does not wait for it
   await expect.poll(() => asked).toBe(true)
   await earnStamp(page, 'Galley')
 })
+
+const countdownOf = (page: Page) => page.getByRole('alert').filter({ hasText: 'started a Taller takeoff' })
+const takeoffOf = (page: Page) => page.getByRole('dialog', { name: 'Takeoff', exact: true })
+const sharedButton = (page: Page) => page.getByRole('button', { name: 'Taller takeoff', includeHidden: true })
+
+async function enterBoth(page: Page, secondPage: Page) {
+  await enterAs(page, 'Martina López')
+  await closeMission(page)
+  await enterAs(secondPage, 'Camila Sosa')
+  await closeMission(secondPage)
+  for (const each of [page, secondPage]) await expect(each.getByText(/^\d+ online$/)).toHaveText('2 online')
+}
+
+test('one starts the Taller takeoff, it plays for both in different areas, and both buttons wait', async ({ page, secondPage }) => {
+  await enterBoth(page, secondPage)
+  await goTo(secondPage, 'Galley')
+  const message = secondPage.getByLabel('Message only you can see')
+  await message.fill('Half a mess')
+  const flight = (await page.getByRole('button', { name: 'Boarding pass' }).textContent())!
+
+  await sharedButton(page).click()
+  await expect(countdownOf(page)).toContainText('You started a Taller takeoff')
+  await expect(countdownOf(secondPage)).toContainText('Martina started a Taller takeoff', { timeout: 1000 })
+  await expect(takeoffOf(page)).toBeVisible()
+  await expect(takeoffOf(secondPage)).toBeVisible({ timeout: 1000 })
+  for (const each of [page, secondPage]) {
+    await expect(each.getByRole('heading', { name: 'Welcome aboard, everyone!' })).toBeInViewport({ ratio: 1, timeout: 30_000 })
+    await expect(each.getByText('2 people were online')).toBeInViewport({ ratio: 1 })
+  }
+  await page.getByRole('button', { name: 'Skip' }).or(page.getByRole('button', { name: 'Back to the game' })).click()
+  await expect(takeoffOf(page)).toHaveCount(0)
+  // Only for who leaves it.
+  await expect(takeoffOf(secondPage)).toBeVisible()
+  await secondPage.keyboard.press('Escape')
+  await expect(takeoffOf(secondPage)).toHaveCount(0)
+  await expect(message).toHaveValue('Half a mess')
+  await expect(message).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Boarding pass' })).toHaveText(flight)
+  for (const each of [page, secondPage]) {
+    await expect(sharedButton(each)).toBeDisabled()
+    await expect(sharedButton(each)).toHaveText(/^Taller takeoff 1:\d\d$/)
+    await expect(sharedButton(each)).toHaveAccessibleName('Taller takeoff, again in less than 2 minutes')
+  }
+})
+
+for (const way of ['button', 'keyboard'] as const) {
+  test(`whoever stays with the ${way} goes on with their open pass, and the mini-game of the other waits during the takeoff`, async ({ page, secondPage }) => {
+    await enterBoth(page, secondPage)
+    await secondPage.getByRole('button', { name: 'Boarding pass' }).click()
+    const pass = secondPage.getByRole('dialog').filter({ has: secondPage.getByRole('region', { name: 'Boarding pass' }) })
+    await expect(pass).toBeVisible()
+
+    await sharedButton(page).click()
+    await page.getByRole('button', { name: 'Talk to' }).click()
+    const game = page.locator('dialog', { hasText: 'Papers, please!' })
+    const timeLeft = async () => Number(/(\d+) s/.exec((await game.textContent())!)![1])
+    await expect(countdownOf(secondPage)).toBeVisible()
+    if (way === 'button') await secondPage.getByRole('button', { name: 'Stay here' }).click()
+    else await secondPage.keyboard.press('Escape')
+    await expect(countdownOf(secondPage)).toHaveCount(0)
+    await expect(pass).toBeVisible()
+
+    await expect(takeoffOf(page)).toBeVisible()
+    const before = await timeLeft()
+    await page.waitForTimeout(3000)
+    await page.keyboard.press('Escape')
+    await expect(takeoffOf(page)).toHaveCount(0)
+    expect(await timeLeft()).toBeGreaterThanOrEqual(before - 1)
+    await expect(takeoffOf(secondPage)).toHaveCount(0)
+    await expect(pass).toBeVisible()
+    await expect(sharedButton(secondPage)).toBeDisabled()
+  })
+}
+
+for (const [width, height] of [[360, 640], [640, 360]]) {
+  test(`at ${width} x ${height} the countdown and the buttons are whole, off the room, and every crew member is within reach`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await enterAs(page, 'Martina López')
+    await closeMission(page)
+    const notCut = (element: Locator) => element.evaluate((node) => node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight)
+    await sharedButton(page).click()
+    const countdown = countdownOf(page).locator('..')
+    await expect(countdown).toBeInViewport({ ratio: 1 })
+    expect(await notCut(countdown)).toBe(true)
+    const { y, height: tall } = (await countdown.boundingBox())!
+    expect(y + tall).toBeLessThanOrEqual((await page.getByRole('application').locator('..').boundingBox())!.y)
+    await page.getByRole('button', { name: 'Stay here' }).click()
+    for (const name of ['Switch profile or role', 'Preview takeoff', 'Taller takeoff']) expect(await notCut(page.getByRole('button', { name }))).toBe(true)
+    await expectNoSidewaysScroll(page)
+    for (const area of areas) {
+      await goTo(page, area)
+      // Where they are, so it fails when they are out of view.
+      await page.getByRole('button', { name: 'Talk to' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+    }
+  })
+}

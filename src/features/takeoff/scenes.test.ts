@@ -4,7 +4,7 @@ import { drawScene, sceneAt, scenes, TOTAL_MS } from './scenes.ts'
 
 type Rect = [number, number, number, number, string]
 
-function draw(width: number, height: number, time: number, still = false) {
+function draw(width: number, height: number, time: number, still = false, others = 0) {
   const rects: Rect[] = []
   const context = {
     fillStyle: '',
@@ -12,7 +12,7 @@ function draw(width: number, height: number, time: number, still = false) {
       rects.push([...place, this.fillStyle])
     },
   }
-  drawScene(context as unknown as CanvasRenderingContext2D, width, height, time, defaultLook, still)
+  drawScene(context as unknown as CanvasRenderingContext2D, width, height, time, defaultLook, still, Array(others).fill(defaultLook))
   return rects
 }
 
@@ -44,4 +44,18 @@ test('with reduced motion nothing moves within a scene and there is no confetti'
   // The welcome is the same picture as the cabin: what it adds is the text of the page.
   expect(draw(180, 320, scenes[3].start, true)).toEqual(draw(180, 320, scenes[2].start, true))
   expect(draw(180, 320, scenes[2].start + 500)).not.toEqual(draw(180, 320, scenes[2].start))
+})
+
+test.each([[180, 320, 2], [320, 180, 4], [430, 180, 6]])('at %i x %i the others fill the %i seats that fit around the talent, also with reduced motion', (width, height, seats) => {
+  for (const still of [false, true]) {
+    for (const { start } of scenes.slice(2)) {
+      const cabin = (others: number) => draw(width, height, start, still, others)
+      const alone = cabin(0).length
+      const one = cabin(1).length - alone
+      expect(one).toBeGreaterThan(0)
+      expect(cabin(seats).length).toBe(alone + seats * one)
+      expect(cabin(50)).toEqual(cabin(seats))
+      expect(cabin(50).flatMap((rect) => rect.slice(0, 4)).every(Number.isInteger)).toBe(true)
+    }
+  }
 })

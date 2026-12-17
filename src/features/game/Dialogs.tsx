@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { CrewCard } from '../../crew/CrewCard.tsx'
 import { onTalk } from '../../crew/crewMember.ts'
 import { getCurrentTalent, getFlightState, getMissingSteps, markTakeoffPlayed, setStep, STEP_IDS, type StepId } from '../../data/talents.ts'
@@ -18,6 +18,8 @@ export function Dialogs({ fromEntry }: { fromEntry: boolean }) {
   const playing = useSyncExternalStore(subscribe, getPlaying, getPlaying)
   const [mission, setMission] = useState(fromEntry)
   const [talk, setTalk] = useState<Talk | null>(null)
+  const shown = useRef(talk)
+  if (!playing) shown.current = talk
   useEffect(
     () =>
       onTalk((area) => {
@@ -35,8 +37,8 @@ export function Dialogs({ fromEntry }: { fromEntry: boolean }) {
     setStep(talent.id, area, 'done')
     setTalk({ kind: 'won', area })
   }, [area])
-  // A flight that takes off by itself goes first.
-  if (playing) return null
+  // A flight that takes off by itself goes first. The shared one leaves what was open as it was, and what opens later waits.
+  if (playing && (!playing.others || talk !== shown.current)) return null
   if (mission && stamps.length < STEP_IDS.length) return <MissionCard onClose={() => setMission(false)} />
   if (!talk) return null
   const close = () => setTalk(null)

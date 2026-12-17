@@ -35,13 +35,14 @@ const stillMoments = { seatbelt: SIGN_ON_MS, liftoff: ROTATE_MS + 1000, clouds: 
 type Context = CanvasRenderingContext2D
 
 // Fills the canvas, of width x height art pixels, with the scene of that time. Still is for reduced motion.
-export function drawScene(context: Context, width: number, height: number, time: number, look: AvatarLook, still: boolean) {
+// The others are in the cabin too, as many as fit.
+export function drawScene(context: Context, width: number, height: number, time: number, look: AvatarLook, still: boolean, others: AvatarLook[] = []) {
   const { name, start } = sceneAt(time)
   const sceneTime = still ? stillMoments[name] : time - start
   if (name === 'seatbelt') drawSeatbelt(context, width, height, sceneTime)
   else if (name === 'liftoff') drawLiftoff(context, width, height, sceneTime)
   else {
-    drawCabin(context, width, height, sceneTime, look, name === 'welcome' && !still)
+    drawCabin(context, width, height, sceneTime, [look, ...others], name === 'welcome' && !still)
     if (name === 'welcome' && !still) drawConfetti(context, width, height, sceneTime)
   }
 }
@@ -155,8 +156,11 @@ function drawLiftoff(context: Context, width: number, height: number, time: numb
 const PITCH = 56
 const WINDOW = { width: 34, height: 44 }
 
-// The talent in their seat, with the windows behind and the backs of the next row in front.
-function drawCabin(context: Context, width: number, height: number, time: number, look: AvatarLook, dancing: boolean) {
+// Half of what the back of a seat takes.
+const HALF_SEAT = 25
+
+// The talent in their seat and the others around, with the windows behind and the backs of the next row in front.
+function drawCabin(context: Context, width: number, height: number, time: number, looks: AvatarLook[], dancing: boolean) {
   const center = Math.floor(width / 2)
   const middle = Math.floor(height / 2)
   const top = middle - 58
@@ -198,13 +202,18 @@ function drawCabin(context: Context, width: number, height: number, time: number
     rect(context, x + 2, top + 4, w - 4, 1, glass.clear.shadow)
   }
   for (let i = -count; i <= count; i++) drawSeat(context, center + i * PITCH, middle - 4, height)
-  drawAvatar(context, look, { x: center, y: middle + 52, scale: 2, facing: 'SE', action: dancing ? 'dance' : 'stand', time })
+  looks.forEach((look, i) => {
+    // The seat at the right, the one at the left, the next at the right...
+    const away = Math.ceil(i / 2) * PITCH
+    if (away && away + HALF_SEAT > center) return
+    drawAvatar(context, look, { x: center + (i % 2 ? away : -away), y: middle + 52, scale: 2, facing: 'SE', action: dancing ? 'dance' : 'stand', time })
+  })
   for (let i = -count; i <= count; i++) drawSeat(context, center + i * PITCH, middle + 28, height)
 }
 
 // The back of a seat, from its top to the bottom of the screen.
 function drawSeat(context: Context, x: number, y: number, height: number) {
-  rect(context, x - 25, y + 1, 50, height, outline)
+  rect(context, x - HALF_SEAT, y + 1, 2 * HALF_SEAT, height, outline)
   rect(context, x - 23, y - 1, 46, 2, outline)
   rect(context, x - 24, y + 2, 48, height, upholstery.slate.base)
   rect(context, x - 22, y, 44, 2, upholstery.slate.highlight)

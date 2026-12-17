@@ -32,9 +32,9 @@ export function getOnline() {
   return online
 }
 
-/** Tells the others. Without a connection, or after too many messages in a row, it does nothing. */
+/** Tells the others. Without a connection, or after too many messages in a row, it does nothing and returns false. */
 export function send<K extends Kind>(kind: K, content: Messages[K]) {
-  connection?.send(kind, content)
+  return connection?.send(kind, content) ?? false
 }
 
 /** Calls the listener with each message of that kind from another visitor online. Returns the function that stops it. */

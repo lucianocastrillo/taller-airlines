@@ -211,7 +211,7 @@ export function openConnection(
     send<K extends Kind>(kind: K, content: Messages[K]) {
       // First the walk in course, so the others play a gesture after it too.
       tellWalk()
-      send(kind, content)
+      return send(kind, content)
     },
     close() {
       closed = true

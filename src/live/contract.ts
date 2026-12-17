@@ -42,7 +42,8 @@ export type Messages = {
   /** With the area where it was said: it can arrive before the news that they entered it. */
   phrase: { phrase: PhraseId; area: AreaId }
   emote: { emote: (typeof EMOTES)[number]; area: AreaId }
-  takeoff: {}
+  /** How many milliseconds ago the shared takeoff started: 0 starts it, and null asks the others. */
+  takeoff: { ago: number | null }
 }
 export type Kind = keyof Messages
 
@@ -94,7 +95,7 @@ const checks: { [K in Kind]: (raw: Record<string, any>) => Messages[K] | undefin
   },
   phrase: ({ phrase, area }) => (isOneOf(PHRASE_IDS, phrase) && isOneOf(AREA_IDS, area) ? { phrase, area } : undefined),
   emote: ({ emote, area }) => (isOneOf(EMOTES, emote) && isOneOf(AREA_IDS, area) ? { emote, area } : undefined),
-  takeoff: () => ({}),
+  takeoff: ({ ago }) => (ago === null || isCount(ago) ? { ago } : undefined),
 }
 
 export function checkMessage<K extends Kind>(kind: K, raw: unknown): Messages[K] | undefined {

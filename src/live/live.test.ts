@@ -106,7 +106,7 @@ test('each kind of message reaches the others, and not who sent it', async () =>
   const two = await enter()
   await pass(1000)
   const { x, y } = one.areas.cockpit.room.entry
-  const contents: Messages = { walk: { area: 'cockpit', tile: { x, y }, walks: 1 }, phrase: { phrase: 'hello', area: 'cockpit' }, emote: { emote: 'dance', area: 'cockpit' }, takeoff: {} }
+  const contents: Messages = { walk: { area: 'cockpit', tile: { x, y }, walks: 1 }, phrase: { phrase: 'hello', area: 'cockpit' }, emote: { emote: 'dance', area: 'cockpit' }, takeoff: { ago: 0 } }
   for (const kind of ['walk', 'phrase', 'emote', 'takeoff'] as const) {
     const heard = vi.fn()
     one.listen(kind, heard)
@@ -382,7 +382,7 @@ test('whoever typed their name is seen as a visitor, also by someone who typed a
   two.player.walkTo(far)
   two.send('phrase', { phrase: 'hello', area: 'check-in' })
   two.send('emote', { emote: 'wave', area: 'check-in' })
-  two.send('takeoff', {})
+  two.send('takeoff', { ago: 0 })
   await play(9000, one, two)
   expect(seen(one, two)!.walker.tile).toMatchObject(far)
   two.travelTo('galley')
@@ -576,4 +576,161 @@ test('an emote right after a change of area is seen in the new one and not in th
   await play(900, one, two, three)
   expect(seen(one, two)).toBeUndefined()
   expect(await actionOf(seen(three, two))).toBe('dance')
+})
+
+// Another visitor, with the shared takeoff of their game.
+async function enterShared(ms = 3000) {
+  const game = await enter()
+  const shared = await import('../features/takeoff/shared.ts')
+  const takeoff = await import('../features/takeoff/takeoff.ts')
+  const stop = shared.watchShared()
+  leavers.push(stop)
+  await pass(ms)
+  return { ...game, ...shared, ...takeoff, leave: () => (stop(), game.leave()) }
+}
+
+const takeoffsSent = () => sentFrames().filter(({ payload }) => payload.event === 'takeoff' && payload.payload.ago === 0).length
+
+test('anyone starts the takeoff for everyone, in any area, and nobody can start another for 2 minutes', async () => {
+  const one = await enterShared()
+  const two = await enterShared()
+  two.travelTo('galley')
+  await pass(2000)
+  const before = new Map(saved)
+  expect([one.getWait(), two.getWait()]).toEqual([0, 0])
+  one.startShared()
+  await pass(400)
+  expect([one.getStarter(), two.getStarter()]).toEqual(['You', 'Martina'])
+  expect([one.getCountdown(), two.getCountdown()]).toEqual([5, 5])
+  await pass(4300)
+  expect([one.getPlaying(), two.getPlaying()]).toEqual([null, null])
+  await pass(600)
+  for (const game of [one, two]) {
+    expect(game.getPlaying()).toMatchObject({ automatic: false, others: [one.getCurrentTalent().avatar] })
+    game.endTakeoff()
+    game.closeTakeoff()
+  }
+  // Neither the steps, the flight nor the record of the automatic takeoff.
+  expect(saved).toEqual(before)
+
+  await pass(60_000 - 5300)
+  expect([one.getWait(), two.getWait()]).toEqual([61, 61])
+  one.startShared()
+  two.startShared()
+  expect(takeoffsSent()).toBe(1)
+  // Someone whose game does not respect the limit.
+  two.send('takeoff', { ago: 0 })
+  await pass(59_000)
+  two.send('takeoff', { ago: 0 })
+  await pass(500)
+  expect(one.getStarter()).toBeNull()
+  expect(one.getWait()).toBeGreaterThan(0)
+  await pass(2000)
+  expect([one.getWait(), two.getWait()]).toEqual([0, 0])
+  two.startShared()
+  await pass(400)
+  expect([one.getStarter(), two.getStarter()]).toEqual(['Martina', 'You'])
+})
+
+test('whoever joins later waits for the time left, also with another clock and without who started it', async () => {
+  const one = await enterShared()
+  const two = await enterShared()
+  one.startShared()
+  await pass(30_000)
+  one.leave()
+  await pass(10_000)
+  vi.setSystemTime(Date.now() + 3_600_000)
+  const three = await enterShared()
+  expect(Math.abs(three.getWait() - two.getWait())).toBeLessThanOrEqual(1)
+  expect(three.getWait()).toBeGreaterThan(70)
+  two.leave()
+  // From someone who was not there at the start either.
+  const four = await enterShared()
+  expect(Math.abs(four.getWait() - three.getWait())).toBeLessThanOrEqual(1)
+  expect([three.getStarter(), four.getStarter(), three.getPlaying(), four.getPlaying()]).toEqual([null, null, null, null])
+  await pass(four.getWait() * 1000 + 1000)
+  expect([three.getWait(), four.getWait()]).toEqual([0, 0])
+})
+
+test('a takeoff started before hearing of the last one is called off', async () => {
+  const one = await enterShared()
+  one.startShared()
+  await pass(30_000)
+  one.closeTakeoff()
+  const two = await enterShared(0)
+  while (!two.getOnline()) await pass(10)
+  two.startShared()
+  expect(two.getStarter()).toBe('You')
+  await pass(2000)
+  expect(two.getStarter()).toBeNull()
+  expect(Math.abs(two.getWait() - one.getWait())).toBeLessThanOrEqual(1)
+  await pass(6000)
+  expect([one.getPlaying(), two.getPlaying()]).toEqual([null, null])
+})
+
+test('two who press at the same moment get one takeoff', async () => {
+  const one = await enterShared()
+  const two = await enterShared()
+  const three = await enterShared()
+  one.startShared()
+  two.startShared()
+  const started = [one, two, three].map((game) => {
+    const plays = vi.fn()
+    game.subscribe(() => game.getPlaying() && plays())
+    return plays
+  })
+  await pass(6000)
+  for (const game of [one, two, three]) {
+    expect(game.getPlaying()!.others).toHaveLength(2)
+    game.closeTakeoff()
+  }
+  await pass(60_000)
+  for (const plays of started) expect(plays).toHaveBeenCalledOnce()
+})
+
+test('it does not play for whoever stays or is watching another takeoff, and they wait too', async () => {
+  const one = await enterShared()
+  const two = await enterShared()
+  const three = await enterShared()
+  three.previewTakeoff()
+  const preview = three.getPlaying()
+  one.startShared()
+  await pass(1000)
+  expect(three.getStarter()).toBeNull()
+  two.stayHere()
+  await pass(9000)
+  expect(one.getPlaying()).not.toBeNull()
+  expect(two.getPlaying()).toBeNull()
+  expect(three.getPlaying()).toBe(preview)
+  three.closeTakeoff()
+  await pass(5000)
+  expect(three.getPlaying()).toBeNull()
+  expect([two.getWait(), three.getWait()]).toEqual([one.getWait(), one.getWait()])
+})
+
+test('a takeoff that counts down plays without the connection, and the wait goes on when it is back', async () => {
+  const one = await enterShared()
+  const two = await enterShared()
+  one.startShared()
+  await pass(1000)
+  service.mode = 'full'
+  service.cut({ ghosts: true })
+  await pass(5000)
+  expect([one.getOnline(), two.getOnline()]).toEqual([null, null])
+  expect([one.getPlaying()?.others, two.getPlaying()?.others]).toEqual([[expect.anything()], [expect.anything()]])
+  service.mode = 'working'
+  await pass(30_000)
+  expect([one.count(), two.count()]).toEqual([2, 2])
+  expect(Math.abs(one.getWait() - two.getWait())).toBeLessThanOrEqual(1)
+  expect(one.getWait()).toBeGreaterThan(80)
+})
+
+test('after many messages in a row the takeoff starts for everyone a moment later', async () => {
+  const one = await enterShared()
+  const two = await enterShared()
+  for (let i = 0; i < 30; i++) one.send('emote', { emote: 'wave', area: 'check-in' })
+  one.startShared()
+  expect([one.getStarter(), takeoffsSent()]).toEqual([null, 0])
+  await pass(3000)
+  expect([one.getStarter(), two.getStarter(), takeoffsSent()]).toEqual(['You', 'Martina', 1])
 })

@@ -5,6 +5,7 @@ import { Dialog } from '../../ui/Dialog.tsx'
 import { ProgressBar } from '../../ui/ProgressBar.tsx'
 import { CargoBoard, CheckInBoard, GalleyBoard, GateBoard, SecurityBoard, type Board } from './boards.tsx'
 import { advance, cargoRules, checkInRules, galleyRules, gateRules, perform, securityRules, type Round, type Rules } from './rules.ts'
+import { getPlaying } from '../takeoff/takeoff.ts'
 import styles from './MiniGame.module.css'
 
 type Props = { onWin: () => void; onClose: () => void }
@@ -25,7 +26,8 @@ export function createGame<State, Action>(rules: Rules<State, Action>, Board: Co
       let request = requestAnimationFrame(function frame(now) {
         request = requestAnimationFrame(frame)
         // After a hidden tab it goes on from where it was, instead of using up the time.
-        const ms = Math.min(now - (last ?? now), 100)
+        // During the shared takeoff, which covers it, it waits.
+        const ms = getPlaying() ? 0 : Math.min(now - (last ?? now), 100)
         last = now
         setRound((round) => advance(rules, round, ms))
       })

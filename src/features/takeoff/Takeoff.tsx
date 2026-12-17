@@ -1,33 +1,84 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import { loadBestTime } from '../../data/bestTime.ts'
-import { startMission, STEP_IDS, type Talent } from '../../data/talents.ts'
+import { startMission, STEP_IDS, type Avatar, type Talent } from '../../data/talents.ts'
 import { scaleFor } from '../../engine/iso.ts'
 import { travelTo } from '../../engine/travel.ts'
+import { getOnline, subscribe as subscribeToOnline } from '../../live/live.ts'
 import { Button } from '../../ui/Button.tsx'
 import { showModal } from '../../ui/Dialog.tsx'
 import { Icon } from '../../ui/Icon.tsx'
 import { StampPlaces } from '../boarding-pass/Stamps.tsx'
 import { cues, drawScene, MIN_SIZE, sceneAt, scenes, TOTAL_MS } from './scenes.ts'
+import { COUNTDOWN_MS, getCountdown, getStarter, getWait, startShared, stayHere, subscribe as subscribeToShared, watchShared } from './shared.ts'
 import { createSound, loadMuted, saveMuted, type Sound } from './sound.ts'
 import { closeTakeoff, endTakeoff, getPlaying, previewTakeoff, subscribe, watchFlight } from './takeoff.ts'
 import styles from './Takeoff.module.css'
 
-// The button of the preview, and the takeoff itself when it plays.
+// The buttons of the preview and of the shared one, and the takeoff itself when it plays.
 export function Takeoff() {
   const playing = useSyncExternalStore(subscribe, getPlaying, getPlaying)
+  const online = useSyncExternalStore(subscribeToOnline, getOnline, getOnline)
+  const starter = useSyncExternalStore(subscribeToShared, getStarter, getStarter)
   useEffect(watchFlight, [])
+  useEffect(watchShared, [])
   return (
     <>
       <Button onClick={previewTakeoff}>Preview takeoff</Button>
-      {playing && <Sequence talent={playing.talent} stamped={playing.stamped} />}
+      {online && <SharedButton />}
+      {starter && !playing && <Countdown starter={starter} />}
+      {playing && <Sequence talent={playing.talent} stamped={playing.stamped} others={playing.others} />}
     </>
   )
 }
 
-export function Welcome({ name }: { name: string }) {
+function SharedButton() {
+  const wait = useSyncExternalStore(subscribeToShared, getWait, getWait)
+  return (
+    // In minutes for a screen reader, so it does not speak every second.
+    <Button disabled={wait > 0} aria-label={wait ? `Taller takeoff, again in less than ${wait > 60 ? '2 minutes' : '1 minute'}` : undefined} onClick={startShared}>
+      Taller takeoff{wait > 0 && ` ${formatTime(wait * 1000)}`}
+    </Button>
+  )
+}
+
+// On top of everything, without taking the focus from what the person is doing.
+function Countdown({ starter }: { starter: string }) {
+  const seconds = useSyncExternalStore(subscribeToShared, getCountdown, getCountdown)
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      // It does not close an open card too.
+      event.preventDefault()
+      event.stopPropagation()
+      stayHere()
+    }
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [])
+  return createPortal(
+    <div className={styles.countdown}>
+      {/* Read once: the number that changes is not part of it. */}
+      <p role="alert">
+        {starter} started a Taller takeoff<span className={styles.spoken}>. It plays in {COUNTDOWN_MS / 1000} seconds. Press Escape to stay here.</span>
+      </p>
+      <span className={styles.seconds} aria-hidden="true">
+        {seconds}
+      </span>
+      <Button onClick={stayHere}>
+        Stay here <span className={styles.key}>(Esc)</span>
+      </Button>
+    </div>,
+    // While a dialog is open nothing outside it can be pressed.
+    document.querySelector('dialog[open]') ?? document.body,
+  )
+}
+
+export function Welcome({ name, online }: { name: string; online?: number }) {
   return (
     <>
       <h1>Welcome aboard, {name}!</h1>
+      {online && <p>{online === 1 ? '1 person was' : `${online} people were`} online</p>}
       <p>Welcome to Taller</p>
       {/* The line above is its text alternative. */}
       <img src={`${import.meta.env.BASE_URL}brand/taller-wordmark-full-color.svg`} alt="" width={240} />
@@ -66,7 +117,7 @@ export function StampedWelcome({ name, time, best }: { name: string; time?: numb
   )
 }
 
-function Sequence({ talent, stamped }: { talent: Talent; stamped?: boolean }) {
+function Sequence({ talent, stamped, others }: { talent: Talent; stamped?: boolean; others?: Avatar[] }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const sound = useRef<Sound>(null)
   const [muted, setMuted] = useState(loadMuted)
@@ -110,13 +161,13 @@ function Sequence({ talent, stamped }: { talent: Talent; stamped?: boolean }) {
       if (context.canvas.height !== height) context.canvas.height = height
       context.canvas.style.width = `${width * scale}px`
       context.canvas.style.height = `${height * scale}px`
-      drawScene(context, width, height, time, talent.avatar, reducedMotion.matches)
+      drawScene(context, width, height, time, talent.avatar, reducedMotion.matches, others)
     })
     return () => {
       cancelAnimationFrame(request)
       close()
     }
-  }, [talent])
+  }, [talent, others])
 
   useEffect(() => sound.current!.setMuted(muted), [muted])
 
@@ -138,7 +189,7 @@ function Sequence({ talent, stamped }: { talent: Talent; stamped?: boolean }) {
       <canvas ref={canvas} className={styles.canvas} />
       <div className={styles.over}>
         <div className={`${styles.message} ${stamped ? styles.stamped : ''}`} aria-live="polite">
-          {welcome && (stamped ? <StampedWelcome name={talent.name} time={talent.boardedMs} best={loadBestTime()} /> : <Welcome name={talent.name} />)}
+          {welcome && (stamped ? <StampedWelcome name={talent.name} time={talent.boardedMs} best={loadBestTime()} /> : others ? <Welcome name="everyone" online={others.length + 1} /> : <Welcome name={talent.name} />)}
         </div>
         <div className={styles.controls}>
           {welcome && stamped && (

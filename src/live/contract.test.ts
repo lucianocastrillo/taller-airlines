@@ -56,7 +56,7 @@ test('each kind of message has its check', () => {
   expect(checkMessage('walk', place)).toEqual(place)
   for (const phrase of PHRASE_IDS) expect(checkMessage('phrase', { phrase, area: 'galley' })).toEqual({ phrase, area: 'galley' })
   for (const emote of EMOTES) expect(checkMessage('emote', { emote, area: 'galley' })).toEqual({ emote, area: 'galley' })
-  expect(checkMessage('takeoff', {})).toEqual({})
+  for (const ago of [0, 90_000, null]) expect(checkMessage('takeoff', { ago })).toEqual({ ago })
 })
 
 test.each<[string, unknown, unknown]>([
@@ -70,7 +70,10 @@ test.each<[string, unknown, unknown]>([
   ['an emote without its area', 'emote', { emote: 'wave' }],
   ['a huge phrase', 'phrase', { phrase: 'hello', area: 'galley', more: 'x'.repeat(100_000) }],
   ['a takeoff without content', 'takeoff', undefined],
-  ['a huge takeoff', 'takeoff', { more: 'x'.repeat(100_000) }],
+  ['a takeoff without its time', 'takeoff', {}],
+  ['a takeoff still to come', 'takeoff', { ago: -1 }],
+  ['a takeoff with a text as time', 'takeoff', { ago: '90000' }],
+  ['a huge takeoff', 'takeoff', { ago: 0, more: 'x'.repeat(100_000) }],
   ['an unknown kind', 'shout', {}],
   ['a kind every object has', 'constructor', {}],
 ])('%s is ignored', (_, kind, raw) => {
@@ -84,9 +87,9 @@ test('only the fields of the contract go through', () => {
     checkMessage('walk', { area: 'galley', tile: { ...visitor.tile, ...extra }, walks: 1, ...extra }),
     checkMessage('phrase', { phrase: 'hello', area: 'galley', ...extra }),
     checkMessage('emote', { emote: 'wave', area: 'galley', ...extra }),
-    checkMessage('takeoff', extra),
+    checkMessage('takeoff', { ago: 0, ...extra }),
   ]
-  expect(passed).toEqual([{ id, ...visitor }, { area: 'galley', tile: visitor.tile, walks: 1 }, { phrase: 'hello', area: 'galley' }, { emote: 'wave', area: 'galley' }, {}])
+  expect(passed).toEqual([{ id, ...visitor }, { area: 'galley', tile: visitor.tile, walks: 1 }, { phrase: 'hello', area: 'galley' }, { emote: 'wave', area: 'galley' }, { ago: 0 }])
 })
 
 test('only the published site uses the public channel', () => {

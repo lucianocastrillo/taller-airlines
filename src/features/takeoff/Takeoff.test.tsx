@@ -18,6 +18,12 @@ test('it ends with the welcome and the wordmark', () => {
   expect(html).toContain('brand/taller-wordmark-full-color.svg"')
 })
 
+test.each([[1, '1 person was online'], [12, '12 people were online']])('the shared one welcomes everyone, with %i online', (online, text) => {
+  const html = renderToStaticMarkup(<Welcome name="everyone" online={online} />)
+  expect(html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')).toBe(` Welcome aboard, everyone! ${text} Welcome to Taller `)
+  expect(html).toContain('brand/taller-wordmark-full-color.svg"')
+})
+
 test('the takeoff of the stamps ends with the stamped pass, with only the name on it', () => {
   const html = renderToStaticMarkup(<StampedWelcome name="Martina López" />)
   expect(html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')).toBe(

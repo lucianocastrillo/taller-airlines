@@ -24,6 +24,7 @@ Built with Chiron for the Chiron Challenge. It is a static web game: TypeScript,
    - **Cargo hold:** catch the laptop box on the belt and load it into its container.
    - **Galley:** prepare the mate: yerba, hot water that is not boiling, straw.
 5. After the fifth stamp, the plane takes off. It ends with your stamped boarding pass, your time and the best one on this device, ready for a screenshot. **Play again** starts at check-in from 0 stamps to beat it. With the 5 stamps, the captain in the cockpit can repeat the flight with **Take off**. **Preview takeoff** shows the flight at any time, without the pass.
+6. While you are connected, **Taller takeoff** starts a takeoff for everyone online, wherever they are, after a countdown of 5 seconds. **Stay here** or Escape leaves you out of it. Anyone can start it, once every 2 minutes for all together, and it changes nothing in anyone's flight.
 
 A stamp is a step that is done. Entering from the entry starts the mission again from zero for that talent, and a reload goes on with it.
 
@@ -78,7 +79,7 @@ The journeys are in `e2e/`. They need a browser, which you install once: `npx pl
 - The boarding pass of the current talent is `<BoardingPass />` in `src/features/boarding-pass/`. It takes no props and updates itself.
 - A stamp is a step with the status `done`. `startMission` in `src/data/talents.ts` sets the five back to pending and starts the clock when a talent enters the airport or plays again, and `finishMission` stops it at the takeoff. The best time is in `src/data/bestTime.ts`, apart from the talents.
 - The mini-games are in `src/features/minigames/`: the rules and times of each in `rules.ts`, without chance or screen, what you press in `boards.tsx`, and what the five share in `MiniGame.tsx`. Their drawings are in `src/art/pictures/miniGames.ts`.
-- The takeoff is in `src/features/takeoff/`: when it plays in `takeoff.ts`, its scenes and their times in `scenes.ts`, and its sounds, all made by code, in `sound.ts`.
+- The takeoff is in `src/features/takeoff/`: when it plays in `takeoff.ts`, the one for everyone online with its 2 minutes in `shared.ts`, its scenes and their times in `scenes.ts`, and its sounds, all made by code, in `sound.ts`.
 - The avatar is in `src/avatar/`: `drawAvatarImage` for the world (it draws its own drop shadow, so set `ownShadow` on the character), `<AvatarCanvas>` for a panel, and every choice with its art in `wardrobe.ts`. To walk without sliding feet, move it as `walkStep` says.
 - The avatar's gestures are the actions `wave`, `thumbs-up` and `dance`. Pass the time since the gesture started: the first two play once and then draw it standing, and `dance` repeats until you pass another action.
 - To dress a crew member, set `uniform` in its look to the id of its area: `{ ...look, uniform: 'gate' }`. The uniforms are in `src/avatar/uniforms.ts`, apart from the wardrobe, so a creator that lists the wardrobe never offers them.
@@ -175,7 +176,7 @@ Features use only `src/live/live.ts`, never the service:
 getOnline() // everyone in the game, this visitor included (myId), or null while not connected
 const stop = subscribe(() => {}) // when getOnline() changes
 
-send('emote', { emote: 'wave', area: getArea() }) // also 'walk', 'phrase' and 'takeoff'; without a connection it does nothing
+send('emote', { emote: 'wave', area: getArea() }) // also 'walk', 'phrase' and 'takeoff'; without a connection, or after too many in a row, it does nothing and returns false
 const stopListening = listen('emote', (from, { emote }) => {})
 ```
 

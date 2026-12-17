@@ -22,7 +22,7 @@ const NAME_HEIGHT = 9
 
 export type Person = Character & {
   id: string
-  /** The first name of their demo talent, or a generic one for a typed name, which never travels. */
+  /** As nameOf says. */
   name: string
   visitor: Visitor
   walker: Walker
@@ -58,6 +58,11 @@ export function subscribe(listener: () => void) {
   return () => {
     listeners.delete(listener)
   }
+}
+
+/** The first name of their demo talent, or a generic one for a typed name, which never travels. */
+export function nameOf({ talent }: Visitor) {
+  return talent === VISITOR_ID ? 'Visitor' : getTalents().find(({ id }) => id === talent)!.name.split(' ')[0]
 }
 
 /** The other people drawn in the room. */
@@ -98,7 +103,7 @@ function update() {
       early.delete(id)
     }
     person.visitor = visitor
-    person.name = visitor.talent === VISITOR_ID ? 'Visitor' : getTalents().find(({ id }) => id === visitor.talent)!.name.split(' ')[0]
+    person.name = nameOf(visitor)
     follow(person)
   }
   shown = [...people.values()]
