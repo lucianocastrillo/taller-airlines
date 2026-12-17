@@ -93,6 +93,15 @@ export async function finishMiniGame(page: Page, area: string, input: Input = 'c
   await page.clock.resume()
 }
 
+/** Earns the fifth stamp, whose celebration leads to the takeoff, and skips to the final card. */
+export async function earnLastStamp(page: Page, area: string) {
+  await startMiniGame(page)
+  await finishMiniGame(page, area)
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('button', { name: 'Skip' }).click()
+  await expect(page.getByRole('heading', { name: 'Welcome to Taller' })).toBeVisible()
+}
+
 /** Earns the stamp of the area and closes its celebration. */
 export async function earnStamp(page: Page, area: string) {
   await startMiniGame(page)

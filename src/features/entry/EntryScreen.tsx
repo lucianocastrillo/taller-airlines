@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import {
+  createVisitor,
   getCurrentTalent,
   getTalents,
   setAvatar,
@@ -8,10 +9,12 @@ import {
   subscribe,
   type Avatar,
   type Talent,
+  VISITOR_ID,
 } from '../../data/talents.ts'
 import { Button } from '../../ui/Button.tsx'
 import page from '../../ui/page.module.css'
 import { Panel } from '../../ui/Panel.tsx'
+import { TextField } from '../../ui/TextField.tsx'
 import { BoardingPass, formatStartDate } from '../boarding-pass/BoardingPass.tsx'
 import { AvatarCreator } from './AvatarCreator.tsx'
 import styles from './EntryScreen.module.css'
@@ -19,11 +22,14 @@ import { NightScene } from './NightScene.tsx'
 
 const stepTitles = {
   role: 'Who is flying?',
+  name: 'What is your first name?',
   profile: 'Choose your demo profile',
   avatar: 'Build your avatar',
   pass: 'Your boarding pass is ready',
 }
 type Step = keyof typeof stepTitles
+
+const MAX_NAME_LENGTH = 20
 
 function open(hash: string) {
   window.location.hash = hash
@@ -36,8 +42,7 @@ export function EntryScreen() {
   const [steps, setSteps] = useState<Step[]>(['role'])
   // Choices not saved yet, by talent, so going back does not lose them.
   const [looks, setLooks] = useState<Record<Talent['id'], Avatar>>({})
-  // When the visitor left the first step, which starts the clock of the mission.
-  const startedAt = useRef(0)
+  const [name, setName] = useState('')
   const step = steps.at(-1)!
   const look = looks[current.id] ?? current.avatar
 
@@ -54,7 +59,6 @@ export function EntryScreen() {
   }, [step])
 
   function goTo(next: Step) {
-    if (step === 'role') startedAt.current = Date.now()
     setSteps([...steps, next])
   }
 
@@ -64,9 +68,15 @@ export function EntryScreen() {
     goTo('avatar')
   }
 
+  function submitName(event: FormEvent) {
+    event.preventDefault()
+    createVisitor(name)
+    createAvatar(getCurrentTalent())
+  }
+
   // Every visit is a new mission. A reload of the game goes on with it.
   function enterGame() {
-    startMission(current.id, step === 'role' ? Date.now() : startedAt.current)
+    startMission(current.id)
     open('#/game')
   }
 
@@ -85,7 +95,7 @@ export function EntryScreen() {
             {title}
             <p>Every new hire is a flight. No laptop, no takeoff.</p>
             <div className={styles.start}>
-              <Button onClick={() => goTo('profile')}>Start your flight</Button>
+              <Button onClick={() => goTo('name')}>Start your flight</Button>
             </div>
           </div>
           <NightScene />
@@ -116,10 +126,31 @@ export function EntryScreen() {
       <p>{demoNote}</p>
 
       <div key={step} ref={stepRef} className={styles.step} role="group" aria-label={stepTitles[step]} tabIndex={-1}>
+        {step === 'name' && (
+          <Panel title={stepTitles.name}>
+            <form className={styles.step} onSubmit={submitName}>
+              <TextField
+                label="First name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                maxLength={MAX_NAME_LENGTH}
+                autoComplete="given-name"
+              />
+              <p>It stays on this device. Other visitors never see it.</p>
+              <Button type="submit" disabled={!name.trim()}>
+                Continue
+              </Button>
+            </form>
+            <button type="button" className={styles.demo} onClick={() => goTo('profile')}>
+              Use a demo profile
+            </button>
+          </Panel>
+        )}
+
         {step === 'profile' && (
           <Panel title={stepTitles.profile}>
             <ul className={styles.profiles}>
-              {talents.map((talent) => {
+              {talents.filter(({ id }) => id !== VISITOR_ID).map((talent) => {
                 const chosen = talent.id === current.id && (talent.avatarCreated || talent.id in looks)
                 return (
                   <li key={talent.id}>

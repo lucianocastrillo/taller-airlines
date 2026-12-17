@@ -5,7 +5,7 @@ import { areas } from '../../engine/areas.ts'
 import { Button } from '../../ui/Button.tsx'
 import { Dialog } from '../../ui/Dialog.tsx'
 import { useBoardingPass } from '../boarding-pass/BoardingPass.tsx'
-import { Stamp } from '../boarding-pass/Stamps.tsx'
+import { StampPlaces } from '../boarding-pass/Stamps.tsx'
 import { createSound, loadMuted, saveMuted, type Sound } from '../takeoff/sound.ts'
 import styles from './Celebration.module.css'
 
@@ -30,7 +30,7 @@ const confetti = Array.from({ length: 30 }, (_, i) => ({
 
 // The crew member cheers while the stamp comes down on the pass.
 export function Celebration({ area, onClose }: { area: StepId; onClose: () => void }) {
-  const { talent, stampsText } = useBoardingPass()
+  const { talent, stamps, stampsText } = useBoardingPass()
   const { crew } = areas[area]
   const [look] = useState({ ...crew.look, uniform: area })
   const pass = useRef<HTMLElement>(null)
@@ -65,7 +65,7 @@ export function Celebration({ area, onClose }: { area: StepId; onClose: () => vo
         <p>
           <span>Boarding pass</span> {talent.name}
         </p>
-        <Stamp area={area} stamped isNew />
+        <StampPlaces stamps={stamps} newest={area} />
       </section>
       <p role="status" className={styles.result}>
         {landed && `Stamp collected! ${stampsText}`}

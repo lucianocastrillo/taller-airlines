@@ -26,6 +26,12 @@ test('the takeoff of the stamps ends with the stamped pass, with only the name o
   expect(html).toContain('brand/taller-wordmark-white-color.svg"')
 })
 
+test('a typed name is shown as text', () => {
+  const html = renderToStaticMarkup(<StampedWelcome name="<img src=x>" />)
+  expect(html).toContain('Welcome to Taller, &lt;img src=x&gt;!')
+  expect(html).not.toContain('<img src=x>')
+})
+
 test.each([
   [107_999, 95_000, 'Boarded in 1:47 Best time 1:35'],
   [5000, 5000, 'Boarded in 0:05 Best time 0:05'],

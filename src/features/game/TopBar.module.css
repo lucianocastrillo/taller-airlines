@@ -11,6 +11,14 @@
     column-gap: 0.75rem;
     font-size: 0.875rem;
   }
+
+  /* Stays beside its label: one more line would put the crew of some rooms out of view. */
+  .name {
+    overflow: hidden;
+    max-width: calc(100% - 7rem);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 /* It comes and goes with the connection, so it never moves the rest: it is the last of the bar. */

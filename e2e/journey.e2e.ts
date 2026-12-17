@@ -1,6 +1,6 @@
 import { expect, test as base, type Page } from '@playwright/test'
 import { createStandIn, type StandIn } from '../src/live/standIn.ts'
-import { earnStamp, finishMiniGame, missMiniGame, startMiniGame } from './miniGames.ts'
+import { earnLastStamp, earnStamp, finishMiniGame, missMiniGame, startMiniGame } from './miniGames.ts'
 
 const areas = ['Check-in counter', 'Security checkpoint', 'Boarding gate', 'Cargo hold', 'Galley', 'Cockpit']
 
@@ -51,13 +51,33 @@ async function prepare(page: Page, service: StandIn, errors: string[]) {
 async function enterAs(page: Page, name: string) {
   await page.goto('')
   await page.getByRole('button', { name: 'Start your flight' }).click()
+  await page.getByRole('button', { name: 'Use a demo profile' }).click()
   await page.getByRole('button', { name }).click()
+  await createAvatar(page, name)
+  await page.getByRole('button', { name: 'Enter the airport' }).click()
+}
+
+async function enterWithName(page: Page, name: string) {
+  await page.goto('')
+  await page.getByRole('button', { name: 'Start your flight' }).click()
+  await page.getByRole('textbox', { name: 'First name' }).fill(name)
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await createAvatar(page, name)
+  await page.getByRole('button', { name: 'Enter the airport' }).click()
+}
+
+async function createAvatar(page: Page, name: string) {
   // Beside the avatar, the first row of colors is in view without scrolling.
   await expect(page.getByRole('radio').first()).toBeInViewport({ ratio: 1 })
   await page.getByRole('combobox', { name: 'Top' }).selectOption('blazer')
   await page.getByRole('button', { name: 'Save and get my boarding pass' }).click()
   await expect(page.getByRole('region', { name: 'Boarding pass' })).toContainText(name)
-  await page.getByRole('button', { name: 'Enter the airport' }).click()
+}
+
+// Leaves the final card of the mission.
+async function backToTheGame(page: Page) {
+  await page.getByRole('button', { name: 'Skip' }).or(page.getByRole('button', { name: 'Back to the game' })).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 }
 
 // The card that says what to do, on entering.
@@ -98,7 +118,10 @@ test('a talent makes an avatar, visits the six areas, meets each crew and previe
   for (const area of areas) {
     await goTo(page, area)
     await expectNoSidewaysScroll(page)
-    if (area !== 'Cockpit') await earnStamp(page, area)
+    if (area === 'Galley') {
+      await earnLastStamp(page, area)
+      await backToTheGame(page)
+    } else if (area !== 'Cockpit') await earnStamp(page, area)
     const card = await openCrewCard(page)
     await card.getByRole('button', { name: 'Close' }).click()
     await expect(card).toBeHidden()
@@ -132,6 +155,11 @@ test('a talent collects the five stamps, takes off and gets the stamped pass', a
     const celebration = page.getByRole('dialog', { name: 'stamps your pass!' })
     await expect(celebration.getByRole('status')).toHaveText(`Stamp collected! ${i + 1} of 5 stamps`)
     await celebration.getByRole('button', { name: 'Continue' }).click()
+    if (i === 4) {
+      await page.getByRole('button', { name: 'Skip' }).click()
+      await expect(page.getByRole('heading', { name: 'Welcome to Taller, Martina López!' })).toBeVisible()
+      await backToTheGame(page)
+    }
     await expect(pass).toContainText(`${i + 1} of 5 stamps`)
   }
   // Talking again changes nothing.
@@ -161,19 +189,31 @@ test('a talent collects the five stamps, takes off and gets the stamped pass', a
 
 test('the whole flight: five mini-games, one of them twice, the takeoff with its time, and another try at the best time', async ({ page, hasTouch }) => {
   const input = hasTouch ? 'tap' : 'click'
-  await enterAs(page, 'Martina López')
+  // The time before entering the airport does not count.
+  await page.clock.setFixedTime(new Date(today.getTime() - 60_000))
+  await page.goto('')
+  await page.getByRole('button', { name: 'Start your flight' }).click()
+  const field = page.getByRole('textbox', { name: 'First name' })
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled()
+  await field.fill('   ')
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled()
+  await field.press('Enter')
+  await field.fill('')
+  await field.pressSequentially('A name of more than twenty')
+  await expect(field).toHaveValue('A name of more than ')
+  await field.fill('  Ana ')
+  await field.press('Enter')
+  await createAvatar(page, 'Ana')
+  await page.clock.setFixedTime(today)
+  await page.getByRole('button', { name: 'Enter the airport' }).click()
   await closeMission(page)
+  await expect(page.locator('[class*=playerName]')).toHaveText('Ana')
+  await expect(page.locator('[class*=playerName]')).toBeInViewport({ ratio: 1 })
   const pass = page.getByRole('button', { name: 'Boarding pass' })
+  await expect(pass).toContainText('Boarding pass Ana')
   // The play area is whole on the screen, also with the result of a miss.
   const expectNoScroll = async () =>
     expect(await page.locator('[class*=dialogContent]').evaluate((content) => content.scrollHeight - content.clientHeight)).toBe(0)
-
-  async function takeOff(seconds: number) {
-    await page.clock.setFixedTime(new Date(today.getTime() + seconds * 1000))
-    await goTo(page, 'Cockpit')
-    await (await openCrewCard(page)).getByRole('button', { name: 'Take off' }).click()
-    await expect(page.getByRole('heading', { name: 'Welcome to Taller, Martina López!' })).toBeVisible({ timeout: 30_000 })
-  }
 
   for (const [i, area] of areas.slice(0, 5).entries()) {
     if (i > 0) await goTo(page, area)
@@ -185,25 +225,32 @@ test('the whole flight: five mini-games, one of them twice, the takeoff with its
     await finishMiniGame(page, area, input)
     await expect(page.getByRole('dialog', { name: 'stamps your pass!' }).getByRole('status')).toHaveText(`Stamp collected! ${i + 1} of 5 stamps`)
     await expectNoScroll()
+    await expect(page.getByRole('region', { name: 'Boarding pass' }).getByText('Stamped')).toHaveCount(i + 1)
+    if (i === 4) await page.clock.setFixedTime(new Date(today.getTime() + 107_000))
     await page.getByRole('button', { name: 'Continue' }).click()
   }
 
-  await takeOff(107)
+  await expect(page.getByRole('heading', { name: 'Welcome to Taller, Ana!' })).toBeVisible({ timeout: 30_000 })
   const stamped = page.getByRole('region', { name: 'Stamped boarding pass' })
   await expect(stamped).toContainText('Boarded in 1:47 Best time 1:47')
   await expect(stamped).toBeInViewport({ ratio: 1 })
   await page.getByRole('button', { name: 'Play again' }).click()
   await expect(pass).toContainText('0 of 5 stamps 0 of 5 steps done Boarding')
+  await expect(page.getByRole('application', { name: 'Check-in counter' })).toBeVisible()
+  await expect(page.locator('[class*=cover]')).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 
   // Slower this time.
-  for (const area of areas.slice(0, 5)) {
-    await goTo(page, area)
+  for (const area of areas.slice(0, 4)) {
+    if (area !== areas[0]) await goTo(page, area)
     await earnStamp(page, area)
   }
   await page.reload()
-  await takeOff(107 + 130)
+  await goTo(page, 'Galley')
+  await page.clock.setFixedTime(new Date(today.getTime() + (107 + 130) * 1000))
+  await earnLastStamp(page, 'Galley')
   await expect(stamped).toContainText('Boarded in 2:10 Best time 1:47')
-  await page.getByRole('button', { name: 'Skip' }).or(page.getByRole('button', { name: 'Back to the game' })).click()
+  await backToTheGame(page)
 
   await page.goto('#/staff')
   await page.getByRole('button', { name: 'Reset demo data' }).click()
@@ -221,6 +268,12 @@ test('the five mini-games are lost and won with the keyboard alone', async ({ pa
     await finishMiniGame(page, area, 'keyboard')
     await expect(page.getByRole('dialog').getByRole('status')).toContainText('Stamp collected!')
     await page.keyboard.press('Escape')
+    if (area === 'Galley') {
+      // The first goes to the final card, and the second closes it.
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('heading', { name: 'Welcome to Taller' })).toBeVisible()
+      await page.keyboard.press('Escape')
+    }
     await expect(page.getByRole('dialog')).toHaveCount(0)
   }
 })
@@ -335,21 +388,34 @@ test('on the start date, a talent with every step done takes off without asking'
   await expect(page.getByRole('button', { name: 'Boarding pass' })).toContainText('Departed')
 })
 
-test('on the start date, the fifth stamp takes off, and its celebration waits for the end', async ({ page }) => {
-  await enterAs(page, 'Camila Sosa')
-  await closeMission(page)
-  for (const area of areas.slice(0, 4)) {
-    await goTo(page, area)
-    await earnStamp(page, area)
-  }
-  await goTo(page, 'Galley')
-  await startMiniGame(page)
-  await finishMiniGame(page, 'Galley')
-  await expect(page.getByRole('dialog', { name: 'Takeoff' })).toBeVisible()
-  await expect(page.getByRole('dialog')).toHaveCount(1)
-  await page.getByRole('button', { name: 'Skip' }).click()
-  await expect(page.getByRole('dialog').getByRole('status')).toHaveText('Stamp collected! 5 of 5 stamps')
-})
+for (const name of ['Tomás Herrera', 'Camila Sosa']) {
+  test(`on the start date, the fifth stamp of ${name} ends on the final card, and no other takeoff comes after it`, async ({ page }) => {
+    await enterAs(page, name)
+    await closeMission(page)
+    for (const area of areas.slice(0, 4)) {
+      await goTo(page, area)
+      await earnStamp(page, area)
+    }
+    await goTo(page, 'Galley')
+    await startMiniGame(page)
+    await finishMiniGame(page, 'Galley')
+    await expect(page.getByRole('dialog').getByRole('status')).toHaveText('Stamp collected! 5 of 5 stamps')
+    // Longer than the game takes to notice a cleared flight.
+    await page.waitForTimeout(1500)
+    await expect(page.getByRole('dialog', { name: 'Takeoff' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.getByRole('button', { name: 'Skip' }).click()
+    await expect(page.getByRole('heading', { name: `Welcome to Taller, ${name}!` })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Stamped boarding pass' })).toContainText(/Boarded in \d+:\d\d Best time/)
+    await backToTheGame(page)
+    await page.waitForTimeout(1500)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Boarding pass' })).toContainText('Departed')
+    await page.waitForTimeout(1500)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+}
 
 test('on the start date, a talent with steps missing holds for clearance', async ({ page }) => {
   await enterAs(page, 'Camila Sosa')
@@ -435,7 +501,7 @@ test('a visitor sees another enter, walk in the room, change area and leave', as
   await closeMission(secondPage)
   await expect(other).toBeVisible(soon)
   await expect(secondPage.getByText('Martina', { exact: true })).toBeVisible(soon)
-  // Nobody has a name over their own avatar.
+  // Nobody sees themselves as another visitor: over their own avatar is the full name.
   await expect(page.getByText('Martina', { exact: true })).toHaveCount(0)
 
   // Down and to the left on the screen, held for more than one tile.
@@ -458,6 +524,23 @@ test('a visitor sees another enter, walk in the room, change area and leave', as
   await expect(other).toBeVisible(soon)
   await secondPage.close()
   await expect(other).toHaveCount(0, soon)
+})
+
+test('a typed name is seen by the others as a visitor and never leaves the device', async ({ page, secondPage, service }) => {
+  // As wide as a name gets, and the crew still has to be within reach on a phone.
+  await enterWithName(page, 'ZULEMA MARIA LOURDES')
+  await closeMission(page)
+  await enterAs(secondPage, 'Camila Sosa')
+  await closeMission(secondPage)
+  await expect(page.getByText(/^\d+ online$/)).toHaveText('2 online', soon)
+  await goTo(page, 'Galley')
+  await expect(secondPage.getByRole('button', { name: /^Galley, .*1 here$/, includeHidden: true })).toHaveCount(1)
+  await goTo(secondPage, 'Galley')
+  await expect(secondPage.getByText('Visitor', { exact: true })).toBeVisible(soon)
+  await expect(page.getByText('Camila', { exact: true })).toBeVisible(soon)
+  await startMiniGame(page)
+  expect(service.sent.join()).toContain('"talent":"visitor"')
+  expect(service.sent.join()).not.toMatch(/zulema/i)
 })
 
 test('a lost connection hides the counter and comes back by itself, with nobody counted twice', async ({ page, secondPage, service }) => {

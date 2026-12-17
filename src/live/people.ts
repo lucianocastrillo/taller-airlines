@@ -1,5 +1,5 @@
 import { drawAvatarImage } from '../avatar/avatarImage.ts'
-import { getTalents } from '../data/talents.ts'
+import { getTalents, VISITOR_ID } from '../data/talents.ts'
 import { areas } from '../engine/areas.ts'
 import { HALF_HEIGHT, HALF_WIDTH, toPixels } from '../engine/iso.ts'
 import { player } from '../engine/player.ts'
@@ -22,7 +22,7 @@ const NAME_HEIGHT = 9
 
 export type Person = Character & {
   id: string
-  /** The first name of their demo talent. */
+  /** The first name of their demo talent, or a generic one for a typed name, which never travels. */
   name: string
   visitor: Visitor
   walker: Walker
@@ -87,7 +87,7 @@ function update() {
       people.set(id, person)
     }
     person.visitor = visitor
-    person.name = getTalents().find(({ id }) => id === visitor.talent)!.name.split(' ')[0]
+    person.name = visitor.talent === VISITOR_ID ? 'Visitor' : getTalents().find(({ id }) => id === visitor.talent)!.name.split(' ')[0]
     follow(person)
   }
   shown = [...people.values()]

@@ -22,7 +22,7 @@ const arrows: Record<string, Facing> = { ArrowUp: 'NE', ArrowRight: 'SE', ArrowD
 // The view follows the player, who walks with clicks, taps and the arrow keys.
 // The other characters are read on every frame, so moving them is changing their x and y.
 // The labels are one per door, in the same order, next to the canvas. The crew button goes over the crew member.
-// The children of bubbles, oldest first, go above the player. They are read on every frame.
+// The name of the player goes above them, and over it the children of bubbles, oldest first. They are read on every frame.
 // advancePeople moves the other visitors of the room and returns them. Their names go over their heads.
 export function runRoom(
   canvas: HTMLCanvasElement,
@@ -31,6 +31,7 @@ export function runRoom(
   others: Character[],
   labels: HTMLElement[],
   crewButton: HTMLElement,
+  playerName: HTMLElement,
   bubbles: HTMLElement,
   advancePeople: () => Person[],
 ) {
@@ -80,7 +81,7 @@ export function runRoom(
     labels.forEach((label, i) => placeLabel(label, room.doors[i], marks.pointed))
     placeCrewButton()
     people.forEach(placeName)
-    placeBubbles()
+    placeBubbles(people)
   })
 
   function placeName(person: Person) {
@@ -101,18 +102,24 @@ export function runRoom(
     crewButton.style.height = `${CREW_HEIGHT * view.scale}px`
   }
 
-  // The newest just above the head and the older ones over it, each moved as needed to stay whole inside the place.
-  // An older one that no longer fits under the top edge is hidden.
-  function placeBubbles() {
+  // The name just above the head, then the newest bubble and the older ones over it, each moved as needed to stay whole inside the place.
+  // An older one that no longer fits under the top edge is hidden. The name goes up to leave the names of the others in view.
+  function placeBubbles(people: Person[]) {
     const { width } = place.getBoundingClientRect()
     const corner = toPixels(player)
     const x = (view.x + corner.x) * view.scale
     // The player is as tall as the crew.
     let bottom = (view.y + corner.y + HALF_HEIGHT - CREW_HEIGHT) * view.scale - BUBBLE_GAP
+    const names = people.flatMap(({ head, nameUp, label }) => (label ? [{ x: head!.x, bottom: head!.y - nameUp * view.scale, label }] : []))
+    for (const { x: center, bottom: other, label } of names.sort((a, b) => b.bottom - a.bottom)) {
+      const beside = Math.abs(center - x) >= (label.offsetWidth + playerName.offsetWidth) / 2
+      const top = other - label.offsetHeight - LABEL_GAP
+      if (!beside && other > bottom - playerName.offsetHeight - LABEL_GAP && top < bottom) bottom = top
+    }
     const newestFirst = ([...bubbles.children] as HTMLElement[]).reverse()
-    newestFirst.forEach((bubble, i) => {
+    ;[playerName, ...newestFirst].forEach((bubble, i) => {
       const above = Math.round(bottom - bubble.offsetHeight)
-      const top = i === 0 ? Math.max(LABEL_GAP, above) : above
+      const top = i <= 1 ? Math.max(LABEL_GAP, above) : above
       const maxLeft = width - bubble.offsetWidth - LABEL_GAP
       const left = Math.round(Math.max(LABEL_GAP, Math.min(maxLeft, x - bubble.offsetWidth / 2)))
       bubble.style.visibility = top >= LABEL_GAP ? 'visible' : 'hidden'

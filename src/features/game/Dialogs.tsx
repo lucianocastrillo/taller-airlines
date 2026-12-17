@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { CrewCard } from '../../crew/CrewCard.tsx'
 import { onTalk } from '../../crew/crewMember.ts'
-import { getCurrentTalent, setStep, STEP_IDS, type StepId } from '../../data/talents.ts'
+import { getCurrentTalent, getFlightState, getMissingSteps, markTakeoffPlayed, setStep, STEP_IDS, type StepId } from '../../data/talents.ts'
 import type { AreaId } from '../../engine/room.ts'
 import { useBoardingPass } from '../boarding-pass/BoardingPass.tsx'
 import { Celebration } from '../minigames/Celebration.tsx'
 import { miniGames } from '../minigames/MiniGame.tsx'
-import { getPlaying, subscribe } from '../takeoff/takeoff.ts'
+import { getPlaying, stampedTakeoff, subscribe } from '../takeoff/takeoff.ts'
 import { MissionCard } from './MissionCard.tsx'
 
 type Talk = { kind: 'card'; area: AreaId } | { kind: 'game' | 'won'; area: StepId }
@@ -29,16 +29,25 @@ export function Dialogs({ fromEntry }: { fromEntry: boolean }) {
   const area = talk?.area
   const win = useCallback(() => {
     if (!area || area === 'cockpit') return
-    setStep(getCurrentTalent().id, area, 'done')
+    const talent = getCurrentTalent()
+    // Its takeoff comes after the celebration, so on the start date the flight must not take off by itself too.
+    if (getMissingSteps(talent).join() === area && getFlightState(talent) === 'holding') markTakeoffPlayed(talent.id)
+    setStep(talent.id, area, 'done')
     setTalk({ kind: 'won', area })
   }, [area])
-  // A flight that takes off by itself goes first, also when the last stamp clears it.
+  // A flight that takes off by itself goes first.
   if (playing) return null
   if (mission && stamps.length < STEP_IDS.length) return <MissionCard onClose={() => setMission(false)} />
   if (!talk) return null
   const close = () => setTalk(null)
   if (talk.kind === 'card') return <CrewCard area={talk.area} onClose={close} />
-  if (talk.kind === 'won') return <Celebration area={talk.area} onClose={close} />
+  if (talk.kind === 'won') {
+    const finish = () => {
+      close()
+      if (stamps.length === STEP_IDS.length) stampedTakeoff()
+    }
+    return <Celebration area={talk.area} onClose={finish} />
+  }
   const MiniGame = miniGames[talk.area]
   return <MiniGame onWin={win} onClose={close} />
 }

@@ -132,7 +132,11 @@ function demoState(): State {
   return { version: VERSION, currentId: talents[0].id, talents }
 }
 
-export const TALENT_IDS = demoState().talents.map(({ id }) => id)
+// The talent of the name that the visitor typed. The others receive this id and never the name, and everyone who typed
+// one has the same id: for another visitor, show a generic label instead of the name saved here.
+export const VISITOR_ID = 'visitor'
+
+export const TALENT_IDS = [...demoState().talents.map(({ id }) => id), VISITOR_ID]
 
 // May throw on badly shaped data; parse() treats that as invalid too.
 function isValid(saved: any): saved is State {
@@ -225,6 +229,22 @@ export function setCurrentTalent(id: Talent['id']) {
   update({ ...state, currentId: id })
 }
 
+/** Makes the typed name a talent of its own, in the place of the one typed before, and the current one. */
+export function createVisitor(name: string) {
+  const visitor: Talent = {
+    id: VISITOR_ID,
+    name: name.trim(),
+    role: 'New talent',
+    destination: 'Buenos Aires',
+    startDate: localDay(new Date(), 7),
+    steps: { 'check-in': 'pending', security: 'pending', gate: 'pending', cargo: 'pending', galley: 'pending' },
+    laptop: { status: 'preparing', courier: '', trackingNumber: '' },
+    avatar: { skin: 'medium', hairStyle: 'short', hairColor: 'brown', top: 'hoodie', bottom: 'jeans', shoes: 'sneakers', accessory: 'none' },
+    takeoffPlayed: false,
+  }
+  update({ ...state, currentId: VISITOR_ID, talents: [...state.talents.filter((t) => t.id !== VISITOR_ID), visitor] })
+}
+
 /** Cargo is done exactly when the laptop is delivered, so changing it can also move the laptop. */
 export function setStep(id: Talent['id'], step: StepId, status: StepStatus) {
   updateTalent(id, ({ steps, laptop }) => {
@@ -256,13 +276,13 @@ export function markTakeoffPlayed(id: Talent['id']) {
   updateTalent(id, () => ({ takeoffPlayed: true }))
 }
 
-/** The five-stamp mission from zero: every step pending, with the laptop and the flight to match. Its clock runs from startedAt. */
-export function startMission(id: Talent['id'], startedAt = Date.now()) {
+/** The five-stamp mission from zero: every step pending, with the laptop and the flight to match, and its clock at zero. */
+export function startMission(id: Talent['id']) {
   updateTalent(id, ({ laptop }) => ({
     steps: { 'check-in': 'pending', security: 'pending', gate: 'pending', cargo: 'pending', galley: 'pending' },
     laptop: { ...laptop, status: 'preparing' },
     takeoffPlayed: false,
-    missionStartedAt: startedAt,
+    missionStartedAt: Date.now(),
     boardedMs: undefined,
   }))
 }

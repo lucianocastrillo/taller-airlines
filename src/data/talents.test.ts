@@ -141,8 +141,8 @@ test('the clock of a mission goes on after a reload and stops at its first takeo
   const start = Date.now()
   const before = await openPage()
   const { id } = before.getCurrentTalent()
-  before.startMission(id, start - 7000)
-  vi.setSystemTime(start + 100_000)
+  before.startMission(id)
+  vi.setSystemTime(start + 107_000)
   const page = await openPage()
   page.finishMission(id)
   expect(page.getCurrentTalent().boardedMs).toBe(107_000)
@@ -157,6 +157,24 @@ test('the clock of a mission goes on after a reload and stops at its first takeo
   expect(page.getCurrentTalent().boardedMs).toBe(50_000)
 })
 
+test('a typed name is a talent of its own, trimmed, beside the demo profiles, until another is typed or the demo is reset', async () => {
+  const page = await openPage()
+  const demo = page.getTalents()
+  page.createVisitor('  Ana ')
+  page.setAvatar(page.VISITOR_ID, { top: 'shirt' })
+
+  const reloaded = await openPage()
+  expect(reloaded.getCurrentTalent()).toMatchObject({ id: page.VISITOR_ID, name: 'Ana', avatar: { top: 'shirt' }, startDate: '2027-01-06' })
+  expect(reloaded.getFlightState(reloaded.getCurrentTalent())).toBe('boarding')
+  expect(reloaded.getTalents().slice(0, -1)).toEqual(demo)
+
+  reloaded.createVisitor('<b>Beto</b>')
+  expect(reloaded.getTalents().map((t) => t.name)).toEqual([...demo.map((t) => t.name), '<b>Beto</b>'])
+  expect(reloaded.getCurrentTalent().avatarCreated).toBeUndefined()
+  reloaded.resetDemo()
+  expect(reloaded.getTalents()).toEqual(demo)
+})
+
 test('a demo profile that nobody started has no time, and leaves no best time', async () => {
   const page = await openPage()
   page.finishMission('tomas-herrera')
@@ -168,7 +186,8 @@ test('the best time is the fastest of any talent, apart from their data, until t
   const page = await openPage()
   const { loadBestTime } = await import('./bestTime.ts')
   const board = (id: string, ms: number) => {
-    page.startMission(id, Date.now() - ms)
+    page.startMission(id)
+    vi.setSystemTime(Date.now() + ms)
     page.finishMission(id)
     return loadBestTime()
   }

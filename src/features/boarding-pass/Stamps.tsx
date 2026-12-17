@@ -32,8 +32,8 @@ export function Stamp({ area, stamped, isNew }: { area: StepId; stamped: boolean
   )
 }
 
-// The five places of the pass, filled or empty.
-export function StampPlaces({ stamps }: { stamps: readonly StepId[] }) {
+// The five places of the pass, filled or empty. The newest comes down on its place.
+export function StampPlaces({ stamps, newest }: { stamps: readonly StepId[]; newest?: StepId }) {
   return (
     <dl className={styles.places}>
       {STEP_IDS.map((area) => {
@@ -42,7 +42,7 @@ export function StampPlaces({ stamps }: { stamps: readonly StepId[] }) {
           <div key={area}>
             <dt>{stepNames[area]}</dt>
             <dd>
-              <Stamp area={area} stamped={stamped} />
+              <Stamp area={area} stamped={stamped} isNew={area === newest} />
               <span className={styles.state}>{stamped ? 'Stamped' : 'Empty'}</span>
             </dd>
           </div>

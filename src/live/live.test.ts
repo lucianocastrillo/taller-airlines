@@ -371,6 +371,24 @@ test('whoever enters the area appears for those there, and they for them, with l
   expect([one.getPeople(), two.getPeople()]).toEqual([[], []])
 })
 
+test('whoever typed their name is seen as a visitor, also by someone who typed another, and no name is sent', async () => {
+  const { one, two } = await meet()
+  one.createVisitor('Zulema')
+  two.createVisitor('Berta')
+  await play(3000, one, two)
+  expect([seen(one, two), seen(two, one)]).toMatchObject([{ name: 'Visitor' }, { name: 'Visitor' }])
+  two.player.walkTo(far)
+  two.send('phrase', { phrase: 'hello' })
+  two.send('emote', { emote: 'wave' })
+  two.send('takeoff', {})
+  await play(9000, one, two)
+  expect(seen(one, two)!.walker.tile).toMatchObject(far)
+  two.travelTo('galley')
+  await play(3000, one, two)
+  expect(one.getOnline()!.find(({ id }) => id === two.myId)).toMatchObject({ talent: two.VISITOR_ID, area: 'galley' })
+  expect(service.sent.join()).not.toMatch(/zulema|berta/i)
+})
+
 test('a walk is one message, and the others see the same walk within a second', async () => {
   const { one, two } = await meet()
   two.player.walkTo(far)

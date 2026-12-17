@@ -14,7 +14,7 @@ export function TopBar() {
     <div>
       <Button aria-haspopup="dialog" onClick={() => setOpen(true)}>
         <span className={styles.compact}>
-          <span>Boarding pass</span> <span>{talent.name}</span> <span>{stampsText}</span> <span>{progressText}</span> <span>{flightText}</span>
+          <span>Boarding pass</span> <span className={styles.name}>{talent.name}</span> <span>{stampsText}</span> <span>{progressText}</span> <span>{flightText}</span>
         </span>
       </Button>
       <Button onClick={() => (window.location.hash = '#/entry')}>Switch profile or role</Button>

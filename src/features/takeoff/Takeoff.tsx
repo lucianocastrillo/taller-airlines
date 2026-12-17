@@ -2,11 +2,12 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { loadBestTime } from '../../data/bestTime.ts'
 import { startMission, STEP_IDS, type Talent } from '../../data/talents.ts'
 import { scaleFor } from '../../engine/iso.ts'
+import { travelTo } from '../../engine/travel.ts'
 import { Button } from '../../ui/Button.tsx'
 import { showModal } from '../../ui/Dialog.tsx'
 import { Icon } from '../../ui/Icon.tsx'
 import { StampPlaces } from '../boarding-pass/Stamps.tsx'
-import { cues, drawScene, MIN_SIZE, sceneAt, TOTAL_MS } from './scenes.ts'
+import { cues, drawScene, MIN_SIZE, sceneAt, scenes, TOTAL_MS } from './scenes.ts'
 import { createSound, loadMuted, saveMuted, type Sound } from './sound.ts'
 import { closeTakeoff, endTakeoff, getPlaying, previewTakeoff, subscribe, watchFlight } from './takeoff.ts'
 import styles from './Takeoff.module.css'
@@ -71,6 +72,9 @@ function Sequence({ talent, stamped }: { talent: Talent; stamped?: boolean }) {
   const [muted, setMuted] = useState(loadMuted)
   const [welcome, setWelcome] = useState(false)
   const [ended, setEnded] = useState(false)
+  // The mission always ends on its final card, so skipping the flight goes to it.
+  const toCard = stamped && !welcome
+  const skipped = useRef(false)
 
   useEffect(() => {
     const { play, unblock, close } = (sound.current = createSound())
@@ -83,6 +87,7 @@ function Sequence({ talent, stamped }: { talent: Talent; stamped?: boolean }) {
     let lastFrame: number | undefined
     let request = requestAnimationFrame(function frame(now) {
       request = requestAnimationFrame(frame)
+      if (skipped.current) time = Math.max(time, scenes.at(-1)!.start - 1)
       const before = time
       // After a hidden tab it goes on from where it was, instead of jumping ahead.
       time += Math.min(now - (lastFrame ?? now), 100)
@@ -124,7 +129,10 @@ function Sequence({ talent, stamped }: { talent: Talent; stamped?: boolean }) {
       // Escape closes it, and without a previous click some browsers send no cancel event.
       // In development React opens it twice, and the first closing arrives when it is open again.
       onClose={(event) => {
-        if (!event.currentTarget.open) closeTakeoff()
+        if (event.currentTarget.open) return
+        if (!toCard) return closeTakeoff()
+        skipped.current = true
+        event.currentTarget.showModal()
       }}
     >
       <canvas ref={canvas} className={styles.canvas} />
@@ -137,13 +145,14 @@ function Sequence({ talent, stamped }: { talent: Talent; stamped?: boolean }) {
             <Button
               onClick={() => {
                 startMission(talent.id)
+                travelTo('check-in')
                 closeTakeoff()
               }}
             >
               Play again
             </Button>
           )}
-          <Button onClick={closeTakeoff}>{ended ? 'Back to the game' : 'Skip'}</Button>
+          <Button onClick={() => (toCard ? (skipped.current = true) : closeTakeoff())}>{ended ? 'Back to the game' : 'Skip'}</Button>
           <Button
             onClick={() => {
               saveMuted(!muted)

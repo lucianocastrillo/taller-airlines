@@ -8,13 +8,13 @@ A pixel-art game that turns the onboarding of a new Taller talent into a flight.
 
 Built with Chiron for the Chiron Challenge. It is a static web game: TypeScript, a canvas for the world, and React for panels, forms and tables. It has no server of its own: visitors see each other through a public service, and without it the game works the same ([Live connection](#live-connection)).
 
-**All the data is invented:** people, dates, couriers and tracking numbers. What you change is saved only in your browser. Other visitors can receive only the profile you play, its avatar, where you are, and gestures or ready-made phrases, never what you type. Please do not enter real people's information.
+**All the data is invented:** people, dates, couriers and tracking numbers. What you change is saved only in your browser, and so is the first name you type to play. Other visitors can receive only the profile you play, its avatar, where you are, and gestures or ready-made phrases, never what you type. Please do not enter other people's information.
 
 ## Try it
 
 **As a new talent**
 
-1. Press **Start your flight**, which starts the clock, and pick a profile.
+1. Press **Start your flight** and type your first name, or pick an invented one with **Use a demo profile**.
 2. Build your avatar and get your boarding pass.
 3. Enter the airport. Click or tap a tile to walk, or use the arrow keys. Go through a door, or use the **Navigator**, to change area.
 4. Collect your 5 stamps: click the crew member of each area and win their mini-game of 10 to 15 seconds, with the mouse, a finger or the keyboard. A miss costs nothing: try again. The Navigator shows which areas are missing, and talking to the crew of a stamped area shows what their team does for you.
@@ -23,11 +23,11 @@ Built with Chiron for the Chiron Challenge. It is a static web game: TypeScript,
    - **Boarding gate:** answer the phone 3 times in a row, each call shorter.
    - **Cargo hold:** catch the laptop box on the belt and load it into its container.
    - **Galley:** prepare the mate: yerba, hot water that is not boiling, straw.
-5. With the 5 stamps, talk to the captain in the cockpit and press **Take off**. It ends with your stamped boarding pass, your time and the best one on this device, ready for a screenshot. **Play again** starts from 0 stamps to beat it. **Preview takeoff** shows the flight at any time, without the pass.
+5. After the fifth stamp, the plane takes off. It ends with your stamped boarding pass, your time and the best one on this device, ready for a screenshot. **Play again** starts at check-in from 0 stamps to beat it. With the 5 stamps, the captain in the cockpit can repeat the flight with **Take off**. **Preview takeoff** shows the flight at any time, without the pass.
 
 A stamp is a step that is done. Entering from the entry starts the mission again from zero for that talent, and a reload goes on with it.
 
-Two profiles start today, Tomás Herrera and Camila Sosa: the flight shows "Holding for clearance" until the fifth stamp, and then the plane takes off by itself.
+Two profiles start today, Tomás Herrera and Camila Sosa: the flight shows "Holding for clearance" until the fifth stamp. If the staff view clears the last step instead, the plane takes off by itself, without the pass.
 
 **As Taller staff (demo)**
 
@@ -76,7 +76,7 @@ The journeys are in `e2e/`. They need a browser, which you install once: `npx pl
 - Before drawing anything, read the pixel style rules in `src/ui/pixel-style.md`.
 - The shared pieces are in `src/ui/`.
 - The boarding pass of the current talent is `<BoardingPass />` in `src/features/boarding-pass/`. It takes no props and updates itself.
-- A stamp is a step with the status `done`. `startMission` in `src/data/talents.ts` sets the five back to pending and starts the clock when a talent enters from the entry or plays again, and `finishMission` stops it at the takeoff. The best time is in `src/data/bestTime.ts`, apart from the talents.
+- A stamp is a step with the status `done`. `startMission` in `src/data/talents.ts` sets the five back to pending and starts the clock when a talent enters the airport or plays again, and `finishMission` stops it at the takeoff. The best time is in `src/data/bestTime.ts`, apart from the talents.
 - The mini-games are in `src/features/minigames/`: the rules and times of each in `rules.ts`, without chance or screen, what you press in `boards.tsx`, and what the five share in `MiniGame.tsx`. Their drawings are in `src/art/pictures/miniGames.ts`.
 - The takeoff is in `src/features/takeoff/`: when it plays in `takeoff.ts`, its scenes and their times in `scenes.ts`, and its sounds, all made by code, in `sound.ts`.
 - The avatar is in `src/avatar/`: `drawAvatarImage` for the world (it draws its own drop shadow, so set `ownShadow` on the character), `<AvatarCanvas>` for a panel, and every choice with its art in `wardrobe.ts`. To walk without sliding feet, move it as `walkStep` says.
@@ -179,7 +179,7 @@ send('emote', { emote: 'wave' }) // also 'walk', 'phrase' and 'takeoff'; without
 const stopListening = listen('emote', (from, { emote }) => {})
 ```
 
-`src/live/people.ts` keeps the other people of the room, at most 29, and moves them. A walk travels once, as its destination, and nobody is in the way of anybody. To put something over someone:
+`src/live/people.ts` keeps the other people of the room, at most 29, and moves them. A walk travels once, as its destination, and nobody is in the way of anybody. Whoever typed their name is "Visitor" for the others: only the id `visitor` travels. To put something over someone:
 
 ```ts
 getPeople() // those drawn in the room, with their id and name

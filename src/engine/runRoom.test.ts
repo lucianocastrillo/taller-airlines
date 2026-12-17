@@ -55,6 +55,7 @@ const canvas = {
   removeEventListener: vi.fn(),
 }
 const crewButton = { style: {} as Record<string, string> }
+let playerName: ReturnType<typeof createBubble>
 const send: Record<string, (event: object) => void> = {}
 const motion = { matches: false }
 const noHover = { matches: false }
@@ -63,6 +64,7 @@ beforeEach(() => {
   requests = []
   people = []
   player = createPlayer()
+  playerName = createBubble(60, 16)
   draw.mockClear()
   motion.matches = false
   noHover.matches = false
@@ -91,6 +93,7 @@ function run(labels: object[] = [], bubbles: object[] = []) {
     [],
     labels as HTMLElement[],
     crewButton as unknown as HTMLElement,
+    playerName as unknown as HTMLElement,
     { children: bubbles } as unknown as HTMLElement,
     () => people,
   )
@@ -296,6 +299,34 @@ function createBubble(offsetWidth: number, offsetHeight: number) {
   }
   return { offsetWidth, offsetHeight, style, sides }
 }
+
+test('the name of the player goes just above the head, under the speech bubbles', () => {
+  place = { left: 8, top: 70, width: 800, height: 600 }
+  const bubble = createBubble(100, 30)
+  run([], [bubble])
+  const { view } = nextFrame(0)
+  const { clientX, clientY } = pointOf(player, view)
+  const { left, right, top, bottom } = playerName.sides()
+  expect(playerName.style.visibility).toBe('visible')
+  expect((left + right) / 2).toBe(clientX - place.left)
+  expect(bottom).toBeLessThan(clientY - place.top - 38 * view.scale)
+  expect(bubble.sides().bottom).toBeLessThan(top)
+})
+
+test('the name of the player goes over the names of those beside them, and not of those farther away', () => {
+  place = { left: 8, top: 70, width: 800, height: 600 }
+  const named = (x: number, nameUp: number) => ({ ...player, x, nameUp, label: { offsetWidth: 40, offsetHeight: 16, style: {} } }) as unknown as Person
+  run()
+  nextFrame(0)
+  const alone = playerName.sides().bottom
+  people = [named(player.x, 9), named(player.x, 0)]
+  const { view } = nextFrame(0)
+  const head = pointOf(player, view).clientY - place.top - 38 * view.scale
+  expect(playerName.sides().bottom).toBeLessThan(head - 9 * view.scale - 16)
+  people = [named(player.x + 4, 0)]
+  nextFrame(0)
+  expect(playerName.sides().bottom).toBe(alone)
+})
 
 test('speech bubbles stack above the player without covering each other, the newest lowest', () => {
   place = { left: 8, top: 70, width: 800, height: 600 }

@@ -156,6 +156,17 @@
   justify-self: stretch;
 }
 
+/* Small, like the link to the staff view. */
+.demo {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--ui-muted-text);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .profiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));

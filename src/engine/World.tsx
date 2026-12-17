@@ -15,6 +15,7 @@ export function World() {
   const ref = useRef<HTMLCanvasElement>(null)
   const labels = useRef<HTMLDivElement>(null)
   const crewButton = useRef<HTMLButtonElement>(null)
+  const playerName = useRef<HTMLParagraphElement>(null)
   const bubbles = useRef<HTMLDivElement>(null)
   const area = useSyncExternalStore(subscribe, getArea)
   const phase = useSyncExternalStore(subscribe, getPhase)
@@ -32,6 +33,7 @@ export function World() {
         [member],
         [...labels.current!.children] as HTMLElement[],
         crewButton.current!,
+        playerName.current!,
         bubbles.current!,
         advancePeople,
       ),
@@ -61,6 +63,10 @@ export function World() {
           </span>
         ))}
       </div>
+      {/* Over the names of the others, and also before the crew. */}
+      <p ref={playerName} className={styles.playerName}>
+        {talent.name}
+      </p>
       <button
         ref={crewButton}
         type="button"
