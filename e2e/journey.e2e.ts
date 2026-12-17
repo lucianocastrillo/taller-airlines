@@ -1,4 +1,5 @@
 import { expect, test as base, type Page } from '@playwright/test'
+import { createStandIn, type StandIn } from '../src/live/standIn.ts'
 
 const areas = ['Check-in counter', 'Security checkpoint', 'Boarding gate', 'Cargo hold', 'Galley', 'Cockpit']
 
@@ -6,19 +7,45 @@ const areas = ['Check-in counter', 'Security checkpoint', 'Boarding gate', 'Carg
 const today = new Date('2027-03-10T12:00-03:00')
 
 // Every test also fails on an error in the console, which includes files that do not load, and on an uncaught one.
-const test = base.extend<{ errors: string[] }>({
+// The pages of a test meet in a stand-in: none reaches the real service, not even on the published site.
+const test = base.extend<{ errors: string[]; service: StandIn; secondPage: Page }>({
+  service: async ({}, use) => use(createStandIn()),
   errors: [
-    async ({ page }, use) => {
+    async ({ page, service }, use) => {
       const errors: string[] = []
-      await page.clock.setFixedTime(today)
-      page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
-      page.on('pageerror', (error) => errors.push(error.message))
+      await prepare(page, service, errors)
       await use(errors)
       expect(errors).toEqual([])
     },
     { auto: true },
   ],
+  // Another visitor, with their own browser data.
+  secondPage: async ({ browser, service, errors }, use) => {
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    await prepare(page, service, errors)
+    await use(page)
+    await context.close()
+  },
 })
+
+async function prepare(page: Page, service: StandIn, errors: string[]) {
+  await page.clock.setFixedTime(today)
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.routeWebSocket(/supabase/, (socket) => {
+    const connection = service.connect(
+      (text) => socket.send(text),
+      () => socket.close(),
+    )
+    socket.onMessage((message) => connection.receive(String(message)))
+    socket.onClose(() => {
+      connection.close()
+      socket.close()
+    })
+    page.on('close', connection.close)
+  })
+}
 
 async function enterAs(page: Page, name: string) {
   await page.goto('')
@@ -256,4 +283,85 @@ test('the first visit downloads less than 2 MB', async ({ page }) => {
   const total = (await Promise.all(sizes)).reduce((sum, size) => sum + size, 0)
   expect(total).toBeGreaterThan(0)
   expect(total).toBeLessThan(2_000_000)
+})
+
+// How long a visitor may wait to see another come or go.
+const soon = { timeout: 3000 }
+
+test('two visitors see how many are online and where, until one leaves', async ({ page, secondPage, service }) => {
+  const counter = page.getByText(/^\d+ online$/)
+  const secondCounter = secondPage.getByText(/^\d+ online$/)
+  // On a phone the list is closed.
+  const peopleIn = (area: string, people: number) => page.getByRole('button', { name: new RegExp(`^${area}, .*${people} here$`), includeHidden: true })
+
+  await enterAs(page, 'Martina López')
+
+  await closeMission(page)
+  await expect(counter).toHaveText('1 online')
+  await enterAs(secondPage, 'Camila Sosa')
+  await closeMission(secondPage)
+  await expect(secondPage.getByRole('application')).toBeVisible()
+  await expect(counter).toHaveText('2 online', soon)
+  await expect(secondCounter).toHaveText('2 online', soon)
+  await expect(counter).toBeInViewport({ ratio: 1 })
+  await expectNoSidewaysScroll(page)
+
+  await expect(peopleIn('Check-in counter', 2)).toHaveCount(1)
+  await goTo(secondPage, 'Galley')
+  await expect(peopleIn('Check-in counter', 1)).toHaveCount(1)
+  await expect(peopleIn('Galley', 1)).toHaveCount(1)
+
+  // What they type stays with them.
+  await secondPage.getByLabel('Message').fill('Nobody else reads this')
+  await secondPage.getByRole('button', { name: 'Send' }).click()
+  await secondPage.getByRole('button', { name: 'Switch profile or role' }).click()
+  await expect(counter).toHaveText('1 online', soon)
+  await secondPage.goBack()
+  await expect(counter).toHaveText('2 online', soon)
+  await secondPage.close()
+  await expect(counter).toHaveText('1 online', soon)
+  expect(service.sent.length).toBeGreaterThan(0)
+  expect(service.sent.join()).not.toMatch(/Nobody|Martina|Camila/)
+})
+
+test('a lost connection hides the counter and comes back by itself, with nobody counted twice', async ({ page, secondPage, service }) => {
+  const counter = page.getByText(/^\d+ online$/)
+  await enterAs(page, 'Martina López')
+  await closeMission(page)
+  await enterAs(secondPage, 'Camila Sosa')
+  await closeMission(secondPage)
+  await expect(counter).toHaveText('2 online')
+  service.mode = 'full'
+  service.cut({ ghosts: true })
+  await expect(counter).toHaveCount(0)
+  await goTo(page, 'Galley')
+  service.mode = 'working'
+  await expect(counter).toHaveText('2 online', { timeout: 15_000 })
+})
+
+for (const mode of ['blocked', 'full', 'silent'] as const) {
+  test(`with the service ${mode}, the game is played alone`, async ({ page, service }) => {
+    if (mode === 'blocked') await page.routeWebSocket(/supabase/, (socket) => socket.close())
+    else service.mode = mode
+    await enterAs(page, 'Camila Sosa')
+    await closeMission(page)
+    // Less than the second that a first attempt takes to fail or to be repeated.
+    await expect(page.getByRole('application')).toBeVisible({ timeout: 1000 })
+    await goTo(page, 'Cockpit')
+    await expect(await openCrewCard(page)).toContainText('you still need the stamps of')
+    await expect(page.getByText(/ online$/)).toHaveCount(0)
+  })
+}
+
+test('the code of the live part loads after the game, which does not wait for it', async ({ page }) => {
+  let asked = false
+  await page.route(/\/connection-[^/]*\.js$/, () => {
+    asked = true
+    // Never answered.
+  })
+  await enterAs(page, 'Martina López')
+  await closeMission(page)
+  await goTo(page, 'Galley')
+  await expect.poll(() => asked).toBe(true)
+  await (await openCrewCard(page)).getByRole('button', { name: 'Close' }).click()
 })

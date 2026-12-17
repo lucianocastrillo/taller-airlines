@@ -18,7 +18,7 @@ export function facingTo(from: Tile, to: Tile) {
   return facings.find((facing) => sameTile(to, { x: from.x + steps[facing].x, y: from.y + steps[facing].y }))!
 }
 
-function isFree(room: Room, tile: Tile) {
+export function isFree(room: Room, tile: Tile) {
   return room.floor.tiles[tile.y]?.[tile.x] === '.' && !sameTile(tile, room.crew)
 }
 
