@@ -2,6 +2,7 @@ import { useRef, useState, useSyncExternalStore } from 'react'
 import { AREA_IDS, type AreaId } from '../../data/talents.ts'
 import { areas } from '../../engine/areas.ts'
 import { getArea, subscribe, travelTo } from '../../engine/travel.ts'
+import { getOnline, subscribe as subscribeToOnline } from '../../live/live.ts'
 import { Button } from '../../ui/Button.tsx'
 import { Panel } from '../../ui/Panel.tsx'
 import styles from './SidePanel.module.css'
@@ -9,6 +10,7 @@ import styles from './SidePanel.module.css'
 // The Navigator. On a narrow screen its list starts closed, and closes again on a choice to leave the room in view.
 export function SidePanel() {
   const current = useSyncExternalStore(subscribe, getArea, getArea)
+  const online = useSyncExternalStore(subscribeToOnline, getOnline, getOnline)
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
 
@@ -27,13 +29,21 @@ export function SidePanel() {
         </Button>
       </div>
       <ol className={styles.areas} data-open={open}>
-        {AREA_IDS.map((id) => (
-          <li key={id}>
-            <Button aria-current={id === current ? 'location' : undefined} onClick={() => choose(id)}>
-              {areas[id].name}
-            </Button>
-          </li>
-        ))}
+        {AREA_IDS.map((id) => {
+          const people = online?.filter(({ area }) => area === id).length
+          return (
+            <li key={id}>
+              <Button
+                aria-current={id === current ? 'location' : undefined}
+                aria-label={people ? `${areas[id].name}, ${people} here` : undefined}
+                onClick={() => choose(id)}
+              >
+                {areas[id].name}
+                {people ? <span className={styles.people}>{people}</span> : null}
+              </Button>
+            </li>
+          )
+        })}
       </ol>
     </Panel>
   )

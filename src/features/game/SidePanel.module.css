@@ -13,6 +13,7 @@
 
 .areas li {
   display: grid;
+  position: relative;
 }
 
 .areas button {
@@ -32,6 +33,19 @@
   width: 8px;
   height: 8px;
   background: var(--ui-teal);
+}
+
+/* How many people are in the area. On the corner, so the name does not move when it comes or goes. */
+.people {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1.5rem;
+  padding: 0 0.25rem;
+  background: var(--ui-done);
+  color: var(--ui-text);
+  line-height: 1.25rem;
+  box-shadow: 0 0 0 var(--pixel) var(--ui-ink);
 }
 
 /* Same width as in GameScreen.module.css: from here on the Navigator has its own column. */

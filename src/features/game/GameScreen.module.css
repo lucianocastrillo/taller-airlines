@@ -14,8 +14,13 @@
 
 .top {
   grid-area: top;
+  position: relative;
   display: flex;
   flex-wrap: wrap;
+}
+
+.top > div {
+  display: contents;
 }
 
 .world {
@@ -79,10 +84,6 @@
 
 /* The way back and the preview share a line under the pass. */
 @media (max-width: 39.99rem) {
-  .top > div {
-    display: contents;
-  }
-
   /* Not those of the dialogs, which open in here too. */
   .top > button,
   .top > div > button {

@@ -6,9 +6,9 @@
 
 A pixel-art game that turns the onboarding of a new Taller talent into a flight. Each area of the airport and the plane is a team that gets something ready before the first day, and the plane takes off when every step is done. It works on a computer and on a phone, with nothing to install.
 
-Built with Chiron for the Chiron Challenge. It is a static web game: TypeScript, a canvas for the world, and React for panels, forms and tables. There is no server.
+Built with Chiron for the Chiron Challenge. It is a static web game: TypeScript, a canvas for the world, and React for panels, forms and tables. It has no server of its own: visitors see how many are online through a public service, and without it the game works the same ([Live connection](#live-connection)).
 
-**All the data is invented:** people, dates, couriers and tracking numbers. What you change is saved only in your browser. Please do not enter real people's information.
+**All the data is invented:** people, dates, couriers and tracking numbers. What you change is saved only in your browser. Other visitors can receive only the profile you play, its avatar, where you are, and gestures or ready-made phrases, never what you type. Please do not enter real people's information.
 
 ## Try both roles
 
@@ -148,6 +148,31 @@ Each area has a crew member, who opens a card about its team. What they say is d
 - Where they stand and look is the `crew` spot of the room. The uniform of the area is added to the look.
 - To add content at the end of the card, set `Extra` to a component without props (rename the file to `crew.tsx` if you write it there, and its import in `src/engine/areas.ts`).
 - The card and the icon over the crew member show the current talent's status for that step. The cockpit, which is not a step, shows the flight state in the card and a plane over the crew member.
+
+## Live connection
+
+While someone is in the game, `src/live/` tells the other visitors who and where they are. It uses [Supabase Realtime](https://supabase.com/docs/guides/realtime), only Presence and Broadcast, with no database tables. It opens after the room is on screen and closes on leaving the game. The entry and the staff view do not connect.
+
+- **If it fails, nobody notices:** the counter and the numbers of the Navigator hide, the rest goes on, and the game tries again by itself with longer and longer waits.
+- **To turn it off,** set `LIVE` to `false` in `src/live/config.ts`. The game never connects.
+- **The key in that file is public.** It is the publishable key of the project, made to be in the browser. No other key is needed: never add one. Anyone can send anything with it, so `contract.ts` checks all that arrives and ignores the rest.
+- **Channels:** only the published site uses `airport`. Any other copy, such as `npm run dev`, uses `airport-local`.
+- **Limits of the free plan:** 200 connections at once, 100 messages a second counting each delivered copy, 20 presence messages a second, and 2 million messages a month. Each visitor sends at most 2 messages a second on average.
+- **It pauses after about a week without use.** The game is then played alone until someone restores the project in the Supabase dashboard.
+
+Features use only `src/live/live.ts`, never the service:
+
+```ts
+getOnline() // everyone in the game, this visitor included (myId), or null while not connected
+const stop = subscribe(() => {}) // when getOnline() changes
+
+send('emote', { emote: 'wave' }) // also 'walk', 'phrase' and 'takeoff'; without a connection it does nothing
+const stopListening = listen('emote', (from, { emote }) => {})
+```
+
+The kinds of message and what each carries are in `contract.ts`. A new field or phrase goes there, with its check. No text that someone typed may travel.
+
+The tests never reach the service: `standIn.ts` takes its place and joins several games with each other, in the unit tests and in the journeys, also on the published site.
 
 ## Publish
 

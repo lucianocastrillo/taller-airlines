@@ -126,6 +126,8 @@ function demoState(): State {
   return { version: VERSION, currentId: talents[0].id, talents }
 }
 
+export const TALENT_IDS = demoState().talents.map(({ id }) => id)
+
 // May throw on badly shaped data; parse() treats that as invalid too.
 function isValid(saved: any): saved is State {
   return (
