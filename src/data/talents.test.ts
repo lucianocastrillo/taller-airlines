@@ -13,6 +13,7 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => saved.get(key) ?? null,
     setItem: (key: string, value: string) => void saved.set(key, value),
+    removeItem: (key: string) => void saved.delete(key),
   })
   // Late evening in Buenos Aires is already the next day in UTC.
   vi.stubEnv('TZ', 'America/Argentina/Buenos_Aires')
@@ -131,8 +132,61 @@ test('a mission starts with every step pending, for that talent only, and stays 
     steps: { 'check-in': 'pending', security: 'pending', gate: 'pending', cargo: 'pending', galley: 'pending' },
     laptop: { ...tomas.laptop, status: 'preparing' },
     takeoffPlayed: false,
+    missionStartedAt: Date.now(),
   })
   expect(reloaded.slice(2)).toEqual(others)
+})
+
+test('the clock of a mission goes on after a reload and stops at its first takeoff', async () => {
+  const start = Date.now()
+  const before = await openPage()
+  const { id } = before.getCurrentTalent()
+  before.startMission(id, start - 7000)
+  vi.setSystemTime(start + 100_000)
+  const page = await openPage()
+  page.finishMission(id)
+  expect(page.getCurrentTalent().boardedMs).toBe(107_000)
+  vi.setSystemTime(start + 200_000)
+  page.finishMission(id)
+  expect((await openPage()).getCurrentTalent().boardedMs).toBe(107_000)
+
+  page.startMission(id)
+  expect(page.getCurrentTalent().boardedMs).toBeUndefined()
+  vi.setSystemTime(start + 250_000)
+  page.finishMission(id)
+  expect(page.getCurrentTalent().boardedMs).toBe(50_000)
+})
+
+test('a demo profile that nobody started has no time, and leaves no best time', async () => {
+  const page = await openPage()
+  page.finishMission('tomas-herrera')
+  expect(page.getTalents().some((t) => t.boardedMs !== undefined)).toBe(false)
+  expect(saved.has('taller-airlines-best-time')).toBe(false)
+})
+
+test('the best time is the fastest of any talent, apart from their data, until the demo is reset', async () => {
+  const page = await openPage()
+  const { loadBestTime } = await import('./bestTime.ts')
+  const board = (id: string, ms: number) => {
+    page.startMission(id, Date.now() - ms)
+    page.finishMission(id)
+    return loadBestTime()
+  }
+  expect(loadBestTime()).toBeUndefined()
+  expect(board('martina-lopez', 107_000)).toBe(107_000)
+  expect(board('camila-sosa', 120_000)).toBe(107_000)
+  expect(board('camila-sosa', 95_000)).toBe(95_000)
+  expect(saved.get('taller-airlines-best-time')).toBe('95000')
+  page.resetDemo()
+  expect(loadBestTime()).toBeUndefined()
+})
+
+test.each(['', '{', 'null', '"95000"', '-1', '{"ms":1}'])('a best time saved as %j counts as none, and the next one replaces it', async (text) => {
+  saved.set('taller-airlines-best-time', text)
+  const { loadBestTime, saveBestTime } = await import('./bestTime.ts')
+  expect(loadBestTime()).toBeUndefined()
+  saveBestTime(95_000)
+  expect(loadBestTime()).toBe(95_000)
 })
 
 test.each([

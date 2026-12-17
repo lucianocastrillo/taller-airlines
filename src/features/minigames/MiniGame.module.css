@@ -1,0 +1,163 @@
+.art {
+  display: block;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.board {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* The other try goes over the board, so the dialog keeps its height. */
+.play {
+  display: grid;
+}
+
+.play > * {
+  grid-area: 1 / 1;
+}
+
+.board[inert] {
+  opacity: 0.3;
+}
+
+.again {
+  position: relative;
+  place-self: center;
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.walk {
+  gap: 1rem;
+}
+
+/* Something to press that is a drawing with its name. */
+.piece {
+  --edge: var(--ui-muted);
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 0.25rem;
+  width: 5.5rem;
+  min-height: 4rem;
+  margin: calc(2 * var(--pixel));
+  padding: 0.25rem;
+  border: 0;
+  background: var(--ui-paper-alt);
+  color: var(--ui-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  box-shadow:
+    0 calc(-1 * var(--pixel)) var(--edge),
+    0 var(--pixel) var(--edge),
+    calc(-1 * var(--pixel)) 0 var(--edge),
+    var(--pixel) 0 var(--edge);
+  cursor: pointer;
+}
+
+.piece:enabled:hover {
+  --edge: var(--ui-teal);
+}
+
+.piece:disabled {
+  color: var(--ui-muted-text);
+  cursor: default;
+}
+
+/* A finger on it drags it instead of the page. */
+.paper {
+  position: relative;
+  touch-action: none;
+}
+
+.paper:active {
+  z-index: 1;
+}
+
+.held {
+  --edge: var(--ui-teal);
+}
+
+.slot:enabled {
+  --edge: var(--ui-teal);
+}
+
+.hole {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 2rem;
+  background: var(--ui-border);
+}
+
+.gone {
+  width: 5.5rem;
+  min-height: 4rem;
+  margin: calc(2 * var(--pixel));
+}
+
+.contract {
+  grid-auto-flow: column;
+  align-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  width: auto;
+  padding-inline: 1rem;
+}
+
+.phone {
+  width: auto;
+  padding: 1rem;
+  font-size: 1rem;
+}
+
+.ringing {
+  --edge: var(--ui-teal);
+}
+
+.wave {
+  width: 1.5rem;
+}
+
+.belt {
+  cursor: pointer;
+  touch-action: none;
+}
+
+.say,
+.missed {
+  min-height: 4rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.say {
+  background: var(--ui-paper-alt);
+  color: var(--ui-text);
+}
+
+.missed {
+  background: var(--ui-blocked);
+  color: var(--ui-text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ringing canvas {
+    animation: ring 200ms steps(1) infinite;
+  }
+}
+
+@keyframes ring {
+  50% {
+    transform: translate(var(--pixel), calc(-1 * var(--pixel)));
+  }
+}

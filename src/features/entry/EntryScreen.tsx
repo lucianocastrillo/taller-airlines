@@ -36,6 +36,8 @@ export function EntryScreen() {
   const [steps, setSteps] = useState<Step[]>(['role'])
   // Choices not saved yet, by talent, so going back does not lose them.
   const [looks, setLooks] = useState<Record<Talent['id'], Avatar>>({})
+  // When the visitor left the first step, which starts the clock of the mission.
+  const startedAt = useRef(0)
   const step = steps.at(-1)!
   const look = looks[current.id] ?? current.avatar
 
@@ -52,6 +54,7 @@ export function EntryScreen() {
   }, [step])
 
   function goTo(next: Step) {
+    if (step === 'role') startedAt.current = Date.now()
     setSteps([...steps, next])
   }
 
@@ -63,7 +66,7 @@ export function EntryScreen() {
 
   // Every visit is a new mission. A reload of the game goes on with it.
   function enterGame() {
-    startMission(current.id)
+    startMission(current.id, step === 'role' ? Date.now() : startedAt.current)
     open('#/game')
   }
 
@@ -81,9 +84,8 @@ export function EntryScreen() {
             </p>
             {title}
             <p>Every new hire is a flight. No laptop, no takeoff.</p>
-            <div className={styles.roles}>
-              <Button onClick={() => goTo('profile')}>I'm a new talent</Button>
-              <Button onClick={() => open('#/staff')}>I'm Taller staff</Button>
+            <div className={styles.start}>
+              <Button onClick={() => goTo('profile')}>Start your flight</Button>
             </div>
           </div>
           <NightScene />
@@ -96,7 +98,12 @@ export function EntryScreen() {
                 <Button onClick={() => createAvatar(current)}>Change avatar</Button>
               </section>
             )}
-            <p>{demoNote}</p>
+            <p>
+              {demoNote}{' '}
+              <a className={styles.staff} href="#/staff">
+                Staff demo
+              </a>
+            </p>
           </div>
         </div>
       </main>

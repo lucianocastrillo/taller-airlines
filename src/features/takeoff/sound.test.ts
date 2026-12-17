@@ -43,13 +43,13 @@ test('while the browser blocks sound nothing starts and nothing fails', async ()
   state = 'suspended'
   const { play, unblock } = createSound()
   unblock()
-  for (const name of ['ding', 'engine', 'fanfare'] as const) play(name)
+  for (const name of ['ding', 'engine', 'stamp', 'fanfare'] as const) play(name)
   expect(started).toBe(0)
   // A rejection that nobody handles would fail the run.
   await new Promise((resolve) => setTimeout(resolve))
   state = 'running'
-  for (const name of ['ding', 'engine', 'fanfare'] as const) play(name)
-  expect(started).toBe(7)
+  for (const name of ['ding', 'engine', 'stamp', 'fanfare'] as const) play(name)
+  expect(started).toBe(9)
 })
 
 test('mute silences everything, also what already started', () => {

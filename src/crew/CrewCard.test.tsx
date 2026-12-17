@@ -65,13 +65,10 @@ test('an area can add its own content', () => {
   expect(read('galley')).not.toContain('Tracking')
 })
 
-test('the card of a stamped area shows its stamp, and animates it only when it is new', () => {
+test('the card of a stamped area shows its stamp', () => {
   startMission(getCurrentTalent().id)
   setStep(getCurrentTalent().id, 'cargo', 'done')
   expect(read('cargo')).toContain('Stamped. 1 of 5 stamps')
-  const isAnimated = (newStamp: boolean) =>
-    renderToStaticMarkup(<CrewCard area="cargo" newStamp={newStamp} onClose={() => {}} />).includes('isNew')
-  expect([isAnimated(true), isAnimated(false)]).toEqual([true, false])
 })
 
 test('the captain says which stamps are missing, and offers the takeoff only with the five', () => {

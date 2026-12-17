@@ -9,11 +9,8 @@
   color: var(--ui-text);
 }
 
-/* With room around the stamp for the sizes it comes down from. */
 .stamp {
   display: flex;
   align-items: center;
   gap: 1rem;
-  min-height: 4rem;
-  padding-left: 2rem;
 }

@@ -66,6 +66,11 @@ export function createSound() {
       noise.start(start)
       noise.stop(start + 9)
     },
+    // A low thud and the click of the rubber on the paper.
+    stamp() {
+      note('square', 82, 0, 0.18, 0.3)
+      note('triangle', 330, 0.02, 0.08, 0.25)
+    },
     fanfare() {
       for (const [i, frequency] of [523, 659, 784, 1047].entries()) note('triangle', frequency, i * 0.14, i === 3 ? 1.2 : 0.3, 0.25)
     },

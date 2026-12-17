@@ -52,17 +52,14 @@
   line-height: 1;
 }
 
-.roles {
+.start {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.25rem;
 }
 
-.roles button {
+.start button {
   --edge: var(--ui-on-ink);
   min-height: 3.5rem;
-  padding: 0.25rem;
-  font-size: 1.125rem;
+  font-size: 1.5rem;
 }
 
 .below {
@@ -70,6 +67,12 @@
   gap: 0.25rem;
   padding: 0.5rem 1rem;
   font-size: 0.75rem;
+}
+
+.staff {
+  display: inline-block;
+  padding-block: 0.25rem;
+  color: inherit;
 }
 
 .back {
@@ -128,13 +131,9 @@
     font-size: calc(3 * 56rem / 48);
   }
 
-  .roles {
-    gap: 1rem;
-  }
-
-  .roles button {
+  .start button {
     min-height: 4.5rem;
-    font-size: 1.5rem;
+    font-size: 1.75rem;
   }
 
   .below {

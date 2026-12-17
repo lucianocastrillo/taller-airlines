@@ -25,3 +25,13 @@ test('the takeoff of the stamps ends with the stamped pass, with only the name o
   )
   expect(html).toContain('brand/taller-wordmark-white-color.svg"')
 })
+
+test.each([
+  [107_999, 95_000, 'Boarded in 1:47 Best time 1:35'],
+  [5000, 5000, 'Boarded in 0:05 Best time 0:05'],
+  // Without storage.
+  [600_000, undefined, 'Boarded in 10:00'],
+])('a mission of %i ms with the best of %s says %s', (time, best, text) => {
+  const html = renderToStaticMarkup(<StampedWelcome name="Martina López" time={time} best={best} />)
+  expect(html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')).toContain(`Galley Stamped ${text} `)
+})

@@ -90,6 +90,22 @@
   font-weight: 400;
 }
 
+.time {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1rem;
+  font-size: 1.25rem;
+}
+
+.time strong {
+  font-weight: 500;
+}
+
+.time span {
+  color: var(--ui-muted-text);
+}
+
 @media (min-width: 45rem) {
   .pass {
     --stamp-scale: 2;

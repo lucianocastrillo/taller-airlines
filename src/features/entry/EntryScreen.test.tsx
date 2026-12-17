@@ -11,10 +11,10 @@ const buttons = (html: string) => [...html.matchAll(/<button[^>]*>([^<]*)/g)].ma
 
 beforeEach(resetDemo)
 
-test('a first visit offers the two roles and says that the data is demo data', () => {
+test('a first visit offers one button to start, leaves the staff view as a link at the bottom, and says that the data is demo data', () => {
   const html = renderToStaticMarkup(<EntryScreen />)
-  expect(buttons(html)).toEqual(["I'm a new talent", "I'm Taller staff"])
-  expect(html).toContain('demo data')
+  expect(buttons(html)).toEqual(['Start your flight'])
+  expect(html).toMatch(/demo data.*<a [^>]*href="#\/staff">Staff demo<\/a><\/p><\/div><\/div><\/main>$/)
   expect(html).toMatch(/Welcome to <img src="[^"]*brand\/taller-wordmark-white-color\.svg" alt="Taller"/)
   expect(html).toContain('Every new hire is a flight. No laptop, no takeoff.')
 })
@@ -29,7 +29,7 @@ test('a talent who already created an avatar can continue, or change profile or 
   const html = renderToStaticMarkup(<EntryScreen />)
   expect(html).toContain(`Welcome back, ${getCurrentTalent().name}`)
   expect(buttons(html)).toEqual([
-    "I'm a new talent", "I'm Taller staff", 'Continue to the game', 'Change profile', 'Change avatar',
+    'Start your flight', 'Continue to the game', 'Change profile', 'Change avatar',
   ])
 })
 

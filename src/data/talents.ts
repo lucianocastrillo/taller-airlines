@@ -1,3 +1,5 @@
+import { clearBestTime, saveBestTime } from './bestTime.ts'
+
 export const STEP_IDS = ['check-in', 'security', 'gate', 'cargo', 'galley'] as const
 // The cockpit is an area but not a step: it reflects the other five.
 export const AREA_IDS = [...STEP_IDS, 'cockpit'] as const
@@ -34,6 +36,10 @@ export interface Talent {
   /** Missing until the visitor saves an avatar: the demo profiles come with a ready-made one. */
   avatarCreated?: boolean
   takeoffPlayed: boolean
+  /** When the visitor started the mission, as Date.now(). Missing in the demo profiles. */
+  missionStartedAt?: number
+  /** How long the mission took, from its first takeoff on. */
+  boardedMs?: number
 }
 
 interface State {
@@ -141,7 +147,8 @@ function isValid(saved: any): saved is State {
         LAPTOP_STATUSES.includes(t.laptop.status) &&
         (t.steps.cargo === 'done') === (t.laptop.status === 'delivered') &&
         AVATAR_CHOICES.every((choice) => typeof t.avatar[choice] === 'string') &&
-        typeof t.takeoffPlayed === 'boolean',
+        typeof t.takeoffPlayed === 'boolean' &&
+        [t.missionStartedAt, t.boardedMs].every((v) => v === undefined || typeof v === 'number'),
     )
   )
 }
@@ -249,16 +256,29 @@ export function markTakeoffPlayed(id: Talent['id']) {
   updateTalent(id, () => ({ takeoffPlayed: true }))
 }
 
-/** The five-stamp mission from zero: every step pending, with the laptop and the flight to match. */
-export function startMission(id: Talent['id']) {
+/** The five-stamp mission from zero: every step pending, with the laptop and the flight to match. Its clock runs from startedAt. */
+export function startMission(id: Talent['id'], startedAt = Date.now()) {
   updateTalent(id, ({ laptop }) => ({
     steps: { 'check-in': 'pending', security: 'pending', gate: 'pending', cargo: 'pending', galley: 'pending' },
     laptop: { ...laptop, status: 'preparing' },
     takeoffPlayed: false,
+    missionStartedAt: startedAt,
+    boardedMs: undefined,
   }))
 }
 
+/** Stops the clock of the mission. Taking off again does not change the time. */
+export function finishMission(id: Talent['id']) {
+  updateTalent(id, ({ missionStartedAt, boardedMs }) => {
+    if (missionStartedAt === undefined || boardedMs !== undefined) return {}
+    const time = Date.now() - missionStartedAt
+    saveBestTime(time)
+    return { boardedMs: time }
+  })
+}
+
 export function resetDemo() {
+  clearBestTime()
   update(demoState())
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { STEP_IDS, type Talent } from '../../data/talents.ts'
+import { loadBestTime } from '../../data/bestTime.ts'
+import { startMission, STEP_IDS, type Talent } from '../../data/talents.ts'
 import { scaleFor } from '../../engine/iso.ts'
 import { Button } from '../../ui/Button.tsx'
 import { showModal } from '../../ui/Dialog.tsx'
@@ -33,8 +34,15 @@ export function Welcome({ name }: { name: string }) {
   )
 }
 
+// As 1:47.
+function formatTime(ms: number) {
+  const seconds = Math.floor(ms / 1000)
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+}
+
 // The end of the takeoff earned with the stamps, with the pass large and whole on the screen for a screenshot.
-export function StampedWelcome({ name }: { name: string }) {
+// A talent opened from the staff view has no time: nobody started that mission.
+export function StampedWelcome({ name, time, best }: { name: string; time?: number; best?: number }) {
   return (
     <>
       <h1>Welcome to Taller, {name}!</h1>
@@ -47,6 +55,11 @@ export function StampedWelcome({ name }: { name: string }) {
           <span>Boarding pass</span> {name}
         </p>
         <StampPlaces stamps={STEP_IDS} />
+        {time !== undefined && (
+          <p className={styles.time}>
+            <strong>Boarded in {formatTime(time)}</strong> {best !== undefined && <span>Best time {formatTime(best)}</span>}
+          </p>
+        )}
       </section>
     </>
   )
@@ -117,9 +130,19 @@ function Sequence({ talent, stamped }: { talent: Talent; stamped?: boolean }) {
       <canvas ref={canvas} className={styles.canvas} />
       <div className={styles.over}>
         <div className={`${styles.message} ${stamped ? styles.stamped : ''}`} aria-live="polite">
-          {welcome && (stamped ? <StampedWelcome name={talent.name} /> : <Welcome name={talent.name} />)}
+          {welcome && (stamped ? <StampedWelcome name={talent.name} time={talent.boardedMs} best={loadBestTime()} /> : <Welcome name={talent.name} />)}
         </div>
         <div className={styles.controls}>
+          {welcome && stamped && (
+            <Button
+              onClick={() => {
+                startMission(talent.id)
+                closeTakeoff()
+              }}
+            >
+              Play again
+            </Button>
+          )}
           <Button onClick={closeTakeoff}>{ended ? 'Back to the game' : 'Skip'}</Button>
           <Button
             onClick={() => {

@@ -1,0 +1,116 @@
+.crew {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.crew canvas {
+  flex: none;
+}
+
+.thanks {
+  padding: 0.5rem 0.75rem;
+  background: var(--ui-done);
+  color: var(--ui-text);
+}
+
+/* Cuts the stamp where it is larger than the paper. */
+.pass {
+  --stamp-scale: 3;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin: 1rem var(--pixel) 0;
+  padding: 0.75rem;
+  overflow: clip;
+  background: var(--ui-paper-alt);
+  color: var(--ui-text);
+  box-shadow: 0 0 0 var(--pixel) var(--ui-ink);
+}
+
+/* It takes the focus only so that a screen reader starts here. */
+.pass:focus {
+  outline: none;
+}
+
+.pass p {
+  justify-self: start;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.pass p span {
+  display: block;
+  color: var(--ui-muted-text);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.result {
+  min-height: 1.5rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Over the whole dialog, which is what it is placed in. */
+.confetti {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  top: -8px;
+  width: 8px;
+  height: 8px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .confetti {
+    display: block;
+  }
+
+  .confetti span {
+    animation: fall 1600ms steps(40) both;
+  }
+
+  /* The screen shakes when the stamp lands: the dialog and the world behind it. */
+  dialog:has(.slam),
+  main:has(.slam) [role='application'] {
+    animation: shake 300ms 360ms steps(1);
+  }
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(640px);
+  }
+}
+
+@keyframes shake {
+  0% {
+    transform: translate(-8px, -4px);
+  }
+  20% {
+    transform: translate(0, -8px);
+  }
+  40% {
+    transform: translate(-6px, 0);
+  }
+  60% {
+    transform: translate(0, -4px);
+  }
+  80% {
+    transform: translate(-2px, 0);
+  }
+}

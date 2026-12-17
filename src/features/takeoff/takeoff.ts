@@ -30,8 +30,9 @@ export function previewTakeoff() {
   setPlaying({ talent: talents.getCurrentTalent(), automatic: false })
 }
 
-/** The takeoff earned with the five stamps. Like the preview, it does not change the flight state. */
+/** The takeoff earned with the five stamps, which ends the mission. Like the preview, it does not change the flight state. */
 export function stampedTakeoff() {
+  talents.finishMission(talents.getCurrentTalent().id)
   setPlaying({ talent: talents.getCurrentTalent(), automatic: false, stamped: true })
 }
 
