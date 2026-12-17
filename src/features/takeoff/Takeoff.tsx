@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import type { Talent } from '../../data/talents.ts'
+import { STEP_IDS, type Talent } from '../../data/talents.ts'
 import { scaleFor } from '../../engine/iso.ts'
 import { Button } from '../../ui/Button.tsx'
 import { showModal } from '../../ui/Dialog.tsx'
+import { Icon } from '../../ui/Icon.tsx'
+import { StampPlaces } from '../boarding-pass/Stamps.tsx'
 import { cues, drawScene, MIN_SIZE, sceneAt, TOTAL_MS } from './scenes.ts'
 import { createSound, loadMuted, saveMuted, type Sound } from './sound.ts'
 import { closeTakeoff, endTakeoff, getPlaying, previewTakeoff, subscribe, watchFlight } from './takeoff.ts'
@@ -15,7 +17,7 @@ export function Takeoff() {
   return (
     <>
       <Button onClick={previewTakeoff}>Preview takeoff</Button>
-      {playing && <Sequence talent={playing.talent} />}
+      {playing && <Sequence talent={playing.talent} stamped={playing.stamped} />}
     </>
   )
 }
@@ -31,7 +33,26 @@ export function Welcome({ name }: { name: string }) {
   )
 }
 
-function Sequence({ talent }: { talent: Talent }) {
+// The end of the takeoff earned with the stamps, with the pass large and whole on the screen for a screenshot.
+export function StampedWelcome({ name }: { name: string }) {
+  return (
+    <>
+      <h1>Welcome to Taller, {name}!</h1>
+      <section className={styles.pass} aria-label="Stamped boarding pass">
+        <p className={styles.passHeader}>
+          <img src={`${import.meta.env.BASE_URL}brand/taller-wordmark-white-color.svg`} alt="Taller" width={160} height={20} />
+          <Icon name="plane" />
+        </p>
+        <p className={styles.passName}>
+          <span>Boarding pass</span> {name}
+        </p>
+        <StampPlaces stamps={STEP_IDS} />
+      </section>
+    </>
+  )
+}
+
+function Sequence({ talent, stamped }: { talent: Talent; stamped?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const sound = useRef<Sound>(null)
   const [muted, setMuted] = useState(loadMuted)
@@ -95,8 +116,8 @@ function Sequence({ talent }: { talent: Talent }) {
     >
       <canvas ref={canvas} className={styles.canvas} />
       <div className={styles.over}>
-        <div className={styles.message} aria-live="polite">
-          {welcome && <Welcome name={talent.name} />}
+        <div className={`${styles.message} ${stamped ? styles.stamped : ''}`} aria-live="polite">
+          {welcome && (stamped ? <StampedWelcome name={talent.name} /> : <Welcome name={talent.name} />)}
         </div>
         <div className={styles.controls}>
           <Button onClick={closeTakeoff}>{ended ? 'Back to the game' : 'Skip'}</Button>

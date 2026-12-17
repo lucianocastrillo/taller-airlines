@@ -247,6 +247,15 @@ export function markTakeoffPlayed(id: Talent['id']) {
   updateTalent(id, () => ({ takeoffPlayed: true }))
 }
 
+/** The five-stamp mission from zero: every step pending, with the laptop and the flight to match. */
+export function startMission(id: Talent['id']) {
+  updateTalent(id, ({ laptop }) => ({
+    steps: { 'check-in': 'pending', security: 'pending', gate: 'pending', cargo: 'pending', galley: 'pending' },
+    laptop: { ...laptop, status: 'preparing' },
+    takeoffPlayed: false,
+  }))
+}
+
 export function resetDemo() {
   update(demoState())
 }

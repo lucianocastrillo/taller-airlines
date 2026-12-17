@@ -7,7 +7,7 @@ import { StaffScreen } from './features/staff/StaffScreen.tsx'
 import { PiecesScreen } from './ui/PiecesScreen.tsx'
 
 // Addresses live in the hash: GitHub Pages never sees it, so a reload cannot produce a 404.
-const screens: Record<string, ComponentType> = {
+const screens: Record<string, ComponentType<{ fromEntry: boolean }>> = {
   '#/entry': EntryScreen,
   '#/game': GameScreen,
   '#/staff': StaffScreen,
@@ -37,5 +37,5 @@ export function App() {
     // The link or button that led here is gone. In the game, the arrow keys walk right away.
     document.querySelector<HTMLElement>('[role=application]')?.focus({ preventScroll: true })
   }, [Screen])
-  return <Screen />
+  return <Screen fromEntry={shown.current === EntryScreen} />
 }

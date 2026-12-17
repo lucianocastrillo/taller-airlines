@@ -16,7 +16,17 @@
 }
 
 .areas button {
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
   padding-inline: 0.5rem;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 400;
 }
 
 /* Light with a teal edge, and a square before the name. */

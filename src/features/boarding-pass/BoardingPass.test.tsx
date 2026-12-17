@@ -9,6 +9,7 @@ import {
   setCurrentTalent,
   setLaptop,
   setStep,
+  startMission,
 } from '../../data/talents.ts'
 import { TopBar } from '../game/TopBar.tsx'
 import { BoardingPass } from './BoardingPass.tsx'
@@ -89,4 +90,13 @@ test('a changed step and a delivered laptop move the count', () => {
   setLaptop(id, { status: 'delivered' })
   expect(read(<BoardingPass />)).toContain('3 of 5 steps done')
   expect(read(<BoardingPass />)).toContain('Cargo Done')
+})
+
+test('the pass shows the five stamp places, and the compact version how many are stamped', () => {
+  const { id } = getCurrentTalent()
+  startMission(id)
+  setStep(id, 'security', 'done')
+  setStep(id, 'galley', 'done')
+  expect(read(<BoardingPass />)).toContain('2 of 5 stamps Check-in Empty Security Stamped Gate Empty Cargo Empty Galley Stamped')
+  expect(read(<TopBar />)).toContain('2 of 5 stamps')
 })

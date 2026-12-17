@@ -73,13 +73,13 @@ test('it plays when the start date arrives with the game open', async () => {
   expect(getPlaying()).toMatchObject({ automatic: true, talent: { id: READY } })
 })
 
-test('the preview plays for any talent and leaves every flight as it was', async () => {
-  const { getTalents, setCurrentTalent, markTakeoffPlayed, previewTakeoff, endTakeoff, closeTakeoff, getPlaying, flight } = await visit(READY)
+test.each(['previewTakeoff', 'stampedTakeoff'] as const)('%s plays for any talent and leaves every flight as it was', async (start) => {
+  const { getTalents, setCurrentTalent, markTakeoffPlayed, endTakeoff, closeTakeoff, getPlaying, flight, ...page } = await visit(READY)
   markTakeoffPlayed(CLEARED)
   const states = getTalents().map(({ id }) => {
     setCurrentTalent(id)
     const before = flight()
-    previewTakeoff()
+    page[start]()
     expect(getPlaying()).toMatchObject({ automatic: false, talent: { id } })
     endTakeoff()
     closeTakeoff()

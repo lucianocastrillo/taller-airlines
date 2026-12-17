@@ -7,7 +7,7 @@ import { TopBar } from './TopBar.tsx'
 import styles from './GameScreen.module.css'
 
 // Only the layout. What goes in each place belongs in that place's own file.
-export function GameScreen() {
+export function GameScreen({ fromEntry }: { fromEntry: boolean }) {
   return (
     <main className={styles.game}>
       <div className={styles.top}>
@@ -23,7 +23,7 @@ export function GameScreen() {
       <div className={styles.bottom}>
         <BottomBar />
       </div>
-      <Dialogs />
+      <Dialogs fromEntry={fromEntry} />
     </main>
   )
 }

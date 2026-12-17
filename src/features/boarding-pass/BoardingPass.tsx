@@ -2,7 +2,6 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import {
   getCurrentTalent,
   getFlightState,
-  getMissingSteps,
   STEP_IDS,
   subscribe,
   type FlightState,
@@ -15,6 +14,7 @@ import { Panel } from '../../ui/Panel.tsx'
 import { ProgressBar } from '../../ui/ProgressBar.tsx'
 import { StatusBadge } from '../../ui/StatusBadge.tsx'
 import styles from './BoardingPass.module.css'
+import { StampPlaces } from './Stamps.tsx'
 
 export const stepNames: Record<StepId, string> = {
   'check-in': 'Check-in',
@@ -54,9 +54,13 @@ export function useFlightText(talent: Talent) {
 /** What the pass and its compact version say about the current talent, always up to date. */
 export function useBoardingPass() {
   const talent = useSyncExternalStore(subscribe, getCurrentTalent, getCurrentTalent)
-  const done = STEP_IDS.length - getMissingSteps(talent).length
+  // A stamp is a step that is done.
+  const stamps = STEP_IDS.filter((step) => talent.steps[step] === 'done')
+  const done = stamps.length
   return {
     talent,
+    stamps,
+    stampsText: `${done} of ${STEP_IDS.length} stamps`,
     done,
     progressText: `${done} of ${STEP_IDS.length} steps done`,
     flightText: useFlightText(talent),
@@ -89,7 +93,7 @@ function ArgentinaTime() {
 
 // The pass of the current talent, for any screen.
 export function BoardingPass() {
-  const { talent, done, progressText, flightText } = useBoardingPass()
+  const { talent, stamps, stampsText, done, progressText, flightText } = useBoardingPass()
   return (
     <Panel title="Boarding pass">
       <div className={styles.pass}>
@@ -137,6 +141,9 @@ export function BoardingPass() {
             </li>
           ))}
         </ul>
+        <div className={styles.tearLine} />
+        <p>{stampsText}</p>
+        <StampPlaces stamps={stamps} />
       </div>
     </Panel>
   )

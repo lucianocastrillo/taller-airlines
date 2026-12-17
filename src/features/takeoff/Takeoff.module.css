@@ -49,6 +49,53 @@
   box-shadow: none;
 }
 
+/* In the middle of the screen, above the controls. */
+.stamped {
+  width: min(100%, 44rem);
+  margin: auto;
+  padding: 1rem;
+}
+
+.pass {
+  --stamp-scale: 1;
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 2px 2px;
+  padding-bottom: 1rem;
+  background: var(--ui-paper-alt);
+  color: var(--ui-text);
+  box-shadow: 0 0 0 var(--pixel) var(--ui-ink);
+}
+
+.passHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: var(--ui-ink);
+  color: var(--ui-on-ink);
+}
+
+.passName {
+  padding: 0 1rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.passName span {
+  display: block;
+  color: var(--ui-muted-text);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+@media (min-width: 45rem) {
+  .pass {
+    --stamp-scale: 2;
+  }
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;

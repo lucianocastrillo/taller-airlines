@@ -32,6 +32,14 @@ async function enterAs(page: Page, name: string) {
   await page.getByRole('button', { name: 'Enter the airport' }).click()
 }
 
+// The card that says what to do, on entering.
+async function closeMission(page: Page) {
+  const mission = page.getByRole('dialog', { name: 'Collect your 5 stamps and take off' })
+  await expect(mission).toContainText('Meet the crew in each area to get your boarding pass stamped.')
+  await mission.getByRole('button').click()
+  await expect(mission).toBeHidden()
+}
+
 async function goTo(page: Page, area: string) {
   await expect(page.getByRole('application')).toBeVisible()
   // On a narrow screen the list starts closed.
@@ -57,6 +65,7 @@ async function expectNoSidewaysScroll(page: Page) {
 
 test('a talent makes an avatar, visits the six areas, meets each crew and previews takeoff', async ({ page }) => {
   await enterAs(page, 'Martina López')
+  await closeMission(page)
 
   for (const area of areas) {
     await goTo(page, area)
@@ -70,10 +79,94 @@ test('a talent makes an avatar, visits the six areas, meets each crew and previe
   await expect(page.getByRole('heading', { name: 'Welcome aboard, Martina López!' })).toBeVisible({ timeout: 30_000 })
   await page.getByRole('button', { name: 'Back to the game' }).click({ timeout: 30_000 })
   // A preview does not change the flight.
-  await expect(page.getByRole('button', { name: 'Boarding pass' })).toContainText('1 of 5 steps done Boarding')
+  await expect(page.getByRole('button', { name: 'Boarding pass' })).toContainText('5 of 5 steps done Ready for takeoff')
 })
 
-test('staff changes a step and the tracking, and the talent finds both, also after a reload', async ({ page }) => {
+test('a talent collects the five stamps, takes off and gets the stamped pass', async ({ page }) => {
+  await enterAs(page, 'Martina López')
+  await closeMission(page)
+  // The keyboard walks right away.
+  await expect(page.getByRole('application')).toBeFocused()
+  const pass = page.getByRole('button', { name: 'Boarding pass' })
+  await expect(pass).toContainText('0 of 5 stamps 0 of 5 steps done Boarding')
+
+  await goTo(page, 'Cockpit')
+  const captain = await openCrewCard(page)
+  await expect(captain).toContainText(`you still need the stamps of: ${areas.slice(0, 5).join(', ')}.`)
+  await expect(captain.getByRole('button', { name: 'Take off' })).toHaveCount(0)
+  await captain.getByRole('button', { name: 'Close' }).click()
+
+  for (const [i, area] of areas.slice(0, 5).entries()) {
+    await goTo(page, area)
+    const card = await openCrewCard(page)
+    await expect(card.getByRole('status').filter({ hasText: 'stamps' })).toHaveText(`Stamp collected! ${i + 1} of 5 stamps`)
+    await card.getByRole('button', { name: 'Close' }).click()
+    await expect(pass).toContainText(`${i + 1} of 5 stamps`)
+  }
+  // Talking again changes nothing.
+  const again = await openCrewCard(page)
+  await expect(again).toContainText('Stamped. 5 of 5 stamps')
+  await expect(again.getByRole('status')).toHaveCount(0)
+  await again.getByRole('button', { name: 'Close' }).click()
+
+  await page.reload()
+  await expect(pass).toContainText('5 of 5 stamps')
+  await goTo(page, 'Cockpit')
+  const ready = await openCrewCard(page)
+  // Five days before the start date: the countdown does not hold the takeoff.
+  await expect(ready).toContainText('Countdown to your first day5 days')
+  const takeOff = ready.getByRole('button', { name: 'Take off' })
+  await expect(takeOff).toBeInViewport({ ratio: 1 })
+  await takeOff.click()
+  await expect(page.getByRole('button', { name: 'Skip' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Welcome to Taller, Martina López!' })).toBeInViewport({ ratio: 1, timeout: 30_000 })
+  const stamped = page.getByRole('region', { name: 'Stamped boarding pass' })
+  await expect(stamped).toBeInViewport({ ratio: 1 })
+  await expect(stamped).toContainText('Martina López')
+  await expect(stamped.getByText('Stamped')).toHaveCount(5)
+  await page.getByRole('button', { name: 'Back to the game' }).click({ timeout: 30_000 })
+  await expect(pass).toContainText('5 of 5 steps done Ready for takeoff')
+})
+
+test('a stamp is a step done, a visit from the entry starts from zero, and a reset brings back the demo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await enterAs(page, 'Martina López')
+  await closeMission(page)
+  const card = await openCrewCard(page)
+  await expect(card.getByRole('status')).toHaveText('Stamp collected! 1 of 5 stamps')
+  expect(await card.evaluate((dialog) => dialog.getAnimations({ subtree: true }).filter((a) => (a as CSSAnimation).animationName?.includes('stamp')).length)).toBe(0)
+  await card.getByRole('button', { name: 'Close' }).click()
+  // Only entering from the entry shows the mission.
+  await page.reload()
+  await expect(page.getByRole('application')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const pass = page.getByRole('button', { name: 'Boarding pass' })
+  await expect(pass).toContainText('1 of 5 stamps 1 of 5 steps done')
+
+  // The staff view reads and changes the same steps.
+  await page.goto('#/staff')
+  await expect(page.getByLabel('Check-in, Martina López')).toHaveValue('done')
+  await expect(page.getByLabel('Gate, Martina López')).toHaveValue('pending')
+  await page.getByLabel('Gate, Martina López').selectOption('Done')
+  await page.getByRole('link', { name: 'Open the game as Martina López' }).click()
+  await expect(pass).toContainText('2 of 5 stamps 2 of 5 steps done')
+
+  await page.getByRole('button', { name: 'Switch profile or role' }).click()
+  await page.getByRole('button', { name: 'Continue to the game' }).click()
+  await closeMission(page)
+  await expect(pass).toContainText('0 of 5 stamps 0 of 5 steps done')
+
+  await page.goto('#/staff')
+  await page.getByRole('link', { name: 'Open the game as Facundo Díaz' }).click()
+  await expect(pass).toContainText('5 of 5 stamps 5 of 5 steps done')
+  await page.goto('#/staff')
+  await page.getByRole('button', { name: 'Reset demo data' }).click()
+  await page.getByRole('button', { name: 'Reset', exact: true }).click()
+  await page.getByRole('link', { name: 'Open the game as Martina López' }).click()
+  await expect(pass).toContainText('1 of 5 stamps 1 of 5 steps done')
+})
+
+test('staff changes a step, the talent finds it and gets the laptop delivered, and the tracking stays, also after a reload', async ({ page }) => {
   await page.goto('')
   await page.getByRole('button', { name: "I'm Taller staff" }).click()
   await page.getByLabel('Security, Agustina Romero').selectOption('Done')
@@ -91,9 +184,8 @@ test('staff changes a step and the tracking, and the talent finds both, also aft
     await pass.getByRole('button', { name: 'Close' }).click()
 
     const card = await openCrewCard(page)
-    await expect(card).toContainText('Courier: Nimbus Parcel')
-    await expect(card).toContainText('Tracking number: NMB-777001')
-    await expect(card.locator('[aria-current=step]')).toHaveText('In transit')
+    // Talking to the crew of the cargo hold delivers it.
+    await expect(card.locator('[aria-current=step]')).toHaveText('Delivered')
     await card.getByRole('button', { name: 'Close' }).click()
   }
 
@@ -102,17 +194,40 @@ test('staff changes a step and the tracking, and the talent finds both, also aft
   await page.reload()
   await expect(page.getByRole('application', { name: 'Cargo hold' })).toBeVisible()
   await expectChanges()
+
+  await page.goto('#/staff')
+  await expect(page.getByLabel('Laptop, Agustina Romero')).toHaveValue('delivered')
+  await expect(page.getByLabel('Courier, Agustina Romero')).toHaveValue('Nimbus Parcel')
+  await expect(page.getByLabel('Tracking number, Agustina Romero')).toHaveValue('NMB-777001')
 })
 
 test('on the start date, a talent with every step done takes off without asking', async ({ page }) => {
-  await enterAs(page, 'Tomás Herrera')
+  // From the entry the steps would start from zero.
+  await page.goto('#/staff')
+  await page.getByRole('link', { name: 'Open the game as Tomás Herrera' }).click()
   await expect(page.getByRole('dialog', { name: 'Takeoff' })).toBeVisible()
   await page.getByRole('button', { name: 'Back to the game' }).click({ timeout: 30_000 })
   await expect(page.getByRole('button', { name: 'Boarding pass' })).toContainText('Departed')
 })
 
+test('on the start date, the fifth stamp takes off, and its card waits for the end', async ({ page }) => {
+  await enterAs(page, 'Camila Sosa')
+  await closeMission(page)
+  for (const area of areas.slice(0, 4)) {
+    await goTo(page, area)
+    await (await openCrewCard(page)).getByRole('button', { name: 'Close' }).click()
+  }
+  await goTo(page, 'Galley')
+  await page.getByRole('button', { name: 'Talk to' }).click()
+  await expect(page.getByRole('dialog', { name: 'Takeoff' })).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Skip' }).click()
+  await expect(page.getByRole('dialog').getByRole('status')).toHaveText('Stamp collected! 5 of 5 stamps')
+})
+
 test('on the start date, a talent with steps missing holds for clearance', async ({ page }) => {
   await enterAs(page, 'Camila Sosa')
+  await closeMission(page)
   await expect(page.getByRole('button', { name: 'Boarding pass' })).toContainText('Holding for clearance')
   await goTo(page, 'Cockpit')
   await expect(await openCrewCard(page)).toContainText('we cannot take off until these steps are done')
@@ -120,6 +235,7 @@ test('on the start date, a talent with steps missing holds for clearance', async
 
 test('when the start date arrives with the game open, the pass and the card change by themselves', async ({ page }) => {
   await enterAs(page, 'Martina López')
+  await closeMission(page)
   await goTo(page, 'Cockpit')
   const card = await openCrewCard(page)
   const pass = page.getByRole('button', { name: 'Boarding pass', includeHidden: true })

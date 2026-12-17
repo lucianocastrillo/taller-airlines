@@ -10,3 +10,11 @@
   gap: 0 1.5rem;
   text-align: left;
 }
+
+/* On a phone it stays in two lines, so the room below keeps its height. */
+@media (max-width: 39.99rem) {
+  .compact {
+    column-gap: 0.75rem;
+    font-size: 0.875rem;
+  }
+}

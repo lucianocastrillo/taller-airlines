@@ -4,6 +4,7 @@ import {
   getTalents,
   setAvatar,
   setCurrentTalent,
+  startMission,
   subscribe,
   type Avatar,
   type Talent,
@@ -60,6 +61,12 @@ export function EntryScreen() {
     goTo('avatar')
   }
 
+  // Every visit is a new mission. A reload of the game goes on with it.
+  function enterGame() {
+    startMission(current.id)
+    open('#/game')
+  }
+
   const title = <h1 className={styles.title}>Taller Airlines: Your Onboarding Flight</h1>
   const demoNote = 'Everything shown here is demo data. The people, dates and deliveries are invented.'
 
@@ -84,7 +91,7 @@ export function EntryScreen() {
             {current.avatarCreated && (
               <section className={styles.back} aria-labelledby="welcome-back">
                 <h2 id="welcome-back">Welcome back, {current.name}</h2>
-                <Button onClick={() => open('#/game')}>Continue to the game</Button>
+                <Button onClick={enterGame}>Continue to the game</Button>
                 <Button onClick={() => goTo('profile')}>Change profile</Button>
                 <Button onClick={() => createAvatar(current)}>Change avatar</Button>
               </section>
@@ -139,7 +146,7 @@ export function EntryScreen() {
         {step === 'pass' && (
           <>
             <BoardingPass />
-            <Button onClick={() => open('#/game')}>Enter the airport</Button>
+            <Button onClick={enterGame}>Enter the airport</Button>
           </>
         )}
 

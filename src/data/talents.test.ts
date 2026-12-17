@@ -117,6 +117,24 @@ test('cargo is done exactly when the laptop is delivered', async () => {
   expect(cargoAndLaptop()).toEqual(['pending', 'preparing'])
 })
 
+test('a mission starts with every step pending, for that talent only, and stays valid after a reload', async () => {
+  const page = await openPage()
+  const [, tomas, ...others] = page.getTalents()
+  page.markTakeoffPlayed(tomas.id)
+  page.startMission(tomas.id)
+  page.setStep(tomas.id, 'cargo', 'done')
+  page.startMission(tomas.id)
+
+  const reloaded = (await openPage()).getTalents()
+  expect(reloaded[1]).toEqual({
+    ...tomas,
+    steps: { 'check-in': 'pending', security: 'pending', gate: 'pending', cargo: 'pending', galley: 'pending' },
+    laptop: { ...tomas.laptop, status: 'preparing' },
+    takeoffPlayed: false,
+  })
+  expect(reloaded.slice(2)).toEqual(others)
+})
+
 test.each([
   ['the day before', new Date(2027, 0, 9, 23, 59), 'boarding', 'ready'],
   ['the start day, at midnight', new Date(2027, 0, 10, 0, 0), 'holding', 'cleared'],

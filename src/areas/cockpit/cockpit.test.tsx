@@ -94,7 +94,7 @@ test('once the takeoff has played the card says Departed and Welcome aboard', ()
 test('the card of the captain explains the takeoff and has the countdown', () => {
   const card = renderToStaticMarkup(<CrewCard area="cockpit" onClose={() => {}} />)
   expect(card).toContain(cockpitCrew.name)
-  expect(card).toContain('Takeoff is your first day at Taller')
+  expect(card).toContain('With all 5 stamps you can take off right away.')
   expect(card).toContain('5 days')
 })
 

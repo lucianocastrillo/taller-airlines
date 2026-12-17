@@ -2,7 +2,7 @@ import * as talents from '../../data/talents.ts'
 
 const CHECK_MS = 1000
 
-type Playing = { talent: talents.Talent; automatic: boolean }
+type Playing = { talent: talents.Talent; automatic: boolean; stamped?: boolean }
 
 let playing: Playing | null = null
 const listeners = new Set<() => void>()
@@ -28,6 +28,11 @@ function setPlaying(next: Playing | null) {
 /** Plays it for the current talent without changing the flight state. */
 export function previewTakeoff() {
   setPlaying({ talent: talents.getCurrentTalent(), automatic: false })
+}
+
+/** The takeoff earned with the five stamps. Like the preview, it does not change the flight state. */
+export function stampedTakeoff() {
+  setPlaying({ talent: talents.getCurrentTalent(), automatic: false, stamped: true })
 }
 
 /** The sequence reached its end. It may stay on the screen. */

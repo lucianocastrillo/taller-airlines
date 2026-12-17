@@ -1,0 +1,68 @@
+/* 23 art pixels. Where it is shown larger, --stamp-scale is a whole number too. */
+.stamp {
+  display: block;
+  flex: none;
+  width: calc(23 * var(--stamp-scale, 1) * var(--pixel));
+  height: calc(23 * var(--stamp-scale, 1) * var(--pixel));
+  color: var(--ui-muted);
+}
+
+.inked {
+  color: var(--ui-teal);
+}
+
+/* It comes down on the paper in whole sizes, so it stays on the pixel grid. */
+@media (prefers-reduced-motion: no-preference) {
+  .isNew {
+    animation: stamp 600ms steps(1) both;
+  }
+}
+
+@keyframes stamp {
+  0% {
+    visibility: hidden;
+  }
+  25% {
+    visibility: visible;
+    transform: scale(3);
+  }
+  45% {
+    transform: scale(2);
+  }
+  60% {
+    transform: translateY(var(--pixel));
+  }
+  80%,
+  100% {
+    transform: none;
+  }
+}
+
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+/* The name goes under its stamp. */
+.places > div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  min-width: 4.5rem;
+}
+
+.places dd {
+  margin: 0;
+}
+
+/* The drawing says it to the eye. */
+.state {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

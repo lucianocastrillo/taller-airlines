@@ -17,16 +17,18 @@ Built with Chiron for the Chiron Challenge. It is a static web game: TypeScript,
 1. Choose **I'm a new talent** and pick a profile.
 2. Build your avatar and get your boarding pass.
 3. Enter the airport. Click or tap a tile to walk, or use the arrow keys. Go through a door, or use the **Navigator**, to change area.
-4. Click the crew member of each area to see what their team does for you and how your step is going.
-5. Press **Preview takeoff** to see how it ends.
+4. Collect your 5 stamps: click the crew member of each area to get your boarding pass stamped, and see what their team does for you and how your step is going. The Navigator shows which areas are missing.
+5. With the 5 stamps, talk to the captain in the cockpit and press **Take off**. It ends with your stamped boarding pass, ready for a screenshot. **Preview takeoff** shows the flight at any time, without the pass.
 
-Two profiles start today: Tomás Herrera has every step done, so the plane takes off by itself, and Camila Sosa has steps missing, so the flight shows "Holding for clearance".
+A stamp is a step that is done. Entering from the entry starts the mission again from zero for that talent, and a reload goes on with it.
+
+Two profiles start today, Tomás Herrera and Camila Sosa: the flight shows "Holding for clearance" until the fifth stamp, and then the plane takes off by itself.
 
 **As Taller staff**
 
 1. Choose **I'm Taller staff**. From the game, **Switch profile or role** takes you back to that choice.
 2. Change a step of any talent, or the status, courier and tracking number of their laptop.
-3. Open the game as that talent with the link under their name. The step is on their boarding pass, and the laptop on the card of the cargo hold.
+3. Open the game as that talent with the link under their name. The step is on their boarding pass and in the Navigator. Talking to the crew of the cargo hold delivers the laptop.
 4. **Reset demo data** brings back the first data.
 
 ## Fonts and art
@@ -64,11 +66,12 @@ The journeys are in `e2e/`. They need a browser, which you install once: `npx pl
 | `#/avatars` | Sample page with every avatar choice, uniform and action, and a mix of them | `src/avatar/AvatarsScreen.tsx` |
 | `#/room-art` | Sample page with every piece of room art, in each facing | `src/art/sample/RoomArtScreen.tsx` |
 
-- Each place of the game screen has its own file: the world in `src/engine/World.tsx`, and `TopBar` (compact boarding pass and the way back to the entry), `SidePanel` (Navigator), `BottomBar` (chat and emotes) and `Dialogs` (crew card) in `src/features/game/`. Fill a place by editing only its file, with its styles in a `.module.css` next to it.
+- Each place of the game screen has its own file: the world in `src/engine/World.tsx`, and `TopBar` (compact boarding pass and the way back to the entry), `SidePanel` (Navigator), `BottomBar` (chat and emotes) and `Dialogs` (mission and crew card) in `src/features/game/`. Fill a place by editing only its file, with its styles in a `.module.css` next to it.
 - Colors come only from `src/ui/palette.ts`: `palette.laminate.gray.shadow` on the canvas, `var(--laminate-gray-shadow)` in CSS. A test rejects any other color.
 - Before drawing anything, read the pixel style rules in `src/ui/pixel-style.md`.
 - The shared pieces are in `src/ui/`.
 - The boarding pass of the current talent is `<BoardingPass />` in `src/features/boarding-pass/`. It takes no props and updates itself.
+- A stamp is a step with the status `done`. `startMission` in `src/data/talents.ts` sets the five back to pending when a talent enters from the entry.
 - The takeoff is in `src/features/takeoff/`: when it plays in `takeoff.ts`, its scenes and their times in `scenes.ts`, and its sounds, all made by code, in `sound.ts`.
 - The avatar is in `src/avatar/`: `drawAvatarImage` for the world (it draws its own drop shadow, so set `ownShadow` on the character), `<AvatarCanvas>` for a panel, and every choice with its art in `wardrobe.ts`. To walk without sliding feet, move it as `walkStep` says.
 - The avatar's gestures are the actions `wave`, `thumbs-up` and `dance`. Pass the time since the gesture started: the first two play once and then draw it standing, and `dance` repeats until you pass another action.

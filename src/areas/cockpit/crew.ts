@@ -6,6 +6,6 @@ export const cockpitCrew: Crew = {
   look: { skin: 'medium', hairStyle: 'short', hairColor: 'gray' },
   team: 'Flight crew',
   whatWeDo:
-    'Takeoff is your first day at Taller. We watch the five steps of your journey and take off when all of them are done and your start date arrives.',
+    'We watch the five steps of your journey. With all 5 stamps you can take off right away. We also count down to your first day at Taller.',
   Extra: FlightStatus,
 }
