@@ -1,16 +1,10 @@
 import { useState } from 'react'
 import styles from '../../crew/CrewCard.module.css'
-import { LAPTOP_STATUSES, type LaptopStatus } from '../../data/talents.ts'
-import { useBoardingPass } from '../../features/boarding-pass/BoardingPass.tsx'
+import { LAPTOP_STATUSES } from '../../data/talents.ts'
+import { laptopTexts, useBoardingPass } from '../../features/boarding-pass/BoardingPass.tsx'
 import { Button } from '../../ui/Button.tsx'
 import { Icon } from '../../ui/Icon.tsx'
 import progress from './LaptopProgress.module.css'
-
-const stageNames: Record<LaptopStatus, string> = {
-  preparing: 'Preparing',
-  in_transit: 'In transit',
-  delivered: 'Delivered',
-}
 
 // Where the laptop of the current talent is.
 export function LaptopProgress() {
@@ -25,7 +19,7 @@ export function LaptopProgress() {
           {LAPTOP_STATUSES.map((stage, i) => (
             <li key={stage} aria-current={i === current ? 'step' : undefined}>
               <Icon name={i < current || status === 'delivered' ? 'done' : i === current ? 'in_progress' : 'pending'} />
-              {stageNames[stage]}
+              {laptopTexts[stage]}
             </li>
           ))}
         </ol>

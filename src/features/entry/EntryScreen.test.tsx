@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, expect, test } from 'vitest'
 import { wardrobe } from '../../avatar/wardrobe.ts'
 import { getCurrentTalent, resetDemo, setAvatar } from '../../data/talents.ts'
+import { choiceName } from '../../ui/choiceName.ts'
 import { TopBar } from '../game/TopBar.tsx'
 import { AvatarCreator, randomLook } from './AvatarCreator.tsx'
 import { EntryScreen } from './EntryScreen.tsx'
@@ -38,13 +39,14 @@ test('the creator offers every choice of the wardrobe, with the current look sel
   const { skin, hairColor, ...garments } = wardrobe
 
   const offered = [...html.matchAll(/<option[^>]*>([^<]*)/g)].map(([, id]) => id)
-  expect(offered).toEqual(Object.values(garments).flatMap((options) => Object.keys(options)))
-  expect([...html.matchAll(/<option selected=""[^>]*>([^<]*)/g)].map(([, id]) => id)).toEqual([
+  expect(offered).toEqual(Object.values(garments).flatMap((options) => Object.keys(options).map(choiceName)))
+  expect(offered).toEqual(expect.arrayContaining(['T-shirt', 'None']))
+  expect([...html.matchAll(/<option[^>]* selected=""[^>]*>([^<]*)/g)].map(([, id]) => id)).toEqual([
     avatar.hairStyle, avatar.top, avatar.bottom, avatar.shoes, avatar.accessory,
-  ])
+  ].map(choiceName))
   expect(html.match(/type="radio"/g)).toHaveLength(Object.keys(skin).length + Object.keys(hairColor).length)
-  expect(html).toContain(`Skin: ${avatar.skin}`)
-  expect(html).toContain(`Hair color: ${avatar.hairColor}`)
+  expect(html).toContain(`Skin: ${choiceName(avatar.skin)}`)
+  expect(html).toContain(`Hair color: ${choiceName(avatar.hairColor)}`)
 })
 
 test('a random look has a wardrobe choice for every part', () => {

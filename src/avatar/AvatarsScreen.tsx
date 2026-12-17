@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react'
 import { Button } from '../ui/Button.tsx'
+import { choiceName } from '../ui/choiceName.ts'
 import { Dropdown } from '../ui/Dropdown.tsx'
 import { Panel } from '../ui/Panel.tsx'
 import page from '../ui/page.module.css'
@@ -60,12 +61,12 @@ export function AvatarsScreen() {
         </Panel>
 
         {choices.map(({ slot, looks }) => (
-          <Panel key={slot} title={slot}>
+          <Panel key={slot} title={choiceName(slot)}>
             <ul className={styles.figures}>
               {looks.map(({ id, look }) => (
                 <li key={id}>
                   <Figure look={look} action={action} />
-                  <div>{id}</div>
+                  <div>{choiceName(id)}</div>
                 </li>
               ))}
             </ul>

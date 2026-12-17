@@ -1,6 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import {
-  getFlightState,
   getTalents,
   LAPTOP_STATUSES,
   resetDemo,
@@ -22,14 +21,8 @@ import { Panel } from '../../ui/Panel.tsx'
 import { statuses } from '../../ui/StatusBadge.tsx'
 import { TextField } from '../../ui/TextField.tsx'
 import page from '../../ui/page.module.css'
-import { flightTexts, formatStartDate, stepNames } from '../boarding-pass/BoardingPass.tsx'
+import { formatStartDate, laptopTexts, stepNames, useFlightText } from '../boarding-pass/BoardingPass.tsx'
 import styles from './StaffScreen.module.css'
-
-const laptopTexts: Record<LaptopStatus, string> = {
-  preparing: 'Preparing',
-  in_transit: 'In transit',
-  delivered: 'Delivered',
-}
 
 function missingText({ status, courier, trackingNumber }: Laptop) {
   if (status !== 'in_transit') return
@@ -40,6 +33,7 @@ function missingText({ status, courier, trackingNumber }: Laptop) {
 function TalentRow({ talent, onSaved }: { talent: Talent; onSaved: () => void }) {
   const { id, name, steps, laptop } = talent
   const missing = missingText(laptop)
+  const flightText = useFlightText(talent)
   const changeLaptop = (changes: Partial<Laptop>) => {
     setLaptop(id, changes)
     onSaved()
@@ -51,7 +45,7 @@ function TalentRow({ talent, onSaved }: { talent: Talent; onSaved: () => void })
       <th scope="row">{name}</th>
       <td data-label="Role">{talent.role}</td>
       <td data-label="Start date">{formatStartDate(talent.startDate)}</td>
-      <td data-label="Flight">{flightTexts[getFlightState(talent)]}</td>
+      <td data-label="Flight">{flightText}</td>
       <td>
         <div className={styles.fields}>
           {STEP_IDS.map((step) => (

@@ -1,4 +1,5 @@
 import { useId, type CSSProperties } from 'react'
+import { choiceName } from './choiceName.ts'
 import { Icon } from './Icon.tsx'
 import type { Ramp } from './palette.ts'
 import styles from './ui.module.css'
@@ -16,7 +17,7 @@ export function ColorSwatchPicker<Name extends string>({ label, colors, value, o
   return (
     <fieldset className={styles.picker}>
       <legend>
-        {label}: {value}
+        {label}: {choiceName(value)}
       </legend>
       {(Object.keys(colors) as Name[]).map((name) => {
         const { highlight, base, shadow } = colors[name]
@@ -29,7 +30,7 @@ export function ColorSwatchPicker<Name extends string>({ label, colors, value, o
             <input
               type="radio"
               name={group}
-              aria-label={name}
+              aria-label={choiceName(name)}
               checked={name === value}
               onChange={() => onChange(name)}
             />

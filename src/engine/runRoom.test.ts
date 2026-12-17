@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { sample } from '../rooms/sample.ts'
 import { toPixels, type View } from './iso.ts'
-import type { Tile } from './room.ts'
+import type { Room, Tile } from './room.ts'
 import { runRoom } from './runRoom.ts'
 import { createWalker, TILE_MS } from './walker.ts'
 
@@ -10,6 +9,31 @@ const getPhase = vi.hoisted(() => vi.fn())
 vi.mock('./travel.ts', () => ({ getPhase }))
 vi.mock('./drawRoom.ts', () => ({ createRoomDrawer: () => draw }))
 
+// Only its shape: nothing of it is drawn here.
+const sample: Room = {
+  id: 'test',
+  floor: {
+    tiles: [
+      'xxx.xxxxxx',
+      '..........',
+      'x....xx...',
+      'x......x..',
+      'x.........',
+      'x..xxx....',
+      '........x.',
+      '..........',
+      '.x...xx.x.',
+      'xx....x...',
+    ],
+    draw() {},
+  },
+  walls: { sprite: { size: [10, 10], height: 68, draw() {} }, alongX: [], alongY: [] },
+  furniture: [],
+  decor: [],
+  entry: { x: 9, y: 7 },
+  doors: [{ x: 0, y: 6, to: 'security', facing: 'SE' }],
+  crew: { x: 4, y: 4, facing: 'SW', id: 'test-crew' },
+}
 const start = { x: 4, y: 6 }
 let player: ReturnType<typeof createPlayer>
 let place = { left: 0, top: 0, width: 0, height: 0 }

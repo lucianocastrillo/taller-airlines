@@ -1,4 +1,4 @@
-import { dropShadow, outline, type Ramp } from '../ui/palette.ts'
+import { dropShadow, outline, palette, type Ramp } from '../ui/palette.ts'
 import type { AreaId } from '../engine/room.ts'
 import { airlineGold, uniforms } from './uniforms.ts'
 import { wardrobe, type Accessory, type Art, type Bottom, type Garment, type HairStyle, type Top } from './wardrobe.ts'
@@ -148,6 +148,9 @@ const faceBlinking: Art = {
   ...face,
   rows: face.rows.map((row, y) => (y === 2 || y === 3 ? row.replaceAll(/[ho]/g, '.') : row)),
 }
+// On the darkest skins a dark eye needs light beside it to be seen: w is the white of the eye.
+const faceOnDark: Art = { ...face, rows: face.rows.map((row) => row.replaceAll('ooh', 'oow')) }
+const darkSkins: Ramp[] = [palette.skin.cocoa, palette.skin.umber]
 const backOfHead: Art = { x: 4, y: -24, rows: ['.ss', 's##', 's#s', '.ss'] }
 
 const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]]
@@ -241,6 +244,7 @@ function build(look: AvatarLook, facing: Facing, pose: Pose, blinking: boolean) 
       const has = (dx: number, dy: number) => part.has(`${x + dx},${y + dy}`)
       let tone = color.base
       if (letter === 'o') tone = outline
+      else if (letter === 'w') tone = palette.clothes.cream.base
       else if (letter === 's') tone = color.shadow
       else if (letter === 'h') tone = color.highlight
       else if (!has(1, 0) || !has(0, 1) || (wide && !has(2, 0))) tone = color.shadow
@@ -291,7 +295,8 @@ function build(look: AvatarLook, facing: Facing, pose: Pose, blinking: boolean) 
   if (!raised) nearArm()
   if (accessory.layer === 'neck') body(accessory[view], accessory.color, accessory.accent, outline)
   body(head, skin, undefined, outline)
-  body(front ? (blinking ? faceBlinking : face) : backOfHead, skin, hairColor)
+  const openEyes = darkSkins.includes(skin) ? faceOnDark : face
+  body(front ? (blinking ? faceBlinking : openEyes) : backOfHead, skin, hairColor)
   if (accessory.layer === 'face') body(accessory[view], accessory.color, accessory.accent)
 
   const worn = accessory.layer ? [] : cellsOf(accessory[view], accessory.color, accessory.accent, sway, rise)

@@ -4,6 +4,7 @@ import { AvatarCanvas, CANVAS_SIZE, HEIGHT_ON_TILE } from '../../avatar/AvatarCa
 import { wardrobe } from '../../avatar/wardrobe.ts'
 import type { Avatar } from '../../data/talents.ts'
 import { Button } from '../../ui/Button.tsx'
+import { choiceName } from '../../ui/choiceName.ts'
 import { ColorSwatchPicker } from '../../ui/ColorSwatchPicker.tsx'
 import { Dropdown } from '../../ui/Dropdown.tsx'
 import styles from './AvatarCreator.module.css'
@@ -20,8 +21,8 @@ const TURN_MS = 2500
 // After the visitor turns the avatar or changes it.
 const WAIT_MS = 5000
 
-// What has to be in view at the same time as the avatar, in CSS pixels: its buttons and one option.
-const BESIDE = { width: 72, height: 160 }
+// What has to be in view at the same time as the avatar, in CSS pixels: the title of the panel, its buttons and the first row of colors, whole.
+const BESIDE = { width: 72, height: 205 }
 
 function subscribeToSize(onChange: () => void) {
   window.addEventListener('resize', onChange)
@@ -83,7 +84,9 @@ export function AvatarCreator({ look, onChange }: { look: Avatar; onChange: (loo
   const garments = (label: string, slot: 'hairStyle' | 'top' | 'bottom' | 'shoes' | 'accessory') => (
     <Dropdown label={label} value={look[slot]} onChange={(event) => change({ ...look, [slot]: event.target.value })}>
       {Object.keys(wardrobe[slot]).map((id) => (
-        <option key={id}>{id}</option>
+        <option key={id} value={id}>
+          {choiceName(id)}
+        </option>
       ))}
     </Dropdown>
   )

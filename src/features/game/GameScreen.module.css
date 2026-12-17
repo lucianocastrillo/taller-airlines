@@ -27,7 +27,6 @@
 
 .side {
   grid-area: side;
-  min-height: 8rem;
   overflow: auto;
 }
 
@@ -42,5 +41,56 @@
       'world side' minmax(12rem, 1fr)
       'bottom side' auto
       / minmax(0, 1fr) 20rem;
+  }
+}
+
+/* Same width as above. The panels take less, so the room takes more. */
+@media (max-width: 59.99rem) {
+  /* With less, the crew of some rooms is out of view. */
+  .game {
+    height: max(100dvh, 44rem);
+  }
+
+  .side > section,
+  .bottom > section {
+    padding: 0.75rem;
+  }
+
+  /* The title and its button share a line. */
+  .side > section {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .side > section > * {
+    margin-top: 0;
+  }
+
+  .side ol {
+    flex-basis: 100%;
+  }
+
+  .bottom h2 + * {
+    margin-top: 0.25rem;
+  }
+}
+
+/* The way back and the preview share a line under the pass. */
+@media (max-width: 39.99rem) {
+  .top > div {
+    display: contents;
+  }
+
+  /* Not those of the dialogs, which open in here too. */
+  .top > button,
+  .top > div > button {
+    flex: 1 1 auto;
+    padding-inline: 0.5rem;
+  }
+
+  .top > div > button:first-child {
+    flex-basis: calc(100% - 8px);
   }
 }

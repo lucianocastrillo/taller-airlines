@@ -6,6 +6,7 @@ import {
   STEP_IDS,
   subscribe,
   type FlightState,
+  type LaptopStatus,
   type StepId,
   type Talent,
 } from '../../data/talents.ts'
@@ -32,6 +33,24 @@ export const flightTexts: Record<FlightState, string> = {
   departed: 'Departed',
 }
 
+export const laptopTexts: Record<LaptopStatus, string> = {
+  preparing: 'Preparing',
+  in_transit: 'In transit',
+  delivered: 'Delivered',
+}
+
+// Nothing announces that the start date arrives, so the state is read again every second.
+function subscribeToTime(onChange: () => void) {
+  const timer = setInterval(onChange, 1000)
+  return () => clearInterval(timer)
+}
+
+/** The state of a flight in words, which also changes by itself on the start date. */
+export function useFlightText(talent: Talent) {
+  const read = () => flightTexts[getFlightState(talent)]
+  return useSyncExternalStore(subscribeToTime, read, read)
+}
+
 /** What the pass and its compact version say about the current talent, always up to date. */
 export function useBoardingPass() {
   const talent = useSyncExternalStore(subscribe, getCurrentTalent, getCurrentTalent)
@@ -40,7 +59,7 @@ export function useBoardingPass() {
     talent,
     done,
     progressText: `${done} of ${STEP_IDS.length} steps done`,
-    flightText: flightTexts[getFlightState(talent)],
+    flightText: useFlightText(talent),
   }
 }
 

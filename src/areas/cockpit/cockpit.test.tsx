@@ -75,7 +75,7 @@ test('the card lists each missing step with its status and the way to its area',
   setStep(id, 'cargo', 'blocked')
   setStep(id, 'galley', 'pending')
   expect(read()).toContain('Holding for clearance')
-  expect(read()).toMatch(/Cargo hold Blocked Go there Galley Pending Go there $/)
+  expect(read()).toMatch(/Cargo Blocked Go there Galley Pending Go there $/)
   expect(html()).toContain('aria-label="Go to Cargo hold"')
   expect(html()).toContain('aria-label="Go to Galley"')
 

@@ -92,7 +92,7 @@ test('copying the number confirms it, or says that it was not possible', async (
 test('the open card draws itself again when the laptop changes', () => {
   read()
   // There is no browser in the tests: this stands for React, which draws the card again when the store calls.
-  const [subscribe] = vi.mocked(useSyncExternalStore).mock.lastCall!
+  const [subscribe] = vi.mocked(useSyncExternalStore).mock.calls.find(([, read]) => read === getCurrentTalent)!
   let text = ''
   const stop = subscribe(() => {
     text = read()

@@ -1,9 +1,39 @@
-# taller-airlines
-Taller Airlines: a pixel-art onboarding flight for new Taller talents. Built with Chiron for the Chiron Challenge.
+# Taller Airlines: Your Onboarding Flight
 
 **Play it:** https://lucianocastrillo.github.io/taller-airlines/
 
-It is a static web game: TypeScript, a canvas for the world, and React for panels, forms and tables. There is no server.
+![The check-in counter: a new talent beside the crew member, saying "Ready for my first flight!"](docs/game.png)
+
+A pixel-art game that turns the onboarding of a new Taller talent into a flight. Each area of the airport and the plane is a team that gets something ready before the first day, and the plane takes off when every step is done. It works on a computer and on a phone, with nothing to install.
+
+Built with Chiron for the Chiron Challenge. It is a static web game: TypeScript, a canvas for the world, and React for panels, forms and tables. There is no server.
+
+**All the data is invented:** people, dates, couriers and tracking numbers. What you change is saved only in your browser. Please do not enter real people's information.
+
+## Try both roles
+
+**As a new talent**
+
+1. Choose **I'm a new talent** and pick a profile.
+2. Build your avatar and get your boarding pass.
+3. Enter the airport. Click or tap a tile to walk, or use the arrow keys. Go through a door, or use the **Navigator**, to change area.
+4. Click the crew member of each area to see what their team does for you and how your step is going.
+5. Press **Preview takeoff** to see how it ends.
+
+Two profiles start today: Tomás Herrera has every step done, so the plane takes off by itself, and Camila Sosa has steps missing, so the flight shows "Holding for clearance".
+
+**As Taller staff**
+
+1. Choose **I'm Taller staff**. From the game, **Switch profile or role** takes you back to that choice.
+2. Change a step of any talent, or the status, courier and tracking number of their laptop.
+3. Open the game as that talent with the link under their name. The step is on their boarding pass, and the laptop on the card of the cargo hold.
+4. **Reset demo data** brings back the first data.
+
+## Fonts and art
+
+- [DM Sans](https://github.com/googlefonts/dm-fonts), weights 400 and 500, for the interface: SIL Open Font License 1.1 (`src/ui/fonts/dm-sans-LICENSE.txt`).
+- [Jersey 10](https://github.com/scfried/soft-type-jersey), for the game title and the signs in rooms: SIL Open Font License 1.1 (`src/ui/fonts/jersey-10-LICENSE.txt`).
+- The rooms, characters and sounds are original and made by code in this repo. The Taller logo belongs to Taller.
 
 ## Run it locally
 
@@ -11,12 +41,17 @@ You need Node 24 and npm.
 
 ```sh
 npm install        # install the dependencies
+npx playwright install --only-shell chromium  # once, the browser for the journeys
 npm run dev        # start the app at http://localhost:5173/taller-airlines/
 npm test           # run the tests
 npm run typecheck  # run the type check
 npm run build      # produce the production build in dist/
 npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
+npm run test:journey  # play both roles on the build in dist/, at a desktop and a phone size
+npm run check      # run the tests, the type check, the build and the journeys
 ```
+
+The journeys are in `e2e/`. They need a browser, which you install once: `npx playwright install --only-shell chromium`. To run them on the published site: `SITE_URL=https://lucianocastrillo.github.io/taller-airlines/ npm run test:journey`.
 
 ## Screens and shared pieces
 
@@ -27,7 +62,7 @@ npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 | `#/staff` | Staff | `src/features/staff/StaffScreen.tsx` |
 | `#/pieces` | Sample page with every shared piece | `src/ui/PiecesScreen.tsx` |
 | `#/avatars` | Sample page with every avatar choice, uniform and action, and a mix of them | `src/avatar/AvatarsScreen.tsx` |
-| `#/room-art` | Sample page with two sample rooms and every piece of room art, in each facing | `src/art/sample/RoomArtScreen.tsx` |
+| `#/room-art` | Sample page with every piece of room art, in each facing | `src/art/sample/RoomArtScreen.tsx` |
 
 - Each place of the game screen has its own file: the world in `src/engine/World.tsx`, and `TopBar` (compact boarding pass and the way back to the entry), `SidePanel` (Navigator), `BottomBar` (chat and emotes) and `Dialogs` (crew card) in `src/features/game/`. Fill a place by editing only its file, with its styles in a `.module.css` next to it.
 - Colors come only from `src/ui/palette.ts`: `palette.laminate.gray.shadow` on the canvas, `var(--laminate-gray-shadow)` in CSS. A test rejects any other color.
@@ -38,11 +73,10 @@ npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 - The avatar is in `src/avatar/`: `drawAvatarImage` for the world (it draws its own drop shadow, so set `ownShadow` on the character), `<AvatarCanvas>` for a panel, and every choice with its art in `wardrobe.ts`. To walk without sliding feet, move it as `walkStep` says.
 - The avatar's gestures are the actions `wave`, `thumbs-up` and `dance`. Pass the time since the gesture started: the first two play once and then draw it standing, and `dance` repeats until you pass another action.
 - To dress a crew member, set `uniform` in its look to the id of its area: `{ ...look, uniform: 'gate' }`. The uniforms are in `src/avatar/uniforms.ts`, apart from the wardrobe, so a creator that lists the wardrobe never offers them.
-- The interface is in [DM Sans](https://github.com/googlefonts/dm-fonts), weights 400 and 500 (`src/ui/fonts/dm-sans-LICENSE.txt`). The game title and the signs in rooms are in [Jersey 10](https://github.com/scfried/soft-type-jersey) (`src/ui/fonts/jersey-10-LICENSE.txt`). Both are under the SIL Open Font License and served from this repo.
 
 ## Rooms
 
-A room is data in its own file in `src/rooms/`, with the shape in `src/engine/room.ts`. To add one, copy `src/rooms/sample.ts` (terminal) or `src/rooms/sampleCabin.ts` (plane); a test checks every room in the folder. `src/engine/World.tsx` shows the room of the current area.
+A room is data in its own file in `src/rooms/`, with the shape in `src/engine/room.ts`. To add one, copy `src/rooms/checkIn.ts` (terminal) or `src/rooms/galley.ts` (plane); a test checks every room in the folder. `src/engine/World.tsx` shows the room of the current area.
 
 - Tile `x` grows toward the bottom right of the screen and `y` toward the bottom left. A tile is 32 x 16 art pixels.
 - `floor.tiles` is the only source of where people can walk. Mark the tiles under furniture as blocked (`x`) there too, also under a seat: a route would go through its back. Nobody can step on the crew's tile either.
@@ -72,12 +106,12 @@ walls: {
     { at: 2, sprite: terminalDoor.SE },
   ],
 },
-furniture: [{ x: 3, y: 5, sprite: counter.SW }], // the facing is where its front looks
+furniture: [{ x: 3, y: 5, sprite: desk.SW }], // the facing is where its front looks
 ```
 
 - **On a wall:** `at` is the first tile it takes, counted from the back corner. Leave a free tile between two signs.
-- **Signs:** `areaSign(text, icon)` is the name of an area and `directionSign(text, icon, arrow)` the way to one. The icons are `ticket`, `shield`, `plane`, `crate`, `cup` and `wheel`, and the arrows `left`, `right` and `down`. A sign is as long as its text: 4 tiles for "Gate" with an arrow, 5 for "Check-in". It fits over a door. `airlineSign` is the name of the airline.
-- **On the floor:** `seatRow`, `bench`, `armchair`, `counter`, `desk`, `trashBin` and `luggage` have the four facings. `barrier` has `SW` and `SE`. `plant` and `rug` have one, so they go without it: `sprite: plant`. `poster` and `wallLamp` hang on a wall.
+- **Signs:** `areaSign(text, icon)` is the name of an area and `directionSign(text, icon, arrow)` the way to one. The icons are `ticket`, `shield`, `plane`, `crate`, `cup` and `wheel`, and the arrows `left`, `right` and `down`. A sign is as long as its text: 4 tiles for "Gate" with an arrow, 5 for "Check-in". It fits over a door.
+- **On the floor:** `seatRow`, `bench`, `desk`, `trashBin` and `luggage` have the four facings. `barrier` has `SW` and `SE`. `plant` and `rug` have one, so they go without it: `sprite: plant`. `poster` and `wallLamp` hang on a wall.
 - **Size:** a piece starts at its `x`, `y` and grows along x and y. Facing SW or NE it is long along x; facing SE or NW, along y. Mark its tiles with `x` in `floor.tiles`.
 - **What only your area has** goes in its own file in `src/art/`. Use a shared piece before drawing another like it.
 
@@ -94,7 +128,7 @@ const stop = player.onArrive((tile) => {}) // every walk that ends, also those t
 
 ### Areas and travel
 
-The six areas, with their names and rooms, are listed in `src/engine/areas.ts`. Each room is a placeholder in its own file: furnish it there, and keep its id and its doors.
+The six areas, with their names and rooms, are listed in `src/engine/areas.ts`. Each room is in its own file: furnish it there, and keep its id and its doors.
 
 ```
 Check-in counter - Security checkpoint - Boarding gate - Galley - Cargo hold
@@ -123,7 +157,7 @@ After merging, from an up-to-date `main` with no uncommitted changes:
 npm run deploy
 ```
 
-It runs the tests, the type check and the build, then pushes the built files to the `gh-pages` branch. If a check fails, nothing is pushed.
+It runs `npm run check`, which includes both journeys, then pushes the built files to the `gh-pages` branch. If a check fails, nothing is pushed. If the browser for the journeys is missing, it stops at the start and shows the command that installs it.
 
 To see which files would be published without pushing anything, from any branch:
 

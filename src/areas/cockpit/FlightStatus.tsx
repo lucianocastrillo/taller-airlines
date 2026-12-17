@@ -2,7 +2,7 @@ import { useEffect, useState, type MouseEvent } from 'react'
 import crewCard from '../../crew/CrewCard.module.css'
 import { getMissingSteps, type StepId } from '../../data/talents.ts'
 import { areas } from '../../engine/areas.ts'
-import { flightTexts, useBoardingPass } from '../../features/boarding-pass/BoardingPass.tsx'
+import { flightTexts, stepNames, useBoardingPass } from '../../features/boarding-pass/BoardingPass.tsx'
 import { Button } from '../../ui/Button.tsx'
 import { StatusBadge } from '../../ui/StatusBadge.tsx'
 import { readFlight } from './flight.ts'
@@ -40,7 +40,7 @@ export function FlightStatus() {
           <ul className={styles.missing}>
             {getMissingSteps(talent).map((step) => (
               <li key={step}>
-                {areas[step].name}
+                {stepNames[step]}
                 <StatusBadge status={talent.steps[step]} />
                 <Button aria-label={`Go to ${areas[step].name}`} onClick={(event) => goTo(step, event)}>
                   Go there

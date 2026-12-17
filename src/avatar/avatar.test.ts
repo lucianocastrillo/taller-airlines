@@ -110,6 +110,20 @@ test('it blinks standing, only where the face shows', () => {
   }
 })
 
+test('the two darkest skins have light beside each eye', () => {
+  const { base: light } = palette.clothes.cream
+  // Nothing else in this look is that light at the height of the eyes.
+  const lights = (skin: string, facing: Facing, time = 0) =>
+    avatarPixels({ skin, hairStyle: 'bald' }, facing, 'stand', time).filter(({ y, color }) => y < -16 && color === light).length
+  for (const skin of ids('skin')) {
+    for (const facing of facings) {
+      const dark = skin === 'dark' || skin === 'deep'
+      expect(lights(skin, facing), `${skin} ${facing}`).toBe(dark && facing.startsWith('S') ? 4 : 0)
+      expect(lights(skin, facing, blink), `${skin} ${facing}, blinking`).toBe(0)
+    }
+  }
+})
+
 test('the back shows no face, and is not the front mirrored', () => {
   const look = { hairStyle: 'bald' }
   const shape = (facing: Facing, mirror: boolean) =>

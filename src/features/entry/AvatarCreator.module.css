@@ -34,6 +34,10 @@
 
 /* Same width as above. Keeps a choice reached with the keyboard from hiding under the preview. */
 @media (max-width: 39.99rem) {
+  .creator {
+    gap: 0.5rem;
+  }
+
   .preview {
     flex-direction: column;
   }

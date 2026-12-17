@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type ComponentType } from 'react'
+import { useEffect, useRef, useSyncExternalStore, type ComponentType } from 'react'
 import { RoomArtScreen } from './art/sample/RoomArtScreen.tsx'
 import { AvatarsScreen } from './avatar/AvatarsScreen.tsx'
 import { EntryScreen } from './features/entry/EntryScreen.tsx'
@@ -28,5 +28,14 @@ function subscribe(onChange: () => void) {
 export function App() {
   const hash = useSyncExternalStore(subscribe, () => window.location.hash, () => '')
   const Screen = screenFor(hash)
+  const shown = useRef(Screen)
+  useEffect(() => {
+    if (shown.current === Screen) return
+    shown.current = Screen
+    // The browser keeps the scroll of the screen before.
+    window.scrollTo(0, 0)
+    // The link or button that led here is gone. In the game, the arrow keys walk right away.
+    document.querySelector<HTMLElement>('[role=application]')?.focus({ preventScroll: true })
+  }, [Screen])
   return <Screen />
 }
