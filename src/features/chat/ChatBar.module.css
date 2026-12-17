@@ -8,19 +8,39 @@
 }
 
 .form {
+  position: relative;
   display: flex;
   flex: 1 1 16rem;
   align-items: flex-end;
 }
 
 .message {
-  position: relative;
   flex: 1;
 }
 
-/* On the line of the label, so nothing moves when it shows. */
+/* On the line of the label and over the button, so nothing moves when it shows. */
 .limit {
   position: absolute;
   top: 0;
   right: calc(2 * var(--pixel));
+}
+
+/* In its own line. */
+.phrases {
+  flex: 0 0 100%;
+}
+
+/* It scrolls by itself here, so the room keeps its height. */
+@media (max-width: 59.99rem) {
+  .phrases {
+    display: flex;
+    /* Room for the outline of the focus. */
+    margin: -4px 0;
+    padding: 4px 0;
+    overflow-x: auto;
+  }
+
+  .phrases > button {
+    flex: none;
+  }
 }

@@ -1,6 +1,6 @@
-import { drawAvatarImage } from '../avatar/avatarImage.ts'
 import { getTalents, VISITOR_ID } from '../data/talents.ts'
 import { areas } from '../engine/areas.ts'
+import { createGesture, type Emote } from '../engine/gesture.ts'
 import { HALF_HEIGHT, HALF_WIDTH, toPixels } from '../engine/iso.ts'
 import { player } from '../engine/player.ts'
 import type { Character, Tile } from '../engine/room.ts'
@@ -26,6 +26,7 @@ export type Person = Character & {
   name: string
   visitor: Visitor
   walker: Walker
+  gesture: ReturnType<typeof createGesture>
   /** Where in their tile they stop, from its center. Null while they walk on. */
   spot: Tile | null
   /** How far from where they walk they are drawn, on the way to the spot or back. */
@@ -34,6 +35,8 @@ export type Person = Character & {
   nameUp: number
   /** World puts the element of the name here. */
   label: HTMLElement | null
+  /** SpeechBubbles puts the element of what they say here. */
+  bubble: HTMLElement | null
   /** Where the top of the head was in the last frame, in CSS pixels from the corner of the world. */
   head?: { x: number; y: number }
   movedAt: number
@@ -45,6 +48,8 @@ let shown: Person[] = []
 let shownArea = getArea()
 // The last walk each visitor told, also from other rooms: it can arrive before the news that they entered this one.
 const heard = new Map<string, Messages['walk']>()
+// The gestures in this room of those who are not in it yet, for the same reason.
+const early = new Map<string, Emote>()
 const listeners = new Set<() => void>()
 
 /** Calls the listener when someone appears, leaves or changes. Returns the function that stops it. */
@@ -73,10 +78,14 @@ export function advancePeople() {
 
 function update() {
   const area = getArea()
-  if (area !== shownArea) people.clear()
+  if (area !== shownArea) {
+    people.clear()
+    early.clear()
+  }
   shownArea = area
   const online = new Map(getOnline()?.map((visitor) => [visitor.id, visitor]))
   for (const id of heard.keys()) if (!online.has(id)) heard.delete(id)
+  for (const id of early.keys()) if (!online.has(id)) early.delete(id)
   for (const id of people.keys()) if (online.get(id)?.area !== area) people.delete(id)
   for (const [id, visitor] of online) {
     if (id === myId || visitor.area !== area) continue
@@ -85,6 +94,8 @@ function update() {
       if (people.size === MAX_OTHERS) continue
       person = createPerson(visitor)
       people.set(id, person)
+      person.gesture.play(early.get(id) ?? null)
+      early.delete(id)
     }
     person.visitor = visitor
     person.name = visitor.talent === VISITOR_ID ? 'Visitor' : getTalents().find(({ id }) => id === visitor.talent)!.name.split(' ')[0]
@@ -105,19 +116,18 @@ function createPerson(visitor: Visitor): Person {
     name: '',
     visitor,
     walker,
+    gesture: createGesture(walker),
     spot: null,
     shift: { x: 0, y: 0 },
     nameUp: 0,
     label: null,
+    bubble: null,
     movedAt: performance.now(),
     ...tile,
     ownShadow: true,
     draw(context, time) {
-      const { facing, destination, stepMs } = walker
-      const { avatar } = person.visitor
-      if (destination) drawAvatarImage(context, avatar, facing, 'walk', stepMs)
       // Reduced motion holds the time at 0.
-      else drawAvatarImage(context, avatar, facing, 'stand', time && time + blinkOffset)
+      person.gesture.draw(context, person.visitor.avatar, time && time + blinkOffset)
     },
   }
   stop(person)
@@ -150,6 +160,8 @@ function advance(person: Person) {
   const now = performance.now()
   const ms = now - person.movedAt
   person.movedAt = now
+  // Before the walk too, which can start and end between two frames of a hidden tab.
+  person.gesture.update()
   for (let left = ms; left > 0 && walker.destination; left -= 100) walker.advance(Math.min(left, 100))
 
   if (walker.destination && !sameTile(walker.destination, walker.tile)) person.spot = null
@@ -221,4 +233,13 @@ listen('walk', ({ id }, walk) => {
   heard.set(id, walk)
   const person = people.get(id)
   if (person) follow(person)
+})
+listen('emote', ({ id }, { emote, area }) => {
+  if (area !== getArea()) return
+  const person = people.get(id)
+  if (!person) return void early.set(id, emote)
+  // To where they are now: without frames, a walk that is over would still be in course.
+  advance(person)
+  person.gesture.play(emote)
+  person.gesture.update()
 })

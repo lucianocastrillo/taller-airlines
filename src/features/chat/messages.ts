@@ -1,4 +1,8 @@
-export type Message = { id: number; text: string }
+import type { Visitor } from '../../live/contract.ts'
+
+// Who said it and where, or nobody for the player.
+type Author = Pick<Visitor, 'id' | 'area'>
+export type Message = { id: number; text: string; from?: Author }
 
 // Only in memory. Oldest first; a new array on every change.
 let messages: Message[] = []
@@ -22,12 +26,12 @@ export function getMessages() {
   return messages
 }
 
-/** Shows a message over the avatar for as long as it takes to read. One with only spaces shows nothing. */
-export function say(typed: string) {
+/** Shows a message over the avatar for as long as it takes to read. One with only spaces shows nothing. Another visitor has only their newest. */
+export function say(typed: string, from?: Author) {
   const text = typed.trim()
   if (!text) return
-  const message = { id: ++lastId, text }
-  set([...messages, message])
+  const message = { id: ++lastId, text, from }
+  set([...messages.filter((other) => !from || other.from?.id !== from.id), message])
   setTimeout(() => set(messages.filter((other) => other !== message)), 3000 + 60 * text.length)
 }
 

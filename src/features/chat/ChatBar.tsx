@@ -1,5 +1,9 @@
 import { useState, type FormEvent } from 'react'
+import type { Emote } from '../../engine/gesture.ts'
 import { player } from '../../engine/player.ts'
+import { getArea } from '../../engine/travel.ts'
+import { PHRASE_IDS, PHRASES, type PhraseId } from '../../live/contract.ts'
+import { send as tellOthers } from '../../live/live.ts'
 import { Button } from '../../ui/Button.tsx'
 import { TextField } from '../../ui/TextField.tsx'
 import styles from './ChatBar.module.css'
@@ -9,7 +13,18 @@ const MAX_LENGTH = 120
 // From this many characters left, the limit shows.
 const CLOSE_TO_LIMIT = 20
 
-// Where messages are typed, and the emotes. SpeechBubbles.tsx shows the messages.
+function sayPhrase(phrase: PhraseId) {
+  say(PHRASES[phrase])
+  tellOthers('phrase', { phrase, area: getArea() })
+}
+
+function play(emote: Emote) {
+  player.emote(emote)
+  tellOthers('emote', { emote, area: getArea() })
+}
+
+// Where messages are typed, the phrases and the emotes. SpeechBubbles.tsx shows what is said.
+// Everyone in the room sees the phrases and the emotes. What is typed never leaves this browser, because nobody moderates it.
 export function ChatBar() {
   const [text, setText] = useState('')
 
@@ -24,7 +39,7 @@ export function ChatBar() {
       <form className={styles.form} onSubmit={send}>
         <div className={styles.message}>
           <TextField
-            label="Message"
+            label="Message only you can see"
             value={text}
             onChange={(event) => setText(event.target.value)}
             maxLength={MAX_LENGTH}
@@ -42,9 +57,16 @@ export function ChatBar() {
         </Button>
       </form>
       <div>
-        <Button onClick={() => player.emote('wave')}>Wave</Button>
-        <Button onClick={() => player.emote('dance')}>Dance</Button>
-        <Button onClick={() => player.emote('thumbs-up')}>Thumbs up</Button>
+        <Button onClick={() => play('wave')}>Wave</Button>
+        <Button onClick={() => play('dance')}>Dance</Button>
+        <Button onClick={() => play('thumbs-up')}>Thumbs up</Button>
+      </div>
+      <div className={styles.phrases} role="group" aria-label="Phrases">
+        {PHRASE_IDS.map((id) => (
+          <Button key={id} onClick={() => sayPhrase(id)}>
+            {PHRASES[id]}
+          </Button>
+        ))}
       </div>
     </div>
   )

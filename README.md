@@ -175,7 +175,7 @@ Features use only `src/live/live.ts`, never the service:
 getOnline() // everyone in the game, this visitor included (myId), or null while not connected
 const stop = subscribe(() => {}) // when getOnline() changes
 
-send('emote', { emote: 'wave' }) // also 'walk', 'phrase' and 'takeoff'; without a connection it does nothing
+send('emote', { emote: 'wave', area: getArea() }) // also 'walk', 'phrase' and 'takeoff'; without a connection it does nothing
 const stopListening = listen('emote', (from, { emote }) => {})
 ```
 
@@ -186,7 +186,7 @@ getPeople() // those drawn in the room, with their id and name
 headOf(id) // the top of their head, in CSS pixels from the corner of the world; ask on every frame
 ```
 
-The kinds of message and what each carries are in `contract.ts`. A new field or phrase goes there, with its check. No text that someone typed may travel.
+The kinds of message and what each carries are in `contract.ts`. A new field goes there, with its check. The text of each ready-made phrase is there too, in `PHRASES`: change it and it changes everywhere, because only its id travels. No text that someone typed may travel.
 
 The tests never reach the service: `standIn.ts` takes its place and joins several games with each other, in the unit tests and in the journeys, also on the published site.
 

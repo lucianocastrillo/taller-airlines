@@ -24,3 +24,13 @@ test('each message goes after a few seconds, a longer one later', () => {
   vi.advanceTimersByTime(7000)
   expect(texts()).toEqual([])
 })
+
+test('another person has only their newest message, and the player keeps all of theirs', () => {
+  const [one, two] = [{ id: 'one', area: 'galley' }, { id: 'two', area: 'galley' }] as const
+  say('mine')
+  say('first of one', one)
+  say('of two', two)
+  say('second of one', one)
+  say('mine too')
+  expect(texts()).toEqual(['mine', 'of two', 'second of one', 'mine too'])
+})

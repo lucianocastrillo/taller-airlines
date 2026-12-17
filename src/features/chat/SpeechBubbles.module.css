@@ -19,8 +19,15 @@
   pointer-events: none;
 }
 
-/* The tail of the newest one, which points at the player: three rows of pixels, over its bottom outline. */
-.bubble:last-child::after {
+/* Of another visitor. runRoom moves it from this corner. */
+.other {
+  top: 0;
+  left: 0;
+}
+
+/* The tail of the newest one of each person, which points at them: three rows of pixels, over its bottom outline. */
+.bubble:last-child::after,
+.other::after {
   content: '';
   position: absolute;
   top: 100%;
@@ -34,4 +41,13 @@
     linear-gradient(var(--ui-ink), var(--ui-ink)) 2px 2px / 8px 2px,
     linear-gradient(var(--ui-ink), var(--ui-ink)) 4px 4px / 4px 2px;
   background-repeat: no-repeat;
+}
+
+/* Only for screen readers. */
+.heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

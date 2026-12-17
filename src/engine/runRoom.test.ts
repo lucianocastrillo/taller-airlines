@@ -378,6 +378,32 @@ test('speech bubbles stay whole inside the place, and the oldest ones without ro
   }
 })
 
+test('what another person says goes over their name and follows them, whole inside the place also when they are out of view', () => {
+  place = { left: 8, top: 70, width: 300, height: 400 }
+  const bubble = createBubble(100, 30)
+  const person = { ...player, draw() {}, nameUp: 0, label: { offsetWidth: 40, offsetHeight: 16, style: {} }, bubble } as unknown as Person
+  people = [person]
+  run()
+  const sides = () => {
+    const [left, top] = (bubble.style.transform as string).match(/-?\d+/g)!.map(Number)
+    return { left, top, right: left + 100, bottom: top + 30 }
+  }
+  nextFrame(0)
+  const before = sides()
+  expect(bubble.style.visibility).toBe('visible')
+  expect((before.left + before.right) / 2).toBe(person.head!.x)
+  expect(before.bottom).toBeLessThan(person.head!.y - 16)
+  person.x += 0.5
+  nextFrame(0)
+  expect(sides().left).toBeGreaterThan(before.left)
+  for (const tile of [{ x: 0, y: 0 }, { x: 9, y: 0 }, { x: 0, y: 9 }, { x: 9, y: 9 }]) {
+    Object.assign(person, tile)
+    nextFrame(0)
+    const { left, top, right, bottom } = sides()
+    expect(Math.min(left, top, 300 - right, 400 - bottom)).toBeGreaterThanOrEqual(0)
+  }
+})
+
 test('a held arrow key heads for the end of the line until it comes up, or the focus goes away', () => {
   run()
   const press = (key: string, repeat: boolean) => send.keydown({ key, repeat, preventDefault() {} })

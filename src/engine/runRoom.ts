@@ -28,7 +28,7 @@ const arrows: Record<string, Facing> = { ArrowUp: 'NE', ArrowRight: 'SE', ArrowD
 // The signs are one per door, in the same order, next to the canvas.
 // The one of a door out of view waits at the edge. The crew button goes over the crew member.
 // The name of the player goes above them, and over it the children of bubbles, oldest first. They are read on every frame.
-// advancePeople moves the other visitors of the room and returns them. Their names go over their heads.
+// advancePeople moves the other visitors of the room and returns them. Their names go over their heads, and over them what they say.
 export function runRoom(
   canvas: HTMLCanvasElement,
   room: Room,
@@ -84,6 +84,7 @@ export function runRoom(
     drawRoom(context, view, [player, ...others, ...people], marks, reducedMotion.matches ? 0 : time)
     placeCrewButton()
     people.forEach(placeName)
+    placeOthersBubbles(people)
     placeBubbles(people)
     placeSigns()
   })
@@ -96,6 +97,22 @@ export function runRoom(
     person.head = { x, y }
     // Moved without changing the layout, which would be slow with a full room.
     if (person.label) person.label.style.transform = `translate(${Math.round(x)}px, ${Math.round(y - person.nameUp * view.scale)}px) translate(-50%, -100%)`
+  }
+
+  // Over the name, moved as needed to stay whole inside the place: that of someone out of view waits at the edge.
+  function placeOthersBubbles(people: Person[]) {
+    const { width, height } = place.getBoundingClientRect()
+    // All the sizes are read before anything moves, so the layout is worked out once.
+    const sized = people.flatMap(({ head, nameUp, label, bubble }) =>
+      bubble ? [{ bubble, x: head!.x, bottom: head!.y - nameUp * view.scale - (label?.offsetHeight ?? 0) - BUBBLE_GAP, w: bubble.offsetWidth, h: bubble.offsetHeight }] : [],
+    )
+    for (const { bubble, x, bottom, w, h } of sized) {
+      const left = Math.round(Math.max(LABEL_GAP, Math.min(width - w - LABEL_GAP, x - w / 2)))
+      const top = Math.round(Math.max(LABEL_GAP, Math.min(height - h - BUBBLE_GAP, bottom - h)))
+      bubble.style.visibility = 'visible'
+      bubble.style.transform = `translate(${left}px, ${top}px)`
+      bubble.style.setProperty('--tail', `${Math.round(Math.max(BUBBLE_GAP, Math.min(w - BUBBLE_GAP, x - left)))}px`)
+    }
   }
 
   function placeCrewButton() {

@@ -54,8 +54,8 @@ test.each<[string, unknown, unknown?]>([
 test('each kind of message has its check', () => {
   const place = { area: 'galley', tile: visitor.tile, walks: 1 }
   expect(checkMessage('walk', place)).toEqual(place)
-  for (const phrase of PHRASE_IDS) expect(checkMessage('phrase', { phrase })).toEqual({ phrase })
-  for (const emote of EMOTES) expect(checkMessage('emote', { emote })).toEqual({ emote })
+  for (const phrase of PHRASE_IDS) expect(checkMessage('phrase', { phrase, area: 'galley' })).toEqual({ phrase, area: 'galley' })
+  for (const emote of EMOTES) expect(checkMessage('emote', { emote, area: 'galley' })).toEqual({ emote, area: 'galley' })
   expect(checkMessage('takeoff', {})).toEqual({})
 })
 
@@ -63,9 +63,12 @@ test.each<[string, unknown, unknown]>([
   ['a walk to a tile that is not free', 'walk', { area: 'galley', tile: { x: blocked.x, y: blocked.y }, walks: 1 }],
   ['a walk in an unknown area', 'walk', { area: 'lounge', tile: visitor.tile, walks: 1 }],
   ['a walk without its number', 'walk', { area: 'galley', tile: visitor.tile }],
-  ['an unknown phrase', 'phrase', { phrase: 'Anything typed' }],
-  ['an unknown emote', 'emote', { emote: 'stand' }],
-  ['a huge phrase', 'phrase', { phrase: 'hello', more: 'x'.repeat(100_000) }],
+  ['an unknown phrase', 'phrase', { phrase: 'Anything typed', area: 'galley' }],
+  ['a phrase every object has', 'phrase', { phrase: 'constructor', area: 'galley' }],
+  ['a phrase in an unknown area', 'phrase', { phrase: 'hello', area: 'lounge' }],
+  ['an unknown emote', 'emote', { emote: 'stand', area: 'galley' }],
+  ['an emote without its area', 'emote', { emote: 'wave' }],
+  ['a huge phrase', 'phrase', { phrase: 'hello', area: 'galley', more: 'x'.repeat(100_000) }],
   ['a takeoff without content', 'takeoff', undefined],
   ['a huge takeoff', 'takeoff', { more: 'x'.repeat(100_000) }],
   ['an unknown kind', 'shout', {}],
@@ -79,11 +82,11 @@ test('only the fields of the contract go through', () => {
   const passed = [
     checkVisitor(id, { ...visitor, ...extra, avatar: { ...avatar, ...extra }, tile: { ...visitor.tile, ...extra } }),
     checkMessage('walk', { area: 'galley', tile: { ...visitor.tile, ...extra }, walks: 1, ...extra }),
-    checkMessage('phrase', { phrase: 'hello', ...extra }),
-    checkMessage('emote', { emote: 'wave', ...extra }),
+    checkMessage('phrase', { phrase: 'hello', area: 'galley', ...extra }),
+    checkMessage('emote', { emote: 'wave', area: 'galley', ...extra }),
     checkMessage('takeoff', extra),
   ]
-  expect(passed).toEqual([{ id, ...visitor }, { area: 'galley', tile: visitor.tile, walks: 1 }, { phrase: 'hello' }, { emote: 'wave' }, {}])
+  expect(passed).toEqual([{ id, ...visitor }, { area: 'galley', tile: visitor.tile, walks: 1 }, { phrase: 'hello', area: 'galley' }, { emote: 'wave', area: 'galley' }, {}])
 })
 
 test('only the published site uses the public channel', () => {

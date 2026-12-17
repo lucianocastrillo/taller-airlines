@@ -8,7 +8,19 @@ import { isFree, steps } from '../engine/route.ts'
 // Everything that travels between visitors. The key is public, so anyone can send anything: what arrives is
 // checked here, and so is what leaves. Each check copies only the fields it knows, or returns undefined.
 
-export const PHRASE_IDS = ['hello', 'welcome', 'congratulations', 'thanks', 'good-flight'] as const
+// The phrases anyone can say, in the order of their buttons. Only the id travels, and each game looks up its text here.
+export const PHRASES = {
+  hello: 'Hi!',
+  welcome: 'Welcome to Taller!',
+  'just-landed': 'Just landed!',
+  'first-day': "It's my first day!",
+  laptop: "Where's my laptop?",
+  help: 'Need a hand?',
+  mate: 'Mate, anyone?',
+  'on-board': 'See you on board!',
+}
+export type PhraseId = keyof typeof PHRASES
+export const PHRASE_IDS = Object.keys(PHRASES) as PhraseId[]
 export const EMOTES = ['wave', 'dance', 'thumbs-up'] as const satisfies Action[]
 
 export type Visitor = {
@@ -27,8 +39,9 @@ export type Visitor = {
 export type Messages = {
   /** The tile they walk to, and how many walks they have told with this one. */
   walk: { area: AreaId; tile: Tile; walks: number }
-  phrase: { phrase: (typeof PHRASE_IDS)[number] }
-  emote: { emote: (typeof EMOTES)[number] }
+  /** With the area where it was said: it can arrive before the news that they entered it. */
+  phrase: { phrase: PhraseId; area: AreaId }
+  emote: { emote: (typeof EMOTES)[number]; area: AreaId }
   takeoff: {}
 }
 export type Kind = keyof Messages
@@ -79,8 +92,8 @@ const checks: { [K in Kind]: (raw: Record<string, any>) => Messages[K] | undefin
     const place = checkPlace(raw)
     if (place && isCount(raw.walks)) return { ...place, walks: raw.walks }
   },
-  phrase: ({ phrase }) => (isOneOf(PHRASE_IDS, phrase) ? { phrase } : undefined),
-  emote: ({ emote }) => (isOneOf(EMOTES, emote) ? { emote } : undefined),
+  phrase: ({ phrase, area }) => (isOneOf(PHRASE_IDS, phrase) && isOneOf(AREA_IDS, area) ? { phrase, area } : undefined),
+  emote: ({ emote, area }) => (isOneOf(EMOTES, emote) && isOneOf(AREA_IDS, area) ? { emote, area } : undefined),
   takeoff: () => ({}),
 }
 

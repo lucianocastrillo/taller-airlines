@@ -57,15 +57,24 @@
 @media (max-width: 59.99rem) {
   /* With less, the crew of some rooms is out of view. */
   .game {
-    height: max(100dvh, 44rem);
+    height: max(100dvh, 45.5rem);
   }
 
   .bottom > section {
     padding: 0.75rem;
   }
 
+  /* Only for screen readers: its line goes to the phrases. */
+  .bottom h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   .bottom h2 + * {
-    margin-top: 0.25rem;
+    margin-top: 0;
   }
 }
 

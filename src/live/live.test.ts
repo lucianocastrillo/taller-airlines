@@ -2,6 +2,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { Messages, Visitor } from './contract.ts'
 import { createStandIn, type StandIn } from './standIn.ts'
 
+vi.mock('../avatar/avatarImage.ts', () => ({ drawAvatarImage: vi.fn() }))
+
 let service: StandIn
 const saved = new Map<string, string>()
 const leavers: (() => void)[] = []
@@ -104,7 +106,7 @@ test('each kind of message reaches the others, and not who sent it', async () =>
   const two = await enter()
   await pass(1000)
   const { x, y } = one.areas.cockpit.room.entry
-  const contents: Messages = { walk: { area: 'cockpit', tile: { x, y }, walks: 1 }, phrase: { phrase: 'hello' }, emote: { emote: 'dance' }, takeoff: {} }
+  const contents: Messages = { walk: { area: 'cockpit', tile: { x, y }, walks: 1 }, phrase: { phrase: 'hello', area: 'cockpit' }, emote: { emote: 'dance', area: 'cockpit' }, takeoff: {} }
   for (const kind of ['walk', 'phrase', 'emote', 'takeoff'] as const) {
     const heard = vi.fn()
     one.listen(kind, heard)
@@ -124,9 +126,9 @@ test('only the fields of the contract are sent, whatever the talent has saved or
   await pass(1000)
   one.travelTo('galley')
   await pass(2000)
-  one.send('phrase', { phrase: 'hello', text: 'Typed by someone' } as Messages['phrase'])
-  one.send('phrase', { phrase: 'Typed by someone' as 'hello' })
-  one.send('emote', { emote: 'wave' })
+  one.send('phrase', { phrase: 'hello', area: 'galley', text: 'Typed by someone' } as Messages['phrase'])
+  one.send('phrase', { phrase: 'Typed by someone' as 'hello', area: 'galley' })
+  one.send('emote', { emote: 'wave', area: 'galley' })
   await pass(60_000)
   one.leave()
   await pass(1000)
@@ -147,8 +149,8 @@ test('only the fields of the contract are sent, whatever the talent has saved or
   }
   expect([...kinds].sort()).toEqual(['broadcast', 'heartbeat', 'phx_join', 'phx_leave', 'presence'])
   expect(sentFrames().filter(({ event }) => event === 'broadcast').map(({ payload }) => payload)).toEqual([
-    { type: 'broadcast', event: 'phrase', payload: { id: one.myId, phrase: 'hello' } },
-    { type: 'broadcast', event: 'emote', payload: { id: one.myId, emote: 'wave' } },
+    { type: 'broadcast', event: 'phrase', payload: { id: one.myId, phrase: 'hello', area: 'galley' } },
+    { type: 'broadcast', event: 'emote', payload: { id: one.myId, emote: 'wave', area: 'galley' } },
   ])
   expect(service.sent.join()).not.toContain(name)
 })
@@ -158,7 +160,7 @@ test('one visitor sends at most 2 messages a second on average', async () => {
   await pass(1000)
   const before = sentMessages().length
   for (let i = 0; i < 100; i++) {
-    one.send('emote', { emote: 'wave' })
+    one.send('emote', { emote: 'wave', area: 'check-in' })
     if (i % 10 === 0) one.travelTo(i % 20 ? 'galley' : 'cockpit')
     await pass(100)
   }
@@ -181,17 +183,17 @@ test('whoever sends many more is ignored, until they stop, and the others are no
   const heard = vi.fn<(from: Visitor) => void>()
   one.listen('emote', heard)
   for (let i = 0; i < 500; i++) {
-    service.broadcast('emote', { id, emote: 'wave' })
+    service.broadcast('emote', { id, emote: 'wave', area: 'check-in' })
     await pass(10)
   }
   const accepted = heard.mock.calls.length
   expect(accepted).toBeLessThan(30)
-  two.send('emote', { emote: 'dance' })
+  two.send('emote', { emote: 'dance', area: 'check-in' })
   await pass(100)
   expect(heard).toHaveBeenCalledTimes(accepted + 1)
   expect(heard.mock.lastCall![0].id).toBe(two.myId)
   await pass(200_000)
-  service.broadcast('emote', { id, emote: 'wave' })
+  service.broadcast('emote', { id, emote: 'wave', area: 'check-in' })
   await pass(100)
   expect(heard).toHaveBeenCalledTimes(accepted + 2)
 })
@@ -228,11 +230,11 @@ test('what is not in the expected form is ignored without an error, and the rest
   ]
   await pass(100)
   const id = two.myId
-  service.broadcast('phrase', { id: 'a text in place of an id', phrase: 'hello' })
-  service.broadcast('phrase', { id: 'a'.repeat(32), phrase: 'hello' })
-  service.broadcast('phrase', { id: one.myId, phrase: 'hello' })
-  service.broadcast('phrase', { id, phrase: 'Anything' })
-  service.broadcast('emote', { id, emote: 'wave', more: 'x'.repeat(100_000) })
+  service.broadcast('phrase', { id: 'a text in place of an id', phrase: 'hello', area: 'check-in' })
+  service.broadcast('phrase', { id: 'a'.repeat(32), phrase: 'hello', area: 'check-in' })
+  service.broadcast('phrase', { id: one.myId, phrase: 'hello', area: 'check-in' })
+  service.broadcast('phrase', { id, phrase: 'Anything', area: 'check-in' })
+  service.broadcast('emote', { id, emote: 'wave', area: 'check-in', more: 'x'.repeat(100_000) })
   service.broadcast('walk', { id, area: 'galley', tile: { x: 99, y: 99 }, walks: 1 })
   service.broadcast('shout', { id })
   service.broadcast('constructor', { id })
@@ -244,7 +246,7 @@ test('what is not in the expected form is ignored without an error, and the rest
   expect(heard).not.toHaveBeenCalled()
   expect(one.count()).toBe(2)
   present.forEach(({ leave }) => leave())
-  two.send('phrase', { phrase: 'thanks' })
+  two.send('phrase', { phrase: 'welcome', area: 'check-in' })
   await pass(1000)
   expect(heard).toHaveBeenCalledOnce()
 })
@@ -256,7 +258,7 @@ test('a lost connection hides who is online and comes back by itself, with nobod
   service.cut({ ghosts: true })
   await pass(10)
   expect([one.getOnline(), two.getOnline()]).toEqual([null, null])
-  one.send('emote', { emote: 'wave' })
+  one.send('emote', { emote: 'wave', area: 'check-in' })
   await pass(5000)
   expect([one.count(), two.count()]).toEqual([2, 2])
   // The service closes the channel, as when the limit of messages is passed.
@@ -297,7 +299,7 @@ test('a full service is asked less and less, and nothing is sent by another way'
   service.mode = 'full'
   const one = await enter()
   await pass(60_000)
-  one.send('emote', { emote: 'wave' })
+  one.send('emote', { emote: 'wave', area: 'check-in' })
   expect(one.getOnline()).toBeNull()
   expect(sentMessages()).toEqual([])
   expect(sentFrames().filter(({ event }) => event === 'phx_join').length).toBeLessThan(12)
@@ -316,7 +318,7 @@ test('leaving before the live part is loaded never connects', async () => {
 test('with the switch off it never connects', async () => {
   vi.doMock('./config.ts', async (original) => ({ ...(await original<object>()), LIVE: false }))
   const one = await enter()
-  one.send('emote', { emote: 'wave' })
+  one.send('emote', { emote: 'wave', area: 'check-in' })
   await pass(5000)
   expect([one.getOnline(), one.getPeople(), service.attempts]).toEqual([null, [], []])
 })
@@ -378,8 +380,8 @@ test('whoever typed their name is seen as a visitor, also by someone who typed a
   await play(3000, one, two)
   expect([seen(one, two), seen(two, one)]).toMatchObject([{ name: 'Visitor' }, { name: 'Visitor' }])
   two.player.walkTo(far)
-  two.send('phrase', { phrase: 'hello' })
-  two.send('emote', { emote: 'wave' })
+  two.send('phrase', { phrase: 'hello', area: 'check-in' })
+  two.send('emote', { emote: 'wave', area: 'check-in' })
   two.send('takeoff', {})
   await play(9000, one, two)
   expect(seen(one, two)!.walker.tile).toMatchObject(far)
@@ -518,4 +520,60 @@ test('a room draws 30 people with the player, the counter counts everyone, and a
   visitors[0].leave()
   await play(1000, one)
   expect([one.getPeople().length, one.count()]).toEqual([29, 35])
+})
+
+// What someone is doing, as one draws them.
+async function actionOf(person?: { draw(context: CanvasRenderingContext2D, time: number): void }) {
+  const { drawAvatarImage } = await import('../avatar/avatarImage.ts')
+  person!.draw({} as CanvasRenderingContext2D, 1)
+  return vi.mocked(drawAvatarImage).mock.lastCall![3]
+}
+
+test('an emote plays on the avatar of whoever did it after the walk in course, and the next walk stops it', async () => {
+  const { one, two } = await meet()
+  // At once, before the walk is told by itself.
+  two.player.walkTo(far)
+  two.send('emote', { emote: 'dance', area: 'check-in' })
+  await play(500, one, two)
+  expect(await actionOf(seen(one, two))).toBe('walk')
+  await play(9000, one, two)
+  expect(await actionOf(seen(one, two))).toBe('dance')
+  await play(60_000, one, two)
+  expect(await actionOf(seen(one, two))).toBe('dance')
+  two.player.walkTo(other)
+  await play(500, one, two)
+  expect(await actionOf(seen(one, two))).toBe('walk')
+  await play(10_000, one, two)
+  expect(await actionOf(seen(one, two))).toBe('stand')
+  two.send('emote', { emote: 'wave', area: 'check-in' })
+  await play(200, one, two)
+  expect(await actionOf(seen(one, two))).toBe('wave')
+  await play(3000, one, two)
+  expect(await actionOf(seen(one, two))).toBe('stand')
+})
+
+test('a dance that a walk stopped while the tab was hidden does not go on', async () => {
+  const { one, two } = await meet()
+  two.send('emote', { emote: 'dance', area: 'check-in' })
+  await play(1000, two)
+  two.player.walkTo(far)
+  await play(10_000, two)
+  one.advancePeople()
+  expect(await actionOf(seen(one, two))).toBe('stand')
+})
+
+test('an emote right after a change of area is seen in the new one and not in the old one', async () => {
+  const { one, two } = await meet()
+  const three = await enter()
+  await play(1000, one, two, three)
+  three.travelTo('galley')
+  await play(2000, one, two, three)
+  two.travelTo('galley')
+  while (two.getArea() !== 'galley') await play(20, one, two, three)
+  two.send('emote', { emote: 'dance', area: 'galley' })
+  await play(100, one, two, three)
+  expect(await actionOf(seen(one, two))).toBe('stand')
+  await play(900, one, two, three)
+  expect(seen(one, two)).toBeUndefined()
+  expect(await actionOf(seen(three, two))).toBe('dance')
 })

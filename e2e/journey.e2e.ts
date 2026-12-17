@@ -674,6 +674,89 @@ test('a typed name is seen by the others as a visitor and never leaves the devic
   expect(service.sent.join()).not.toMatch(/zulema/i)
 })
 
+test('a phrase and an emote reach the others in the room and nobody in another, and what is typed reaches nobody', async ({ page, secondPage, service }) => {
+  const bubbles = (on: Page) => on.locator('[class*=bubble]')
+  const second = { timeout: 1000 }
+  // With reduced motion the room is a still picture, so it changes only when someone does something.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const picture = () => page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())
+  await enterAs(page, 'Martina López')
+  await closeMission(page)
+  await enterAs(secondPage, 'Camila Sosa')
+  await closeMission(secondPage)
+  await expect(page.getByText('Camila', { exact: true })).toBeVisible(soon)
+
+  await secondPage.getByLabel('Message only you can see').fill('Nobody else reads this')
+  await secondPage.getByRole('button', { name: 'Send' }).click()
+  await expect(bubbles(secondPage)).toHaveText('Nobody else reads this')
+  await secondPage.getByRole('button', { name: 'Mate, anyone?' }).click()
+  await expect(bubbles(page)).toHaveText('Mate, anyone?', second)
+  await expect(bubbles(page)).toBeVisible()
+  await expect(page.getByRole('log')).toHaveText('Camila: Mate, anyone?')
+  await expect(bubbles(secondPage).last()).toHaveText('Mate, anyone?')
+  // Only the newest of another person, and it goes away.
+  await secondPage.getByRole('button', { name: 'Need a hand?' }).click()
+  await expect(bubbles(page)).toHaveText('Need a hand?', second)
+  await expect(bubbles(page)).toHaveCount(0)
+
+  // The player and the other, who stepped aside, are still.
+  const before = await picture()
+  await secondPage.getByRole('button', { name: 'Wave' }).click()
+  await expect.poll(async () => (await picture()) === before, { ...second, intervals: [50] }).toBe(false)
+  await expect.poll(async () => (await picture()) === before, soon).toBe(true)
+
+  await goTo(secondPage, 'Galley')
+  await secondPage.getByRole('button', { name: 'Just landed!' }).click()
+  await expect(bubbles(secondPage)).toHaveText('Just landed!')
+  await page.waitForTimeout(1000)
+  await expect(bubbles(page)).toHaveCount(0)
+  expect(service.sent.join()).toContain('"phrase":"just-landed"')
+  expect(service.sent.join()).not.toMatch(/Nobody|Mate, anyone|Just landed!/)
+})
+
+test('with ten people talking at once the room can be used, and the bubbles go away', async ({ page, service }) => {
+  await enterAs(page, 'Martina López')
+  await closeMission(page)
+  await expect(page.getByText(/^\d+ online$/)).toHaveText('1 online')
+  const { payload } = JSON.parse(service.sent.find((text) => text.includes('"track"'))!).payload
+  const ids = Array.from({ length: 10 }, (_, i) => String(i).repeat(32))
+  for (const id of ids) service.present(id, payload)
+  await expect(page.getByText(/^\d+ online$/)).toHaveText('11 online')
+  for (const id of ids) service.broadcast('phrase', { id, phrase: 'laptop', area: 'check-in' })
+  const bubbles = page.locator('[class*=bubble]')
+  await expect(bubbles).toHaveCount(10)
+  const world = (await page.getByRole('application').locator('..').boundingBox())!
+  for (const bubble of await bubbles.all()) {
+    await expect(bubble).toHaveCSS('pointer-events', 'none')
+    const { x, y, width, height } = (await bubble.boundingBox())!
+    expect(Math.min(x - world.x, y - world.y, world.x + world.width - x - width, world.y + world.height - y - height)).toBeGreaterThanOrEqual(0)
+  }
+  await page.getByRole('button', { name: 'Talk to' }).click({ timeout: 2000 })
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(bubbles).toHaveCount(0)
+})
+
+test('every phrase is within reach of a finger, and the field stays in view over the keyboard of a phone', async ({ page }) => {
+  await enterAs(page, 'Martina López')
+  await closeMission(page)
+  const phrases = page.getByRole('group', { name: 'Phrases' }).getByRole('button')
+  await expect(phrases).toHaveCount(8)
+  for (const phrase of await phrases.all()) {
+    await phrase.scrollIntoViewIfNeeded()
+    await expect(phrase).toBeInViewport({ ratio: 0.99 })
+    const { width, height } = (await phrase.boundingBox())!
+    expect(Math.min(width, height)).toBeGreaterThanOrEqual(44)
+    await phrase.click()
+    await expect(page.locator('[class*=bubble]').last()).toHaveText((await phrase.textContent())!)
+  }
+  await expectNoSidewaysScroll(page)
+  const { width, height } = page.viewportSize()!
+  await page.setViewportSize({ width, height: height - 300 })
+  await page.getByLabel('Message only you can see').click()
+  await page.keyboard.type('Hi')
+  await expect(page.getByLabel('Message only you can see')).toBeInViewport({ ratio: 1 })
+})
+
 test('a lost connection hides the counter and comes back by itself, with nobody counted twice', async ({ page, secondPage, service }) => {
   const counter = page.getByText(/^\d+ online$/)
   await enterAs(page, 'Martina López')
@@ -700,6 +783,10 @@ for (const mode of ['blocked', 'full', 'silent'] as const) {
     await goTo(page, 'Cockpit')
     await expect(await openCrewCard(page)).toContainText('you still need the stamps of')
     await expect(page.getByText(/ online$/)).toHaveCount(0)
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('button', { name: 'Dance' }).click()
+    await page.getByRole('button', { name: 'Hi!' }).click()
+    await expect(page.locator('[class*=bubble]')).toHaveText('Hi!')
   })
 }
 
