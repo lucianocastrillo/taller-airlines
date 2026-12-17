@@ -26,6 +26,8 @@ export function createWalker(room: Room, start: Tile) {
     tile: start,
     // Null when standing.
     destination: null as Tile | null,
+    // Where it gets if the arrow key stays down. The others are told this while it walks, instead of every tile.
+    heading: null as Tile | null,
     // Time since it left the last tile.
     stepMs: 0,
 
@@ -48,7 +50,7 @@ export function createWalker(room: Room, start: Tile) {
     enter(next: Room, { x, y }: Tile, facing: Facing) {
       room = next
       route = []
-      Object.assign(walker, { x, y, facing, tile: { x, y }, destination: null, stepMs: 0 })
+      Object.assign(walker, { x, y, facing, tile: { x, y }, destination: null, heading: null, stepMs: 0 })
       finish?.('replaced')
       finish = undefined
     },

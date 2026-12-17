@@ -1,7 +1,8 @@
+import type { Person } from '../live/people.ts'
 import { createRoomDrawer, type Marks } from './drawRoom.ts'
 import { DOOR_HEIGHT, doorAt, HALF_HEIGHT, HALF_WIDTH, scaleFor, tileAt, toPixels, viewOf, type View } from './iso.ts'
 import type { Character, Facing, Room, Tile } from './room.ts'
-import { sameTile, steps } from './route.ts'
+import { sameTile, steps, straightEnd } from './route.ts'
 import { getPhase } from './travel.ts'
 import type { Walker } from './walker.ts'
 
@@ -22,6 +23,7 @@ const arrows: Record<string, Facing> = { ArrowUp: 'NE', ArrowRight: 'SE', ArrowD
 // The other characters are read on every frame, so moving them is changing their x and y.
 // The labels are one per door, in the same order, next to the canvas. The crew button goes over the crew member.
 // The children of bubbles, oldest first, go above the player. They are read on every frame.
+// advancePeople moves the other visitors of the room and returns them. Their names go over their heads.
 export function runRoom(
   canvas: HTMLCanvasElement,
   room: Room,
@@ -30,6 +32,7 @@ export function runRoom(
   labels: HTMLElement[],
   crewButton: HTMLElement,
   bubbles: HTMLElement,
+  advancePeople: () => Person[],
 ) {
   const place = canvas.parentElement!
   const context = canvas.getContext('2d')!
@@ -41,6 +44,7 @@ export function runRoom(
   // Where the mouse is, in CSS pixels of the window.
   let mouse: { clientX: number; clientY: number } | null = null
   let refused: { tile: Tile; until: number } | null = null
+  let heldKey: string | null = null
 
   // The browser stops asking for frames while the tab is hidden, and so does all animation.
   let request = requestAnimationFrame(function frame(time) {
@@ -48,6 +52,7 @@ export function runRoom(
     // After a hidden tab the walk goes on from where it was, instead of jumping ahead.
     player.advance(Math.min(time - (lastTime ?? time), 100))
     lastTime = time
+    const people = advancePeople()
 
     // Checked on every frame because moving to a screen of another density changes no size.
     const density = window.devicePixelRatio
@@ -71,11 +76,22 @@ export function runRoom(
       destination: player.destination,
       refused: refused && time < refused.until ? refused.tile : null,
     }
-    drawRoom(context, view, [player, ...others], marks, reducedMotion.matches ? 0 : time)
+    drawRoom(context, view, [player, ...others, ...people], marks, reducedMotion.matches ? 0 : time)
     labels.forEach((label, i) => placeLabel(label, room.doors[i], marks.pointed))
     placeCrewButton()
+    people.forEach(placeName)
     placeBubbles()
   })
+
+  function placeName(person: Person) {
+    const corner = toPixels(person)
+    const x = (view.x + corner.x) * view.scale
+    // Everyone is as tall as the crew.
+    const y = (view.y + corner.y + HALF_HEIGHT - CREW_HEIGHT) * view.scale
+    person.head = { x, y }
+    // Moved without changing the layout, which would be slow with a full room.
+    if (person.label) person.label.style.transform = `translate(${Math.round(x)}px, ${Math.round(y - person.nameUp * view.scale)}px) translate(-50%, -100%)`
+  }
 
   function placeCrewButton() {
     const corner = toPixels(room.crew)
@@ -132,7 +148,9 @@ export function runRoom(
 
   function onClick(event: MouseEvent) {
     const tile = tileUnder(event)
-    if (tile) walkTo(tile)
+    if (!tile) return
+    onRelease()
+    walkTo(tile)
   }
   function onPointerMove({ pointerType, clientX, clientY }: PointerEvent) {
     if (pointerType === 'mouse') mouse = { clientX, clientY }
@@ -145,13 +163,25 @@ export function runRoom(
     if (!(event.key in arrows) || event.altKey || event.ctrlKey || event.metaKey) return
     event.preventDefault()
     const step = steps[arrows[event.key]]
+    heldKey = event.repeat && !getPhase() ? event.key : null
+    player.heading = heldKey ? straightEnd(room, player.tile, step) : null
     walkTo({ x: player.tile.x + step.x, y: player.tile.y + step.y })
+  }
+  function onKeyUp(event: KeyboardEvent) {
+    if (event.key === heldKey) onRelease()
+  }
+  // Also when the focus goes away, because then the key comes up somewhere else.
+  function onRelease() {
+    heldKey = null
+    player.heading = null
   }
   canvas.addEventListener('click', onClick)
   canvas.addEventListener('pointermove', onPointerMove)
   canvas.addEventListener('pointerleave', onPointerLeave)
   // On the place, so that the arrows also walk while the crew button has the focus.
   place.addEventListener('keydown', onKeyDown)
+  place.addEventListener('keyup', onKeyUp)
+  place.addEventListener('focusout', onRelease)
 
   return () => {
     cancelAnimationFrame(request)
@@ -159,5 +189,7 @@ export function runRoom(
     canvas.removeEventListener('pointermove', onPointerMove)
     canvas.removeEventListener('pointerleave', onPointerLeave)
     place.removeEventListener('keydown', onKeyDown)
+    place.removeEventListener('keyup', onKeyUp)
+    place.removeEventListener('focusout', onRelease)
   }
 }

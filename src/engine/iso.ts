@@ -77,7 +77,9 @@ export function characterBox({ x, y }: Tile): Box {
 function isBehind(a: Box, b: Box) {
   if (a.width === 0 && b.width === 0) {
     // Only characters close enough across the screen to overlap: an order between others can contradict the furniture.
-    return Math.abs(a.x - a.y - b.x + b.y) < 2 && a.x + a.y < b.x + b.y
+    const apart = a.x + a.y - b.x - b.y
+    // Side by side on the same tile they still need one order, or someone walking by could change it.
+    return Math.abs(a.x - a.y - b.x + b.y) < 2 && (apart < 0 || (apart === 0 && a.x < b.x))
   }
   const before = a.x + a.width <= b.x || a.y + a.depth <= b.y
   const after = b.x + b.width <= a.x || b.y + b.depth <= a.y

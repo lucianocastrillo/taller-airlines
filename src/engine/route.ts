@@ -22,6 +22,13 @@ export function isFree(room: Room, tile: Tile) {
   return room.floor.tiles[tile.y]?.[tile.x] === '.' && !sameTile(tile, room.crew)
 }
 
+// Where a straight walk ends: before what blocks it, or on a door.
+export function straightEnd(room: Room, from: Tile, step: Tile): Tile {
+  const next = { x: from.x + step.x, y: from.y + step.y }
+  if (!isFree(room, next)) return from
+  return room.doors.some((door) => sameTile(door, next)) ? next : straightEnd(room, next, step)
+}
+
 // The tiles to step on, in order, to reach the nearest goal. Empty when already there, null when there is no way.
 export function findRoute(room: Room, from: Tile, isGoal: (tile: Tile) => boolean): Tile[] | null {
   const seen = new Set([`${from.x},${from.y}`])

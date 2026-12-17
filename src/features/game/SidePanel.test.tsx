@@ -38,7 +38,7 @@ test('it says which areas are stamped, and when takeoff is ready', () => {
 test('the people online and in each area show only while there is a connection', () => {
   const online = vi.spyOn(live, 'getOnline')
   const { id: talent, avatar } = getCurrentTalent()
-  const at = (area: AreaId, i: number) => ({ id: String(i), talent, avatar, area, tile: { x: 0, y: 0 } })
+  const at = (area: AreaId, i: number) => ({ id: String(i), talent, avatar, area, tile: { x: 0, y: 0 }, facing: 'SW' as const, walks: 0 })
 
   online.mockReturnValue(null)
   expect(renderToStaticMarkup(<TopBar />)).not.toContain('online')

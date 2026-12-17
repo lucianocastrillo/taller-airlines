@@ -7,7 +7,7 @@ import { checkMessage, checkVisitor, EMOTES, PHRASE_IDS } from './contract.ts'
 const id = '0123456789abcdef'.repeat(2)
 const { avatar } = getCurrentTalent()
 const { crew, entry, doors, floor } = areas.galley.room
-const visitor = { talent: TALENT_IDS[0], avatar, area: 'galley', tile: { x: entry.x, y: entry.y } }
+const visitor = { talent: TALENT_IDS[0], avatar, area: 'galley', tile: { x: entry.x, y: entry.y }, facing: 'SW', walks: 0 }
 const blocked = floor.tiles.flatMap((row, y) => [...row].map((tile, x) => ({ tile, x, y }))).find(({ tile }) => tile !== '.')!
 
 test('a visitor in the expected form is accepted in every area', () => {
@@ -41,13 +41,18 @@ test.each<[string, unknown, unknown?]>([
   ['the tile of the crew', { ...visitor, tile: { x: crew.x, y: crew.y } }],
   ['half a tile', { ...visitor, tile: { x: entry.x + 0.5, y: entry.y } }],
   ['a tile in text', { ...visitor, tile: { x: String(entry.x), y: String(entry.y) } }],
+  ['no facing', { ...visitor, facing: undefined }],
+  ['an unknown facing', { ...visitor, facing: 'up' }],
+  ['no walks', { ...visitor, walks: undefined }],
+  ['half a walk', { ...visitor, walks: 0.5 }],
+  ['walks below zero', { ...visitor, walks: -1 }],
   ['a huge one', { ...visitor, more: 'x'.repeat(100_000) }],
 ])('a visitor with %s is ignored', (_, raw, from = id) => {
   expect(checkVisitor(from as string, raw)).toBeUndefined()
 })
 
 test('each kind of message has its check', () => {
-  const place = { area: 'galley', tile: visitor.tile }
+  const place = { area: 'galley', tile: visitor.tile, walks: 1 }
   expect(checkMessage('walk', place)).toEqual(place)
   for (const phrase of PHRASE_IDS) expect(checkMessage('phrase', { phrase })).toEqual({ phrase })
   for (const emote of EMOTES) expect(checkMessage('emote', { emote })).toEqual({ emote })
@@ -55,8 +60,9 @@ test('each kind of message has its check', () => {
 })
 
 test.each<[string, unknown, unknown]>([
-  ['a walk to a tile that is not free', 'walk', { area: 'galley', tile: { x: blocked.x, y: blocked.y } }],
-  ['a walk in an unknown area', 'walk', { area: 'lounge', tile: visitor.tile }],
+  ['a walk to a tile that is not free', 'walk', { area: 'galley', tile: { x: blocked.x, y: blocked.y }, walks: 1 }],
+  ['a walk in an unknown area', 'walk', { area: 'lounge', tile: visitor.tile, walks: 1 }],
+  ['a walk without its number', 'walk', { area: 'galley', tile: visitor.tile }],
   ['an unknown phrase', 'phrase', { phrase: 'Anything typed' }],
   ['an unknown emote', 'emote', { emote: 'stand' }],
   ['a huge phrase', 'phrase', { phrase: 'hello', more: 'x'.repeat(100_000) }],
@@ -72,12 +78,12 @@ test('only the fields of the contract go through', () => {
   const extra = { name: 'Someone', email: 'a@b.c' }
   const passed = [
     checkVisitor(id, { ...visitor, ...extra, avatar: { ...avatar, ...extra }, tile: { ...visitor.tile, ...extra } }),
-    checkMessage('walk', { area: 'galley', tile: { ...visitor.tile, ...extra }, ...extra }),
+    checkMessage('walk', { area: 'galley', tile: { ...visitor.tile, ...extra }, walks: 1, ...extra }),
     checkMessage('phrase', { phrase: 'hello', ...extra }),
     checkMessage('emote', { emote: 'wave', ...extra }),
     checkMessage('takeoff', extra),
   ]
-  expect(passed).toEqual([{ id, ...visitor }, { area: 'galley', tile: visitor.tile }, { phrase: 'hello' }, { emote: 'wave' }, {}])
+  expect(passed).toEqual([{ id, ...visitor }, { area: 'galley', tile: visitor.tile, walks: 1 }, { phrase: 'hello' }, { emote: 'wave' }, {}])
 })
 
 test('only the published site uses the public channel', () => {

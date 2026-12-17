@@ -186,3 +186,10 @@ test('walking past a corner, the character stays behind or in front while they o
     }
   }
 })
+
+test('two characters on one tile keep their order, in whatever order they come', () => {
+  const left = { box: characterBox({ x: 3.75, y: 4.25 }) }
+  const right = { box: characterBox({ x: 4.25, y: 3.75 }) }
+  expect(depthOrder([right, left])).toEqual([left, right])
+  expect(depthOrder([left, right])).toEqual([left, right])
+})

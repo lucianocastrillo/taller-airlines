@@ -2,8 +2,8 @@ import type { Action } from '../avatar/avatar.ts'
 import { wardrobe } from '../avatar/wardrobe.ts'
 import { AREA_IDS, TALENT_IDS, type AreaId, type Avatar } from '../data/talents.ts'
 import { areas } from '../engine/areas.ts'
-import type { Tile } from '../engine/room.ts'
-import { isFree } from '../engine/route.ts'
+import type { Facing, Tile } from '../engine/room.ts'
+import { isFree, steps } from '../engine/route.ts'
 
 // Everything that travels between visitors. The key is public, so anyone can send anything: what arrives is
 // checked here, and so is what leaves. Each check copies only the fields it knows, or returns undefined.
@@ -19,11 +19,14 @@ export type Visitor = {
   area: AreaId
   /** Where they stood last. A walk message says where they are going. */
   tile: Tile
+  facing: Facing
+  /** How many walks they had told when they stood there. A walk message with more is newer, even if it arrives first. */
+  walks: number
 }
 
 export type Messages = {
-  /** The tile they walk to. */
-  walk: { area: AreaId; tile: Tile }
+  /** The tile they walk to, and how many walks they have told with this one. */
+  walk: { area: AreaId; tile: Tile; walks: number }
   phrase: { phrase: (typeof PHRASE_IDS)[number] }
   emote: { emote: (typeof EMOTES)[number] }
   takeoff: {}
@@ -50,6 +53,10 @@ function checkPlace({ area, tile }: Record<string, any>) {
   if (isFree(areas[area].room, tile)) return { area, tile: { x: tile.x, y: tile.y } as Tile }
 }
 
+function isCount(value: unknown): value is number {
+  return Number.isSafeInteger(value) && (value as number) >= 0
+}
+
 function checkAvatar(raw: any) {
   const slots = Object.keys(wardrobe) as (keyof typeof wardrobe)[]
   if (slots.every((slot) => typeof raw?.[slot] === 'string' && Object.hasOwn(wardrobe[slot], raw[slot]))) {
@@ -61,11 +68,17 @@ export function checkVisitor(id: string, raw: unknown): Visitor | undefined {
   if (!isVisitorId(id) || !isSmallObject(raw) || !isOneOf(TALENT_IDS, raw.talent)) return
   const avatar = checkAvatar(raw.avatar)
   const place = checkPlace(raw)
-  if (avatar && place) return { id, talent: raw.talent, avatar, ...place }
+  const { facing, walks } = raw
+  if (avatar && place && isOneOf(Object.keys(steps) as Facing[], facing) && isCount(walks)) {
+    return { id, talent: raw.talent, avatar, ...place, facing, walks }
+  }
 }
 
 const checks: { [K in Kind]: (raw: Record<string, any>) => Messages[K] | undefined } = {
-  walk: checkPlace,
+  walk(raw) {
+    const place = checkPlace(raw)
+    if (place && isCount(raw.walks)) return { ...place, walks: raw.walks }
+  },
   phrase: ({ phrase }) => (isOneOf(PHRASE_IDS, phrase) ? { phrase } : undefined),
   emote: ({ emote }) => (isOneOf(EMOTES, emote) ? { emote } : undefined),
   takeoff: () => ({}),

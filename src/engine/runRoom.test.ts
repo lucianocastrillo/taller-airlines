@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import type { Person } from '../live/people.ts'
 import { toPixels, type View } from './iso.ts'
 import type { Room, Tile } from './room.ts'
 import { runRoom } from './runRoom.ts'
@@ -37,6 +38,7 @@ const sample: Room = {
 const start = { x: 4, y: 6 }
 let player: ReturnType<typeof createPlayer>
 let place = { left: 0, top: 0, width: 0, height: 0 }
+let people: Person[] = []
 let requests: ((time: number) => void)[] = []
 const canvas = {
   width: 300,
@@ -59,6 +61,7 @@ const noHover = { matches: false }
 
 beforeEach(() => {
   requests = []
+  people = []
   player = createPlayer()
   draw.mockClear()
   motion.matches = false
@@ -89,6 +92,7 @@ function run(labels: object[] = [], bubbles: object[] = []) {
     labels as HTMLElement[],
     crewButton as unknown as HTMLElement,
     { children: bubbles } as unknown as HTMLElement,
+    () => people,
   )
 }
 
@@ -331,4 +335,46 @@ test('speech bubbles stay whole inside the place, and the oldest ones without ro
     expect(bottom).toBeLessThanOrEqual(200)
     expect([old.style.visibility, newest.style.visibility]).toEqual(['hidden', 'visible'])
   }
+})
+
+test('a held arrow key heads for the end of the line until it comes up, or the focus goes away', () => {
+  run()
+  const press = (key: string, repeat: boolean) => send.keydown({ key, repeat, preventDefault() {} })
+  press('ArrowRight', false)
+  expect(player.heading).toBeNull()
+  press('ArrowRight', true)
+  expect(player.heading).toEqual({ x: 7, y: 6 })
+  send.keyup({ key: 'ArrowUp' })
+  expect(player.heading).toEqual({ x: 7, y: 6 })
+  send.keyup({ key: 'ArrowRight' })
+  expect(player.heading).toBeNull()
+  press('ArrowRight', true)
+  send.focusout({})
+  expect(player.heading).toBeNull()
+  press('ArrowRight', true)
+  press('ArrowDown', false)
+  expect(player.heading).toBeNull()
+})
+
+test('a held arrow key heads for a door too', () => {
+  player.enter(sample, { x: 2, y: 6 }, 'SW')
+  run()
+  send.keydown({ key: 'ArrowLeft', repeat: true, preventDefault() {} })
+  expect(player.heading).toEqual({ x: 0, y: 6 })
+})
+
+test('the others are drawn with the player, with their name over the head, and a click walks to their tile', () => {
+  place = { left: 8, top: 70, width: 800, height: 600 }
+  const label = { style: {} as Record<string, string> }
+  const person = { x: 6, y: 6, nameUp: 9, label, draw() {} } as unknown as Person
+  people = [person]
+  run()
+  const { view } = nextFrame(0)
+  expect(draw.mock.lastCall![2]).toEqual([player, person])
+  const feet = pointOf(person, view)
+  expect(person.head!.x).toBe(feet.clientX - place.left)
+  expect(person.head!.y).toBeLessThan(feet.clientY - place.top - 30 * view.scale)
+  expect(label.style.transform).toContain(`translate(${Math.round(person.head!.x)}px, ${Math.round(person.head!.y - 9 * view.scale)}px)`)
+  send.click(feet)
+  expect(player.destination).toEqual({ x: 6, y: 6 })
 })

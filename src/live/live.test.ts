@@ -66,11 +66,13 @@ async function enter() {
   const travel = await import('../engine/travel.ts')
   const talents = await import('../data/talents.ts')
   const { areas } = await import('../engine/areas.ts')
+  const { player } = await import('../engine/player.ts')
+  const people = await import('./people.ts')
   // Loaded before, so the time of the tests does not depend on it.
   await import('./connection.ts')
   const leave = live.connect() ?? (() => {})
   leavers.push(leave)
-  return { ...live, ...travel, ...talents, areas, leave, count: () => live.getOnline()?.length }
+  return { ...people, ...live, ...travel, ...talents, areas, player, leave, count: () => live.getOnline()?.length }
 }
 
 const pass = (ms: number) => vi.advanceTimersByTimeAsync(ms)
@@ -102,7 +104,7 @@ test('each kind of message reaches the others, and not who sent it', async () =>
   const two = await enter()
   await pass(1000)
   const { x, y } = one.areas.cockpit.room.entry
-  const contents: Messages = { walk: { area: 'cockpit', tile: { x, y } }, phrase: { phrase: 'hello' }, emote: { emote: 'dance' }, takeoff: {} }
+  const contents: Messages = { walk: { area: 'cockpit', tile: { x, y }, walks: 1 }, phrase: { phrase: 'hello' }, emote: { emote: 'dance' }, takeoff: {} }
   for (const kind of ['walk', 'phrase', 'emote', 'takeoff'] as const) {
     const heard = vi.fn()
     one.listen(kind, heard)
@@ -129,7 +131,7 @@ test('only the fields of the contract are sent, whatever the talent has saved or
   one.leave()
   await pass(1000)
   const id = expect.stringMatching(/^[0-9a-f]{32}$/)
-  const place = { area: expect.any(String), tile: { x: expect.any(Number), y: expect.any(Number) } }
+  const place = { area: expect.any(String), tile: { x: expect.any(Number), y: expect.any(Number) }, facing: 'SW', walks: 0 }
   const { id: talent, avatar, name } = one.getCurrentTalent()
   const expected: Record<string, unknown> = {
     phx_join: { config: { broadcast: expect.any(Object), presence: { key: id, enabled: true }, postgres_changes: [], private: false } },
@@ -231,7 +233,7 @@ test('what is not in the expected form is ignored without an error, and the rest
   service.broadcast('phrase', { id: one.myId, phrase: 'hello' })
   service.broadcast('phrase', { id, phrase: 'Anything' })
   service.broadcast('emote', { id, emote: 'wave', more: 'x'.repeat(100_000) })
-  service.broadcast('walk', { id, area: 'galley', tile: { x: 99, y: 99 } })
+  service.broadcast('walk', { id, area: 'galley', tile: { x: 99, y: 99 }, walks: 1 })
   service.broadcast('shout', { id })
   service.broadcast('constructor', { id })
   service.broadcast(7, { id })
@@ -316,5 +318,186 @@ test('with the switch off it never connects', async () => {
   const one = await enter()
   one.send('emote', { emote: 'wave' })
   await pass(5000)
-  expect([one.getOnline(), service.attempts]).toEqual([null, []])
+  expect([one.getOnline(), one.getPeople(), service.attempts]).toEqual([null, [], []])
+})
+
+type Game = Awaited<ReturnType<typeof enter>>
+
+// The frames of those games, for that long.
+async function play(ms: number, ...games: Game[]) {
+  for (let left = ms; left > 0; left -= 20) {
+    await pass(20)
+    for (const { player, advancePeople } of games) {
+      player.advance(20)
+      advancePeople()
+    }
+  }
+}
+
+// Each enters alone: the live part of a game loads a frame later, from the last game that was entered.
+async function meet() {
+  const one = await enter()
+  await play(1000, one)
+  const two = await enter()
+  await play(1000, one, two)
+  return { one, two }
+}
+
+// What one sees of the other.
+const seen = (one: Game, other: { myId: string }) => one.getPeople().find(({ id }) => id === other.myId)
+const placeOf = ({ x, y }: { x: number; y: number }) => ({ x, y })
+// Free tiles of the first area, far from each other and from its entry.
+const far = { x: 1, y: 9 }
+const other = { x: 10, y: 1 }
+const walksSent = () => sentFrames().filter(({ event, payload }) => event === 'broadcast' && payload.event === 'walk').map(({ payload }) => payload.payload)
+
+test('whoever enters the area appears for those there, and they for them, with look, facing and first name', async () => {
+  const one = await enter()
+  await play(1000, one)
+  const two = await enter()
+  two.player.facing = 'NE'
+  await play(1000, one, two)
+  expect(seen(one, two)).toMatchObject({ name: one.getCurrentTalent().name.split(' ')[0], walker: { facing: 'NE', tile: placeOf(two.player) } })
+  expect(seen(two, one)).toMatchObject({ visitor: { avatar: one.getCurrentTalent().avatar }, walker: { facing: 'SW' } })
+  expect([one.getPeople().length, seen(one, one)]).toEqual([1, undefined])
+  two.travelTo('galley')
+  await play(2000, one, two)
+  expect([one.getPeople(), two.getPeople()]).toEqual([[], []])
+  one.travelTo('galley')
+  await play(2000, one, two)
+  expect([seen(one, two), seen(two, one)]).toEqual([expect.anything(), expect.anything()])
+  two.leave()
+  await play(1000, one, two)
+  expect([one.getPeople(), two.getPeople()]).toEqual([[], []])
+})
+
+test('a walk is one message, and the others see the same walk within a second', async () => {
+  const { one, two } = await meet()
+  two.player.walkTo(far)
+  await play(500, one, two)
+  expect(seen(one, two)!.walker.destination).toEqual(far)
+  const path = new Set<string>()
+  while (two.player.destination) {
+    await play(20, one, two)
+    const { tile } = seen(one, two)!.walker
+    path.add(`${tile.x},${tile.y}`)
+    expect(one.areas['check-in'].room.floor.tiles[tile.y][tile.x]).toBe('.')
+  }
+  expect(path.size).toBeGreaterThan(5)
+  await play(500, one, two)
+  expect(seen(one, two)!.walker).toMatchObject({ ...far, destination: null })
+  expect(walksSent()).toEqual([{ id: two.myId, area: 'check-in', tile: far, walks: 1 }])
+  // The place they stand on now changes nothing.
+  await play(3000, one, two)
+  expect(seen(one, two)!.walker).toMatchObject({ ...far, destination: null, facing: two.player.facing })
+})
+
+test('whoever enters during a walk sees where it ended', async () => {
+  const two = await enter()
+  await play(1000, two)
+  two.player.walkTo(far)
+  await play(600, two)
+  const one = await enter()
+  await play(10_000, one, two)
+  expect(seen(one, two)!.walker).toMatchObject({ ...far, destination: null })
+})
+
+test('a held arrow key is told as one walk, and its end is corrected', async () => {
+  const { one, two } = await meet()
+  const { player } = two
+  const { x, y } = player.tile
+  // Three tiles to the end of the line, and the key comes up after the first.
+  const end = { x: x - 3, y }
+  player.walkTo({ x: x - 1, y })
+  player.heading = end
+  await play(300, one, two)
+  expect(seen(one, two)!.walker.destination).toEqual(end)
+  player.heading = null
+  await play(3000, one, two)
+  expect(placeOf(seen(one, two)!.walker)).toEqual({ x: x - 1, y })
+  expect(walksSent().map(({ tile }) => tile)).toEqual([end, { x: x - 1, y }])
+})
+
+test('many changes of walk stay under the limit, and the last one arrives', async () => {
+  const { one, two } = await meet()
+  const before = sentMessages().length
+  for (let i = 0; i < 100; i++) {
+    two.player.walkTo(i % 2 ? far : other)
+    await play(100, one, two)
+  }
+  expect(sentMessages().length - before).toBeLessThanOrEqual(20)
+  two.player.walkTo(far)
+  await play(10_000, one, two)
+  expect(seen(one, two)!.walker).toMatchObject({ ...far, destination: null })
+})
+
+test('a place that arrives after a newer walk does not stop it', async () => {
+  const one = await enter()
+  await play(1000, one)
+  const { id: _, ...presence } = one.getOnline()![0]
+  const id = 'a'.repeat(32)
+  const someone = service.present(id, presence)
+  await play(100, one)
+  service.broadcast('walk', { id, area: 'check-in', tile: far, walks: 2 })
+  someone.track({ ...presence, walks: 1 })
+  await play(100, one)
+  expect(seen(one, { myId: id })!.walker.destination).toEqual(far)
+  someone.track({ ...presence, tile: other, walks: 2 })
+  await play(10_000, one)
+  expect(seen(one, { myId: id })!.walker).toMatchObject({ ...other, destination: null })
+})
+
+test('after a hidden tab everyone is where they are, without frames in between', async () => {
+  const { one, two } = await meet()
+  two.player.walkTo(far)
+  await play(10_000, two)
+  one.advancePeople()
+  expect(seen(one, two)!.walker).toMatchObject({ ...far, destination: null })
+})
+
+test('a lost connection leaves no ghost, and whoever comes back with another look is seen with it', async () => {
+  const { one, two } = await meet()
+  two.player.walkTo(far)
+  await play(9000, one, two)
+  service.cut({ ghosts: true })
+  await play(100, one, two)
+  expect(one.getPeople()).toEqual([])
+  await play(5000, one, two)
+  expect(one.getPeople()).toHaveLength(1)
+  expect(seen(one, two)!.walker).toMatchObject({ ...far, destination: null })
+  two.leave()
+  two.setCurrentTalent(two.TALENT_IDS[2])
+  two.connect()
+  await play(1000, one, two)
+  expect(one.getPeople()).toHaveLength(1)
+  expect(seen(one, two)).toMatchObject({ name: two.getCurrentTalent().name.split(' ')[0], visitor: { avatar: two.getCurrentTalent().avatar } })
+})
+
+test('those who share a tile and their names are all apart, and nobody moves while they stand', async () => {
+  const one = await enter()
+  await play(1000, one)
+  const { id: _, ...presence } = one.getOnline()![0]
+  const visitors = [...'abcdef'].map((letter) => service.present(letter.repeat(32), presence))
+  await play(2000, one)
+  const look = () => one.getPeople().map(({ id, x, y, nameUp }) => ({ id, x, y, nameUp }))
+  const before = look()
+  const places = [one.player, ...before].map(({ x, y }) => `${x},${y}`)
+  expect(new Set(places).size).toBe(7)
+  for (const { x, y } of before) expect(Math.max(Math.abs(x - one.player.x), Math.abs(y - one.player.y))).toBeLessThan(0.5)
+  expect(new Set(before.map(({ nameUp }) => nameUp)).size).toBeGreaterThan(3)
+  visitors[0].track({ ...presence, avatar: { ...presence.avatar } })
+  await play(3000, one)
+  expect(look()).toEqual(before)
+})
+
+test('a room draws 30 people with the player, the counter counts everyone, and a free place is taken', async () => {
+  const one = await enter()
+  await play(1000, one)
+  const { id: _, ...presence } = one.getOnline()![0]
+  const visitors = Array.from({ length: 35 }, (_, i) => service.present(i.toString(16).padStart(32, '0'), presence))
+  await play(1000, one)
+  expect([one.getPeople().length, one.count()]).toEqual([29, 36])
+  visitors[0].leave()
+  await play(1000, one)
+  expect([one.getPeople().length, one.count()]).toEqual([29, 35])
 })

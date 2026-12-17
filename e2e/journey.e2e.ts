@@ -423,6 +423,43 @@ test('two visitors see how many are online and where, until one leaves', async (
   expect(service.sent.join()).not.toMatch(/Nobody|Martina|Camila/)
 })
 
+test('a visitor sees another enter, walk in the room, change area and leave', async ({ page, secondPage, service }) => {
+  const other = page.getByText('Camila', { exact: true })
+  const center = async () => {
+    const { x, y, width } = (await other.boundingBox())!
+    return { x: x + width / 2, y }
+  }
+  await enterAs(page, 'Martina López')
+  await closeMission(page)
+  await enterAs(secondPage, 'Camila Sosa')
+  await closeMission(secondPage)
+  await expect(other).toBeVisible(soon)
+  await expect(secondPage.getByText('Martina', { exact: true })).toBeVisible(soon)
+  // Nobody has a name over their own avatar.
+  await expect(page.getByText('Martina', { exact: true })).toHaveCount(0)
+
+  // Down and to the left on the screen, held for more than one tile.
+  const before = await center()
+  await secondPage.getByRole('application').focus()
+  await secondPage.keyboard.down('ArrowDown')
+  await expect.poll(async () => (await center()).x, { timeout: 1000 }).toBeLessThan(before.x)
+  for (let i = 0; i < 20; i++) {
+    await secondPage.waitForTimeout(50)
+    await secondPage.keyboard.down('ArrowDown')
+  }
+  await secondPage.keyboard.up('ArrowDown')
+  await expect.poll(async () => (await center()).y, soon).toBeGreaterThan(before.y + 40)
+  const walks = service.sent.filter((text) => text.includes('"event":"walk"'))
+  expect(walks.length).toBeLessThanOrEqual(3)
+
+  await goTo(secondPage, 'Galley')
+  await expect(other).toHaveCount(0, soon)
+  await goTo(page, 'Galley')
+  await expect(other).toBeVisible(soon)
+  await secondPage.close()
+  await expect(other).toHaveCount(0, soon)
+})
+
 test('a lost connection hides the counter and comes back by itself, with nobody counted twice', async ({ page, secondPage, service }) => {
   const counter = page.getByText(/^\d+ online$/)
   await enterAs(page, 'Martina López')

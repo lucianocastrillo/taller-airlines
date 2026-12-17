@@ -1,6 +1,7 @@
 import { RealtimeClient, type RealtimeChannel } from '@supabase/realtime-js'
 import { getCurrentTalent, subscribe as subscribeToTalents } from '../data/talents.ts'
 import { player } from '../engine/player.ts'
+import { sameTile } from '../engine/route.ts'
 import { getArea, subscribe as subscribeToTravel } from '../engine/travel.ts'
 import { channelFor, PUBLIC_KEY, SERVICE_URL } from './config.ts'
 import { checkMessage, checkVisitor, isVisitorId, type Kind, type Messages, type Visitor } from './contract.ts'
@@ -13,10 +14,17 @@ const ACCEPT_PER_SECOND = 4
 const ACCEPT_BURST = 20
 // Changes of place or look closer than this travel together.
 const SETTLE_MS = 500
+// How long they stand before their new place is published. The walk was already told to those who are here.
+const STAND_MS = 1000
+// How often a new destination is looked for.
+const WALK_MS = 100
 const FIRST_WAIT_MS = 1000
 const MAX_WAIT_MS = 60_000
 // A connection that lasts less counts as one more failure.
 const STEADY_MS = 10_000
+
+// How many walks the others were told. It goes on in the next connection, because they may still remember the last one.
+let walks = 0
 
 export type Connection = ReturnType<typeof openConnection>
 
@@ -50,6 +58,10 @@ export function openConnection(
   let publishTimer: ReturnType<typeof setTimeout> | undefined
   // What the others know of this visitor, as text.
   let published: string | undefined
+  let standTimer: ReturnType<typeof setTimeout> | undefined
+  // The last destination the others were told.
+  let told = { area: getArea(), tile: player.tile }
+  let stood = { tile: player.tile, facing: player.facing, walks }
   let online = new Map<string, Visitor>()
   const sent = createMeter(SEND_PER_SECOND)
   const received = new Map<string, ReturnType<typeof createMeter>>()
@@ -138,8 +150,13 @@ export function openConnection(
     return true
   }
 
+  function readPlace() {
+    if (!player.destination) stood = { tile: player.tile, facing: player.facing, walks }
+  }
+
   function publish() {
-    const visitor = checkVisitor(myId, { talent: getCurrentTalent().id, avatar: getCurrentTalent().avatar, area: getArea(), tile: player.tile })
+    readPlace()
+    const visitor = checkVisitor(myId, { talent: getCurrentTalent().id, avatar: getCurrentTalent().avatar, area: getArea(), ...stood })
     if (!visitor) return
     const { id, ...presence } = visitor
     const text = JSON.stringify(presence)
@@ -156,20 +173,49 @@ export function openConnection(
     }, SETTLE_MS)
   }
 
-  const stops = [subscribeToTalents(publishSoon), subscribeToTravel(publishSoon), player.onArrive(publishSoon)]
+  function send<K extends Kind>(kind: K, content: Messages[K]) {
+    const checked = checkMessage(kind, content)
+    // Always leaves room for the next change of place.
+    if (!checked || !canSend(SEND_BURST - 1)) return false
+    channel.send({ type: 'broadcast', event: kind, payload: { id: myId, ...checked } })
+    return true
+  }
+
+  // One that cannot be sent yet is tried again, so the last one always arrives.
+  function tellWalk() {
+    const { tile, destination, heading } = player
+    const next = { area: getArea(), tile: destination ? (heading ?? destination) : tile }
+    if (next.area === told.area && sameTile(next.tile, told.tile)) return
+    // Whoever has just entered did not walk: their place says where they are.
+    const entered = next.area !== told.area && !destination
+    if (!entered && !send('walk', { ...next, walks: walks + 1 })) return
+    if (!entered) walks++
+    told = next
+  }
+
+  const walkTimer = setInterval(tellWalk, WALK_MS)
+  const stops = [
+    subscribeToTalents(publishSoon),
+    subscribeToTravel(() => {
+      readPlace()
+      publishSoon()
+    }),
+    player.onArrive(() => {
+      clearTimeout(standTimer)
+      standTimer = setTimeout(publish, STAND_MS)
+    }),
+  ]
   join()
 
   return {
-    send<K extends Kind>(kind: K, content: Messages[K]) {
-      const checked = checkMessage(kind, content)
-      // Always leaves room for the next change of place.
-      if (checked && canSend(SEND_BURST - 1)) channel.send({ type: 'broadcast', event: kind, payload: { id: myId, ...checked } })
-    },
+    send,
     close() {
       closed = true
       stops.forEach((stop) => stop())
       clearTimeout(joinTimer)
       clearTimeout(publishTimer)
+      clearTimeout(standTimer)
+      clearInterval(walkTimer)
       channel.unsubscribe()
       client.disconnect()
     },
