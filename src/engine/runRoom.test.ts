@@ -379,9 +379,9 @@ test('speech bubbles stay whole inside the place, and the oldest ones without ro
 })
 
 test('what another person says goes over their name and follows them, whole inside the place also when they are out of view', () => {
-  place = { left: 8, top: 70, width: 300, height: 400 }
+  place = { left: 8, top: 70, width: 400, height: 400 }
   const bubble = createBubble(100, 30)
-  const person = { ...player, draw() {}, nameUp: 0, label: { offsetWidth: 40, offsetHeight: 16, style: {} }, bubble } as unknown as Person
+  const person = { ...player, x: 8, y: 6, draw() {}, nameUp: 0, label: { offsetWidth: 40, offsetHeight: 16, style: {} }, bubble } as unknown as Person
   people = [person]
   run()
   const sides = () => {
@@ -400,8 +400,20 @@ test('what another person says goes over their name and follows them, whole insi
     Object.assign(person, tile)
     nextFrame(0)
     const { left, top, right, bottom } = sides()
-    expect(Math.min(left, top, 300 - right, 400 - bottom)).toBeGreaterThanOrEqual(0)
+    expect(Math.min(left, top, 400 - right, 400 - bottom)).toBeGreaterThanOrEqual(0)
   }
+})
+
+test('what another person says moves off the name of the player', () => {
+  place = { left: 0, top: 0, width: 300, height: 400 }
+  const bubble = createBubble(100, 30)
+  people = [{ ...player, x: 4, y: 7, draw() {}, nameUp: 0, label: { offsetWidth: 40, offsetHeight: 16, style: {} }, bubble } as unknown as Person]
+  run()
+  nextFrame(0)
+  expect(bubble.style.visibility).toBe('visible')
+  const [left, top] = (bubble.style.transform as string).match(/-?\d+/g)!.map(Number)
+  const name = { left: parseFloat(playerName.style.left as string), top: parseFloat(playerName.style.top as string) }
+  expect(left + 100 <= name.left || left >= name.left + 60 || top + 30 <= name.top || top >= name.top + 16).toBe(true)
 })
 
 test('a held arrow key heads for the end of the line until it comes up, or the focus goes away', () => {

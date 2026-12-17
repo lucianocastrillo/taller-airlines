@@ -170,7 +170,7 @@ function advance(person: Person) {
   for (let left = ms; left > 0 && walker.destination; left -= 100) walker.advance(Math.min(left, 100))
 
   if (walker.destination && !sameTile(walker.destination, walker.tile)) person.spot = null
-  else if (!person.spot || (isCenter(person.spot) && playerStandsOn(walker.tile))) stop(person)
+  else if (!person.spot || (!isBehind(person.spot) && playerStandsOn(walker.tile))) stop(person)
   const spot = person.spot ?? { x: 0, y: 0 }
   person.shift = { x: approach(shift.x, spot.x, ms / TILE_MS), y: approach(shift.y, spot.y, ms / TILE_MS) }
   person.x = walker.x + person.shift.x
@@ -196,9 +196,11 @@ for (let across = -HALF_WIDTH; across <= HALF_WIDTH; across++) {
 function stop(person: Person) {
   const { tile } = person.walker
   const taken = [...people.values()].flatMap((other) => (other !== person && other.spot && sameTile(other.walker.tile, tile) ? [other.spot] : []))
+  // One person stands beside the player, with their gestures in view. More would cover the player, so they go behind.
+  const behind = taken.length > 0 && playerStandsOn(tile)
   if (playerStandsOn(tile)) taken.push({ x: 0, y: 0 })
   const room = (spot: Tile) => Math.min(...taken.map((other) => distance(spot, other)))
-  person.spot = taken.length ? spots.reduce((best, spot) => (room(spot) > room(best) ? spot : best)) : { x: 0, y: 0 }
+  person.spot = taken.length ? spots.filter((spot) => !behind || isBehind(spot)).reduce((best, spot) => (room(spot) > room(best) ? spot : best)) : { x: 0, y: 0 }
   person.nameUp = 0
   while (!isNameFree(person, person.nameUp)) person.nameUp++
 }
@@ -209,8 +211,9 @@ function distance(a: Tile, b: Tile) {
   return Math.hypot(from.x - to.x, from.y - to.y)
 }
 
-function isCenter({ x, y }: Tile) {
-  return x === 0 && y === 0
+// Behind the player, who is at the center and has to stay in view.
+function isBehind({ x, y }: Tile) {
+  return x + y < 0
 }
 
 function playerStandsOn(tile: Tile) {

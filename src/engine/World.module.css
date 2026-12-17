@@ -149,8 +149,10 @@
   transform: translateY(-100%);
 }
 
+/* In another color, to find it in a full room. */
 .playerName {
   visibility: hidden;
+  background: var(--ui-teal);
 }
 
 /* Goes down over the old room and on down from the new one. */

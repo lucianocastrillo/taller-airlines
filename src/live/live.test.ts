@@ -13,6 +13,8 @@ beforeEach(() => {
   vi.useFakeTimers()
   saved.clear()
   service = createStandIn()
+  // Also with the switch off in the code.
+  vi.doMock('./config.ts', async (original) => ({ ...(await original<object>()), LIVE: true }))
   vi.stubGlobal('window', { matchMedia: () => ({ matches: true }), addEventListener() {} })
   vi.stubGlobal('localStorage', { getItem: (key: string) => saved.get(key) ?? null, setItem: (key: string, value: string) => saved.set(key, value) })
   vi.stubGlobal('location', { hostname: 'localhost' })

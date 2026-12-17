@@ -1,21 +1,34 @@
 import { defineConfig } from '@playwright/test'
+import { offUrl, sizes, type Mode } from './e2e/visits.ts'
+import { LIVE } from './src/live/config.ts'
 
 // With SITE_URL, the journeys run on that published site instead of on the build in dist/.
 const { SITE_URL } = process.env
 const local = 'http://localhost:4174/taller-airlines/'
+const preview = 'npm run preview -- --strictPort --bypass-lock --port'
 
-export default defineConfig({
+// The ways in which the game is played alone.
+const alone: Mode[] = ['blocked', 'late', 'full', 'cut', ...(SITE_URL ? [] : ['off' as const])]
+
+export default defineConfig<{ mode: Mode }>({
   testDir: 'e2e',
   // Not .test.ts, so Vitest leaves these alone.
   testMatch: '*.e2e.ts',
+  fullyParallel: true,
   timeout: 90_000,
   expect: { timeout: 10_000 },
   reporter: 'list',
   use: { baseURL: SITE_URL ?? local, timezoneId: 'America/Argentina/Buenos_Aires' },
-  projects: [
-    { name: 'desktop', use: { viewport: { width: 1280, height: 800 } } },
-    { name: 'phone', use: { viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } },
-  ],
-  // With its own port and no lock, it also starts while `npm run preview` is open.
-  webServer: SITE_URL ? undefined : { command: 'npm run preview -- --port 4174 --strictPort --bypass-lock', url: local },
+  projects: Object.entries(sizes).flatMap(([size, use]) => [
+    // With the switch off there is nobody to meet.
+    { name: size, use, grep: LIVE ? undefined : /@solo/ },
+    ...alone.map((mode) => ({ name: `${size}, ${mode}`, use: { ...use, mode, ...(mode === 'off' && { baseURL: offUrl }) }, grep: /@solo/ })),
+  ]),
+  // With their own ports and no lock, they also start while `npm run preview` is open.
+  webServer: SITE_URL
+    ? undefined
+    : [
+        { command: `${preview} 4174`, url: local },
+        { command: `npm run build -- --config e2e/vite.off.config.ts && ${preview} 4175 --outDir node_modules/.cache/off`, url: offUrl },
+      ],
 })

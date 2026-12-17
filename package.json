@@ -12,6 +12,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:journey": "node scripts/checkBrowser.ts && playwright test",
+    "test:live": "node scripts/checkBrowser.ts && npm run build && playwright test --config playwright.live.config.ts",
     "check": "node scripts/checkBrowser.ts && npm run test && npm run typecheck && npm run build && npm run test:journey",
     "deploy": "node scripts/deploy.ts",
     "deploy:dry-run": "node scripts/deploy.ts --dry-run"

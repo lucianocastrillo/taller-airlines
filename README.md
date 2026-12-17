@@ -37,6 +37,20 @@ Two profiles start today, Tomás Herrera and Camila Sosa: the flight shows "Hold
 3. Open the game as that talent with the link under their name. The step is on their boarding pass and on the airport map. Winning the mini-game of the cargo hold delivers the laptop.
 4. **Reset demo data** brings back the first data and clears the best time.
 
+## Live together
+
+Everyone who has the game open is in the same airport at the same time.
+
+- **What is shared:** the profile you play and its avatar, the area and tile where you are, your walks, your emotes, the ready-made phrases, and the start of a **Taller takeoff**. Only ids, tiles and times travel, never a text.
+- **What is not shared:** what you type. A message typed in the chat bar is only for you, and whoever types their first name is "Visitor" for the others. Stamps, times, mini-games and the changes of the staff view stay in your browser too.
+- **Limits:** the free plan allows 200 people connected at once and 100 messages a second, counting each delivered copy: about 12 people walking without stopping, and more when they also stand still. A room draws at most 29 other people.
+- **When the service is down, slow or full,** the game goes on alone: the other people, the counter and the Taller takeoff button hide, with no error, and come back by themselves when it answers.
+- **To wake it after a pause:** the service pauses after about a week without use. Open the project in the [Supabase dashboard](https://supabase.com/dashboard), press **Restore project** and wait a few minutes. Nothing has to be published again.
+- **To turn it off:** set `LIVE` to `false` in `src/live/config.ts` and [publish](#publish).
+- **To check it against the real service:** `npm run test:live`. Two visitors do everything together, with the time that each step took to arrive, and then 20 visitors walk and talk in one room for 2 minutes. It takes about 3 minutes and some 30,000 of the 2 million messages of the month, so run it only when the live part changes. It uses the channel `airport-local`, so nobody on the published site sees it.
+
+How it works inside is in [Live connection](#live-connection).
+
 ## Fonts and art
 
 - [DM Sans](https://github.com/googlefonts/dm-fonts), weights 400 and 500, for the interface: SIL Open Font License 1.1 (`src/ui/fonts/dm-sans-LICENSE.txt`).
@@ -57,9 +71,10 @@ npm run build      # produce the production build in dist/
 npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 npm run test:journey  # play both roles on the build in dist/, at a desktop and a phone size
 npm run check      # run the tests, the type check, the build and the journeys
+npm run test:live  # check the live part against the real service, see "Live together"
 ```
 
-The journeys are in `e2e/`. They need a browser, which you install once: `npx playwright install --only-shell chromium`. To run them on the published site: `SITE_URL=https://lucianocastrillo.github.io/taller-airlines/ npm run test:journey`.
+The journeys are in `e2e/`. They need a browser, which you install once: `npx playwright install --only-shell chromium`. Those of one person also run with the live service blocked, 30 seconds late, full and cut in the middle of a walk, and with the live part turned off. To run them on the published site: `SITE_URL=https://lucianocastrillo.github.io/taller-airlines/ npm run test:journey`.
 
 ## Screens and shared pieces
 
@@ -189,7 +204,7 @@ headOf(id) // the top of their head, in CSS pixels from the corner of the world;
 
 The kinds of message and what each carries are in `contract.ts`. A new field goes there, with its check. The text of each ready-made phrase is there too, in `PHRASES`: change it and it changes everywhere, because only its id travels. No text that someone typed may travel.
 
-The tests never reach the service: `standIn.ts` takes its place and joins several games with each other, in the unit tests and in the journeys, also on the published site.
+Except for `npm run test:live`, the tests never reach the service: `standIn.ts` takes its place and joins several games with each other, in the unit tests and in the journeys, also on the published site.
 
 ## Publish
 
@@ -199,7 +214,7 @@ After merging, from an up-to-date `main` with no uncommitted changes:
 npm run deploy
 ```
 
-It runs `npm run check`, which includes both journeys, then pushes the built files to the `gh-pages` branch. If a check fails, nothing is pushed. If the browser for the journeys is missing, it stops at the start and shows the command that installs it.
+It runs `npm run check`, which includes the journeys and takes about 12 minutes, then pushes the built files to the `gh-pages` branch. If a check fails, nothing is pushed. If the browser for the journeys is missing, it stops at the start and shows the command that installs it.
 
 To see which files would be published without pushing anything, from any branch:
 

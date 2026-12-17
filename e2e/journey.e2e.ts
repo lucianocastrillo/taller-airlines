@@ -1,22 +1,30 @@
 import { expect, test as base, type Locator, type Page } from '@playwright/test'
+import type { AreaId } from '../src/data/talents.ts'
+import { areas as rooms } from '../src/engine/areas.ts'
+import { isFree } from '../src/engine/route.ts'
 import { createStandIn, type StandIn } from '../src/live/standIn.ts'
+import { expectOnlyIds, visitTogether } from './together.ts'
 import { earnLastStamp, earnStamp, finishMiniGame, missMiniGame, startMiniGame, type Input } from './miniGames.ts'
-
-const areas = ['Check-in counter', 'Security checkpoint', 'Boarding gate', 'Cargo hold', 'Galley', 'Cockpit']
-
-// The day of every visit, so the tests do not depend on the day they run. Only the date stands still, not the timers.
-const today = new Date('2027-03-10T12:00-03:00')
+import { areas, closeMission, countdownOf, createAvatar, enterAs, enterWithName, expectArea, goTo, offUrl, openMap, sharedButton, sizes, takeoffOf, today, type Mode } from './visits.ts'
 
 // Every test also fails on an error in the console, which includes files that do not load, and on an uncaught one.
 // The pages of a test meet in a stand-in: none reaches the real service, not even on the published site.
-const test = base.extend<{ errors: string[]; service: StandIn; secondPage: Page }>({
+// Those tagged @solo are the game of one person, and they also run in each way the service can fail (playwright.config.ts).
+const test = base.extend<{ mode: Mode; errors: string[]; service: StandIn; secondPage: Page }>({
+  mode: ['working', { option: true }],
   service: async ({}, use) => use(createStandIn()),
   errors: [
-    async ({ page, service }, use) => {
+    async ({ page, service, mode }, use) => {
       const errors: string[] = []
-      await prepare(page, service, errors)
+      if (mode === 'full') service.mode = 'full'
+      // The connection is cut as soon as the game tells of a walk.
+      const answer = (text: string) => void (mode === 'cut' && text.includes('"event":"walk"') && service.cut())
+      await prepare(page, service, errors, mode, answer)
+      if (mode !== 'working') await page.addInitScript(reportLiveSigns, mode === 'cut')
       await use(errors)
       expect(errors).toEqual([])
+      if (mode === 'off') expect(service.attempts).toEqual([])
+      expectOnlyIds(service.sent)
     },
     { auto: true },
   ],
@@ -30,16 +38,25 @@ const test = base.extend<{ errors: string[]; service: StandIn; secondPage: Page 
   },
 })
 
-async function prepare(page: Page, service: StandIn, errors: string[]) {
+async function prepare(page: Page, service: StandIn, errors: string[], mode: Mode = 'working', onSent = (_text: string) => {}) {
   await page.clock.setFixedTime(today)
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
   page.on('pageerror', (error) => errors.push(error.message))
+  // Beyond the connection, the game only reads its own files.
+  page.on('request', (request) => {
+    const url = new URL(request.url())
+    if (url.protocol.startsWith('http') && (request.method() !== 'GET' || url.origin !== new URL(page.url()).origin) && page.url() !== 'about:blank') errors.push(`${request.method()} ${url}`)
+  })
   await page.routeWebSocket(/supabase/, (socket) => {
+    if (mode === 'blocked') return void socket.close()
     const connection = service.connect(
-      (text) => socket.send(text),
+      (text) => (mode === 'late' ? setTimeout(() => page.isClosed() || socket.send(text), 30_000) : socket.send(text)),
       () => socket.close(),
     )
-    socket.onMessage((message) => connection.receive(String(message)))
+    socket.onMessage((message) => {
+      connection.receive(String(message))
+      onSent(String(message))
+    })
     socket.onClose(() => {
       connection.close()
       socket.close()
@@ -48,64 +65,19 @@ async function prepare(page: Page, service: StandIn, errors: string[]) {
   })
 }
 
-async function enterAs(page: Page, name: string) {
-  await page.goto('')
-  await page.getByRole('button', { name: 'Start your flight' }).click()
-  await page.getByRole('button', { name: 'Use a demo profile' }).click()
-  await page.getByRole('button', { name }).click()
-  await createAvatar(page, name)
-  await page.getByRole('button', { name: 'Enter the airport' }).click()
-}
-
-async function enterWithName(page: Page, name: string) {
-  await page.goto('')
-  await page.getByRole('button', { name: 'Start your flight' }).click()
-  await page.getByRole('textbox', { name: 'First name' }).fill(name)
-  await page.getByRole('button', { name: 'Continue' }).click()
-  await createAvatar(page, name)
-  await page.getByRole('button', { name: 'Enter the airport' }).click()
-}
-
-async function createAvatar(page: Page, name: string) {
-  // Beside the avatar, the first row of colors is in view without scrolling.
-  await expect(page.getByRole('radio').first()).toBeInViewport({ ratio: 1 })
-  await page.getByRole('combobox', { name: 'Top' }).selectOption('blazer')
-  await page.getByRole('button', { name: 'Save and get my boarding pass' }).click()
-  await expect(page.getByRole('region', { name: 'Boarding pass' })).toContainText(name)
+// In the page: nothing of the live part may show without a service, and with one that comes and goes, no empty counter.
+function reportLiveSigns(comesAndGoes: boolean) {
+  const signs = comesAndGoes ? /(?<![1-9]\d*) online/ : /online|Taller takeoff/
+  new MutationObserver(() => {
+    const [sign] = signs.exec(document.body?.textContent ?? '') ?? []
+    if (sign) console.error(`On the screen: ${sign}`)
+  }).observe(document, { subtree: true, childList: true, characterData: true })
 }
 
 // Leaves the final card of the mission.
 async function backToTheGame(page: Page) {
   await page.getByRole('button', { name: 'Skip' }).or(page.getByRole('button', { name: 'Back to the game' })).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-}
-
-// The card that says what to do, on entering.
-async function closeMission(page: Page) {
-  const mission = page.getByRole('dialog', { name: 'Collect your 5 stamps and take off' })
-  await expect(mission).toContainText('Meet the crew in each area to get your boarding pass stamped.')
-  await mission.getByRole('button').click()
-  await expect(mission).toBeHidden()
-}
-
-async function goTo(page: Page, area: string) {
-  const map = await openMap(page)
-  await map.getByRole('button', { name: area }).click()
-  await expect(map).toBeHidden()
-  await expectArea(page, area)
-}
-
-async function openMap(page: Page) {
-  await page.getByRole('button', { name: 'Airport map' }).click()
-  const map = page.getByRole('dialog', { name: 'Airport map' })
-  await expect(map).toBeVisible()
-  return map
-}
-
-async function expectArea(page: Page, area: string) {
-  await expect(page.getByRole('application', { name: area })).toBeVisible()
-  // Clicks do nothing until the new room is uncovered.
-  await expect(page.locator('[class*=cover]')).toHaveCount(0)
 }
 
 // The talent walks to the door, so it takes longer than the map.
@@ -150,11 +122,27 @@ async function openCrewCard(page: Page) {
   return card
 }
 
+// Nothing is drawn over what is in view of it, at its center and near its corners.
+async function isWhole(element: Locator) {
+  return element.evaluate((node) => {
+    // Names and bubbles let the clicks through, and the crew button has nothing drawn but its icon. Here what counts is what is seen.
+    const seen = document.createElement('style')
+    seen.textContent = '[class*=personName], [class*=playerName], [class*=bubble], [class*=crewStatus] { pointer-events: auto !important } [class*=crew] { pointer-events: none }'
+    document.head.append(seen)
+    const { left, right, top, bottom } = node.getBoundingClientRect()
+    const place = document.querySelector('canvas')!.parentElement!.getBoundingClientRect()
+    const points = [[(left + right) / 2, (top + bottom) / 2], ...[left + 2, right - 2].flatMap((x) => [top + 2, bottom - 2].map((y) => [x, y]))]
+    const whole = points.filter(([x, y]) => x > place.left && x < place.right && y > place.top && y < place.bottom).every(([x, y]) => node.contains(document.elementFromPoint(x, y)))
+    seen.remove()
+    return whole
+  })
+}
+
 async function expectNoSidewaysScroll(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
 }
 
-test('a talent makes an avatar, visits the six areas, meets each crew and previews takeoff', async ({ page }) => {
+test('a talent makes an avatar, visits the six areas, meets each crew and previews takeoff', { tag: '@solo' }, async ({ page }) => {
   await enterAs(page, 'Martina López')
   await closeMission(page)
 
@@ -177,7 +165,7 @@ test('a talent makes an avatar, visits the six areas, meets each crew and previe
   await expect(page.getByRole('button', { name: 'Boarding pass' })).toContainText('5 of 5 steps done Ready for takeoff')
 })
 
-test('a talent collects the five stamps, takes off and gets the stamped pass', async ({ page }) => {
+test('a talent collects the five stamps, takes off and gets the stamped pass', { tag: '@solo' }, async ({ page }) => {
   await enterAs(page, 'Martina López')
   await closeMission(page)
   // The keyboard walks right away.
@@ -230,7 +218,7 @@ test('a talent collects the five stamps, takes off and gets the stamped pass', a
   await expect(pass).toContainText('5 of 5 steps done Ready for takeoff')
 })
 
-test('the whole flight: five mini-games, one of them twice, the takeoff with its time, and another try at the best time', async ({ page, hasTouch }) => {
+test('the whole flight: five mini-games, one of them twice, the takeoff with its time, and another try at the best time', { tag: '@solo' }, async ({ page, hasTouch }) => {
   const input = hasTouch ? 'tap' : 'click'
   // The time before entering the airport does not count.
   await page.clock.setFixedTime(new Date(today.getTime() - 60_000))
@@ -301,7 +289,7 @@ test('the whole flight: five mini-games, one of them twice, the takeoff with its
   expect(await page.evaluate(() => localStorage.getItem('taller-airlines-best-time'))).toBeNull()
 })
 
-test('from check-in to the final card through the doors and with the map, following the hint', async ({ page, hasTouch }) => {
+test('from check-in to the final card through the doors and with the map, following the hint', { tag: '@solo' }, async ({ page, hasTouch }) => {
   const input = hasTouch ? 'tap' : 'click'
   const hint = page.locator('[class*=hint]')
   await enterAs(page, 'Martina López')
@@ -349,7 +337,7 @@ test('from check-in to the final card through the doors and with the map, follow
 })
 
 for (const input of ['pointer', 'keyboard'] as const) {
-  test(`every door of every room has a clear sign that goes through it, with the ${input}`, async ({ page, hasTouch }) => {
+  test(`every door of every room has a clear sign that goes through it, with the ${input}`, { tag: '@solo' }, async ({ page, hasTouch }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await enterAs(page, 'Martina López')
     await closeMission(page)
@@ -364,7 +352,7 @@ for (const input of ['pointer', 'keyboard'] as const) {
   })
 }
 
-test('the map opens, closes and travels with the keyboard alone', async ({ page }) => {
+test('the map opens, closes and travels with the keyboard alone', { tag: '@solo' }, async ({ page }) => {
   await enterAs(page, 'Martina López')
   await closeMission(page)
   const opener = page.getByRole('button', { name: 'Airport map' })
@@ -386,7 +374,7 @@ test('the map opens, closes and travels with the keyboard alone', async ({ page 
   await expectArea(page, 'Galley')
 })
 
-test('the five mini-games are lost and won with the keyboard alone', async ({ page }) => {
+test('the five mini-games are lost and won with the keyboard alone', { tag: '@solo' }, async ({ page }) => {
   await enterAs(page, 'Martina López')
   await closeMission(page)
   for (const area of areas.slice(0, 5)) {
@@ -406,7 +394,7 @@ test('the five mini-games are lost and won with the keyboard alone', async ({ pa
   }
 })
 
-test('the documents are dragged to their slots, and the laptop box is caught where it is touched', async ({ page }) => {
+test('the documents are dragged to their slots, and the laptop box is caught where it is touched', { tag: '@solo' }, async ({ page }) => {
   await enterAs(page, 'Martina López')
   await closeMission(page)
   await startMiniGame(page)
@@ -429,7 +417,7 @@ test('the documents are dragged to their slots, and the laptop box is caught whe
   await expect(dialog.getByRole('status')).toHaveText('Got it! Load it into its container.')
 })
 
-test('a stamp is a step done, a visit from the entry starts from zero, and a reset brings back the demo', async ({ page }) => {
+test('a stamp is a step done, a visit from the entry starts from zero, and a reset brings back the demo', { tag: '@solo' }, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await enterAs(page, 'Martina López')
   await closeMission(page)
@@ -471,7 +459,7 @@ test('a stamp is a step done, a visit from the entry starts from zero, and a res
   await expect(pass).toContainText('1 of 5 stamps 1 of 5 steps done')
 })
 
-test('staff changes a step, the talent finds it and gets the laptop delivered, and the tracking stays, also after a reload', async ({ page }) => {
+test('staff changes a step, the talent finds it and gets the laptop delivered, and the tracking stays, also after a reload', { tag: '@solo' }, async ({ page }) => {
   await page.goto('')
   await page.getByRole('link', { name: 'Staff demo' }).click()
   await page.getByLabel('Security, Agustina Romero').selectOption('Done')
@@ -507,7 +495,7 @@ test('staff changes a step, the talent finds it and gets the laptop delivered, a
   await expect(page.getByLabel('Tracking number, Agustina Romero')).toHaveValue('NMB-777001')
 })
 
-test('on the start date, a talent with every step done takes off without asking', async ({ page }) => {
+test('on the start date, a talent with every step done takes off without asking', { tag: '@solo' }, async ({ page }) => {
   // From the entry the steps would start from zero.
   await page.goto('#/staff')
   await page.getByRole('link', { name: 'Open the game as Tomás Herrera' }).click()
@@ -517,7 +505,7 @@ test('on the start date, a talent with every step done takes off without asking'
 })
 
 for (const name of ['Tomás Herrera', 'Camila Sosa']) {
-  test(`on the start date, the fifth stamp of ${name} ends on the final card, and no other takeoff comes after it`, async ({ page }) => {
+  test(`on the start date, the fifth stamp of ${name} ends on the final card, and no other takeoff comes after it`, { tag: '@solo' }, async ({ page }) => {
     await enterAs(page, name)
     await closeMission(page)
     for (const area of areas.slice(0, 4)) {
@@ -545,7 +533,7 @@ for (const name of ['Tomás Herrera', 'Camila Sosa']) {
   })
 }
 
-test('on the start date, a talent with steps missing holds for clearance', async ({ page }) => {
+test('on the start date, a talent with steps missing holds for clearance', { tag: '@solo' }, async ({ page }) => {
   await enterAs(page, 'Camila Sosa')
   await closeMission(page)
   await expect(page.getByRole('button', { name: 'Boarding pass' })).toContainText('Holding for clearance')
@@ -553,7 +541,7 @@ test('on the start date, a talent with steps missing holds for clearance', async
   await expect(await openCrewCard(page)).toContainText('we cannot take off until these steps are done')
 })
 
-test('when the start date arrives with the game open, the pass and the card change by themselves', async ({ page }) => {
+test('when the start date arrives with the game open, the pass and the card change by themselves', { tag: '@solo' }, async ({ page }) => {
   await enterAs(page, 'Martina López')
   await closeMission(page)
   await goTo(page, 'Cockpit')
@@ -568,7 +556,7 @@ test('when the start date arrives with the game open, the pass and the card chan
   await expect(yourFlight).toContainText('Holding for clearance')
 })
 
-test('the first visit downloads less than 2 MB', async ({ page }) => {
+test('the first visit downloads less than 2 MB', { tag: '@solo' }, async ({ page }) => {
   // Before compression, so what travels is less.
   const sizes: Promise<number>[] = []
   page.on('response', (response) => sizes.push(response.body().then((body) => body.length)))
@@ -580,6 +568,11 @@ test('the first visit downloads less than 2 MB', async ({ page }) => {
 
 // How long a visitor may wait to see another come or go.
 const soon = { timeout: 3000 }
+
+test('two visitors, one at each size, meet, walk, talk, change area and take off together, until one leaves', async ({ page, secondPage, isMobile }) => {
+  await secondPage.setViewportSize(isMobile ? sizes.desktop.viewport : sizes.phone.viewport)
+  await visitTogether(page, secondPage)
+})
 
 test('two visitors see how many are online and where, until one leaves', async ({ page, secondPage, service }) => {
   const counter = page.getByText(/^\d+ online$/)
@@ -736,7 +729,41 @@ test('with ten people talking at once the room can be used, and the bubbles go a
   await expect(bubbles).toHaveCount(0)
 })
 
-test('every phrase is within reach of a finger, and the field stays in view over the keyboard of a phone', async ({ page }) => {
+test('with 30 people in each room, all talking, the player finds themselves and reaches the crew member and every door', async ({ page, service, hasTouch }) => {
+  test.setTimeout(180_000)
+  await enterAs(page, 'Martina López')
+  await closeMission(page)
+  await expect(page.getByText(/^\d+ online$/)).toHaveText('1 online')
+  const { payload } = JSON.parse(service.sent.find((text) => text.includes('"track"'))!).payload
+  const others = Array.from({ length: 29 }, (_, i) => ({ id: i.toString(16).padStart(2, '0').repeat(16), ...service.present(i.toString(16).padStart(2, '0').repeat(16), payload) }))
+  const names = page.locator('[class*=personName]')
+
+  for (const area of Object.keys(rooms) as AreaId[]) {
+    const { room, name } = rooms[area]
+    // A third where everyone appears, and the rest all over the room, also in front of the doors.
+    const free = room.floor.tiles.flatMap((row, y) => [...row].flatMap((_, x) => (isFree(room, { x, y }) ? [{ x, y }] : [])))
+    const tiles = others.map((_, i) => (i % 3 ? free[(i * 7) % free.length] : { x: room.entry.x, y: room.entry.y }))
+    for (const { to } of room.doors) {
+      // From another room, because the map leaves whoever is already in this one where they stand.
+      await goTo(page, rooms[to].name)
+      await goTo(page, name)
+      others.forEach(({ track }, i) => track({ ...payload, area, walks: 0, tile: tiles[i] }))
+      await expect(names).toHaveCount(29)
+      for (const { id } of others) service.broadcast('phrase', { id, phrase: 'first-day', area })
+      await expect(page.locator('[class*=bubble]')).toHaveCount(29)
+      // Those on the tile of the player step back.
+      await page.waitForTimeout(600)
+      for (const control of [page.locator('[class*=playerName]'), page.locator('[class*=crewStatus]'), ...(await page.getByRole('button', { name: /^Go to / }).all())]) {
+        expect.soft(await isWhole(control), `${name}: ${await control.textContent()}`).toBe(true)
+      }
+      await page.getByRole('button', { name: 'Talk to' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+      await goThroughDoor(page, rooms[to].name, hasTouch ? 'tap' : 'click')
+    }
+  }
+})
+
+test('every phrase is within reach of a finger, and the field stays in view over the keyboard of a phone', { tag: '@solo' }, async ({ page }) => {
   await enterAs(page, 'Martina López')
   await closeMission(page)
   const phrases = page.getByRole('group', { name: 'Phrases' }).getByRole('button')
@@ -772,6 +799,48 @@ test('a lost connection hides the counter and comes back by itself, with nobody 
   await expect(counter).toHaveText('2 online', { timeout: 15_000 })
 })
 
+test('the room appears as soon as with the switch off, however the service behaves', async ({ browser, baseURL }) => {
+  test.skip(!!process.env.SITE_URL, 'It compares with a build that is not published.')
+  // Five times each, in turns, so a slow moment of the computer counts for all.
+  const modes: Mode[] = ['off', 'working', 'blocked', 'late', 'full']
+  const visits = await Promise.all(
+    modes.map(async (mode) => {
+      const page = await (await browser.newContext({ baseURL: mode === 'off' ? offUrl : baseURL })).newPage()
+      const service = createStandIn()
+      if (mode === 'full') service.mode = 'full'
+      await prepare(page, service, [], mode)
+      await enterAs(page, 'Martina López')
+      return { mode, page, times: [] as number[] }
+    }),
+  )
+  for (let i = 0; i < 5; i++) {
+    for (const { page, times } of visits) {
+      await page.goto('about:blank')
+      await page.goto('')
+      const button = await page.getByRole('button', { name: 'Continue to the game' }).elementHandle()
+      // Until the signs of the doors are placed, which comes with the first frame of the room.
+      times.push(
+        await button!.evaluate(
+          (element) =>
+            new Promise<number>((resolve) => {
+              const start = performance.now()
+              ;(element as HTMLElement).click()
+              requestAnimationFrame(function look() {
+                const sign = document.querySelector('[aria-label^="Go to"]')
+                if (sign && getComputedStyle(sign).visibility === 'visible') resolve(performance.now() - start)
+                else requestAnimationFrame(look)
+              })
+            }),
+        ),
+      )
+    }
+  }
+  const [off, ...rest] = visits.map(({ mode, times }) => ({ mode, ms: times.sort((a, b) => a - b)[2] }))
+  console.log([off, ...rest].map(({ mode, ms }) => `${mode} ${Math.round(ms)} ms`).join(', '))
+  for (const { mode, ms } of rest) expect(ms - off.ms, mode).toBeLessThan(200)
+  for (const { page } of visits) await page.context().close()
+})
+
 for (const mode of ['blocked', 'full', 'silent'] as const) {
   test(`with the service ${mode}, the game is played alone`, async ({ page, service }) => {
     if (mode === 'blocked') await page.routeWebSocket(/supabase/, (socket) => socket.close())
@@ -803,10 +872,6 @@ test('the code of the live part loads after the game, which does not wait for it
   await expect.poll(() => asked).toBe(true)
   await earnStamp(page, 'Galley')
 })
-
-const countdownOf = (page: Page) => page.getByRole('alert').filter({ hasText: 'started a Taller takeoff' })
-const takeoffOf = (page: Page) => page.getByRole('dialog', { name: 'Takeoff', exact: true })
-const sharedButton = (page: Page) => page.getByRole('button', { name: 'Taller takeoff', includeHidden: true })
 
 async function enterBoth(page: Page, secondPage: Page) {
   await enterAs(page, 'Martina López')
@@ -847,6 +912,26 @@ test('one starts the Taller takeoff, it plays for both in different areas, and b
     await expect(sharedButton(each)).toHaveAccessibleName('Taller takeoff, again in less than 2 minutes')
   }
 })
+
+for (const moment of ['countdown', 'takeoff'] as const) {
+  test(`with the connection cut during the ${moment} of everyone, it plays to the end and the game goes on alone`, async ({ page, secondPage, service }) => {
+    await enterBoth(page, secondPage)
+    await sharedButton(secondPage).click()
+    for (const each of [page, secondPage]) await expect((moment === 'countdown' ? countdownOf : takeoffOf)(each)).toBeVisible()
+    service.mode = 'full'
+    service.cut()
+    for (const each of [page, secondPage]) await expect(each.getByRole('heading', { name: 'Welcome aboard, everyone!' })).toBeVisible({ timeout: 30_000 })
+    await backToTheGame(page)
+    await expect(page.getByText(/ online$/)).toHaveCount(0)
+    await expect(sharedButton(page)).toHaveCount(0)
+    for (const area of areas.slice(0, 4)) {
+      await goTo(page, area)
+      await earnStamp(page, area)
+    }
+    await goTo(page, 'Galley')
+    await earnLastStamp(page, 'Galley')
+  })
+}
 
 for (const way of ['button', 'keyboard'] as const) {
   test(`whoever stays with the ${way} goes on with their open pass, and the mini-game of the other waits during the takeoff`, async ({ page, secondPage }) => {
