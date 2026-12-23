@@ -38,54 +38,61 @@ function zoneAt(x,z){const i=Math.round(x/B),j=Math.round(z/B);
   if(i>=3)return'cuartel'; return j>=3?'nueva':'centro'}
 
 // Habilidades: diez por clase. Las cinco primeras son las de siempre (niveles 1, 3, 6, 12 y 20) y las nuevas van al final
-// (4, 9, 17, 28 y 40) para que P.up y P.bar, que guardan índices, sigan valiendo. El 15 queda libre para la definitiva.
+// (4, 9, 17, 28 y 40) para que P.up y P.bar, que guardan índices, sigan valiendo. La 11 (k:'ult') es la definitiva, en el 15.
+// Combos: mk deja una marca en el enemigo (o en el piso, si es zona); pay le pega más al que tiene esa marca y la gasta.
 // u: las dos mejoras para elegir; x cambia los números de la habilidad.
 const CLASSES={
   pesado:{n:'Pesado',d:'Aguanta de todo y pega de cerca.',main:'fue',st:{fue:12,cal:6,agu:12,flo:5},range:2.2,w:'bate',
-    sk:[{n:'Empujón',lv:1,mp:8,cd:4,k:'cone',m:1.7,r:4,push:4,u:[{n:'Topetazo',d:'Empuja el doble de lejos.',x:{push:8}},{n:'Mareo',d:'Aturde 1,5 s.',x:{stun:1.5}}]},
-      {n:'Cadenazo',lv:3,mp:14,cd:6,k:'aoe',m:1.9,r:4.6,u:[{n:'Cadena larga',d:'Llega 40% más lejos.',x:{r:6.4}},{n:'Cadena pesada',d:'+35% de daño.',x:{m:2.6}}]},
+    sk:[{n:'Empujón',lv:1,mp:8,cd:4,k:'cone',m:1.7,r:4,push:4,mk:'mareo',u:[{n:'Topetazo',d:'Empuja el doble de lejos.',x:{push:8}},{n:'Mareo',d:'Aturde 1,5 s.',x:{stun:1.5}}]},
+      {n:'Cadenazo',lv:3,mp:14,cd:6,k:'aoe',m:1.9,r:4.6,pay:{mk:'agarre',m:1.6,push:4,n:'Cadenazo al abrazado'},u:[{n:'Cadena larga',d:'Llega 40% más lejos.',x:{r:6.4}},{n:'Cadena pesada',d:'+35% de daño.',x:{m:2.6}}]},
       {n:'Plantarse',lv:6,mp:18,cd:20,k:'buff',b:{n:'Plantado',def:.6,t:10},u:[{n:'Raíz',d:'Dura 16 s.',x:{b:{n:'Plantado',def:.6,t:16}}},{n:'Bronca',d:'Además +20% de daño.',x:{b:{n:'Plantado',def:.6,dmg:.2,t:10}}}]},
       {n:'Pisotón',lv:12,mp:20,cd:10,k:'aoe',m:2.2,r:5,stun:1.2,u:[{n:'Sismo',d:'Aturde 2,5 s.',x:{stun:2.5}},{n:'Asfalto roto',d:'+40% de daño.',x:{m:3.1}}]},
       {n:'Topadora',lv:20,mp:26,cd:14,k:'dash',m:3.4,r:3.2,u:[{n:'Sin frenos',d:'Golpea en un radio de 5.',x:{r:5}},{n:'Aplanadora',d:'Espera 9 s en vez de 14.',x:{cd:9}}]},
-      {n:'Cabezazo',lv:4,mp:10,cd:5,k:'hit',m:2.2,stun:.8,u:[{n:'Cabeza dura',d:'Aturde 1,6 s.',x:{stun:1.6}},{n:'Frente de fierro',d:'+40% de daño.',x:{m:3.1}}]},
-      {n:'Abrazo de oso',lv:9,mp:15,cd:9,k:'aoe',m:1.5,r:3,stun:1.4,u:[{n:'Apretón',d:'Aturde 2,4 s.',x:{stun:2.4}},{n:'Abrazo grande',d:'Agarra en un radio de 4,2.',x:{r:4.2}}]},
+      {n:'Cabezazo',lv:4,mp:10,cd:5,k:'hit',m:2.2,stun:.8,pay:{mk:'mareo',m:1.7,stun:1.6,n:'Cabezazo al mareado'},u:[{n:'Cabeza dura',d:'Aturde 1,6 s.',x:{stun:1.6}},{n:'Frente de fierro',d:'+40% de daño.',x:{m:3.1}}]},
+      {n:'Abrazo de oso',lv:9,mp:15,cd:9,k:'aoe',m:1.5,r:3,stun:1.4,mk:'agarre',u:[{n:'Apretón',d:'Aturde 2,4 s.',x:{stun:2.4}},{n:'Abrazo grande',d:'Agarra en un radio de 4,2.',x:{r:4.2}}]},
       {n:'Mate cocido',lv:17,mp:18,cd:18,k:'heal',m:.3,u:[{n:'Con torta frita',d:'Cura 45% de la vida.',x:{m:.45}},{n:'Pava rápida',d:'Espera 11 s en vez de 18.',x:{cd:11}}]},
       {n:'Avalancha',lv:28,mp:28,cd:13,k:'leap',m:4.2,r:5,stun:1,u:[{n:'Avalancha ancha',d:'Golpea en un radio de 6,6.',x:{r:6.6}},{n:'Avalancha bruta',d:'+35% de daño.',x:{m:5.7}}]},
-      {n:'Muralla de la Docta',lv:40,mp:34,cd:40,k:'buff',b:{n:'Muralla',def:.8,dmg:.3,t:12},u:[{n:'Muralla eterna',d:'Dura 20 s.',x:{b:{n:'Muralla',def:.8,dmg:.3,t:20}}},{n:'Muralla caliente',d:'+55% de daño en vez de 30%.',x:{b:{n:'Muralla',def:.8,dmg:.55,t:12}}}]}]},
+      {n:'Muralla de la Docta',lv:40,mp:34,cd:40,k:'buff',b:{n:'Muralla',def:.8,dmg:.3,t:12},u:[{n:'Muralla eterna',d:'Dura 20 s.',x:{b:{n:'Muralla',def:.8,dmg:.3,t:20}}},{n:'Muralla caliente',d:'+55% de daño en vez de 30%.',x:{b:{n:'Muralla',def:.8,dmg:.55,t:12}}}]},
+      {n:'Terremoto en la Cañada',lv:15,mp:40,cd:75,k:'ult',m:6.5,r:8,stun:2.5,u:[{n:'Réplica',d:'Llega a un radio de 11.',x:{r:11}},{n:'Temblor seguido',d:'Espera 60 s en vez de 75.',x:{cd:60}}]}]},
   grafitero:{n:'Grafitero',d:'Controla la zona con aerosol.',main:'flo',st:{fue:5,cal:9,agu:8,flo:13},range:7,w:'aerosol',
-    sk:[{n:'Tag explosivo',lv:1,mp:9,cd:3.5,k:'bomb',m:1.7,r:3.4,u:[{n:'Tag gordo',d:'Explota en un radio de 4,8.',x:{r:4.8}},{n:'Tag rápido',d:'Espera 2 s en vez de 3,5.',x:{cd:2}}]},
-      {n:'Nube de aerosol',lv:3,mp:15,cd:8,k:'zone',m:.6,r:4,t:5,u:[{n:'Nube espesa',d:'Dura 9 s.',x:{t:9}},{n:'Nube picante',d:'+50% de daño.',x:{m:.9}}]},
-      {n:'Charco resbaloso',lv:6,mp:16,cd:14,k:'zone',m:.35,r:5,t:7,slow:1,u:[{n:'Charco grande',d:'Radio 7.',x:{r:7}},{n:'Charco ácido',d:'Triple de daño.',x:{m:1.05}}]},
+    sk:[{n:'Tag explosivo',lv:1,mp:9,cd:3.5,k:'bomb',m:1.7,r:3.4,pay:{mk:'mojado',m:1.6,stun:1.2,n:'Charco que explota'},u:[{n:'Tag gordo',d:'Explota en un radio de 4,8.',x:{r:4.8}},{n:'Tag rápido',d:'Espera 2 s en vez de 3,5.',x:{cd:2}}]},
+      {n:'Nube de aerosol',lv:3,mp:15,cd:8,k:'zone',m:.6,r:4,t:5,mk:'pintado',u:[{n:'Nube espesa',d:'Dura 9 s.',x:{t:9}},{n:'Nube picante',d:'+50% de daño.',x:{m:.9}}]},
+      {n:'Charco resbaloso',lv:6,mp:16,cd:14,k:'zone',m:.35,r:5,t:7,slow:1,mk:'mojado',u:[{n:'Charco grande',d:'Radio 7.',x:{r:7}},{n:'Charco ácido',d:'Triple de daño.',x:{m:1.05}}]},
       {n:'Lluvia de latas',lv:12,mp:22,cd:9,k:'bomb',m:2.8,r:4.4,u:[{n:'Latas de más',d:'Explota en un radio de 6.',x:{r:6}},{n:'Pintura fresca',d:'Aturde 1,5 s.',x:{stun:1.5}}]},
       {n:'Mural tóxico',lv:20,mp:28,cd:16,k:'zone',m:1,r:6,t:8,slow:1,u:[{n:'Mural eterno',d:'Dura 14 s.',x:{t:14}},{n:'Mural ardiente',d:'+60% de daño.',x:{m:1.6}}]},
-      {n:'Esténcil',lv:4,mp:11,cd:6,k:'bomb',m:1.3,r:2.6,stun:1,u:[{n:'Esténcil grande',d:'Explota en un radio de 3,8.',x:{r:3.8}},{n:'Esténcil pegajoso',d:'Aturde 2 s.',x:{stun:2}}]},
+      {n:'Esténcil',lv:4,mp:11,cd:6,k:'bomb',m:1.3,r:2.6,stun:1,pay:{mk:'pintado',m:1.7,stun:2,n:'Esténcil sobre pintura'},u:[{n:'Esténcil grande',d:'Explota en un radio de 3,8.',x:{r:3.8}},{n:'Esténcil pegajoso',d:'Aturde 2 s.',x:{stun:2}}]},
       {n:'Pintada y raje',lv:9,mp:12,cd:7,k:'dash',m:1.5,r:2.6,u:[{n:'Raje ancho',d:'Golpea en un radio de 3,8.',x:{r:3.8}},{n:'Raje rápido',d:'Espera 4 s en vez de 7.',x:{cd:4}}]},
       {n:'Firma gigante',lv:17,mp:24,cd:14,k:'zone',m:1.1,r:5,t:6,u:[{n:'Firma que no se borra',d:'Dura 10 s.',x:{t:10}},{n:'Firma con brillo',d:'+60% de daño.',x:{m:1.75}}]},
       {n:'Lata de humo',lv:28,mp:20,cd:24,k:'buff',b:{n:'Humo',def:.4,spd:.3,t:8},u:[{n:'Humo espeso',d:'Para 65% del daño en vez de 40%.',x:{b:{n:'Humo',def:.65,spd:.3,t:8}}},{n:'Humo largo',d:'Dura 14 s.',x:{b:{n:'Humo',def:.4,spd:.3,t:14}}}]},
-      {n:'Bombardeo de colores',lv:40,mp:34,cd:14,k:'bomb',m:4.6,r:6,stun:1,u:[{n:'Bombardeo total',d:'Explota en un radio de 8.',x:{r:8}},{n:'Colores que marean',d:'Aturde 2,2 s.',x:{stun:2.2}}]}]},
+      {n:'Bombardeo de colores',lv:40,mp:34,cd:14,k:'bomb',m:4.6,r:6,stun:1,u:[{n:'Bombardeo total',d:'Explota en un radio de 8.',x:{r:8}},{n:'Colores que marean',d:'Aturde 2,2 s.',x:{stun:2.2}}]},
+      {n:'Mural del fin del mundo',lv:15,mp:40,cd:75,k:'ult',m:6,r:9,stun:1.5,u:[{n:'Mural gigante',d:'Llega a un radio de 12.',x:{r:12}},{n:'Pintura que no seca',d:'Aturde 3 s.',x:{stun:3}}]}]},
   mc:{n:'MC',d:'Cura, aturde y acelera.',main:'flo',st:{fue:6,cal:8,agu:9,flo:12},range:6,w:'micro',
-    sk:[{n:'Grito',lv:1,mp:10,cd:6,k:'aoe',m:1.2,r:5,stun:1.8,u:[{n:'Grito largo',d:'Aturde 3 s.',x:{stun:3}},{n:'Grito fuerte',d:'+60% de daño.',x:{m:1.9}}]},
+    sk:[{n:'Grito',lv:1,mp:10,cd:6,k:'aoe',m:1.2,r:5,stun:1.8,pay:{mk:'bardeado',m:1.7,stun:2.6,n:'Humillación pública'},u:[{n:'Grito largo',d:'Aturde 3 s.',x:{stun:3}},{n:'Grito fuerte',d:'+60% de daño.',x:{m:1.9}}]},
       {n:'Rima que cura',lv:3,mp:16,cd:11,k:'heal',m:.35,u:[{n:'Rima larga',d:'Cura 55% de la vida.',x:{m:.55}},{n:'Rima corta',d:'Espera 6 s en vez de 11.',x:{cd:6}}]},
       {n:'Beat',lv:6,mp:18,cd:20,k:'buff',b:{n:'Beat',spd:.25,as:.4,t:10},u:[{n:'Beat largo',d:'Dura 16 s.',x:{b:{n:'Beat',spd:.25,as:.4,t:16}}},{n:'Beat pesado',d:'Además +25% de daño.',x:{b:{n:'Beat',spd:.25,as:.4,dmg:.25,t:10}}}]},
-      {n:'Freestyle',lv:12,mp:20,cd:9,k:'aoe',m:2.4,r:6,u:[{n:'Doble tempo',d:'Espera 5 s en vez de 9.',x:{cd:5}},{n:'Rima que marea',d:'Aturde 1,5 s.',x:{stun:1.5}}]},
+      {n:'Freestyle',lv:12,mp:20,cd:9,k:'aoe',m:2.4,r:6,pay:{mk:'bailando',m:1.6,n:'Remix'},u:[{n:'Doble tempo',d:'Espera 5 s en vez de 9.',x:{cd:5}},{n:'Rima que marea',d:'Aturde 1,5 s.',x:{stun:1.5}}]},
       {n:'Hit del verano',lv:20,mp:28,cd:30,k:'buff',b:{n:'Hit del verano',dmg:.35,reg:.02,t:12},u:[{n:'Disco de oro',d:'+60% de daño en vez de 35%.',x:{b:{n:'Hit del verano',dmg:.6,reg:.02,t:12}}},{n:'Bis',d:'Dura 20 s.',x:{b:{n:'Hit del verano',dmg:.35,reg:.02,t:20}}}]},
-      {n:'Bardeo',lv:4,mp:10,cd:5,k:'cone',m:1.4,r:4.5,push:3,u:[{n:'Bardeo pesado',d:'Empuja el doble de lejos.',x:{push:6}},{n:'Bardeo que marea',d:'Aturde 1,2 s.',x:{stun:1.2}}]},
-      {n:'Cuarteto',lv:9,mp:14,cd:7,k:'aoe',m:1.5,r:5.5,u:[{n:'Cuarteto largo',d:'Llega a un radio de 7.',x:{r:7}},{n:'Cuarteto pesado',d:'+50% de daño.',x:{m:2.25}}]},
+      {n:'Bardeo',lv:4,mp:10,cd:5,k:'cone',m:1.4,r:4.5,push:3,mk:'bardeado',u:[{n:'Bardeo pesado',d:'Empuja el doble de lejos.',x:{push:6}},{n:'Bardeo que marea',d:'Aturde 1,2 s.',x:{stun:1.2}}]},
+      {n:'Cuarteto',lv:9,mp:14,cd:7,k:'aoe',m:1.5,r:5.5,mk:'bailando',u:[{n:'Cuarteto largo',d:'Llega a un radio de 7.',x:{r:7}},{n:'Cuarteto pesado',d:'+50% de daño.',x:{m:2.25}}]},
       {n:'Coro de la tribuna',lv:17,mp:22,cd:20,k:'heal',m:.45,u:[{n:'Tribuna llena',d:'Cura 65% de la vida.',x:{m:.65}},{n:'Tribuna rápida',d:'Espera 13 s en vez de 20.',x:{cd:13}}]},
       {n:'Silencio, culiado',lv:28,mp:28,cd:16,k:'aoe',m:2,r:7,stun:2.2,u:[{n:'Silencio largo',d:'Aturde 3,4 s.',x:{stun:3.4}},{n:'Silencio que duele',d:'+50% de daño.',x:{m:3}}]},
-      {n:'Noche de cuarteto',lv:40,mp:36,cd:40,k:'buff',b:{n:'Noche de cuarteto',dmg:.5,spd:.3,as:.4,reg:.03,t:12},u:[{n:'Hasta que salga el sol',d:'Dura 20 s.',x:{b:{n:'Noche de cuarteto',dmg:.5,spd:.3,as:.4,reg:.03,t:20}}},{n:'Noche pesada',d:'+80% de daño en vez de 50%.',x:{b:{n:'Noche de cuarteto',dmg:.8,spd:.3,as:.4,reg:.03,t:12}}}]}]},
+      {n:'Noche de cuarteto',lv:40,mp:36,cd:40,k:'buff',b:{n:'Noche de cuarteto',dmg:.5,spd:.3,as:.4,reg:.03,t:12},u:[{n:'Hasta que salga el sol',d:'Dura 20 s.',x:{b:{n:'Noche de cuarteto',dmg:.5,spd:.3,as:.4,reg:.03,t:20}}},{n:'Noche pesada',d:'+80% de daño en vez de 50%.',x:{b:{n:'Noche de cuarteto',dmg:.8,spd:.3,as:.4,reg:.03,t:12}}}]},
+      {n:'Recital en la Docta',lv:15,mp:40,cd:75,k:'ult',m:4.8,r:9,stun:2,hl:.4,u:[{n:'Bis del recital',d:'Cura 70% de la vida.',x:{hl:.7}},{n:'Gira corta',d:'Espera 60 s en vez de 75.',x:{cd:60}}]}]},
   skater:{n:'Skater',d:'Rápido y con golpes críticos.',main:'cal',st:{fue:8,cal:14,agu:8,flo:5},range:2.2,w:'tabla',
     sk:[{n:'Embestida',lv:1,mp:8,cd:4,k:'dash',m:1.6,r:2.4,u:[{n:'Embestida ancha',d:'Golpea en un radio de 3,6.',x:{r:3.6}},{n:'Embestida fuerte',d:'+50% de daño.',x:{m:2.4}}]},
-      {n:'Tablazo',lv:3,mp:11,cd:4.5,k:'hit',m:2.8,crit:.5,u:[{n:'Tablazo seguro',d:'Siempre es crítico.',x:{crit:1}},{n:'Tablazo rápido',d:'Espera 2,5 s en vez de 4,5.',x:{cd:2.5}}]},
-      {n:'Ollie',lv:6,mp:18,cd:9,k:'leap',m:2.3,r:4.6,u:[{n:'Ollie alto',d:'Aturde 1,5 s en vez de 0,6.',x:{stun:1.5}},{n:'Ollie ancho',d:'Golpea en un radio de 6,4.',x:{r:6.4}}]},
-      {n:'Kickflip',lv:12,mp:18,cd:7,k:'hit',m:4.2,crit:.4,u:[{n:'Kickflip doble',d:'+40% de daño.',x:{m:5.9}},{n:'Kickflip mareador',d:'Aturde 2 s.',x:{stun:2}}]},
+      {n:'Tablazo',lv:3,mp:11,cd:4.5,k:'hit',m:2.8,crit:.5,pay:{mk:'volteado',m:1.7,stun:1,n:'Tablazo al caído'},u:[{n:'Tablazo seguro',d:'Siempre es crítico.',x:{crit:1}},{n:'Tablazo rápido',d:'Espera 2,5 s en vez de 4,5.',x:{cd:2.5}}]},
+      {n:'Ollie',lv:6,mp:18,cd:9,k:'leap',m:2.3,r:4.6,mk:'volteado',u:[{n:'Ollie alto',d:'Aturde 1,5 s en vez de 0,6.',x:{stun:1.5}},{n:'Ollie ancho',d:'Golpea en un radio de 6,4.',x:{r:6.4}}]},
+      {n:'Kickflip',lv:12,mp:18,cd:7,k:'hit',m:4.2,crit:.4,pay:{mk:'trabado',m:1.6,stun:1.5,n:'Kickflip al trabado'},u:[{n:'Kickflip doble',d:'+40% de daño.',x:{m:5.9}},{n:'Kickflip mareador',d:'Aturde 2 s.',x:{stun:2}}]},
       {n:'Grind',lv:20,mp:24,cd:12,k:'dash',m:3.6,r:3.6,u:[{n:'Grind largo',d:'Golpea en un radio de 5.',x:{r:5}},{n:'Grind veloz',d:'Espera 7 s en vez de 12.',x:{cd:7}}]},
       {n:'Manual',lv:4,mp:12,cd:16,k:'buff',b:{n:'Manual',spd:.35,as:.25,t:8},u:[{n:'Manual largo',d:'Dura 14 s.',x:{b:{n:'Manual',spd:.35,as:.25,t:14}}},{n:'Manual picante',d:'Además +20% de daño.',x:{b:{n:'Manual',spd:.35,as:.25,dmg:.2,t:8}}}]},
-      {n:'Slide',lv:9,mp:12,cd:6,k:'dash',m:1.9,r:2.8,stun:.8,u:[{n:'Slide ancho',d:'Golpea en un radio de 4.',x:{r:4}},{n:'Slide fuerte',d:'+40% de daño.',x:{m:2.7}}]},
+      {n:'Slide',lv:9,mp:12,cd:6,k:'dash',m:1.9,r:2.8,stun:.8,mk:'trabado',u:[{n:'Slide ancho',d:'Golpea en un radio de 4.',x:{r:4}},{n:'Slide fuerte',d:'+40% de daño.',x:{m:2.7}}]},
       {n:'Tail grab',lv:17,mp:20,cd:8,k:'hit',m:5,crit:.6,u:[{n:'Grab seguro',d:'Siempre es crítico.',x:{crit:1}},{n:'Grab pesado',d:'+30% de daño.',x:{m:6.5}}]},
       {n:'Drop',lv:28,mp:26,cd:12,k:'leap',m:4.8,r:5.4,stun:1,u:[{n:'Drop alto',d:'Aturde 2 s.',x:{stun:2}},{n:'Drop ancho',d:'Golpea en un radio de 7.',x:{r:7}}]},
-      {n:'Línea perfecta',lv:40,mp:32,cd:12,k:'dash',m:6,r:4.4,u:[{n:'Línea larga',d:'Golpea en un radio de 6.',x:{r:6}},{n:'Línea veloz',d:'Espera 7 s en vez de 12.',x:{cd:7}}]}]}
+      {n:'Línea perfecta',lv:40,mp:32,cd:12,k:'dash',m:6,r:4.4,u:[{n:'Línea larga',d:'Golpea en un radio de 6.',x:{r:6}},{n:'Línea veloz',d:'Espera 7 s en vez de 12.',x:{cd:7}}]},
+      {n:'Vuelta olímpica',lv:15,mp:40,cd:75,k:'ult',m:7,r:7,stun:1,b:{n:'Vuelta olímpica',spd:.4,as:.3,t:8},u:[{n:'Vuelta larga',d:'Llega a un radio de 10.',x:{r:10}},{n:'Vuelta al palo',d:'+30% de daño.',x:{m:9.1}}]}]}
 };
+// Marcas de los combos: cómo se lee encima del enemigo
+const MARKS={mareo:{n:'mareado',c:'#ffd23f'},agarre:{n:'abrazado',c:'#ff9a3c'},pintado:{n:'pintado',c:'#25e0c4'},mojado:{n:'mojado',c:'#7fc8ff'},bardeado:{n:'bardeado',c:'#ff3fa4'},bailando:{n:'bailando',c:'#8af58a'},volteado:{n:'volteado',c:'#ff5a8a'},trabado:{n:'trabado',c:'#a99bff'}};
 const STATS={fue:'Fuerza',cal:'Calle',agu:'Aguante',flo:'Flow'};
 
 // shield: golpes de frente que aguanta el escudo antes de romperse. leap salta, charge carga en línea, cover se cubre.
