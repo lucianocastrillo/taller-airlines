@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { offPort } from './ports.ts'
 
 export const sizes = {
   desktop: { viewport: { width: 1280, height: 800 } },
@@ -10,7 +11,7 @@ export const sizes = {
 export type Mode = 'working' | 'blocked' | 'late' | 'full' | 'cut' | 'off'
 
 // The same game built with the switch off (vite.off.config.ts).
-export const offUrl = 'http://localhost:4175/taller-airlines/'
+export const offUrl = `http://localhost:${offPort}/taller-airlines/`
 
 export const areas = ['Check-in counter', 'Security checkpoint', 'Boarding gate', 'Cargo hold', 'Galley', 'Cockpit']
 
