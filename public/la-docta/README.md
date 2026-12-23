@@ -17,7 +17,7 @@ Abrir http://localhost:8000. Así funciona para un jugador. Three.js 0.160.0 y e
 | `data.js` | Zonas, clases, enemigos, objetos, recetas, misiones, bares y personajes. Todo el balance |
 | `world.js` | La ciudad: manzanas, casas, bares, puertas, choques y mapa |
 | `actors.js` | Personajes, gestos y escena de subida de nivel |
-| `raid.js` | Las tres raids, piso por piso |
+| `raid.js` | Las cuatro raids, piso por piso |
 | `radio.js` | Parlante con YouTube: usa el reproductor oficial, siempre a la vista |
 | `net.js` | Jugadores conectados, banda, duelos y convidar |
 | `game.js` | Combate, movimiento, botín, borrachera y cámara |
@@ -29,7 +29,7 @@ Abrir http://localhost:8000. Así funciona para un jugador. Three.js 0.160.0 y e
 
 - **Barrio:** ampliar `MAP`, sumar la zona en `ZONES` y su lugar en `zoneAt`.
 - **Bar:** una línea en `BARS`.
-- **Raid:** una entrada en `RAIDS` y un personaje con `id:'raid'` y su `rk` en `NPCS`.
+- **Raid:** una entrada en `RAIDS`, su conjunto en `SETS` y un personaje con `id:'raid'` y su `rk` en `NPCS`. Un piso puede pedir dos botones a la vez (`sw`) o llevar la garrafa a la bomba (`carry`); los dos tienen versión solo.
 - **Grupo de barrio:** una entrada en `MOBS`, su ropa en `bandLook` y su nombre en la lista `mobs` de la zona.
 
 ## Jugadores conectados

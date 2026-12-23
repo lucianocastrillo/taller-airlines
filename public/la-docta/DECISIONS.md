@@ -174,3 +174,64 @@ The journey "a player fights a gang member in the street and wins experience" fa
 - **Each neighbourhood has its own mix (`STY` in world.js):** chances and kinds of awnings, balconies (glass, iron with plants, laundry, plain rail), air conditioners, neon blade signs, murals, roof water tanks, cables and lit shop windows. Centro is busy and blue, Nueva Córdoba is glass and neon, Alberdi and San Vicente are low with laundry, murals and many cables. All signs and murals are original; there are no brands.
 - **Murals and neon blades are always built, at every quality,** because they carry the neighbourhood's look and cost one quad each. Everything else is a facade detail (`DET`): it is hidden at Baja and merged into the same per-sector meshes. Nothing new is solid, and nothing sticks out more than about 1 step, above head height. Shop windows replace a poster only where there is no paintable wall.
 - **Measured** with laDoctaFps.ts on a laptop: Alta 60 fps (1% low 60), Media 60, phone Baja 60, phone Media 60. The shot script gained five street corners, one per neighbourhood, so the shots show ordinary blocks.
+
+## Stage 5: Cooperative raid mechanics with a solo version
+
+Three mechanics that need two players, each with a version one player can finish. The switches and the garrafa are floor data in `RAIDS` (`raid.js`): `sw` is two switch spots and `carry` is where the garrafa starts and where the pump is.
+
+- **Two switches at once** on Tramo 2 (Los Túneles), Piso 3 (La Torre) and Nave 3 (El Galpón). When the floor is clean, the lift stays shut until both switches are down at the same time. A switch is down while a player stands on it and for 1 s after. **Solo:** it stays down for 10 s, long enough to run to the other one. The switches are far apart, so one player can never hold both.
+- **Carrying the garrafa to the pump** on Tramo 3, Piso 5 and Nave 4. E picks it up or puts it down. Whoever holds it walks at 60 % speed and lets go when more than 2.6 units away from it. **With a band**, it only moves when two players hold it, and it goes to the middle point between them. **Solo:** one player lifts it alone. When it is within 1.6 of the pump, it locks in place and the lift opens.
+- **"Solo" means only one player is up on the floor**, not only one player in the raid. If a friend is down or on another floor, the solo rule applies.
+- **Lifting a fallen friend**, on every raid floor. With a band, a fallen player stays down for 15 s with a countdown. A friend next to them holds "Levantar a ..." for 2 s, and they get up on the spot at half health. **Lives are now spent when the time runs out, not when a player falls.** If nobody comes, the player goes back to the lift and the band has one life less, as before. **Solo:** once per floor, E (or the "Levantarte solo" button, which also works on a phone) gets them up on the spot after 4 s. The second time on the same floor, they go back by the lift.
+- **The host owns the state:** the switches, the garrafa's position, whether it is up, and whether the mechanic is solved all travel as a fourth value of `st`, next to the HUD text and the phase. Guests only send two small things in their own presence: `ca` (I am holding it) and `rv` (I lifted this player, with a timestamp so it counts once; it expires after 10 s). Lifting a friend is the only thing that goes from player to player, because the fallen player is the one who gets up.
+- **No new messages:** everything rides on the presence each player already sends, spaced by `every()` in `live.js`. With two players in a raid carrying the garrafa, the journey measures about 13 messages a second counting each copy, well inside the free plan's 100.
+- **Art:** the switches are red plates that turn spray teal, the pump is a teal plate, and the garrafa is orange and is carried overhead so it shows above the carriers. They are toon meshes with the same outline as the characters: four or five small meshes per floor, the same at every quality, so Baja costs nothing that matters.
+- **Levelling and saves are untouched:** experience and loot are the same, and nothing new is saved. Players on an older version are drawn as before. They simply never send `ca` or `rv`.
+- **Four journeys:** two players open the switches together and carry the garrafa between them to the pump; a friend lifts a fallen player in time, and a life is lost when nobody comes; a solo player finishes both floors with the held switch and the solo garrafa, and gets up alone once per floor; two players in a raid stay under 100 messages a second.
+
+## Stage 6: Exclusive raid gear sets with 2 and 4 piece bonuses
+
+One set per raid, in `SETS` in `data.js`. Each set has six pieces (weapon, cap, top, trousers, trainers and chain), a colour, a 2 piece bonus and a 4 piece bonus.
+
+| Raid | Set | Colour | 2 pieces | 4 pieces |
+|---|---|---|---|---|
+| La Torre | La pilcha del Capanga | yellow | +15% defence | +12% damage and +10% health |
+| Los Túneles | La pilcha del Sereno | teal | +10% speed | +8% crit and +15% flow |
+| El Galpón | La pilcha re fisura | magenta | +12% hits per second | +15% damage and +6% speed |
+
+- **Only the raid drops its set.** `mkGear(lv,q,set)` makes a set piece when it gets a raid key. Each floor's reward (`towerLoot`) and every raid enemy's drop (`killMob`, which only uses mobs with `rd`) pass `T.rk`. The street never passes a raid key, so it never drops a set piece. A guest in a band kills raid mobs through the same `killMob`, so guests get the same set.
+- **A set piece is a normal item with one more field, `set`.** Its base (`b`) is one of the existing bases, so `GLOOK` and `WTYPE` give it a body shape and a weapon. Its colour (`c`) is the set's colour, so a full set is visible on the character and other players see it, with no new models. Level, quality and upgrades work as for any item.
+- **The old final reward name ("Bate de La Torre") is gone.** The final reward is now a set piece with its own name. It still comes at +2, or +3 on Pesada.
+- **The bonus is a percentage on top of everything else**, applied at the end of `calc()`: health and flow are rounded, and crit is added. Two sets of 2 pieces each give both 2 piece bonuses. With six slots, at most one 4 piece bonus can be active at a time.
+- **The item window shows it** under the item's stats: the set name, how many pieces are worn ("tenés 3 de 6 puestas") and both bonuses. A bonus that is active is shown in bold, one that is not is faded.
+- **Levelling is untouched.** Experience is the same. The bonuses only make gear stronger, the same way a better quality does.
+- **Old saves keep working.** Items saved before this have no `set`. They load, are worn and count for nothing. Nothing new is saved, and the save key is still `docta.v1`.
+- **The quality option is untouched.** Nothing new is drawn: only the colour of existing pieces changes, so Baja costs the same.
+- **Adding a raid:** a new key in `RAIDS` needs its own entry in `SETS`, or its loot will be generic gear.
+- **Three journeys:** each raid drops only its own set and the street drops none; wearing 1 to 4 pieces gives the stated ratios, the character wears the set colour, and the item window marks the active bonuses; a character saved before the sets loads with its gear and opens its backpack.
+
+## Stage 5: New raid, El Hospital Abandonado in Alta Córdoba
+
+A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty years ago, where the night shift never went home. It is the key `hospital` in `RAIDS` (`raid.js`), its set in `SETS`, its boss in `MOBS` and `FASES`, and Doña Coca in `NPCS` (`data.js`).
+
+- **Doña Coca starts it**, on the sidewalk near the Alta Córdoba bus stop (`-41.5, -138`). She is a normal raid NPC (`id:'raid'`, `rk:'hospital'`), so she gets the usual raid window, the dot on the map, and the street enemies keep 17 units away from her. No new building: the other raids have none either.
+- **Five floors**, using what the earlier stages built, with nothing new in the raid engine:
+
+  | Floor | What it asks | Mechanic |
+  |---|---|---|
+  | Planta baja: La guardia | Three waves | none |
+  | Piso 1: Rayos | Two waves, then both switches | `sw`: two at once, solo held for 10 s |
+  | Piso 2: Terapia intensiva | Hold 75 s, then the garrafa to the generator | `carry`: between two, solo alone |
+  | Piso 3: La morgue | Three waves in formol gas | `gas` |
+  | Azotea: La Jefa de Guardia | One wave, then the boss on the helipad (`roof`) | boss with three phases |
+
+  Lifting a fallen friend, and getting up alone once per floor, work on every floor as in the other raids. The switch and garrafa spots and the props copy Los Túneles' floors, which are already checked to be reachable.
+- **La Jefa de Guardia** has three phases, each a different mechanic from `bossAct`: *La ronda de las tres* (`linea`: she pushes the stretcher in a line), *Código azul* (`jauria`: she calls the ward) and *Apagón* (`salto`: she appears next to you). Health 10 and damage 1.5, between El Patrón and El Fisura Mayor.
+- **Three new enemies**, plain toon bodies from `mobLook` with outlines and no new models: the Enfermera de guardia (slows on hit, `acta` in hand, surgical mask, ghostly), the Camillero sin franco (`charge`, sturdier) and the Paciente que se escapó (fast and weak). They are not gangs (`band` is unset), so they do not count for "Guerra de bandas". They are added at the end of `MOBS`, so the index each enemy has on the wire (`MK`) does not change for players on an older version.
+- **Its own set, La pilcha de la guardia**, in surgical green `#3f9a55`: 2 pieces +15% health, 4 pieces +10% defence and +6% crit. Each piece uses an existing base (`Tabla`, `Gorro de lana`, `Remera larga`, `Jogging caído`, `Zapas de skate`, `Dije de barrio`), so it is drawn with the bodies we already have. The floor rewards, the boss and the raid enemies drop only this set, through the same `T.rk` as the other raids.
+- **Level 14 and up**, enemies at the band's average level +1 (`min:14`, `lv0:1`), between El Galpón (16) and La Torre (8). Alta Córdoba's street is level 18 to 25, so whoever gets there can enter.
+- **Length, Normal: 12 to 20 minutes, as the raid window says.** Measured in a one-off run (not part of `npm run check`): one character with ordinary gear of its level (one "De marca" +2 piece per slot), fighting by itself with F, solving the switches and garrafa straight away, with its health refilled whenever it fell under 35%. It took **10.1 minutes at level 16** (floors 91, 80, 122, 130 and 179 s) and **12.0 minutes at level 22**. A real player also walks, reads, dodges, drinks and sometimes falls, so that is the floor, not the usual time. Two players make the enemies 70% tougher and share the work, as in the other raids.
+- **The quality option is untouched.** The new floors use the same floor, wall and prop builders as the others, and the new enemies are ordinary actors, so Baja costs the same as any raid.
+- **Levelling and saves are untouched.** Experience per floor and per kill follows the same formulas as every raid. Nothing new is saved. `P.raids` counts it like the others, and a save from before simply has no hospital pieces. The raid's index in presence (`i[6]`) is 3, appended after the other three.
+- **Spanish with Córdoba slang** for everything the player reads ("¿Sacó turno, corazón?", "¿Quién pidió traslado, culiado?", "Treinta años sin franco, mirá"), funny and never mean.
+- **Two journeys**: a solo player talks to Doña Coca in Alta Córdoba, enters, clears all five floors with the held switch and the solo garrafa, sees the three phases of La Jefa de Guardia, gets only hospital pieces and goes home with the raid counted; and two players in a band do the whole raid together, with both switches at once and the garrafa between them, and both go home with it counted. The existing journeys now also check the new boss's phases and the new set.
