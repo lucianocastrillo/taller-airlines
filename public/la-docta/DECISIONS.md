@@ -31,3 +31,15 @@ Checked on 2026-12-23 with two Chromium contexts (`e2e/laDocta.live.ts`, run by 
 - **The test drives the game through its globals** (`enter`, `Net`, `sit`, `donePaint`, `basic`) and presses the same `data-a` buttons as the windows, so it does not depend on where the 3D puts things on screen. For the raid it gives both players a strong weapon and refills their health, so it takes under two minutes (the flooded tunnel alone holds 60 s) instead of the usual 6 to 12. That checks the connection, not the balance.
 - **The test draws on the GPU (`--use-angle=metal`).** On the software renderer of headless Chromium, two pages run the game at about a sixth of its speed, so countdowns and the raid take far longer than real time.
 - **Only the public key is in the repo**: `sb_publishable_...` in `live.js`. No secret key appears in it.
+
+## Stage 3: Automatic journeys
+
+Six journeys in `e2e/laDocta.e2e.ts`, run by `npm run test:journey` and so by `npm run check`: create a character, fight, enter a house, sit in a bar, finish floor 1 of Los Túneles, and two players in one raid.
+
+- **Two players meet in the stand-in, not in Supabase.** Both pages use `src/live/standIn.ts`, the same fake Realtime service as the Taller Airlines journeys, so `npm run check` never needs the network and never joins a real channel. The real service stays covered by `npm run test:live` (`e2e/laDocta.live.ts`).
+- **No test hooks in the game.** The journeys read its globals by name (`me`, `P`, `T`, `W`, `Net`), press the real keys (E, F, Space, G) and buttons, and click the ground to walk. They only set the player's position next to the door, seat, enemy or El Topo, because walking across the 3D city by keyboard would take minutes.
+- **The raids give the player level 5 and a strong weapon**, as the live check does: Los Túneles needs level 5, and floor 1 then takes about 20 s. That checks the floors and the sync, not the balance.
+- **Its own Playwright project, `la-docta`, on one worker and at desktop size only.** The Taller Airlines projects ignore the file, so it runs once (about 75 s) while the other workers keep running the Taller Airlines journeys.
+- **Requests to other sites are aborted** (its web fonts), so the journeys do not depend on the network. The game falls back to system fonts.
+- **On a Mac it draws on the GPU** (`--use-angle=metal`), as in the live check. Elsewhere Chromium uses its software renderer, where the game runs several times slower; that has not been tried, and the raid journeys may need longer timeouts there.
+- **A broken door, seat or lift fails its journey**: checked by breaking `useDoor`, `sit` and `towerUp` one by one in a build, then reverted.

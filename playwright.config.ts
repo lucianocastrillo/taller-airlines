@@ -19,11 +19,15 @@ export default defineConfig<{ mode: Mode }>({
   expect: { timeout: 10_000 },
   reporter: 'list',
   use: { baseURL: SITE_URL ?? local, timezoneId: 'America/Argentina/Buenos_Aires' },
-  projects: Object.entries(sizes).flatMap(([size, use]) => [
-    // With the switch off there is nobody to meet.
-    { name: size, use, grep: LIVE ? undefined : /@solo/ },
-    ...alone.map((mode) => ({ name: `${size}, ${mode}`, use: { ...use, mode, ...(mode === 'off' && { baseURL: offUrl }) }, grep: /@solo/ })),
-  ]),
+  projects: [
+    ...Object.entries(sizes).flatMap(([size, use]) => [
+      // With the switch off there is nobody to meet.
+      { name: size, use, grep: LIVE ? undefined : /@solo/, testIgnore: 'laDocta.e2e.ts' },
+      ...alone.map((mode) => ({ name: `${size}, ${mode}`, use: { ...use, mode, ...(mode === 'off' && { baseURL: offUrl }) }, grep: /@solo/, testIgnore: 'laDocta.e2e.ts' })),
+    ]),
+    // La Docta once, on one worker, so its 3D leaves the others to the Taller Airlines journeys.
+    { name: 'la-docta', use: sizes.desktop, testMatch: 'laDocta.e2e.ts', workers: 1 },
+  ],
   // With their own ports and no lock, they also start while `npm run preview` is open.
   webServer: SITE_URL
     ? undefined
