@@ -72,7 +72,7 @@ const ui={dirty:1,pm:'tag',fcol:2,fb:1,fs:[],sel:null,cur:null,nw:null,tk:0,
   tag(){const c=$('#tagc').getContext('2d');c.clearRect(0,0,560,220);drawTag(c,P.tag,560,220)},
   paint(w){this.pw=w;const o=P.walls[w.id];this.fs=o?.d?o.d.split('.'):[];me.a.pose='paint';this.open('paint')},
   banner(t,s){const b=$('#bn');b.children[0].textContent=t;b.children[1].textContent=s;b.classList.add('on');clearTimeout(this.bt);this.bt=setTimeout(()=>b.classList.remove('on'),2300)},
-  dead(n){$('#dead').hidden=false;$('#dead p').textContent=(n?'Fue '+n+'. ':'')+(T?'Volvés por el ascensor en unos segundos.':'Volvés a Plaza San Martín.')},
+  dead(n){$('#dead').hidden=false;$('#dead button').hidden=true;$('#dead p').textContent=(n?'Fue '+n+'. ':'')+(T?'Volvés por el ascensor en unos segundos.':'Volvés a Plaza San Martín.')},
   ask(){const v=Net.inv,a=$('#ask');a.hidden=!v;if(v)a.firstElementChild.textContent=v.k=='b'?`${v.n} te invita a su banda`:`${v.n} te desafía a un duelo`},
   start(){this.close();$('#nm').textContent=P.name;LOG.length=0;log(isTouch?'Palanca para moverte. El botón de flechas farmea solo.':'Flechas, WASD o click para moverte. F para farmear solo.');log('Salí de la plaza y buscá inspectores.','q');
     $('#mn').innerHTML=[['inv','Mochila'],['char','Pers.'],['vices','Vicios'],['quests','Misión'],['map','Mapa'],['gente','Gente'],['junta','Junta'],['radio','Radio'],['opts','Opc.']].map(([k,t])=>`<button data-o="${k}" id="m-${k}">${t}</button>`).join('');
@@ -125,7 +125,7 @@ document.addEventListener('click',e=>{if(mode=='play'&&me.cine&&me.cine.t>.6)ret
     case'link':navigator.clipboard?.writeText(location.href.split('#')[0]).then(()=>log('Link copiado.','q'),()=>log(location.href));b.textContent='Copiado';return;case'pm':ui.pm=v;break;case'fcol':ui.fcol=+v;break;case'fb':ui.fb=+v;break;case'fun':ui.fs.pop();break;case'fclr':ui.fs=[];break;
     case'fok':{if(!ui.fs.length)return;const w=ui.pw,xp=donePaint(w,{d:ui.fs.join('.')},2);log('Quedó tu dibujo en la pared. +'+xp+' exp','q');ui.close();return}
     case'em':ui.close();emote(v);return;case'craft':craft(+v);return;case'gift':if(!P.it[v])return;P.it[v]--;Net.gf=[rid(),v];log(Net.list().some(a=>a.a&&dist(a,me)<6)?'Convidaste '+ITEMS[v].n.toLowerCase()+'.':'Convidaste al aire. No hay nadie sentado cerca.');say(me,pick(['Tomá, culiado','Convido la casa','Salud, bigote']),3);break;
-    case'view':OPT.view=OPT.view?0:1;resize();break;case'song':$('#o-file').click();return;case'nexts':AU.play(AU.oi+1);break;case'nosong':AU.stopOwn();break;case'no':Net.inv=null;return ui.ask();case'rexit':return towerExit('Saliste de la raid.');case'helpw':return ui.open('help');
+    case'view':OPT.view=OPT.view?0:1;resize();break;case'song':$('#o-file').click();return;case'nexts':AU.play(AU.oi+1);break;case'nosong':AU.stopOwn();break;case'no':Net.inv=null;return ui.ask();case'rexit':return towerExit('Saliste de la raid.');case'solo':return towerSelf();case'helpw':return ui.open('help');
     case'wink':ui.close();me.cq=P.lvl;return;case'inv':Net.invite(v,'b');break;case'duel':Net.invite(v,'d');ui.close();return;case'unparty':if(T)towerExit();Net.party='';break;
     case'rgo':{const k=ui.rk||'torre',X=RAIDS[k];towerStart(Net.party||rid(),clamp(raidLv()+X.lv0,X.min,40),+v,0,0,k);return}case'rjoin':{const a=Net.mates().filter(a=>a.s.i).sort((a,b)=>a.s.i[2]-b.s.i[2])[0];if(a)towerStart(a.s.i[0],a.s.i[4],a.s.i[5],a.s.i[1],0,RK[a.s.i[6]]);return}
     case'close':ui.close();if(mode=='title'&&title.a)title.show();return;
