@@ -114,6 +114,38 @@ test('light, heavy and critical hits each have their own weight', async ({ page,
   expect((await hit(1.12, 1)).shake).toBe(0)
 })
 
+// Each weapon chains three hits when attack is pressed in time; the third lands heavy, and a late press starts over.
+test('each of the six weapons has a three-hit combo with its own swing', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{window.theFoe=mobs.find(m=>m.st!='dead'&&m.a&&!m.M.boss&&!m.M.obj&&!safeAt(m.x,m.z));window.sounds=[];const fx=AU.fx.bind(AU);AU.fx=k=>{sounds.push(k);fx(k)}}`)
+  // No critical hits here: the game recalculates the stats every second, so crit is turned off in calc itself.
+  await run(page, `{const c=calc;window.calc=()=>{c();D.crit=0};calc()}`)
+  const weapons = ['Bate', 'Cadena', 'Tabla', 'Llave cruz', 'Aerosol', 'Micrófono']
+  // Presses attack once; late=1 presses after the window has closed.
+  const press = async (late = 0) => {
+    const step = await run<number>(page, `{sounds.length=0;const m=theFoe;m.hp=m.mhp=1e9;m.st='idle';me.x=m.x+1;me.z=m.z;me.acd=${late ? '-COMBO_WIN-.1' : '0'};basic(m);me.cb}`)
+    await page.waitForTimeout(400)
+    // The first hit sound is the target's; the others are the splash on whoever stands next to it.
+    return { step, sound: await run<string>(page, `sounds.find(k=>['light','heavy','crit'].includes(k))`) }
+  }
+  const poses = new Set<string>()
+  for (const name of weapons) {
+    await run(page, `{const g=mkGear(1,1);g.slot='arma';g.b=g.n='${name}';P.eq.arma=g;calc();rebuild()}`)
+    const hits = [await press(1), await press(), await press()]
+    expect(hits.map((h) => h.step), name).toEqual([0, 1, 2])
+    expect(hits.map((h) => h.sound), name).toEqual(['light', 'light', 'heavy'])
+    expect((await press()).step, name).toBe(0)
+    expect((await press(1)).step, `${name}, late`).toBe(0)
+    // Halfway through each hit, the arms and body are posed differently for every weapon and every hit.
+    for (const n of [0, 1, 2])
+      poses.add(await run<string>(page, `{const A=me.a;A.ck=${n};A.atk=.5;A.anim(0,0);[A.armR.rotation.x,A.armR.rotation.y,A.armR.rotation.z,A.armL.rotation.x,A.body.position.y,A.body.rotation.y].map(v=>v.toFixed(2)).join()}`))
+  }
+  expect(poses.size).toBe(18)
+  // Each row of COMBO adds up to three plain hits, so the combo deals the same total damage as before.
+  expect(await run(page, `Object.keys(COMBO).sort().join()==Object.values(WTYPE).sort().join()&&Object.values(COMBO).every(r=>r.length==3&&Math.abs(r[0]+r[1]+r[2]-3)<1e-9)`)).toBe(true)
+})
+
 // Shift rolls: an enemy blow that lands during the roll does nothing, and a second roll waits for the cooldown.
 test('a player rolls with Shift through an enemy hit, and waits for the cooldown', async ({ page, service, problems }) => {
   await open(page, service, problems)
@@ -187,6 +219,110 @@ test('a player on a phone rolls with the button, and another player sees it', as
   // Standing still it was backwards, and Beto sees it that way.
   await until(page, `ana.s.ro==1&&seen==-1`)
   await context.close()
+})
+
+// A quiet street spot with free lines from 6 units behind to 14 ahead toward +x, 5 rows wide toward -z, and the street empty, so one enemy at a time can be watched.
+const arena = `{for(const m of mobs)m.a?.dispose();mobs.length=0;P.heat=0;const q=(()=>{for(let r=4;r<160;r++)for(let a=0;a<r*8;a++){const x=Math.floor(2+Math.cos(a/r/8*6.283)*r)+.5,z=Math.floor(8+Math.sin(a/r/8*6.283)*r)+.5
+  if(!safeAt(x-6,z)&&!safeAt(x,z)&&!safeAt(x+14,z)&&[-5,-4,-3,-2,-1,0,1].every(k=>lineFree({x:x-6,z:z+k},{x:x+14,z:z+k})))return{x,z}}})();Object.assign(me,{x:q.x,z:q.z,path:[],tgt:null,inv:0,rcd:0});me.a.face=Math.PI/2;window.spot=q}`
+// One enemy of a kind at a distance toward +x, angry and ready to attack.
+const foe = (kind: string, away: number) =>
+  `{const m=mkMob('${kind}',1,spot.x+${away},spot.z,1);Object.assign(m,{x:spot.x+${away},z:spot.z,agg:1,cd:0});mobs.push(m);window.theFoe=m;window.told=0;window.cue=0;P.hp=D.mhp;window.h0=P.hp
+    const t=txt;window.txt=(s,...a)=>{if(s=='!')told++;t(s,...a)}}`
+
+// At Low quality on a phone, each kind of enemy shows a red mark on the ground and a "!" before it hurts
+// (at the edge of the screen when the enemy is off it, as a motorbike often is on a phone held upright).
+// Standing still, the attack lands; a roll on the phone button just before it lands takes no damage.
+test('every street enemy winds up visibly before it hits, and a roll in time avoids it', async ({ browser, service, problems }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const page = await context.newPage()
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{OPT.q=0;resize()}`)
+  // When the roll must start, a little before the blow lands, and where the player faces: the roll goes backwards,
+  // away from the enemy, but out of the motorbike's lane, which is faster than a roll.
+  const kinds: [string, number, string, number][] = [
+    ['inspector', 1.5, `theFoe.wind&&theFoe.wind.t<.3`, Math.PI / 2],
+    ['perro', 4.5, `theFoe.jump&&theFoe.jump.t>.1`, Math.PI / 2],
+    ['moto', 8, `theFoe.ch&&dist(theFoe,me)<5`, 0],
+    ['militar', 7, `shots.length&&Math.hypot(shots[0].m.position.x-me.x,shots[0].m.position.z-me.z)<4`, Math.PI / 2],
+  ]
+  for (const [kind, away, late, facing] of kinds) {
+    for (const dodge of [false, true]) {
+      await run(page, arena)
+      await run(page, foe(kind, away))
+      await until(page, `theFoe.wind`, 5_000)
+      // The wind-up is on screen and nothing has landed yet.
+      expect(await run(page, `[rings.some(r=>r.fill),P.hp==h0]`), kind).toEqual([true, true])
+      await until(page, `told>0`, 2_000)
+      if (dodge) {
+        await page.waitForFunction(late, undefined, { timeout: 5_000, polling: 'raf' })
+        await run(page, `me.a.face=${facing}`)
+        await page.locator('#sk [data-roll]').tap()
+        await page.waitForTimeout(1_200)
+        expect(await run<boolean>(page, `P.hp<h0`), `${kind}, rolled`).toBe(false)
+      } else await until(page, `P.hp<h0`, 4_000)
+    }
+  }
+  await context.close()
+})
+
+// The dog flies through the air to where the player was, and the motorbike goes in a straight line.
+test('a dog leaps and a motorbike charges in a straight line', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `${arena};me.inv=99`)
+  await run(page, foe('perro', 4.5))
+  await until(page, `theFoe.wind`, 5_000)
+  const land = await run<{ x: number; z: number }>(page, `({x:theFoe.wind.x,z:theFoe.wind.z})`)
+  await page.waitForFunction(`theFoe.jump&&theFoe.y>1`, undefined, { timeout: 3_000, polling: 'raf' })
+  await page.waitForFunction(`!theFoe.jump`, undefined, { timeout: 3_000, polling: 'raf' })
+  expect(await run<number>(page, `Math.hypot(theFoe.x-(${land.x}),theFoe.z-(${land.z}))`)).toBeLessThan(1)
+
+  await run(page, arena + `;me.inv=99`)
+  await run(page, foe('moto', 8))
+  await until(page, `theFoe.wind`, 5_000)
+  const line = await run<{ x: number; z: number; dx: number; dz: number }>(page, `({x:theFoe.x,z:theFoe.z,dx:theFoe.wind.dx,dz:theFoe.wind.dz})`)
+  await page.waitForFunction(`theFoe.ch`, undefined, { timeout: 3_000, polling: 'raf' })
+  await page.waitForFunction(`!theFoe.ch`, undefined, { timeout: 3_000, polling: 'raf' })
+  const end = await run<{ x: number; z: number }>(page, `({x:theFoe.x,z:theFoe.z})`)
+  const along = (end.x - line.x) * line.dx + (end.z - line.z) * line.dz
+  const off = Math.abs((end.x - line.x) * line.dz - (end.z - line.z) * line.dx)
+  expect(along).toBeGreaterThan(8)
+  expect(off).toBeLessThan(0.3)
+})
+
+// A shield takes the number of front hits in data.js, breaks, and then the hits hurt.
+test('a riot shield breaks after its hits and then the enemy takes damage', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `${arena};me.inv=99;{const c=calc;window.calc=()=>{c();D.crit=0};calc()}`)
+  await run(page, foe('infante', 1.6))
+  await until(page, `theFoe.a`, 3_000)
+  const hits = await run<number>(page, `MOBS.infante.shield`)
+  expect(hits).toBeGreaterThan(1)
+  // Hits from the front, as the enemy faces the player.
+  const hit = `{const m=theFoe;m.hp=m.mhp=1e6;m.stun=0;m.f=face(m,me);hitMob(m,1);[m.mhp-m.hp,m.a.shield.visible]}`
+  for (let i = 1; i < hits; i++) expect(await run(page, hit), `hit ${i}`).toEqual([0, true])
+  const [broke, shown] = await run<[number, boolean]>(page, hit)
+  expect(broke).toBeGreaterThan(0)
+  expect(shown).toBe(false)
+  expect((await run<[number, boolean]>(page, hit))[0]).toBeGreaterThan(0)
+})
+
+// The soldier shoots, takes cover crouched (where hits do less), and comes out to shoot again.
+test('a soldier takes cover after shooting and comes out to shoot again', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `${arena};me.inv=99;{const c=calc;window.calc=()=>{c();D.crit=0};calc()}`)
+  await run(page, foe('militar', 7))
+  await until(page, `theFoe.wind?.at`, 5_000)
+  await until(page, `theFoe.a.duck`, 5_000)
+  const hit = `{const m=theFoe;m.hp=m.mhp=1e6;m.sh=0;hitMob(m,1,{area:1});m.mhp-m.hp}`
+  const covered = await run<number>(page, hit)
+  await until(page, `!theFoe.cov&&!theFoe.a.duck`, 6_000)
+  const open_ = await run<number>(page, hit)
+  expect(covered).toBeLessThan(open_ * 0.5)
+  await until(page, `theFoe.wind?.at`, 6_000)
 })
 
 test('a player opens the door of a house and walks in', async ({ page, service, problems }) => {
@@ -290,4 +426,409 @@ test('two players in a band enter Los Túneles together and go up from the first
   await goUp(page)
   for (const each of [page, other]) await until(each, `T&&T.fl==1`)
   await context.close()
+})
+
+// Raid bosses: three phases each, at 2/3 and 1/3 of their health, with a different mechanic in each (FASES in data.js).
+// The journeys go straight to El Fisura Mayor's floor with towerStart, the same call as the raid window's buttons.
+const fisuraMayor = (id: string) => `{let g;do g=mkGear(40,3);while(g.slot!='arma');g.up=9;P.eq.arma=g;P.lvl=Math.max(P.lvl,16);calc();P.hp=D.mhp;rebuild();towerStart('${id}',16,0,4,0,'galpon')}`
+// Clears the floor's waves until the boss comes out, and keeps the player from dying meanwhile.
+async function bossOut(page: Page) {
+  for (let i = 0; i < 60 && !(await run(page, `T.st.ph>=0`)); i++) {
+    await run(page, `{me.inv=99;for(const m of mobs)if(m.rd&&!m.M.boss&&m.st!='dead'){m.hp=0;killMob(m)}}`)
+    await page.waitForTimeout(500)
+  }
+  await until(page, `T.st.ph==0&&mobs.some(m=>m.rd&&m.M.boss&&m.a)`)
+}
+const boss = `mobs.find(m=>m.rd&&m.M.boss&&m.st!='dead')`
+
+test('every raid boss has three phases, each with its own mechanic, not only more health', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, fisuraMayor('solo'))
+  await bossOut(page)
+  // Every boss of the three raids has three phases with three different mechanics.
+  const bosses = await run<string[]>(page, `[...new Set(Object.values(RAIDS).flatMap(r=>r.fl.map(f=>f.boss)).filter(Boolean))]`)
+  expect(bosses.sort()).toEqual(['capataz', 'entrenador', 'mayor', 'mellizo', 'muro', 'patron', 'pelada'])
+  // And each mechanic does something different on the floor: what it marks, gasses, calls or where the boss goes.
+  const marks = await run<Record<string, string[]>>(page, `(()=>{const F=RD.floors[T.fl],b=${boss},home={x:b.x,z:b.z},out={}
+    for(const k of Object.keys(FASES))out[k]=FASES[k].map(f=>{T.ao.length=0;b.dash=null;b.x=home.x;b.z=home.z;const n=mobs.length;me.x=RX+9;me.z=6
+      bossAct(b,f[2],[{id:Net.id,x:me.x,z:me.z,ok:1}],F,[]);const s=JSON.stringify([T.ao.map(a=>[a[3],a[5]]),mobs.length-n,b.dash?b.dash.j?'salto':'carga':0])
+      for(const m of mobs.slice(n)){m.hp=0;killMob(m)}return s});T.ao.length=0;b.dash=null;return out})()`)
+  for (const k of bosses) expect(new Set(marks[k]).size, k).toBe(3)
+
+  // In play the phase follows its health, the HUD and a banner say which one, and the boss does that phase's thing.
+  await expect(page.locator('#rh p')).toContainText('El Fisura Mayor · Fase 1 de 3')
+  await until(page, `T.ao.some(a=>a[3]==60)`, 30_000) // Pisotón: one big blast around him
+  await run(page, `{const b=${boss};b.hp=b.mhp*.6}`)
+  await until(page, `T.st.ph==1`)
+  await expect(page.locator('#bn')).toContainText('Fase 2 de 3')
+  await expect(page.locator('#bn')).toContainText('Turbina')
+  await run(page, `{const b=${boss};b.hp=b.mhp*.3}`)
+  await until(page, `T.st.ph==2`)
+  await expect(page.locator('#bn')).toContainText('Fase 3 de 3')
+  const from = await run<{ x: number; z: number }>(page, `(({x,z})=>({x,z}))(${boss})`)
+  await until(page, `${boss}.dash`, 30_000) // ¡CULIAAADOOO!: he charges across the floor
+  await page.waitForTimeout(1500)
+  const to = await run<{ x: number; z: number }>(page, `(({x,z})=>({x,z}))(${boss})`)
+  expect(Math.hypot(to.x - from.x, to.z - from.z)).toBeGreaterThan(3)
+  // Healing does not take a phase back.
+  await run(page, `{const b=${boss};b.hp=b.mhp}`)
+  await page.waitForTimeout(500)
+  expect(await run(page, `T.st.ph`)).toBe(2)
+})
+
+test('El Fisura Mayor is several times the size of a player at every quality', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, fisuraMayor('solo'))
+  await bossOut(page)
+  for (const q of [0, 1, 2]) {
+    await run(page, `{OPT.q=${q};resize()}`)
+    await page.waitForTimeout(400)
+    const ratio = await run<number>(page, `(()=>{const h=o=>new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).y;return h(${boss}.a.body)/h(me.a.body)})()`)
+    expect(ratio, `quality ${q}`).toBeGreaterThan(4)
+  }
+  // The camera pulls back so he fits, and his name sits over his head.
+  expect(await run(page, `T.huge`)).toBe(true)
+  const head = await run<{ label: number; top: number }>(page, `(()=>{const b=${boss},y=new THREE.Box3().setFromObject(b.a.body).max.y;return{label:proj(b.x,b.M.tall,b.z).y,top:proj(b.x,y,b.z).y}})()`)
+  expect(head.label).toBeLessThan(head.top)
+})
+
+test('two players in a raid see the same boss phase at the same time', async ({ page, browser, service, problems }) => {
+  test.setTimeout(150_000)
+  const context = await browser.newContext()
+  const other = await context.newPage()
+  for (const each of [page, other]) await open(each, service, problems)
+  await create(page, 'Ana')
+  await create(other, 'Beto')
+  await until(page, `Net.list().some(a=>a.s?.n=='Beto')`)
+  await page.keyboard.press('g')
+  await page.getByRole('button', { name: 'A la banda' }).click()
+  await page.keyboard.press('Escape')
+  await other.locator('#ask [data-a=yes]').click()
+  await until(page, `Net.mates().length==1`)
+
+  await run(page, fisuraMayor('banda'))
+  // Beto joins as "Entrar con la banda" does: the leader's raid, level, difficulty and floor.
+  await until(other, `Net.mates().some(a=>a.s.i)`)
+  await run(other, `{let g;do g=mkGear(40,3);while(g.slot!='arma');P.eq.arma=g;P.lvl=16;calc();P.hp=D.mhp;rebuild();const a=Net.mates().find(a=>a.s.i);towerStart(a.s.i[0],a.s.i[4],a.s.i[5],a.s.i[1],0,RK[a.s.i[6]])}`)
+  await until(page, `mates().length==1`)
+  expect(await run(other, `isHost()`)).toBe(false)
+  await run(other, `setInterval(()=>{if(T)me.inv=99},200)`)
+  await bossOut(page)
+  await until(other, `T.st.ph==0`)
+  await expect(other.locator('#rh p')).toContainText('El Fisura Mayor · Fase 1 de 3')
+
+  // Ana's hits take him to the next phase; Beto sees it within a moment, with the same banner.
+  for (const [hp, ph, name] of [[0.6, 1, 'Turbina'], [0.3, 2, 'CULIAAADOOO']] as const) {
+    await run(page, `{const b=${boss};b.hp=b.mhp*${hp}}`)
+    await until(page, `T.st.ph==${ph}`)
+    const seen = Date.now()
+    await until(other, `T.st.ph==${ph}`, 3000)
+    expect(Date.now() - seen).toBeLessThan(2000)
+    for (const each of [page, other]) {
+      await expect(each.locator('#bn')).toContainText(`Fase ${ph + 1} de 3`)
+      await expect(each.locator('#bn')).toContainText(name)
+      await expect(each.locator('#rh p')).toContainText(`Fase ${ph + 1} de 3`)
+    }
+  }
+  await context.close()
+})
+
+// Balance: a level 10 player of each class, with 45 points in its main stat and a full set of common level 10 gear,
+// against a group of 4 level 10 enemies from Nueva Córdoba, in an open street with no one else around.
+const level10 = `{const C=CLASSES[P.cls];P.lvl=10;P.xp=0;P.pts=0;P.st={...C.st};P.st[C.main]+=45;P.it={};P.heat=0
+  for(const slot of['arma','gorra','buzo','pant','zapas','cadena']){const b=slot=='arma'?Object.keys(WTYPE).find(k=>WTYPE[k]==C.w):GEAR[slot][0];P.eq[slot]={id:slot,slot,b,n:b,q:0,lv:10,up:0,c:'#3a3742'}}
+  calc();P.hp=D.mhp;P.mp=D.mmp;rebuild()}`
+// A spot in the street where 10 units all around are open, and the group around it, 6 units away.
+const brawl = `{for(const m of mobs)m.a?.dispose();mobs.length=0;const open=(x,z)=>[-9,-6,-3,0,3,6,9].every(k=>lineFree({x:x-10,z:z+k},{x:x+10,z:z+k})&&lineFree({x:x+k,z:z-10},{x:x+k,z:z+10}))&&![[0,0],[12,0],[-12,0],[0,12],[0,-12]].some(([a,b])=>safeAt(x+a,z+b))
+  const q=(()=>{for(let r=4;r<260;r+=2)for(let a=0;a<r*4;a++){const x=Math.floor(2+Math.cos(a/r/4*6.283)*r)+.5,z=Math.floor(8+Math.sin(a/r/4*6.283)*r)+.5;if(open(x,z))return{x,z}}})()
+  Object.assign(me,{x:q.x,z:q.z,path:[],tgt:null,inv:0,rcd:0,cds:[0,0,0,0,0]})
+  ;['urbano','jujeno','sureno','cordobes'].forEach((k,i)=>{const x=q.x+Math.cos(i*1.571)*6,z=q.z+Math.sin(i*1.571)*6,m=mkMob(k,10,x,z,1);Object.assign(m,{x,z,agg:1});mobs.push(m)});window.t0=time}`
+// Playing well: dodges every blow it sees coming (a roll, or a few steps back while the roll waits), uses its skills
+// when they reach someone (the heal only when hurt) and otherwise hits the closest enemy. No food or drinks.
+const playWell = `window.bot=setInterval(()=>{if(me.dead||me.roll||me.dash)return;const f=mobs.filter(m=>m.st!='dead'&&m.a);if(!f.length)return
+  const t=f.filter(m=>m.wind&&!m.wind.at&&m.wind.t<.22&&dist(m,me)<m.M.r+1.4);if(t.length){let x=0,z=0;for(const m of t){x+=me.x-m.x;z+=me.z-m.z}const l=Math.hypot(x,z)||1
+    if(me.rcd<=0){me.dv={x:x/l,z:z/l};roll()}else{me.tgt=null;me.path=[{x:me.x+x/l*3,z:me.z+z/l*3}]}return}
+  for(let i=4;i>=0;i--){const s=skill(i);if(P.lvl<s.lv||me.cds[i]>0||P.mp<s.mp)continue;if(s.k=='heal'?P.hp<D.mhp*.6:s.k=='buff'||near(s.k=='hit'||s.k=='dash'||s.k=='leap'?3:s.r||4).length){cast(i);return}}
+  if((!me.tgt||me.tgt.st=='dead')&&!me.path.length)me.tgt=closest(40)},50)`
+// Standing still: never moves, rolls or uses a skill; it only hits back whoever is within reach.
+const standStill = `window.bot=setInterval(()=>{if(me.dead)return;me.path=[];me.tgt=null;if(me.acd<=0){const m=closest(D.range+1);if(m)basic(m)}},50)`
+const outcome = `(()=>{const left=mobs.filter(m=>m.st!='dead').length;return me.dead||P.hp<=0?{won:false,left,s:Math.round(time-t0)}:left?null:{won:true,hp:Math.round(P.hp/D.mhp*100),s:Math.round(time-t0)}})()`
+
+for (const kind of ['Pesado', 'Grafitero', 'MC', 'Skater']) {
+  test(`balance: a level 10 ${kind} beats 4 equal-level enemies by playing well, and loses standing still`, async ({ page, browser, service, problems }) => {
+    test.setTimeout(240_000)
+    const context = await browser.newContext()
+    const other = await context.newPage()
+    for (const each of [page, other]) await open(each, service, problems)
+    await create(page, 'Ana', kind)
+    await create(other, 'Beto', kind)
+    const fight = async (each: Page, bot: string) => {
+      await run(each, level10)
+      await run(each, brawl)
+      await until(each, `!me.safe`)
+      await run(each, bot)
+      const handle = await each.waitForFunction(outcome, undefined, { timeout: 180_000, polling: 200 })
+      await run(each, `clearInterval(bot)`)
+      return handle.jsonValue()
+    }
+    const [well, still] = await Promise.all([fight(page, playWell), fight(other, standStill)])
+    console.log(kind, 'well', JSON.stringify(well), 'still', JSON.stringify(still))
+    expect(well).toMatchObject({ won: true })
+    expect(still).toMatchObject({ won: false })
+    await context.close()
+  })
+}
+
+test('every class has five skills, the last two at levels 12 and 20, each with two upgrades that change it', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  const shape = await run(page, `Object.values(CLASSES).map(c=>[c.sk.map(s=>s.lv).join(),c.sk.every(s=>s.u.length==2&&s.u.every(u=>u.n&&u.d&&Object.keys(u.x).some(k=>JSON.stringify(u.x[k])!==JSON.stringify(s[k]))))])`)
+  expect(shape).toEqual([['1,3,6,12,20', true], ['1,3,6,12,20', true], ['1,3,6,12,20', true], ['1,3,6,12,20', true]])
+})
+
+// Cadenazo reaches 4.6 units plus the enemy's size; its "Cadena larga" upgrade reaches 6.4. An enemy held still at 6 units
+// is out of reach until the player picks that upgrade in the character window; the choice stays after a reload.
+test('a player picks an upgrade for a skill, it changes what the skill does, and it is saved', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{P.lvl=10;P.mp=999;calc();P.mp=D.mmp}`)
+  await run(page, arena)
+  await until(page, `!me.safe`)
+  await run(page, `{const m=mkMob('urbano',10,spot.x+6,spot.z,1);Object.assign(m,{x:spot.x+6,z:spot.z,stun:999});mobs.push(m);window.theFoe=m}`)
+  const cadenazo = async () => {
+    await run(page, `{me.cds[1]=0;P.mp=D.mmp;window.hp0=theFoe.hp}`)
+    await page.keyboard.press('2')
+    await until(page, `me.cds[1]>0`)
+    await page.waitForTimeout(300)
+    return run<boolean>(page, `theFoe.hp<hp0`)
+  }
+  expect(await cadenazo()).toBe(false)
+
+  await page.keyboard.press('c')
+  await expect(page.getByRole('button', { name: /^Cadena larga/ })).toHaveAttribute('aria-pressed', 'false')
+  await page.getByRole('button', { name: /^Cadena larga/ }).click()
+  await expect(page.getByRole('button', { name: /^Cadena larga/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: /^Cadena pesada/ })).toHaveAttribute('aria-pressed', 'false')
+  // Skills not learned yet show their upgrades, but they cannot be picked.
+  await expect(page.getByRole('button', { name: /^Sismo/ })).toBeDisabled()
+  await page.keyboard.press('Escape')
+  expect(await cadenazo()).toBe(true)
+
+  await page.reload()
+  await until(page, `document.querySelector('#menu button')`, 60_000)
+  await page.getByRole('button', { name: 'Seguir con Ana' }).click()
+  expect(await run(page, `[P.up[1],skill(1).r]`)).toEqual([0, 6.4])
+})
+
+// A character saved before skills had upgrades: no "up" field, and only three cooldowns in mind. At level 20 it loads
+// with no error, has all five skills on 1, 2, 3, Z and X, and uses the new ones.
+test('a character saved before the new skills loads and uses them at its level', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{const o={...P,lvl:20};delete o.up;const s=saves();s[slot]=o;localStorage['docta.v1']=JSON.stringify(s);mode='title'}`)
+  await page.reload()
+  await until(page, `document.querySelector('#menu button')`, 60_000)
+  await page.getByRole('button', { name: 'Seguir con Ana' }).click()
+  await expect(page.locator('#sk [data-s] kbd')).toHaveText(['1', '2', '3', 'Z', 'X'])
+  await expect(page.locator('#sk [data-s].no')).toHaveCount(0)
+  await run(page, arena)
+  await until(page, `!me.safe`)
+  await run(page, `{const m=mkMob('urbano',20,spot.x+2.5,spot.z,1);Object.assign(m,{x:spot.x+2.5,z:spot.z,stun:999});mobs.push(m);window.theFoe=m;me.tgt=m}`)
+  for (const [key, i] of [['z', 3], ['x', 4]] as const) {
+    await run(page, `{P.mp=D.mmp;window.hp0=theFoe.hp}`)
+    await page.keyboard.press(key)
+    await until(page, `me.cds[${i}]>0&&theFoe.hp<hp0`)
+  }
+  expect(await run(page, `P.up`)).toEqual({})
+})
+
+test('a player switches the quality in game: Baja draws as before, Alta adds shadows, glow and depth, and it is saved', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  // A rainy night, whatever the date says.
+  await run(page, `FX.wet=true`)
+  await page.getByRole('button', { name: 'Opc.' }).click()
+  await page.getByRole('button', { name: 'Baja', exact: true }).click()
+  await until(page, `FX.q==0`)
+  expect(await run(page, `[R.shadowMap.enabled,FX.rain.visible,FX.puddles.visible]`)).toEqual([false, false, false])
+  await page.getByRole('button', { name: 'Media', exact: true }).click()
+  await until(page, `FX.q==1`)
+  expect(await run(page, `[R.shadowMap.enabled,moon.shadow.mapSize.x,FX.rain.visible,FX.comp.uniforms.uAO.value]`)).toEqual([true, 1024, true, 0])
+  await page.getByRole('button', { name: 'Alta', exact: true }).click()
+  await until(page, `FX.q==2`)
+  expect(await run(page, `[R.shadowMap.enabled,moon.shadow.mapSize.x,FX.rain.visible,FX.comp.uniforms.uAO.value]`)).toEqual([true, 2048, true, 1])
+  await page.getByRole('button', { name: 'Baja', exact: true }).click()
+  await page.reload()
+  await until(page, `!document.querySelector('#load')&&document.querySelector('#menu button')`, 60_000)
+  expect(await run(page, `OPT.q`)).toBe(0)
+})
+
+test('the rain stays outside: it stops inside a house and comes back on the street', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `FX.wet=true;OPT.q=1`)
+  await until(page, `FX.rain.visible`)
+  await expect(page.locator('#ll')).toContainText('Está garuando finito')
+  await run(page, `window.theDoor=W.doors.find(d=>d.r.k=='casa'&&!d.lock&&!d.open)`)
+  const out = `(()=>{const r=theDoor.r,o=1.1;return theDoor.hz?{x:theDoor.x,z:theDoor.z<(r.z0+r.z1)/2?r.z0-o:r.z1+o}:{x:theDoor.x<(r.x0+r.x1)/2?r.x0-o:r.x1+o,z:theDoor.z}})()`
+  await placeAt(page, out)
+  await page.keyboard.press('e')
+  await until(page, `theDoor.open`)
+  await clickGround(page, `({x:(theDoor.r.x0+theDoor.r.x1)/2,z:(theDoor.r.z0+theDoor.r.z1)/2})`)
+  await until(page, `me.room==theDoor.r`, 15_000)
+  await until(page, `!FX.rain.visible&&!FX.puddles.visible`)
+  await clickGround(page, out)
+  await until(page, `!me.room&&FX.rain.visible`, 15_000)
+})
+
+// What the player's body draws: how many points each part has, and a sum of its colors, so a new shape or a new color both show.
+const looks = (actor: string) => `(()=>{let n=0,c=0;${actor}.root.traverse(o=>{if(!o.isMesh||!o.visible)return;const a=o.geometry.attributes;n+=a.position.count;if(a.color)for(let i=0;i<a.color.array.length;i+=5)c+=a.color.array[i]});return n+':'+c.toFixed(2)})()`
+
+test('a character has fingers, round joints and cloth folds at Media and Alta, the simple shapes at Baja, and changes its face', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  const parts = `[me.a.g.armL,me.a.g.legL,me.a.g.torso].map(g=>g.attributes.position.count)`
+  const counts: number[][] = []
+  for (const q of [0, 1, 2]) {
+    await run(page, `{OPT.q=${q};resize()}`)
+    await until(page, `me.a.dq==${q}`)
+    counts.push(await run<number[]>(page, parts))
+    // The character on screen draws the geometry of this quality.
+    expect(await run(page, `[me.a.armR,me.a.legL,me.a.torso].every((p,i)=>p.children[0].geometry===[me.a.g.armR,me.a.g.legL,me.a.g.torso][i])`)).toBe(true)
+  }
+  for (let i = 0; i < 3; i++) {
+    expect(counts[1][i]).toBeGreaterThan(counts[0][i])
+    expect(counts[2][i]).toBeGreaterThan(counts[1][i])
+  }
+  // Calm standing, angry hitting, in pain when hit, laughing on the emote.
+  await run(page, arena)
+  await until(page, `!me.safe&&me.a.ex=='calma'`)
+  await run(page, `{window.faces=new Set();const f=me.a.anim.bind(me.a);me.a.anim=(dt,mv)=>{f(dt,mv);faces.add(me.a.fm.geometry)};const m=mkMob('urbano',1,spot.x+2,spot.z,1);Object.assign(m,{x:spot.x+2,z:spot.z,stun:999});mobs.push(m);window.theFoe=m;me.tgt=m}`)
+  await page.keyboard.press('Space')
+  await until(page, `me.a.ex=='bronca'`)
+  await until(page, `theFoe.a?.ex=='dolor'`)
+  await run(page, `{mobs.length=0;theFoe.a.dispose();me.tgt=null}`)
+  await until(page, `me.a.ex=='calma'`)
+  await run(page, `{me.inv=0;hurtMe(3,null)}`)
+  await until(page, `me.a.ex=='dolor'`)
+  await run(page, `emote('laugh')`)
+  await until(page, `me.a.ex=='risa'`)
+  expect(await run(page, `faces.size`)).toBe(4)
+})
+
+// Every slot shows on the body, for the player and for another player online who sees the same character.
+test('equipping an item in each slot changes how the character looks, and another player sees it', async ({ page, browser, service, problems }) => {
+  const other = await browser.newPage()
+  for (const each of [page, other]) await open(each, service, problems)
+  await create(page, 'Ana')
+  await create(other, 'Beto')
+  await run(page, `{OPT.q=1;resize()}`)
+  for (const [slot, base] of [['arma', 'Llave cruz'], ['gorra', 'Piluso'], ['buzo', 'Campera inflada'], ['pant', 'Bermuda cargo'], ['zapas', 'Botas de obra'], ['cadena', 'Medallón']]) {
+    const before = await run<string>(page, looks('me.a'))
+    const name = await run<string>(page, `{const g=mkGear(3,2);Object.assign(g,{slot:'${slot}',b:'${base}',n:'${base}'});P.inv=[g];ui.sel=null;ui.open('inv');gearName(g)}`)
+    await page.getByRole('button', { name, exact: true }).first().click()
+    await page.getByRole('button', { name: 'Ponerse' }).click()
+    await until(page, `P.eq['${slot}']?.b=='${base}'`)
+    expect(await run<string>(page, looks('me.a')), slot).not.toBe(before)
+  }
+  const before = await run<string>(page, looks('me.a'))
+  await run(page, `{ui.close();P.wing=Object.keys(WINGS)[0];rebuild()}`)
+  expect(await run<string>(page, looks('me.a')), 'alas').not.toBe(before)
+  expect(await run(page, `[me.a.look.top,me.a.look.legs,me.a.look.feet,me.a.look.pend,me.a.look.hat]`)).toEqual(['campera', 'cargo', 'botas', 'medallon', 'bucket'])
+  // Beto draws Ana with the same body, at the same quality.
+  await run(other, `{OPT.q=1;resize()}`)
+  await until(other, `(a=>a?.a&&a.a.look.pend=='medallon'&&a.a.wings&&a.a.dq==1)(Net.list().find(a=>a.s.n=='Ana'))`)
+  expect(await run(other, `(a=>[a.a.look.top,a.a.look.legs,a.a.look.feet,a.a.look.hat,a.a.look.w,a.a.g.torso.attributes.position.count,a.a.g.legL.attributes.position.count,!!a.a.fm])(Net.list().find(a=>a.s.n=='Ana'))`))
+    .toEqual(['campera', 'cargo', 'botas', 'bucket', 'llave', ...await run<number[]>(page, `[me.a.g.torso.attributes.position.count,me.a.g.legL.attributes.position.count]`), true])
+  await other.close()
+})
+
+// Enemies are built the same way: at Media they get the detailed body, and a face that changes.
+test('enemies use the same detailed body and faces', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{OPT.q=0;resize()}`)
+  await until(page, `mobs.some(m=>m.a?.fm&&m.a.dq==0)`)
+  await run(page, `window.foe=mobs.find(m=>m.a?.fm);window.low=foe.a.g.armL.attributes.position.count`)
+  await run(page, `{OPT.q=1;resize()}`)
+  await until(page, `foe.a.dq==1&&foe.a.g.armL.attributes.position.count>low&&foe.a.armR.children[0].geometry===foe.a.g.armR`)
+  expect(await run(page, `foe.a.ex`)).toMatch(/calma|bronca|dolor|risa/)
+})
+
+// A character saved with gear from before: the same item fields as always. It loads and wears it on the body.
+test('a character saved before visible gear loads and wears its gear', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{const o={...P,eq:{buzo:{id:'a1',slot:'buzo',b:'Remera larga',n:'Remera larga',q:1,lv:2,up:0,c:'#2f6fc4'},pant:{id:'a2',slot:'pant',b:'Jogging caído',n:'Jogging caído',q:0,lv:2,up:0,c:'#3a3742'},gorra:{id:'a3',slot:'gorra',b:'Gorra plana',n:'Gorra plana',q:3,lv:2,up:2,c:'#e8b92f'}}};const s=saves();s[slot]=o;localStorage['docta.v1']=JSON.stringify(s);mode='title'}`)
+  await page.reload()
+  await until(page, `document.querySelector('#menu button')`, 60_000)
+  await page.getByRole('button', { name: 'Seguir con Ana' }).click()
+  await expect(page.locator('#nm')).toHaveText('Ana')
+  expect(await run(page, `[me.a.look.top,me.a.look.hood,me.a.look.legs,me.a.look.hat,me.a.look.pend,me.a.look.feet]`)).toEqual(['remera', '#2f6fc4', 'jog', 'back', 'no', undefined])
+})
+
+// The four known places of the city are named: the Catedral and the Buen Pastor say so when you arrive, all four are
+// pinned on the map, and the facade details (awnings, balconies, cables) only show from Media up.
+test('the known places are named on arrival and on the map, and the facade details follow the quality', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  expect(await run(page, `LANDMARKS.map(l=>l.n)`)).toEqual(['Catedral', 'Paseo del Buen Pastor', 'La Cañada', 'Parque Sarmiento'])
+  // A name sign on each of the four, drawn in the city.
+  expect(await run(page, `{let n=0;scene.traverse(o=>{if(o.material===W.mats.name)n+=o.geometry.attributes.position.count});n}`)).toBeGreaterThanOrEqual(4 * 6)
+  await run(page, `me.inv=99`)
+  await placeAt(page, `free(-32,-5)`)
+  await expect(page.locator('#bn')).toContainText('Catedral')
+  await placeAt(page, `free(0,92)`)
+  await expect(page.locator('#bn')).toContainText('Paseo del Buen Pastor')
+  await until(page, `LIFE.jets.visible&&LIFE.jets.instanceMatrix.array.some(v=>v>1)`)
+  await page.getByRole('button', { name: 'Opc.' }).click()
+  await page.getByRole('button', { name: 'Baja', exact: true }).click()
+  await until(page, `FX.q==0&&W.det.length>0&&W.det.every(m=>!m.visible)`)
+  await page.getByRole('button', { name: 'Media', exact: true }).click()
+  await until(page, `FX.q==1&&W.det.every(m=>m.visible)`)
+})
+
+// Traffic, people and stray dogs walk the blocks around the player: fewer at Baja, more at Alta. They never add
+// anything solid, so the collision grid stays the same, a car waits for a player in front of it, and a player walks
+// straight through a pedestrian.
+test('street life moves, is lighter at Baja, never blocks a player and leaves collisions alone', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{me.inv=99;window.solids=W.solids.length;window.grid=W.city.grid.reduce((a,v)=>a+v,0)}`)
+  await placeAt(page, `free(30,20)`)
+  await run(page, `{OPT.q=0;resize()}`)
+  await until(page, `LIFE.car.count==6&&LIFE.torso.count==10&&LIFE.dog.count==3`)
+  await run(page, `{OPT.q=2;resize()}`)
+  await until(page, `LIFE.car.count==20&&LIFE.torso.count==36&&LIFE.dog.count==10`)
+  // They move.
+  await until(page, `LIFE.A.car.some(a=>a.ring&&a.go)&&LIFE.A.ped.some(a=>a.ring&&a.go)`)
+  await run(page, `window.was=LIFE.A.ped.map(a=>[a.x,a.z])`)
+  await until(page, `LIFE.A.ped.filter((a,i)=>a.ring&&Math.hypot(a.x-was[i][0],a.z-was[i][1])>.5).length>5`)
+  // A car stops for a player standing in front of it, and the player is not pushed.
+  await run(page, `{const a=window.car=LIFE.A.car.find(a=>a.ring&&a.go&&!blocked(a.x+a.hx*3.5,a.z+a.hz*3.5));me.x=a.x+a.hx*3.5;me.z=a.z+a.hz*3.5;me.path=[];me.tgt=null;window.at=[me.x,me.z]}`)
+  await page.waitForTimeout(400)
+  await run(page, `window.ct=car.t`)
+  await page.waitForTimeout(800)
+  expect(await run(page, `[car.go,car.t==ct,Math.hypot(me.x-at[0],me.z-at[1])<.05]`)).toEqual([0, true, true])
+  // Once the player steps aside, the car goes on.
+  await placeAt(page, `free(car.x+car.hz*8,car.z-car.hx*8)`)
+  await until(page, `car.go&&car.t!=ct`)
+  // A player walks right through a pedestrian to the other side.
+  await run(page, `{const a=window.ped=LIFE.A.ped.find(a=>a.ring&&!blocked(a.x+a.hx*3,a.z+a.hz*3)&&!blocked(a.x-a.hx*1.5,a.z-a.hz*1.5));window.to={x:a.x+a.hx*3,z:a.z+a.hz*3};me.x=a.x-a.hx*1.5;me.z=a.z-a.hz*1.5;me.path=[];me.tgt=null}`)
+  await page.waitForTimeout(600)
+  await clickGround(page, `to`)
+  await until(page, `Math.hypot(me.x-to.x,me.z-to.z)<.8`)
+  expect(await run(page, `[W.solids.length==solids,W.city.grid.reduce((a,v)=>a+v,0)==grid]`)).toEqual([true, true])
+})
+
+// La Cañada has a stone bridge at the middle of each block: a player crosses the stream on foot.
+test('a player crosses La Cañada over its bridge', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `me.inv=99`)
+  expect(await run(page, `[blocked(-96,0),blocked(-96,6)]`)).toEqual([0, 1])
+  await placeAt(page, `free(-102,0)`)
+  await clickGround(page, `({x:-90,z:0})`)
+  await until(page, `me.x>-91`)
 })

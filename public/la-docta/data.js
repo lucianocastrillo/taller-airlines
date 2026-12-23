@@ -26,6 +26,8 @@ const ZONES={
   tuneles:{n:'Los Túneles',lv:[6,40],c:'#7a3f8a',mobs:['sombra']},
   torre:{n:'La Torre Tomada',lv:[8,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['guardia']}
 };
+// Lugares conocidos: cartel en la calle, marca en el mapa y, los que no son barrio, un aviso al llegar (r). El orden es el de sus carteles.
+const LANDMARKS=[{n:'Catedral',x:-32,z:-5,r:14,sub:'Con el Cabildo y su recova al lado'},{n:'Paseo del Buen Pastor',x:0,z:96,r:13,sub:'Los chorros bailan toda la noche'},{n:'La Cañada',x:-96,z:0},{n:'Parque Sarmiento',x:112,z:112}];
 function zoneAt(x,z){const i=Math.round(x/B),j=Math.round(z/B);
   if(x>600)return typeof T!='undefined'&&T?T.rk:'torre'; if(j==-3)return'costanera';
   if(j<-3)return i==1&&j==-5?'estacion':i<=-3?'cerro':'alta';
@@ -34,26 +36,44 @@ function zoneAt(x,z){const i=Math.round(x/B),j=Math.round(z/B);
   if(i<=-4)return j>=2?'guemes':'alberdi'; if(i>=2&&j>=2)return'parque';
   if(i>=3)return'cuartel'; return j>=3?'nueva':'centro'}
 
+// Habilidades: las dos últimas se aprenden en los niveles 12 y 20. u: las dos mejoras para elegir; x cambia los números de la habilidad.
 const CLASSES={
   pesado:{n:'Pesado',d:'Aguanta de todo y pega de cerca.',main:'fue',st:{fue:12,cal:6,agu:12,flo:5},range:2.2,w:'bate',
-    sk:[{n:'Empujón',lv:1,mp:8,cd:4,k:'cone',m:1.7,r:4,push:4},{n:'Cadenazo',lv:3,mp:14,cd:6,k:'aoe',m:1.9,r:4.6},{n:'Plantarse',lv:6,mp:18,cd:20,k:'buff',b:{n:'Plantado',def:.6,t:10}}]},
+    sk:[{n:'Empujón',lv:1,mp:8,cd:4,k:'cone',m:1.7,r:4,push:4,u:[{n:'Topetazo',d:'Empuja el doble de lejos.',x:{push:8}},{n:'Mareo',d:'Aturde 1,5 s.',x:{stun:1.5}}]},
+      {n:'Cadenazo',lv:3,mp:14,cd:6,k:'aoe',m:1.9,r:4.6,u:[{n:'Cadena larga',d:'Llega 40% más lejos.',x:{r:6.4}},{n:'Cadena pesada',d:'+35% de daño.',x:{m:2.6}}]},
+      {n:'Plantarse',lv:6,mp:18,cd:20,k:'buff',b:{n:'Plantado',def:.6,t:10},u:[{n:'Raíz',d:'Dura 16 s.',x:{b:{n:'Plantado',def:.6,t:16}}},{n:'Bronca',d:'Además +20% de daño.',x:{b:{n:'Plantado',def:.6,dmg:.2,t:10}}}]},
+      {n:'Pisotón',lv:12,mp:20,cd:10,k:'aoe',m:2.2,r:5,stun:1.2,u:[{n:'Sismo',d:'Aturde 2,5 s.',x:{stun:2.5}},{n:'Asfalto roto',d:'+40% de daño.',x:{m:3.1}}]},
+      {n:'Topadora',lv:20,mp:26,cd:14,k:'dash',m:3.4,r:3.2,u:[{n:'Sin frenos',d:'Golpea en un radio de 5.',x:{r:5}},{n:'Aplanadora',d:'Espera 9 s en vez de 14.',x:{cd:9}}]}]},
   grafitero:{n:'Grafitero',d:'Controla la zona con aerosol.',main:'flo',st:{fue:5,cal:9,agu:8,flo:13},range:7,w:'aerosol',
-    sk:[{n:'Tag explosivo',lv:1,mp:9,cd:3.5,k:'bomb',m:1.7,r:3.4},{n:'Nube de aerosol',lv:3,mp:15,cd:8,k:'zone',m:.6,r:4,t:5},{n:'Charco resbaloso',lv:6,mp:16,cd:14,k:'zone',m:.35,r:5,t:7,slow:1}]},
+    sk:[{n:'Tag explosivo',lv:1,mp:9,cd:3.5,k:'bomb',m:1.7,r:3.4,u:[{n:'Tag gordo',d:'Explota en un radio de 4,8.',x:{r:4.8}},{n:'Tag rápido',d:'Espera 2 s en vez de 3,5.',x:{cd:2}}]},
+      {n:'Nube de aerosol',lv:3,mp:15,cd:8,k:'zone',m:.6,r:4,t:5,u:[{n:'Nube espesa',d:'Dura 9 s.',x:{t:9}},{n:'Nube picante',d:'+50% de daño.',x:{m:.9}}]},
+      {n:'Charco resbaloso',lv:6,mp:16,cd:14,k:'zone',m:.35,r:5,t:7,slow:1,u:[{n:'Charco grande',d:'Radio 7.',x:{r:7}},{n:'Charco ácido',d:'Triple de daño.',x:{m:1.05}}]},
+      {n:'Lluvia de latas',lv:12,mp:22,cd:9,k:'bomb',m:2.8,r:4.4,u:[{n:'Latas de más',d:'Explota en un radio de 6.',x:{r:6}},{n:'Pintura fresca',d:'Aturde 1,5 s.',x:{stun:1.5}}]},
+      {n:'Mural tóxico',lv:20,mp:28,cd:16,k:'zone',m:1,r:6,t:8,slow:1,u:[{n:'Mural eterno',d:'Dura 14 s.',x:{t:14}},{n:'Mural ardiente',d:'+60% de daño.',x:{m:1.6}}]}]},
   mc:{n:'MC',d:'Cura, aturde y acelera.',main:'flo',st:{fue:6,cal:8,agu:9,flo:12},range:6,w:'micro',
-    sk:[{n:'Grito',lv:1,mp:10,cd:6,k:'aoe',m:1.2,r:5,stun:1.8},{n:'Rima que cura',lv:3,mp:16,cd:11,k:'heal',m:.35},{n:'Beat',lv:6,mp:18,cd:20,k:'buff',b:{n:'Beat',spd:.25,as:.4,t:10}}]},
+    sk:[{n:'Grito',lv:1,mp:10,cd:6,k:'aoe',m:1.2,r:5,stun:1.8,u:[{n:'Grito largo',d:'Aturde 3 s.',x:{stun:3}},{n:'Grito fuerte',d:'+60% de daño.',x:{m:1.9}}]},
+      {n:'Rima que cura',lv:3,mp:16,cd:11,k:'heal',m:.35,u:[{n:'Rima larga',d:'Cura 55% de la vida.',x:{m:.55}},{n:'Rima corta',d:'Espera 6 s en vez de 11.',x:{cd:6}}]},
+      {n:'Beat',lv:6,mp:18,cd:20,k:'buff',b:{n:'Beat',spd:.25,as:.4,t:10},u:[{n:'Beat largo',d:'Dura 16 s.',x:{b:{n:'Beat',spd:.25,as:.4,t:16}}},{n:'Beat pesado',d:'Además +25% de daño.',x:{b:{n:'Beat',spd:.25,as:.4,dmg:.25,t:10}}}]},
+      {n:'Freestyle',lv:12,mp:20,cd:9,k:'aoe',m:2.4,r:6,u:[{n:'Doble tempo',d:'Espera 5 s en vez de 9.',x:{cd:5}},{n:'Rima que marea',d:'Aturde 1,5 s.',x:{stun:1.5}}]},
+      {n:'Hit del verano',lv:20,mp:28,cd:30,k:'buff',b:{n:'Hit del verano',dmg:.35,reg:.02,t:12},u:[{n:'Disco de oro',d:'+60% de daño en vez de 35%.',x:{b:{n:'Hit del verano',dmg:.6,reg:.02,t:12}}},{n:'Bis',d:'Dura 20 s.',x:{b:{n:'Hit del verano',dmg:.35,reg:.02,t:20}}}]}]},
   skater:{n:'Skater',d:'Rápido y con golpes críticos.',main:'cal',st:{fue:8,cal:14,agu:8,flo:5},range:2.2,w:'tabla',
-    sk:[{n:'Embestida',lv:1,mp:8,cd:4,k:'dash',m:1.6,r:2.4},{n:'Tablazo',lv:3,mp:11,cd:4.5,k:'hit',m:2.8,crit:.5},{n:'Ollie',lv:6,mp:18,cd:9,k:'leap',m:2.3,r:4.6}]}
+    sk:[{n:'Embestida',lv:1,mp:8,cd:4,k:'dash',m:1.6,r:2.4,u:[{n:'Embestida ancha',d:'Golpea en un radio de 3,6.',x:{r:3.6}},{n:'Embestida fuerte',d:'+50% de daño.',x:{m:2.4}}]},
+      {n:'Tablazo',lv:3,mp:11,cd:4.5,k:'hit',m:2.8,crit:.5,u:[{n:'Tablazo seguro',d:'Siempre es crítico.',x:{crit:1}},{n:'Tablazo rápido',d:'Espera 2,5 s en vez de 4,5.',x:{cd:2.5}}]},
+      {n:'Ollie',lv:6,mp:18,cd:9,k:'leap',m:2.3,r:4.6,u:[{n:'Ollie alto',d:'Aturde 1,5 s en vez de 0,6.',x:{stun:1.5}},{n:'Ollie ancho',d:'Golpea en un radio de 6,4.',x:{r:6.4}}]},
+      {n:'Kickflip',lv:12,mp:18,cd:7,k:'hit',m:4.2,crit:.4,u:[{n:'Kickflip doble',d:'+40% de daño.',x:{m:5.9}},{n:'Kickflip mareador',d:'Aturde 2 s.',x:{stun:2}}]},
+      {n:'Grind',lv:20,mp:24,cd:12,k:'dash',m:3.6,r:3.6,u:[{n:'Grind largo',d:'Golpea en un radio de 5.',x:{r:5}},{n:'Grind veloz',d:'Espera 7 s en vez de 12.',x:{cd:7}}]}]}
 };
 const STATS={fue:'Fuerza',cal:'Calle',agu:'Aguante',flo:'Flow'};
 
+// shield: golpes de frente que aguanta el escudo antes de romperse. leap salta, charge carga en línea, cover se cubre.
 const MOBS={
   inspector:{n:'Inspector municipal',hp:.8,dm:.7,sp:2.6,r:1.9,say:['¡Papeles!','Multa para vos','¿Tenés habilitación?'],slow:1},
   guardia:{n:'Guardia de seguridad',hp:1.25,dm:.9,sp:2.2,r:2,say:['¡Circulando!','Acá no se puede estar','¡Refuerzos!'],call:1},
   urbano:{n:'Policía urbano',hp:1.1,dm:1,sp:3.1,r:2.1,say:['¡Alto ahí!','Contra la pared','¡Quieto!']},
   moto:{n:'Patrulla en moto',hp:1.1,dm:1.2,sp:4.4,r:2.6,say:['¡Pará la marcha!'],charge:1},
-  infante:{n:'Infantería',hp:1.7,dm:1.1,sp:2.3,r:2.2,say:['¡Avancen!','¡Formación!'],shield:1},
-  perro:{n:'Perro adiestrado',hp:.7,dm:1,sp:5,r:1.8,say:['¡Grrr!','¡Guau!']},
-  militar:{n:'Militar',hp:1.1,dm:1.15,sp:2.6,r:9,say:['¡Objetivo a la vista!','¡Cúbranme!'],shoot:1},
+  infante:{n:'Infantería',hp:1.7,dm:1.1,sp:2.3,r:2.2,say:['¡Avancen!','¡Formación!'],shield:6},
+  perro:{n:'Perro adiestrado',hp:.7,dm:1,sp:5,r:1.8,say:['¡Grrr!','¡Guau!'],leap:1},
+  militar:{n:'Militar',hp:1.1,dm:1.15,sp:2.6,r:9,say:['¡Objetivo a la vista!','¡Cúbranme!'],shoot:1,cover:1},
   rival:{n:'Rival de otra banda',hp:1.15,dm:1.1,sp:3.5,r:2.2,say:['Este barrio es nuestro','¿Qué mirás?','Te equivocaste de esquina'],band:1},
   // Bandas por origen. Cada una con su orgullo, su ropa y su forma de hablar
   cordobes:{n:'Cordobés de ley',hp:1.45,dm:1.3,sp:3.6,r:2.2,band:1,crown:1,say:['¿Qué hacé, culiado?','Acá mandamo nosotro, culiado','¡Uh, qué hacé vo acá, bigote!','Te vua dejar má chato que tapita de fernet','Setenta treinta, papá. Aprendé','Culiado, ¡te fuiste al pasto!','Sos má malo que fernet sin hielo','¡Eeeh, cara de verga, volvé!']},
@@ -69,15 +89,27 @@ const MOBS={
   pelada:{n:'La Pelada de la Cañada',boss:1,hp:9,dm:1.35,sp:3,r:3,lv:6,band:1,say:['¿Me acompañás hasta la esquina?','¿Por qué corrés, corazón?']},
   capataz:{n:'El Sereno del Túnel',boss:1,hp:7,dm:1.3,sp:2.5,r:3,lv:6,band:1,say:['Acá abajo no se fuma']},
   mellizo:{n:'El Mellizo Fisura',boss:1,hp:7,dm:1.4,sp:3.3,r:3.3,lv:16,band:1,say:['¡Mi hermano también tiene hambre!']},
-  mayor:{n:'El Fisura Mayor',boss:1,hp:9,dm:1.7,sp:2.7,r:4.2,lv:18,band:1,say:['¡TODA LA TURBINA ES MÍA!','¡NO ME DEJAN DORMIR!','¡CULIAAADOOO!']},
+  mayor:{n:'El Fisura Mayor',boss:1,hp:9,dm:1.7,sp:2.7,r:4.6,rad:2.2,huge:1,tall:15.5,lv:18,band:1,say:['¡TODA LA TURBINA ES MÍA!','¡NO ME DEJAN DORMIR!','¡CULIAAADOOO!']},
   consola:{n:'Consola de cámaras',obj:1,hp:1.7,dm:0,sp:0,r:0,say:['Bip']},
   entrenador:{n:'El Entrenador',boss:1,hp:7,dm:1.3,sp:3.4,r:3,lv:10,say:['¡Busquen!','¡Ataquen, mis perros!']},
-  muro:{n:'El Muro',boss:1,shield:1,hp:9,dm:1.5,sp:2.2,r:3.2,lv:10,say:['Nadie pasa','Por acá no']},
+  muro:{n:'El Muro',boss:1,shield:14,hp:9,dm:1.5,sp:2.2,r:3.2,lv:10,say:['Nadie pasa','Por acá no']},
   patron:{n:'El Patrón de la Torre',boss:1,hp:9,dm:1.6,sp:2.9,r:3.4,lv:12,say:['Esta torre la pagué yo','Abajo hay lugar para todos','¿Sabés quién soy?']},
   comisario:{n:'El Comisario',boss:1,hp:9,dm:1.5,sp:2.6,r:3.2,lv:8,say:['Esta ciudad es mía']},
   intendente:{n:'El Intendente Fantasma',boss:1,hp:11,dm:1.5,sp:2.8,r:3.2,lv:17,say:['Voten por mí o desaparezcan']},
   coronel:{n:'El Coronel',boss:1,hp:13,dm:1.6,sp:2.7,r:3.4,lv:28,say:['¡Cuerpo a tierra!']}
 };
+
+// Fases de los jefes de raid: a 2/3 y 1/3 de la vida cambian de mecánica, no solo de vida. [nombre, qué hace, mecánica]
+// Mecánicas (raid.js, bossAct): golpe donde está cada uno, linea al frente, anillo alrededor del jefe, gas bajo cada uno,
+// lluvia de golpes por todo el piso, jauria (llama refuerzos), carga en línea recta hasta uno, salto al lado de uno.
+const FASES={
+  entrenador:[['Correa corta','Muerde en línea al frente','linea'],['¡Busquen!','Suelta a toda la jauría','jauria'],['Sin correa','Se te tira encima en línea recta','carga']],
+  muro:[['Paso firme','Golpea donde estás parado','golpe'],['Onda expansiva','Golpea el piso: alejate de él','anillo'],['Lacrimógenos','Tira gas donde estás','gas']],
+  patron:[['¿Sabés quién soy?','Golpea donde estás parado','golpe'],['Guardaespaldas','Llama a sus militares','jauria'],['Lluvia de plomo','Disparan desde el helicóptero por toda la azotea','lluvia']],
+  capataz:[['La ronda','Golpea donde estás parado','golpe'],['Humo de la caldera','Llena el túnel de humo','gas'],['El silbato','Te alcanza de un salto','salto']],
+  pelada:[['¿Me acompañás?','Golpea donde estás parado','golpe'],['Aparecida','Desaparece y aparece al lado tuyo','salto'],['El llanto','Se viene abajo la cripta','lluvia']],
+  mellizo:[['De a dos','Golpean donde estás parado','golpe'],['Hambre','Muerden en línea al frente','linea'],['Mi hermano','Se te tiran encima en línea recta','carga']],
+  mayor:[['Pisotón','Hace temblar todo: alejate de él','anillo'],['Turbina','Larga gas verde donde estás','gas'],['¡CULIAAADOOO!','Cruza la nave a la carrera','carga']]};
 
 const QUAL=[{n:'Común',c:'#e9dfcf',m:1},{n:'De marca',c:'#4fb4ff',m:1.3},{n:'Edición limitada',c:'#ffb52e',m:1.7},{n:'Legendario',c:'#ff5a8a',m:2.3}];
 const GEAR={
@@ -85,6 +117,9 @@ const GEAR={
   gorra:['Gorra plana','Piluso','Gorro de lana'],buzo:['Buzo XXL','Campera inflada','Remera larga'],
   pant:['Pantalón ancho','Jogging caído','Bermuda cargo'],zapas:['Zapatillas gordas','Botas de obra','Zapas de skate'],
   cadena:['Cadena gruesa','Medallón','Dije de barrio']};
+// Forma que toma en el cuerpo cada prenda (actors.js, humanGeo)
+const GLOOK={'Gorra plana':'flat',Piluso:'bucket','Gorro de lana':'beanie','Buzo XXL':'buzo','Campera inflada':'campera','Remera larga':'remera','Pantalón ancho':'ancho','Jogging caído':'jog','Bermuda cargo':'cargo',
+  'Zapatillas gordas':'gordas','Botas de obra':'botas','Zapas de skate':'skate','Cadena gruesa':'gruesa','Medallón':'medallon','Dije de barrio':'dije'};
 const WTYPE={Bate:'bate',Cadena:'cadena',Tabla:'tabla','Llave cruz':'llave',Aerosol:'aerosol','Micrófono':'micro'};
 const SLOTN={arma:'Arma',gorra:'Gorra',buzo:'Buzo',pant:'Pantalón',zapas:'Zapatillas',cadena:'Cadena',alas:'Alas'};
 const SLOTS=Object.keys(SLOTN);
@@ -116,8 +151,21 @@ const EMN={wave:'Saludar',laugh:'Cagarse de risa',dance:'Bailar',point:'Señalar
 // Bares: nombres inventados con guiño. i, j es la manzana. Para sumar uno, agregar una línea
 // Peso de los golpes: congelado (s), empuje y temblor. Pesado: multiplicador desde heavy.from.
 const HIT={light:{stop:.045,push:.35,shake:.06},heavy:{from:1.5,stop:.065,push:.8,shake:.13},crit:{stop:.085,push:1.3,shake:.24}};
+// Combo de tres golpes por arma: multiplicador de cada golpe. Cada fila suma 3, así el daño total es el de antes.
+// COMBO_WIN: segundos para volver a pegar después de que termina la espera del golpe; si no, el combo vuelve al primero.
+const COMBO={bate:[.8,.85,1.35],cadena:[.9,.9,1.2],tabla:[.85,.8,1.35],llave:[.85,.85,1.3],aerosol:[.9,.9,1.2],micro:[.9,.85,1.25]},COMBO_WIN=.45;
 // Rodada (Shift): distancia, duración e invulnerable (s), y espera hasta la próxima.
 const ROLL={d:4.2,t:.36,inv:.36,cd:1.4};
+// Aviso de cada ataque enemigo (s): marca roja en el piso y "!" arriba antes de que pegue. Una rodada a tiempo lo esquiva.
+const TELL={golpe:.5,tiro:.6,salto:.55,carga:.75};
+// Perro: salta desde hasta r hacia donde estabas, vuela t segundos y muerde a quien quede a menos de hit del aterrizaje.
+const LEAP={r:6.5,t:.4,hit:1.4};
+// Moto: carga en línea recta d unidades a sp por segundo y atropella a quien quede a menos de w.
+const CHARGE={d:13,sp:17,w:1.2};
+// Militar: después de cada tiro se cubre entre t[0] y t[1] segundos; cubierto recibe dm del daño.
+const COVER={t:[2,3.5],dm:.3};
+// Enemigos por nivel: vida a + b·nivel + c·nivel², daño a + b·nivel (después, por tipo con hp y dm de MOBS).
+const ENEMY={hp:[30,22,1.6],dm:[5,5.2]};
 const BARS=[
   {n:'La Barba',i:-5,j:3,c:'#b8743a',who:'El Barba',say:['Pasá, culiado, hay lugar','Acá adentro no entra ni Dios a molestar']},
   {n:'La Barba',i:-4,j:7,c:'#b8743a',who:'El primo del Barba',say:['La segunda sucursal, papá','Sentate donde quieras']},

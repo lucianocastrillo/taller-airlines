@@ -55,3 +55,108 @@ Shift, or the roll button in the skill bar (`⇧`, also on a phone), rolls about
 - **Peers see it** through a counter `ro` in the presence, like `at` for attacks. It is odd for a backward roll, so peers flip the right way. A player who just appeared does not roll on screen for an old count.
 - **The roll can be used anywhere**, including safe zones and raids, and stands the player up from a seat or a job, as moving does.
 - **Three journeys:** a real enemy blow (a melee wind-up set to land on the next frame) hurts a standing player and does nothing during a roll, and Shift is refused until the cooldown ends; a roll toward a thin wall and toward the map's edge stops short; and on a phone-size page the button rolls and the other player sees a backward roll.
+
+## Stage 3: Readable enemy attacks and new behaviours
+
+Every enemy attack now winds up before it lands: a red mark on the ground shows where it will hit, and a red `!` over the enemy shows who is about to hit. The times are in `TELL` in `data.js`, the new behaviours in `LEAP`, `CHARGE` and `COVER` next to it.
+
+- **The cue is the honest hit area.** Melee: a disc of the real reach around the enemy (0.5 s). Shots: a circle where the player stood when the soldier aimed; the shot flies to that spot and hurts only who is still there (0.6 s plus the flight), so stepping aside also works. Dog: a circle where it will land (0.55 s crouch plus a 0.4 s jump). Motorbike: the strip of road it will run over (0.75 s). Bosses keep their existing 1.15 s red circle and now get the `!` too.
+- **Works at Low on a phone.** The marks are flat unlit meshes and the `!` is drawn on the 2D overlay, so no quality setting turns them off. When the enemy is off screen, as a charging motorbike often is on a phone held upright, the `!` sits at the edge of the screen on its side.
+- **The roll is the answer.** A roll just before the blow lands always avoids it (invulnerable for 0.36 s). Against the motorbike, roll sideways out of the strip: it is faster than a roll, so rolling straight back along its line gets you run over after the roll ends.
+- **Shields break by count:** `shield` in `MOBS` is how many front hits the shield takes (Infantería 6, El Muro 14). Those hits do no damage and show `Bloqueo`; the last one breaks it (`¡Escudo roto!`, the shield disappears) and deals its damage, and later hits deal full damage. Area skills, hits from behind and hits on a stunned enemy go through without counting, as before. A respawned enemy gets a new shield. In a raid each player counts their own hits on El Muro, so the shield breaks on each screen separately.
+- **Dogs leap** from 2.5 to 6.5 units at where the player was, and bite normally up close. **Motorbikes charge** 13 units in a fixed straight line from 4 to 11 units away, stop at walls and safe zones, and hit once per charge; they no longer sprint toward the player. **Soldiers take cover** after each shot: they walk to a spot within 4.5 units that the player cannot see, or crouch where they are if there is none, stay 2 to 3.5 s taking 30 % damage (`Cubierto`), then come out to shoot again.
+- **Raids:** raid enemies get the same melee disc, `!` and aimed-spot shots, synced by the attack counter they already send. The leap, the charge and the cover are street-only for now: in a raid the leader moves every enemy and sends positions, and these moves would need new fields in that message.
+- **Four journeys:** on a phone at Low, for an inspector, a dog, a motorbike and a soldier, the cue shows before any damage, standing still gets hit, and a roll on the phone button just before the hit takes none; the dog lands where the player was and the motorbike stays on its line; the shield takes exactly `MOBS.infante.shield` hits; and the soldier crouches in cover after a shot, takes less damage there, and comes out to shoot again.
+
+## Stage 3: New skills, upgrades and balance
+
+Every class has five skills: the last two are learned at levels 12 and 20. Every skill has two upgrades (`u` in `CLASSES` in `data.js`); each upgrade only changes the skill's numbers (`x`), and `skill(i)` in `game.js` merges the chosen one in.
+
+- **Keys Z and X** for the two new skills: 4, 5 and 6 are already the criollito, the mate and the vicio. The bar shows them in order 1, 2, 3, Z, X; on a phone the bar gets a fourth row, so the "Hablar con" prompt moved up (`#act` at 296 px).
+- **The upgrade is picked in the Personaje window**, under Habilidades, once the skill is learned (locked ones show both upgrades greyed out). It can be changed any time, for free: it is a choice, not a reward, so there is nothing to undo.
+- **Saved as `P.up`** (skill index → 0 or 1). A skill with no choice works as it comes. Old saves get `P.up={}` on load and see the new skills as soon as their level allows, with no migration.
+- **New skills reuse the existing skill kinds** (aoe, dash, bomb, zone, buff, hit), so the only new game code is the `stun` option passed to more of them.
+- **Enemy numbers are in `ENEMY` in `data.js`**: health 30 + 22·lv + 1.6·lv² (was 30 + 17·lv + 1.08·lv²), damage 5 + 5.2·lv (was 5 + 2.1·lv), still times each type's `hp` and `dm`. With the old numbers a level 10 player won against 4 enemies just by standing and hitting.
+- **Skater got less from Calle**: attack speed +0.5 % per point (was 0.8 %) and crit +0.3 % (was 0.4 %). With only the enemy change, a standing Skater still won about one fight in four.
+- **The balance check is a journey** (`e2e/laDocta.e2e.ts`, one per class): level 10, +45 in the class's main stat, common level 10 gear in every slot, the class weapon, no items. Four level 10 Nueva Córdoba enemies (urbano, jujeño, sureño, cordobés) 6 units away, in open ground. "Playing well" rolls away from a wind-up about to land, otherwise steps back, and uses every skill that reaches; "standing still" only basic-attacks. With `--repeat-each 3` all four classes won playing well (93–100 % health left, 7–13 s) and lost standing still (2–4 enemies left, 6–9 s). A bot that missed every third roll still won every time (89–100 % health left).
+- **Levelling is not faster**: `need()` and the experience per kill are unchanged, every enemy has more health at every level (×1.1 at level 1, ×1.33 at 10, ×1.38 at 20), and the Skater kills slower.
+- **Raids are harder too**: raid enemies come from the same `mkMob`, so they have more health and hit harder. Not retuned here; that belongs to the raid stage.
+
+## Stage 4: Quality, shadows, bloom and weather
+
+Every heavy effect lives in `fx.js` and depends on the existing quality option (`OPT.q`: Baja, Media, Alta, in Opciones, saved in `localStorage['docta.opt']`). Default is still Media on touch screens and Alta elsewhere.
+
+- **Baja is the old look**: no shadows, no post-processing, no rain; the scene is drawn straight to the screen as before. Only the screen resolution changes between levels, as before (1, 1.5, 2).
+- **Media**: moon shadows (1024 map, covering ±22 units around what the camera looks at, so a small map is enough), bloom, rain and wet asphalt. **Alta**: a 2048 map over ±34, and ambient occlusion.
+- **Bloom only on neon and lamps**: the `glow`, `sign` and `sign2` materials write alpha 0 to the frame, and the bright pass keeps only those pixels. Bright characters and white caps under a lamp do not glow. A new neon material has to be added to that list in `fx.js`.
+- **Ambient occlusion is cartoon, not realistic**: four sample pairs on the depth buffer, cut into three bands and tinted purple, so it reads as a soft second outline at contact points. It compares 1/depth, which is flat on a flat floor, so the tilted street does not darken at the edges. The dark edge around the screen is the existing `#haze` vignette.
+- **Lights are rebalanced when shadows are on** (sky 1.75 → 1.3, moon 1.5 → 2.3), otherwise the shadows were barely visible. Night, sodium orange and spray teal stay as they were.
+- **Rain on one night in three**, picked from the date, so everybody online sees the same weather. It is 1400 lines moved in the vertex shader around the camera; the CPU moves nothing. The road gets darker and shinier, and each lamp gets a striped reflection streak toward the camera, like in a comic. The chat says "Está garuando finito, culiado. El asfalto está como jabón." once.
+- **No rain indoors or in raids** (`me.room` or `T`).
+- **Outlines are untouched**: the outline meshes do not cast shadows and are drawn before the post-processing like everything else.
+- **Before screenshots** of six places at Alta, taken before any change, are in `docs/*-before.png`, and the same six at Alta after the change, on a dry night, in `docs/*-after.png` (`scripts/laDoctaShots.ts`).
+- **Frames per second** (`scripts/laDoctaFps.ts`, Plaza San Martín on a rainy night, 10 s each): 60 fps on every run (the screen's limit), with the slowest 1 % also at 60. Without the limit (`UNCAPPED=1`): laptop 1440×900 Retina, Alta 225 fps (1 % low 169), Media 368. Phone 412×915 at ×2.625, touch, CPU 4× slower, Baja 413 fps (1 % low 200), Media 306. Measured on an Apple M2 Pro in Chromium. The phone is emulated: the CPU is slowed down but the GPU is not, so the phone numbers are an estimate. The room left (×3.7 over 60 on Alta, ×13 over 30 on Baja) is what makes us expect a common laptop and a mid-range phone to hold their targets.
+- **Two journeys**: switching quality in Opciones turns shadows, the shadow size, rain and occlusion on and off, and it is still Baja after a reload; and the rain stops inside a house and comes back on the street.
+
+## Stage 4: Better characters
+
+Characters, enemies and other players are all built by `humanGeo` in `actors.js`, so they all get the same improvements.
+
+- **Detail depends on the quality option** (`OPT.q`). Baja keeps the old shapes. Media adds fingers (palm, four closed fingers and a thumb), ball joints at shoulders and hips so arms and legs turn smoothly with no gap, and folds in the baggy hoodie, sleeves and pants. Alta also uses rounder shapes. Each character swaps to the matching shape as soon as the quality changes, with no reload. Mob shapes are still shared through `geoCache`, now once per kind and quality.
+- **Five faces**: calma (standing), bronca (hitting or spinning), dolor (hit, stunned or down, held 0.6 s so it can be seen), risa (dancing, laughing, waving or making a toast) and guiño (eyebrows only, during the level-up close-up, which keeps its own smile and grills). Eyebrows and mouth are one small extra mesh per character that changes shape. It has no outline and costs one draw call, so the faces also show at Baja.
+- **Every slot shows on the body, with its shape and not only its color** (`GLOOK` in `data.js`). Gorra: plana keeps the visor direction chosen when creating the character, piluso is a bucket hat, gorro de lana is a beanie. Buzo: XXL is the hoodie, campera inflada is a puffer jacket, remera larga is a long T-shirt with bare forearms. Pantalón: ancho, jogging (narrow, cuffed, side stripe) and bermuda cargo (bare shins, socks, big pockets). Zapatillas: gordas, botas de obra and zapas de skate. Cadena: gruesa, medallón and dije. On top of that, each piece you wear carries a small detail in its quality color (cap badge, chest patch, thigh patch, shoe stripe), so even an item with the default shape changes how the character looks. Weapon and wings were already visible.
+- **No cadena equipped means no chain.** Until now everyone wore a gold chain by default, so equipping one barely showed. NPCs and gang members keep their chains.
+- **Online**: the new look fields (`top`, `legs`, `feet`, `pend`, `hq`, `tq`, `lq`, `fq`) travel in the same `l` as the colors and are checked against fixed lists. A player on an older version is still drawn as before.
+- **Old saves** need nothing: the look comes from the items already saved (`b` is the same item name as always).
+- **Frames per second** (`scripts/laDoctaFps.ts`, same spot and rainy night): 60 fps capped on every run. Uncapped: laptop Alta 208 fps (1 % low 147, was 225), Media 357 (was 368), phone at Baja with the CPU 4× slower 401 fps (1 % low 196, was 413), phone at Media 271 (was 306). Measured on the same machine and with the same caveat as the previous stage (emulated phone).
+- **Four journeys**: more detail at Media than at Baja and more again at Alta, drawn on screen, plus the four faces in play; equipping each slot through the Mochila changes the body, and another player sees the same body; enemies switch to the detailed body and have faces; a save with old gear loads and wears it.
+
+## Stage 4: Better city
+
+- **Varied facades from a position hash, not the city seed.** Each building picks its facade (centro, art deco, colonial with green shutters, modern with window strips, brick, stone) from a hash of where it stands (`HSH` in `world.js`). The awnings, balconies, AC units, cables, posters and litter use that hash too. `RND` is not touched, so the streets, NPCs, cars and journey positions stay where they were.
+- **The heavy details only show from Media up.** Awnings, balconies, AC units, cables between buildings across the street (some with sneakers hanging) and litter are built into their own merged meshes (`W.det`, buckets with a `d|` key), and `FX.apply()` hides them at Baja. The facade textures, posters, name signs and landmark shapes cost nothing extra, so they show at every quality. Posters are 8 invented Spanish posters, with no brands, and none go over a painted wall.
+- **Four recognisable places, all invented art, each with a name sign** (`LANDMARKS` in `data.js`):
+  - The **Catedral** has a pediment, an arched portal with columns, a belfry with lit bells, and the Cabildo arcade next to it.
+  - The **Paseo del Buen Pastor** has the pink chapel tower with its spire, a lit rose window and arched windows. Nine jets in the fountain rise and fall and change colour.
+  - **La Cañada** has stone parapets and an arched stone bridge in the middle of each block. The bridge is a real way across: the channel's solids are split there.
+  - **Parque Sarmiento** has an entrance gate on the stairs and swan boats on the lake.
+- **How players learn the names.** A banner shows on arrival at the Catedral and the Buen Pastor (La Cañada and the Parque are zones, so they already had one). All four have a yellow star on the map.
+- **Street life is decoration: it never collides** (`life.js`).
+  - Cars, pedestrians and stray dogs are instanced meshes with toon shading and the same outline as the characters. Each kind costs a few draw calls, however many there are.
+  - They follow loops around blocks. A loop is only used if a check against the city's solids shows it is clear (cars on the road, people and dogs on the sidewalk).
+  - They add no solids and do not touch the grid, so they can never block a player or break a path.
+  - A car stops while a player (you or another player online) is in front of it. Two cars on the same loop keep their distance. Pedestrians and dogs turn back when they bump into a player. Dogs stop to sniff now and then.
+  - Only the blocks up to 3 away from the player have life. Anyone further away moves to a block nearby. Life is hidden in raids.
+- **How much life depends on the quality**: cars, people and dogs are 6/10/3 at Baja, 14/24/7 at Media and 20/36/10 at Alta. At Baja that is all the extra cost, and the phone stays well above 30 fps.
+- **The after screenshots** in `docs/*-after.png` now show this stage's city, at Alta on a dry night, from the same six places and with the same script as the before shots. They replace the after shots from the lighting stage, so before and after now compare the city before all of stage 4 with the city after it.
+- **Frames per second** (`scripts/laDoctaFps.ts`, same spot and rainy night): capped, every run holds 60 fps, with the slowest 1 % also at 60. Uncapped:
+
+  | Run | Now | Before this stage |
+  | --- | --- | --- |
+  | Laptop, Alta | 204 fps (1 % low 145) | 208 |
+  | Laptop, Media | 341 fps | 357 |
+  | Phone, Baja, CPU 4× slower | 343 fps (1 % low 175) | 401 |
+  | Phone, Media | 226 fps | 271 |
+
+  That is 60 confirmed on Alta and well over 30 on Baja. Same machine, and the same caveat as before: the phone is emulated.
+- **Three journeys**:
+  - The four places are named, the Catedral and the Buen Pastor show their banner on arrival, the jets move, and the facade details are hidden at Baja and shown at Media.
+  - Street life is lighter at Baja and moves. A car waits for a player in front of it and the player is not pushed. A player walks straight through a pedestrian. The solids and the collision grid stay the same.
+  - A player crosses La Cañada over its bridge.
+
+## Stage 5: Three-phase bosses and an enormous El Fisura Mayor
+
+Every raid boss (El Entrenador, El Muro, El Patrón, El Sereno, La Pelada, Los Mellizos and El Fisura Mayor) has three phases, in `FASES` in `data.js`: a name, what it does, and a mechanic. Each phase changes what the boss does, not its health.
+
+- **Phases by health:** phase 2 starts at 2/3 of its health and phase 3 at 1/3. The phase never goes back, even if the boss heals. For Los Mellizos the phase is their combined health, so killing one first moves both on.
+- **Eight mechanics in `bossAct` (`raid.js`)**, with three different ones for each boss: `golpe` (a blast where each player stands), `linea` (blasts in a line ahead), `anillo` (one big blast around the boss: get away), `gas` (gas under each player), `lluvia` (blasts all over the floor), `jauria` (calls the floor's reinforcements), `carga` (a line of blasts up to one player, and the boss runs it) and `salto` (a blast next to one player, and the boss lands there). Phase 1 is close to what each boss did before. The old roof and crypt rule, the same blast with more rings as health dropped, is gone.
+- **Everything that hurts goes through `aoe`**, as before, so the other players see the same marks. The list sent to them now keeps the last 24 marks, up from 9, because a charge or a rain makes up to 12 at once.
+- **The phase is shared:** the host sends it as the third value of `st`, next to the HUD text, and every player shows the change on their own screen. At a phase change everyone sees a banner with the phase's name and what it does, the boss stops for 1.4 s, shouts, and gets a yellow ring, a burst of particles, a boom and a shake (if shake is on). The raid HUD shows "Fase N de 3" all the time.
+- **El Fisura Mayor is drawn at 5 times the size of a player (was 3).** He measures about 13 units, 4.8 to 5.6 times a player depending on the quality's body shapes. His body radius (`rad`) is 2.2, so players hit his legs and do not stand inside him. His melee reach went from 4.2 to 4.6 to match his size. His name goes over his head (`tall`).
+- **The size is the same at every quality,** so every player fights the same boss. What depends on the quality is how much he shakes the floor. Each step within 24 units shakes the camera, more the closer you are (if shake is on), at every quality. Each step also raises dust: none at Baja, 8 particles at Media and 16 at Alta. The phase-change burst is 12, 30 or 50 particles. At Baja he costs nothing more than before: the same body, one actor, no new meshes.
+- **The camera pulls back 30 % while he is alive**, so he fits on the screen, on a phone too.
+- **Levelling and saves are untouched:** experience, loot and boss health are the same, and nothing new is saved.
+- **Three journeys:**
+  - Every boss of the three raids has three phases. Each phase's mechanic leaves something different on the floor. In play, El Fisura Mayor's stomp, gas and charge follow his health, and a phase never goes back.
+  - El Fisura Mayor is more than 4 times a player at Baja, Media and Alta, the camera pulls back, and his name is above his head.
+  - Two players in a band see the same phase: the guest gets each change less than 2 s after the host, with the same banner and HUD.
