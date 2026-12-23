@@ -818,6 +818,94 @@ test('the camera is closer and lower by default, the old one is an option in Opc
     }
 })
 
+// Whether the camera is inside a wall, a roof or under the floor: the same test the camera makes, with each solid's height.
+const camInside = `(()=>{const p=cam.position,L=W.hash.get(Math.floor(p.x/8)*1000+Math.floor(p.z/8));return p.y<.2||!!L?.some(o=>!o.off&&!o.low&&p.y<(o.h||16)&&p.x>o.x0&&p.x<o.x1&&p.z>o.z0&&p.z<o.z1)})()`
+
+test('the right button turns the camera all the way round, the wheel brings it to the face, and the keys follow the view', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await page.waitForTimeout(500)
+  const { width, height } = page.viewportSize()!
+  const [mx, my] = [width / 2, height / 2]
+  const drag = async (dx: number, dy: number) => {
+    await page.mouse.move(mx, my)
+    await page.mouse.down({ button: 'right' })
+    await page.mouse.move(mx + dx, my + dy, { steps: 8 })
+    await page.mouse.up({ button: 'right' })
+  }
+  const view = () => run<{ yaw: number; tilt?: number }>(page, `({yaw:OPT.yaw,tilt:OPT.tilt})`)
+  // The browser's menu never opens over the game.
+  expect(await run<boolean>(page, `(()=>{const e=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});GL.dispatchEvent(e);return e.defaultPrevented})()`)).toBe(true)
+  // Dragging with the right button turns the camera round the player and tilts it, between 12° and 60°.
+  await drag(200, 60)
+  expect(await view()).toEqual({ yaw: expect.closeTo(0.785 - 1.6, 2), tilt: expect.closeTo(55, 1) })
+  await page.waitForTimeout(400)
+  expect(await run<number>(page, `Math.abs(wrap(Math.atan2(cam.position.x-me.x,cam.position.z-me.z)-OPT.yaw))`)).toBeLessThan(0.1)
+  await drag(0, 300)
+  expect((await view()).tilt).toBe(60)
+  await drag(0, -400)
+  expect((await view()).tilt).toBe(12)
+  // A double right click, or the Home key, puts it back where it starts. The angle is saved with the options.
+  expect(JSON.parse(await run<string>(page, `localStorage['docta.opt']`)).tilt).toBe(12)
+  await page.mouse.click(mx, my, { button: 'right', clickCount: 2 })
+  expect(await view()).toEqual({ yaw: 0.785 })
+  await drag(-150, 0)
+  await page.keyboard.press('Home')
+  expect(await view()).toEqual({ yaw: 0.785 })
+  // The wheel brings it close enough to read a face, looking at the chest and head, and back out to the old far limit.
+  for (let i = 0; i < 20; i++) await page.mouse.wheel(0, -120)
+  await page.waitForTimeout(900)
+  const close = await run<{ d: number; y: number }>(page, `(()=>{const d=cam.getWorldDirection(new THREE.Vector3()),p=cam.position,t=((me.x-p.x)*d.x+(me.z-p.z)*d.z)/(d.x*d.x+d.z*d.z);return{d:p.distanceTo(new THREE.Vector3(me.x,1.5,me.z)),y:p.y+d.y*t}})()`)
+  expect(close.d).toBeLessThan(4)
+  expect(close.y).toBeGreaterThan(1.5)
+  for (let i = 0; i < 30; i++) await page.mouse.wheel(0, 120)
+  expect(await run<number>(page, `OPT.zoom`)).toBe(44)
+  // W walks away from the camera and S towards it, whatever the angle.
+  for (const yaw of [2.4, -1.2]) {
+    await run(page, `OPT.yaw=${yaw}`)
+    for (const [key, sign] of [['w', -1], ['s', 1]] as const) {
+      const from = await run<{ x: number; z: number }>(page, `({x:me.x,z:me.z})`)
+      await page.keyboard.down(key)
+      await page.waitForTimeout(350)
+      await page.keyboard.up(key)
+      const to = await run<{ x: number; z: number }>(page, `({x:me.x,z:me.z})`)
+      const [dx, dz] = [to.x - from.x, to.z - from.z], l = Math.hypot(dx, dz)
+      expect(l).toBeGreaterThan(0.5)
+      expect((sign * (dx * Math.sin(yaw) + dz * Math.cos(yaw))) / l).toBeGreaterThan(0.9)
+    }
+  }
+  // Next to a building, from every side and from low and high, it never ends up inside a wall or under the floor.
+  await placeAt(page, `(o=>free(o.x1+1.2,(o.z0+o.z1)/2))(W.solids.find(o=>!o.off&&!o.low&&o.x1-o.x0>8&&o.z1-o.z0>8))`)
+  for (const tilt of [12, 60])
+    for (let i = 0; i < 8; i++) {
+      await run(page, `OPT.yaw=${(i * Math.PI) / 4};OPT.tilt=${tilt}`)
+      await page.waitForTimeout(150)
+      expect(await run<boolean>(page, camInside)).toBe(false)
+    }
+})
+
+// The sunglasses with every hat. The black outline is pushed out in the shader, so the rays meet a copy of each part pushed
+// out the same way. From the front and from the side, along the top of each lens, the first thing they meet is the lens:
+// not a visor, a brim, their outline or the brows behind the glass.
+test('the sunglasses show whole under every hat, from the front and from the side', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  const hidden = await run<string[]>(page, `(async()=>{const frames=n=>new Promise(r=>{const f=()=>--n?requestAnimationFrame(f):r();requestAnimationFrame(f)}),bad=[],rc=new THREE.Raycaster(),k=new THREE.Color('#0e0b12'),
+      lens=(g,i)=>{const c=g.attributes.color;return !!c&&Math.abs(c.getX(i)-k.r)+Math.abs(c.getY(i)-k.g)+Math.abs(c.getZ(i)-k.b)<.01},
+      out=m=>{const g=m.geometry.clone(),p=g.attributes.position,n=g.attributes.normal,t=g.attributes.thin,v=new THREE.Vector3(),w=new THREE.Vector3();
+        for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);w.fromBufferAttribute(n,i).normalize();const d=(1-(t?t.getX(i):0))*(.07+.026*Math.sin(v.x*23+v.y*17+v.z*29)+.014*Math.sin(-v.x*61+v.y*43+v.z*7));p.setXYZ(i,v.x+w.x*d,v.y+w.y*d,v.z+w.z*d)}
+        const o=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.BackSide}));o.matrixAutoUpdate=false;o.matrixWorld.copy(m.matrixWorld);return o};
+    for(const hat of['flat','back','side','beanie','bucket','none','peak','helmet','army','top']){Object.assign(P.look,{hat,hair:'short',shades:1,mask:0});rebuild();await frames(3);me.a.root.updateMatrixWorld(true);
+      const all=[];me.a.root.traverse(o=>{if(o.isMesh&&o.visible)all.push(o)});const meshes=all.map(o=>o.material===inkMat?out(o):o),glass=all.find(o=>o.material!==inkMat&&[...Array(o.geometry.attributes.position.count).keys()].some(i=>lens(o.geometry,i)));
+      if(!glass){bad.push(hat+' has no lenses');continue}const g=glass.geometry,p=g.attributes.position;
+      for(const s of[-1,1]){const v=[];for(let i=0;i<p.count;i++)if(Math.sign(p.getX(i))==s&&lens(g,i))v.push(new THREE.Vector3().fromBufferAttribute(p,i));
+        const c=v.reduce((a,q)=>a.add(q),new THREE.Vector3()).divideScalar(v.length),top=Math.max(...v.map(q=>q.y))-.025;
+        for(const[side,e]of[['front',[0,.6,3]],['side',[s*3,.6,1.2]]])for(const dx of[-.07,0,.07]){const to=glass.localToWorld(new THREE.Vector3(c.x+dx,top,c.z)),from=glass.localToWorld(new THREE.Vector3(c.x+dx+e[0],top+e[1],c.z+e[2]));
+          rc.set(from,to.clone().sub(from).normalize());const h=rc.intersectObjects(meshes,false)[0];if(!(h&&h.object===glass&&lens(g,h.face.a)))bad.push(hat+' '+side+' '+s+' '+dx)}}}
+    return bad})()`)
+  expect(hidden).toEqual([])
+})
+
 test('the rain stays outside: it stops inside a house and comes back on the street', async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')

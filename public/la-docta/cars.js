@@ -67,11 +67,11 @@ function honk(){if(!me.drive)return;me.hn=(me.hn||0)+1;AU.fx('horn');say(me,'¡P
 // T: si el auto quedó trabado, lo pone en el lugar libre más cerca; si no estás adentro, te lo traen al lado. Así nunca se pierde.
 function carTow(){if(!P.car||T||me.dead)return;const d=me.drive,q=carSpot(me.x,me.z,d?d.f:me.a.face,P.car);if(d){me.x=q[0];me.z=q[1];d.f=q[2];d.v=d.vx=d.vz=0}P.cp=q;AU.fx('ok');log(d?'Auto destrabado.':'Te trajeron el auto.')}
 // Flechas o WASD: adelante y atrás aceleran y frenan, los costados doblan, más rápido cuanto más rápido vas.
-// En el teléfono la palanca apunta adonde ir, como al caminar; muy para atrás es marcha atrás.
+// En el teléfono la palanca apunta adonde ir según lo que se ve, como al caminar; muy para atrás es marcha atrás.
 // El auto patina hasta que el agarre lo lleva hacia la trompa. Contra una pared se desliza, y si no puede, rebota.
 function stepCar(dt){const d=me.drive,C=CARS[d.k].dr,k=keys,jl=Math.hypot(joy.x,joy.y);me.path=[];me.tgt=null;me.mv=0;
   let th=(k.w||k.ArrowUp?1:0)-(k.s||k.ArrowDown?1:0),st=(k.a||k.ArrowLeft?1:0)-(k.d||k.ArrowRight?1:0);
-  if(jl>.15){const e=wrap(Math.atan2((joy.x+joy.y)*.7071,(joy.y-joy.x)*.7071)-d.f),m=Math.min(1,jl);if(Math.abs(e)<2){th=m;st=clamp(e*2,-1,1)}else{th=-m;st=-clamp(wrap(e+Math.PI)*2,-1,1)}}
+  if(jl>.15){const yc=Math.cos(CY),ys=Math.sin(CY),e=wrap(Math.atan2(joy.x*yc+joy.y*ys,joy.y*yc-joy.x*ys)-d.f),m=Math.min(1,jl);if(Math.abs(e)<2){th=m;st=clamp(e*2,-1,1)}else{th=-m;st=-clamp(wrap(e+Math.PI)*2,-1,1)}}
   if(th)d.v+=th*C.a*(d.v*th<0?2.5:1)*dt;else d.v-=Math.sign(d.v)*Math.min(Math.abs(d.v),C.a*.7*dt);d.v=clamp(d.v,-C.v*.4,C.v);
   const f=wrap(d.f+st*C.t*dt*clamp(d.v/4,-1,1));if(carFits(me.x,me.z,f,d.k))d.f=f;
   const g=Math.min(1,C.g*dt);d.vx+=(Math.sin(d.f)*d.v-d.vx)*g;d.vz+=(Math.cos(d.f)*d.v-d.vz)*g;

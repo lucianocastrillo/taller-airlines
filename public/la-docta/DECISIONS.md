@@ -322,3 +322,9 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Prices** (`MODP`): paint $600, tint $300, sticker $400, low suspension $1.500, bass $2.000; back to factory or taking something off is free.
 - **Model** (cars.js): paint and glass change, original side stickers, low suspension drops all but the wheels, roof woofers; a bass thump near the car capped at `BASS` (0.4) before the Effects volume.
 - **Other players** get `md=[paint,tint,sticker,low]` (validated in `clean`) with both the moving car (`cr`) and the parked one (`pk`), and see it wherever it is; the bass is local only.
+
+## Free camera, closer zoom and glasses under a cap
+- **Free camera**: right-drag (two fingers on a phone) turns it all the way round and tilts it 12° to 60°; double right click or Inicio resets. `OPT.yaw`/`OPT.tilt`/`OPT.zoom` (4 to 44) are saved; keys, joystick and car steering follow the view, and the car pulls the camera behind it. Below zoom 18 it looks up to the chest and head.
+- **Walls**: the camera comes closer instead of entering a solid (room walls carry `h`, so it passes over them); the indoor cut-out lowers the walls on the camera's side; rooftop signs are double-sided and the arroyo got its missing walls. The minimap keeps north up and its arrow shows the view.
+- **Glasses**: under a visor or brim the lenses sit lower, the brim's outline is thinned (`thin` in `merge`) and the brows are not drawn, since they showed through the glass as black lines.
+- **Los Túneles with two players** already worked (switches on Tramo 2, the garrafa goes to the middle of both carriers on Tramo 3); only the live test changed, to step on the switches and carry the garrafa.

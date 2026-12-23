@@ -97,11 +97,40 @@ test('two players do everything together in La Docta', async ({ browser }) => {
   await press(b, 'rjoin')
   await until(a, `T&&mates().length==1`)
   await until(b, `T&&!T.host`)
-  // Both farm on their own; whoever leads opens the next floor when it is clean
-  const fight = `window.farm=setInterval(()=>{if(!T)return;if(me.dead)return;me.auto=1;me.home={x:RX,z:0};P.hp=D.mhp;if(T.host&&T.st.done&&T.fl<RD.floors.length-1)towerUp()},500)`
+  // Both farm on their own; whoever leads opens the next floor when it is clean. While they work together (coop) they only heal
+  const fight = `window.farm=setInterval(()=>{if(!T)return;if(me.dead)return;P.hp=D.mhp;if(window.coop)return;me.auto=1;me.home={x:RX,z:0};if(T.host&&T.st.done&&T.fl<RD.floors.length-1)towerUp()},500)`
   for (const page of [a, b]) await run(page, fight)
   // Beto's own hits go to Ana, who runs the enemies
   await until(b, `T&&Object.keys(T.dmg).length>0`, 60_000)
+  const stand = (page: Page, x: number, z: number) => run(page, `{me.auto=0;me.path=[];me.tgt=null;me.x=RX+${x};me.z=${z}}`)
+  const onFloor = async (floor: number) => {
+    for (const page of [a, b]) await until(page, `T&&T.fl==${floor}&&T.st.mc`, 240_000)
+    for (const page of [a, b]) await run(page, `window.coop=1`)
+  }
+  // Tramo 2: each stands on one of the two switches at the same time, and the lift opens
+  await onFloor(1)
+  const switches = await run<number[][]>(a, `RD.floors[1].sw`)
+  await stand(a, switches[0][0], switches[0][1])
+  await stand(b, switches[1][0], switches[1][1])
+  for (const page of [a, b]) await until(page, `T.st.mc[4]==1`)
+  for (const page of [a, b]) await run(page, `window.coop=0`)
+  // Tramo 3: both pick up the garrafa, one on each side, and carry it to the pump a metre at a time. It goes where they both are
+  await onFloor(2)
+  const [[x0, z0], [x1, z1]] = await run<number[][]>(a, `RD.floors[2].carry`)
+  await stand(a, x0, z0 - 0.8)
+  await stand(b, x0, z0 + 0.8)
+  for (const page of [a, b]) await until(page, `me.near?.k=='carry'`)
+  for (const page of [a, b]) await page.keyboard.press('e')
+  await until(a, `T.st.mc[5]==1`)
+  const steps = Math.ceil(Math.hypot(x1 - x0, z1 - z0))
+  for (let i = 1; i <= steps; i++) {
+    const x = x0 + ((x1 - x0) * i) / steps, z = z0 + ((z1 - z0) * i) / steps
+    await stand(a, x, z - 0.8)
+    await stand(b, x, z + 0.8)
+    await until(a, `T.st.mc[4]==1||Math.hypot(T.st.mc[2]/10-(${x}),T.st.mc[3]/10-(${z}))<.3`)
+  }
+  for (const page of [a, b]) await until(page, `T.st.mc[4]==1`)
+  for (const page of [a, b]) await run(page, `window.coop=0`)
   const floors = await run<number>(a, `RD.floors.length`)
   await until(b, `T&&T.fl==${floors - 1}&&T.st.done`, 480_000)
   await until(a, `T&&T.fl==${floors - 1}&&T.st.done`, 20_000)

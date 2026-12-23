@@ -6,7 +6,7 @@ const cam=new THREE.PerspectiveCamera(30,1,.5,170);
 scene.add(new THREE.HemisphereLight(0xb7a8ff,0x5a3a3a,1.75));const moon=new THREE.DirectionalLight(0xc4ceff,1.5);moon.position.set(4,9,7);scene.add(moon);
 const warm=new THREE.PointLight(0xffa860,60,17,1.7);scene.add(warm);
 const isTouch=matchMedia('(pointer:coarse)').matches;
-let OPT={mus:.5,sfx:.7,q:isTouch?1:2,zoom:32,shake:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1};try{Object.assign(OPT,JSON.parse(localStorage['docta.opt']||'{}'))}catch(e){}
+let OPT={mus:.5,sfx:.7,q:isTouch?1:2,zoom:32,yaw:.785,shake:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1};try{Object.assign(OPT,JSON.parse(localStorage['docta.opt']||'{}'))}catch(e){}
 AU.mus=OPT.mus;AU.sfx=OPT.sfx;
 let P=null,slot=0,mode='title',D={},me=null,VW=1,VH=1,time=0,paused=false,HS=0;
 const mobs=[],drops=[],shots=[],zonesFx=[],nums=[],rings=[],bubbles=[],npcs=[];
@@ -179,7 +179,7 @@ function stepPlayer(dt){me.inv-=dt;me.rcd=Math.max(0,me.rcd-dt);me.last+=dt;me.a
   const safe=me.safe&&!Net.duel;P.hp=Math.min(D.mhp,P.hp+D.mhp*(safe?.05:me.last>6?.012:.002)*dt);P.mp=Math.min(D.mmp,P.mp+D.mmp*(safe?.06:.018)*dt);P.res=Math.max(0,P.res-dt*(safe?.5:.16));P.heat=Math.max(0,P.heat-dt*(safe?.09:.011));if((me.ct=(me.ct||0)+dt)>1){me.ct=0;calc()}
   if(me.drive)return stepCar(dt);if(me.ride)return;
   let vx=0,vz=0,man=0;const k=keys;let ix=(k.d||k.ArrowRight?1:0)-(k.a||k.ArrowLeft?1:0)+joy.x,iy=(k.w||k.ArrowUp?1:0)-(k.s||k.ArrowDown?1:0)-joy.y;
-  const il=Math.hypot(ix,iy);if(il>.15){if(me.seat||me.a.seated||me.job)standUp();const n=Math.max(1,il);ix/=n;iy/=n;const dz=me.alc>40?Math.sin(time*1.7)*(me.alc-40)*.011:0,cs=Math.cos(dz),sn=Math.sin(dz);{const X=(ix-iy)*.7071,Z=(-ix-iy)*.7071;vx=X*cs-Z*sn;vz=X*sn+Z*cs}man=1;me.path=[];me.tgt=null;me.goal=null;me.want=null;if(me.auto)me.home={x:me.x,z:me.z}}
+  const il=Math.hypot(ix,iy);if(il>.15){if(me.seat||me.a.seated||me.job)standUp();const n=Math.max(1,il);ix/=n;iy/=n;const dz=me.alc>40?Math.sin(time*1.7)*(me.alc-40)*.011:0,cs=Math.cos(dz),sn=Math.sin(dz);{const yc=Math.cos(CY),ys=Math.sin(CY),X=ix*yc-iy*ys,Z=-ix*ys-iy*yc;vx=X*cs-Z*sn;vz=X*sn+Z*cs}man=1;me.path=[];me.tgt=null;me.goal=null;me.want=null;if(me.auto)me.home={x:me.x,z:me.z}}
   if(me.dash){const d=me.dash;d.t+=dt;const q=Math.min(1,d.t/d.T);me.x=d.x+(d.X-d.x)*q;me.z=d.z+(d.Z-d.z)*q;me.y=d.j?Math.sin(q*3.14)*2.4:0;puff(me.x,.4,me.z,'#ff9a3c',2,1,1,.3);if(q>=1){me.dash=null;me.y=0;collide(me);d.cb()}return}
   if(me.roll){const r=me.roll,s=Math.min(dt,ROLL.t-r.t),n=Math.ceil(s*ROLL.d/ROLL.t/.2);r.t+=dt;for(let i=0;i<n;i++){const x=me.x,z=me.z;me.x+=r.x*s*ROLL.d/ROLL.t/n;me.z+=r.z*s*ROLL.d/ROLL.t/n;collide(me);if(blocked(me.x,me.z)){me.x=x;me.z=z;break}}puff(me.x,.3,me.z,'#c9b8a0',1,1,.6,.4);if(r.t>=ROLL.t)me.roll=null;return}
   if(me.auto&&!man)autoStep();
@@ -255,6 +255,11 @@ function overlay(dt){ox.clearRect(0,0,VW,VH);ox.textAlign='center';ox.textBaseli
   for(let i=bubbles.length;i--;){const b=bubbles[i];b.l-=dt;if(b.l<=0){bubbles.splice(i,1);continue}if(mode!='play'||me.cine||b.o.rn&&!b.o.a)continue;const p=proj(b.o.x,b.o.job?3.6:b.o.M?.boss?5.65:3.35,b.o.z);if(!p.on)continue;ox.font=`600 14px ${F}`;const L=[];let c='';for(const w of b.t.split(' ')){if(ox.measureText(c+w).width>170){L.push(c);c=''}c+=w+' '}L.push(c);const w=Math.max(...L.map(l=>ox.measureText(l).width))+18,h=L.length*17+10,y=p.y-h-12;ox.fillStyle='#fff6e2';ox.strokeStyle='#17131c';ox.lineWidth=2.5;ox.beginPath();ox.roundRect(p.x-w/2,y,w,h,9);ox.moveTo(p.x-6,y+h);ox.lineTo(p.x,y+h+8);ox.lineTo(p.x+6,y+h);ox.stroke();ox.fill();ox.fillStyle='#17131c';L.forEach((l,k)=>ox.fillText(l.trim(),p.x,y+19+k*17))}}
 
 const keys={},joy={x:0,y:0};let cx=0,cz=0,cinit=0;
+// Cámara libre: OPT.yaw gira alrededor del jugador, OPT.tilt es la altura en grados (12 casi a ras de la calle, 60 desde arriba) y OPT.zoom la distancia, que se acerca suave.
+// CY es hacia dónde mira de verdad este cuadro: las flechas, la palanca y el minimapa se guían por ella.
+let CY=OPT.yaw,zs=OPT.zoom,camHeld=0;const tilt0=()=>OPT.far?49:40;
+// No queda adentro de una pared ni de un edificio: si cae adentro, se acerca al jugador hasta salir. Lo que tapa en el medio lo recorta el shader.
+function camFree(x,y,z,dx,dy,dz,d){const inS=s=>{const X=x+dx*s,Y=y+dy*s,Z=z+dz*s,L=W.hash.get(Math.floor(X/8)*1000+Math.floor(Z/8));return L&&L.some(o=>!o.off&&!o.low&&Y<(o.h||16)&&X>o.x0-.3&&X<o.x1+.3&&Z>o.z0-.3&&Z<o.z1+.3)};while(d>.9&&inS(d))d-=.2;return d}
 function frame(dt){time+=dt;const g=HS>0?0:dt*SKX.ts(dt);HS=Math.max(0,HS-dt);W.water.offset.y=time*.05;W.water.offset.x=Math.sin(time*.4)*.04;
   for(const n of npcs){const d=mode=='play'?dist(n,me):Math.hypot(n.x+128,n.z-94),v=mode=='play'&&d<38;n.a.root.visible=v;if(!v)continue;n.a.anim(dt,0);if(n.st)n.a.root.position.set(n.x,0,n.z);if(mode=='play'&&(n.sayT-=dt)<0){n.sayT=rnd(9,24);if(d<16&&!ui.cur)say(n,Math.random()<.55&&n.say?pick(n.say):pick(CHAT.g))}}
   if(mode=='play'){const z=zoneAt(me.x,me.z),sf=safeAt(me.x,me.z);if(sf!=me.safe){me.safe=sf;if(sf){me.auto=0;me.tgt=null}}{const rm=T?null:roomAt(me.x,me.z);if(rm!=me.room){me.room=rm;if(rm)W.room.value.set(rm.x0,rm.z0,rm.x1,rm.z1);else W.room.value.set(1e6,0,1e6,0);if(rm?.n)ui.banner(rm.n,'Zona segura. Sentate y pedite algo');AU.zone(rm?.k=='club'?'club':rm?.k=='bar'?'bar':z);me.lz=1}}if(z!=me.zone){const o=me.zone;me.zone=z;const Z=ZONES[z];ui.banner(Z.n,Z.sub||`Niveles ${Z.lv[0]} a ${Z.lv[1]}`);ui.dirty=1;if(!me.room)AU.zone(z)}if(!me.room&&me.lz){me.lz=0;AU.zone(z)}
@@ -266,8 +271,11 @@ function frame(dt){time+=dt;const g=HS>0?0:dt*SKX.ts(dt);HS=Math.max(0,HS-dt);W.
     if(me.a.pose=='fumar'&&Math.random()<.25)puff(me.x+Math.sin(a.face)*.4,1.9,me.z+Math.cos(a.face)*.4,'#a8a0b0',1,.25,.9,1.5);for(const q of Net.list())if(q.a&&EM[q.s.e]=='fumar'&&Math.random()<.2)puff(q.x+Math.sin(q.s.f)*.4,1.9,q.z+Math.cos(q.s.f)*.4,'#a8a0b0',1,.25,.9,1.5);
     for(const s of STOPS)if(!P.stops[s[0]]&&Math.hypot(s[1]-me.x,s[2]-me.z)<9){P.stops[s[0]]=1;log('Parada descubierta: '+ZONES[s[0]].n,'q')}
     me.near=me.dead?null:nearby();if(!cinit||Math.hypot(me.x-cx,me.z-cz)>30){cx=me.x;cz=me.z;cinit=1}const k=Math.min(1,dt*9);cx+=(me.x-cx)*k;cz+=(me.z-cz)*k;me.shake*=Math.pow(.02,dt);
-    const zb=OPT.view?2.1:1,D0=OPT.zoom*(VW<VH?1.02:1)*zb*(me.room?.8:1)*(T?.huge?OPT.far?1.3:1.55:1),sx=rnd(-1,1)*me.shake,sy=rnd(-1,1)*me.shake;const uz=SKX.zoom*SKX.zoom;cam.position.set(cx+D0*(.46+.22*uz)+sx,D0*((OPT.far?.76:.55)-.3*uz)+sy,cz+D0*(.46-.3*uz));cam.lookAt(cx+sx,1+sy,cz);const sw=bsum('sway')*.6+(me.alc||0)*.012;if(sw)cam.rotation.z+=Math.sin(time*1.3)*.05*sw;trip(dt);
-    warm.position.set(me.x+1.5,4,me.z+1.5);const p=proj(me.x,1.1,me.z),pr=R.getPixelRatio();W.cut.value.set(p.x*pr,(VH-p.y)*pr,Math.min(VW,VH)*(VW<VH?.52:.46)*pr,D0*(OPT.far?1:.85)-2.8);if(me.cine)cineCam(dt)}
+    zs+=(OPT.zoom-zs)*Math.min(1,dt*8);if(me.drive&&!camHeld&&Math.abs(me.drive.v)>1)OPT.yaw+=wrap(me.drive.f+Math.PI-OPT.yaw)*Math.min(1,dt*2.5);
+    // Muy cerca mira al pecho y la cabeza, no a los pies. La ultimate baja y gira un poco la cámara, y después vuelve al ángulo de cada uno.
+    const zb=OPT.view?2.1:1,D0=zs*(VW<VH?1.02:1)*zb*(me.room?.8:1)*(T?.huge?OPT.far?1.3:1.55:1),sx=rnd(-1,1)*me.shake,sy=rnd(-1,1)*me.shake;const uz=SKX.zoom*SKX.zoom,ly=1+.75*clamp((18-zs)/14,0,1),pt=Math.max(8,(OPT.tilt??tilt0())-22*uz)*Math.PI/180;CY=OPT.yaw+.55*uz;
+    const dx=Math.cos(pt)*Math.sin(CY),dy=Math.sin(pt),dz=Math.cos(pt)*Math.cos(CY),cd=camFree(cx,ly,cz,dx,dy,dz,D0*(OPT.far?1:.85)*(1-.15*uz));cam.position.set(cx+dx*cd+sx,ly+dy*cd+sy,cz+dz*cd);cam.lookAt(cx+sx,ly+sy,cz);const sw=bsum('sway')*.6+(me.alc||0)*.012;if(sw)cam.rotation.z+=Math.sin(time*1.3)*.05*sw;trip(dt);
+    warm.position.set(me.x+1.5,4,me.z+1.5);const p=proj(me.x,1.1,me.z),pr=R.getPixelRatio();W.cut.value.set(p.x*pr,(VH-p.y)*pr,Math.min(VW,VH)*(VW<VH?.52:.46)*pr,cd-2.8);if(me.cine)cineCam(dt)}
   else title.frame(dt);
   LIFE.tick(dt);Cars.tick(dt);FX.render();overlay(dt);ui.tick(dt)}
 let lastT=0;function loop(t){requestAnimationFrame(loop);if(window.HOLD)return;const dt=Math.min(.05,(t-lastT)/1000||.016);lastT=t;frame(dt)}
