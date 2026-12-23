@@ -76,7 +76,7 @@ test('a player fights a gang member in the street and wins experience', async ({
   await open(page, service, problems)
   await create(page, 'Ana')
   const foe = `mobs.filter(m=>m.st!='dead'&&m.a&&m.lv<=1&&!safeAt(m.x,m.z)).sort((a,b)=>Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z))[0]`
-  await run(page, `window.theFoe=${foe}`)
+  await run(page, `window.theFoe=${foe};0`)
   // Level-1 enemies stand in packs of three to six, and a whole pack joining in kills a new player in seconds.
   // The fight is one against one, so the foe and its home are moved to open street with nobody within 15 steps.
   await run(page, `{const m=theFoe,open=(x,z)=>!blocked(x,z)&&!safeAt(x,z);let p;
@@ -86,7 +86,7 @@ test('a player fights a gang member in the street and wins experience', async ({
   // Space picks the nearest enemy, and the player walks to it and hits it until it falls.
   await page.locator('canvas').first().focus()
   for (let i = 0; i < 30 && !(await run(page, `theFoe.st=='dead'`)); i++) {
-    if (!(await run(page, `me.tgt`))) await page.keyboard.press(' ')
+    if (!(await run(page, `!!me.tgt`))) await page.keyboard.press(' ')
     await page.waitForTimeout(1000)
   }
   expect(await run(page, `theFoe.st`)).toBe('dead')
@@ -155,7 +155,7 @@ test('each of the six weapons has a three-hit combo with its own swing', async (
 test('a player rolls with Shift through an enemy hit, and waits for the cooldown', async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')
-  await run(page, `window.theFoe=mobs.filter(m=>m.st!='dead'&&m.a&&m.lv<=1&&!m.M.shoot&&!safeAt(m.x,m.z))[0]`)
+  await run(page, `window.theFoe=mobs.filter(m=>m.st!='dead'&&m.a&&m.lv<=1&&!m.M.shoot&&!safeAt(m.x,m.z))[0];0`)
   await placeAt(page, `free(theFoe.x+2,theFoe.z)`)
   // The enemy's blow lands next frame, from right where the player is heading.
   const blow = `{const f=me.a.face,d=me.roll||{x:-Math.sin(f),z:-Math.cos(f)};Object.assign(theFoe,{x:me.x+d.x,z:me.z+d.z,stun:0,wind:{t:0}});window.h0=P.hp}`
@@ -333,7 +333,7 @@ test('a soldier takes cover after shooting and comes out to shoot again', async 
 test('a player opens the door of a house and walks in', async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')
-  await run(page, `window.theDoor=W.doors.find(d=>d.r.k=='casa'&&!d.lock&&!d.open)`)
+  await run(page, `window.theDoor=W.doors.find(d=>d.r.k=='casa'&&!d.lock&&!d.open);0`)
   // Outside, in front of the door.
   const out = `(()=>{const r=theDoor.r,o=1.1;return theDoor.hz?{x:theDoor.x,z:theDoor.z<(r.z0+r.z1)/2?r.z0-o:r.z1+o}:{x:theDoor.x<(r.x0+r.x1)/2?r.x0-o:r.x1+o,z:theDoor.z}})()`
   await placeAt(page, out)
@@ -347,7 +347,7 @@ test('a player opens the door of a house and walks in', async ({ page, service, 
 test('a player sits at a table in a bar and stands up', async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')
-  await run(page, `window.theSeat=W.seats.find(s=>!s.tk&&roomAt(s.x,s.z)?.k=='bar')`)
+  await run(page, `window.theSeat=W.seats.find(s=>!s.tk&&roomAt(s.x,s.z)?.k=='bar');0`)
   await placeAt(page, `({x:theSeat.x+Math.sin(theSeat.f)*.8,z:theSeat.z+Math.cos(theSeat.f)*.8})`)
   expect(await run(page, `[me.room?.k,me.near?.t]`)).toEqual(['bar', 'Sentarse'])
   await page.keyboard.press('e')
@@ -803,7 +803,7 @@ test('the rain stays outside: it stops inside a house and comes back on the stre
   await run(page, `FX.wet=true;OPT.q=1`)
   await until(page, `FX.rain.visible`)
   await expect(page.locator('#ll')).toContainText('Está garuando finito')
-  await run(page, `window.theDoor=W.doors.find(d=>d.r.k=='casa'&&!d.lock&&!d.open)`)
+  await run(page, `window.theDoor=W.doors.find(d=>d.r.k=='casa'&&!d.lock&&!d.open);0`)
   const out = `(()=>{const r=theDoor.r,o=1.1;return theDoor.hz?{x:theDoor.x,z:theDoor.z<(r.z0+r.z1)/2?r.z0-o:r.z1+o}:{x:theDoor.x<(r.x0+r.x1)/2?r.x0-o:r.x1+o,z:theDoor.z}})()`
   await placeAt(page, out)
   await page.keyboard.press('e')
@@ -1004,6 +1004,9 @@ test('a player crosses La Cañada over its bridge', async ({ page, service, prob
   await run(page, `me.inv=99`)
   expect(await run(page, `[blocked(-96,0),blocked(-96,6)]`)).toEqual([0, 1])
   await placeAt(page, `free(-102,0)`)
+  // In two legs, onto the bridge and then off it: the low camera does not show a point 12 steps away.
+  await clickGround(page, `({x:-96,z:0})`)
+  await until(page, `me.x>-97`)
   await clickGround(page, `({x:-90,z:0})`)
   await until(page, `me.x>-91`)
 })
@@ -1330,6 +1333,7 @@ test('a solo player starts El Hospital Abandonado from Doña Coca and finishes i
   // The roof: La Jefa de Guardia goes through her three phases as her health drops.
   await until(page, `T.fl==4`)
   await run(page, `clearInterval(sweep)`)
+  const bag = await run<number>(page, 'P.inv.length')
   await bossOut(page)
   await expect(page.locator('#rh p')).toContainText('La Jefa de Guardia · Fase 1 de 3')
   await run(page, `{const b=${boss};b.hp=b.mhp*.6}`)
@@ -1341,7 +1345,7 @@ test('a solo player starts El Hospital Abandonado from Doña Coca and finishes i
   await run(page, sweep)
   await until(page, `T.st.done`, 60_000)
   // Everything the boss and the roof dropped is from the hospital's set.
-  const sets = await run<string[]>(page, `drops.filter(d=>d.g&&d.x>600).map(d=>d.g.set)`)
+  const sets = await run<string[]>(page, `[...drops.filter(d=>d.g&&d.x>600).map(d=>d.g.set),...P.inv.slice(${bag}).map(g=>g.set)]`)
   expect(sets.length).toBeGreaterThanOrEqual(5)
   expect(new Set(sets)).toEqual(new Set(['hospital']))
   await goUp(page, 'Bajar con el botín')

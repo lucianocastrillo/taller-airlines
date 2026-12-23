@@ -267,3 +267,9 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Default is about 15 % closer and seen from about 40° instead of 49°**: only the height changes (`.55` of the distance instead of `.76`). The zoom slider, rooms, the dark view and the ultimate's swing scale it as before.
 - **The old camera is "Cámara de antes, lejos y alta" in Opc.**, saved as `OPT.far` with the other options; the cut-out through walls follows the real camera distance in both.
 - **El Fisura Mayor pulls the new camera back 1.55 instead of 1.3** so he fits as well as with the old one; the old camera keeps 1.3. Neither shows his head when the player stands right in front of him.
+
+## Journeys fixed before publishing the raids, skills, city and camera
+
+- **No game objects come back from `run`:** an enemy returned from `page.evaluate` (`window.theFoe=…`, `me.tgt`) carries its three.js tree up to the scene, which the street dressing made too big to serialize, so the page died ("Execution context was destroyed"). These expressions now end in `;0`, or return `!!me.tgt`. The doors and seats chosen the same way do too.
+- **La Cañada is crossed in two clicks (-96, then -90):** with the low camera, a point 12 steps away is below the screen, so a single click missed the canvas.
+- **The hospital solo journey also counts the boss loot already in `P.inv`**, as the stadium's does, so a picked-up drop no longer fails it.
