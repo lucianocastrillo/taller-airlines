@@ -1,10 +1,11 @@
 import { defineConfig } from '@playwright/test'
+import { offPort, port } from './e2e/ports.ts'
 import { offUrl, sizes, type Mode } from './e2e/visits.ts'
 import { LIVE } from './src/live/config.ts'
 
 // With SITE_URL, the journeys run on that published site instead of on the build in dist/.
 const { SITE_URL } = process.env
-const local = 'http://localhost:4174/taller-airlines/'
+const local = `http://localhost:${port}/taller-airlines/`
 const preview = 'npm run preview -- --strictPort --bypass-lock --port'
 
 // The ways in which the game is played alone.
@@ -28,11 +29,11 @@ export default defineConfig<{ mode: Mode }>({
     // La Docta once, on one worker, so its 3D leaves the others to the Taller Airlines journeys.
     { name: 'la-docta', use: sizes.desktop, testMatch: 'laDocta.e2e.ts', workers: 1 },
   ],
-  // With their own ports and no lock, they also start while `npm run preview` is open.
+  // With their own free ports (e2e/ports.ts) and no lock, they also start while `npm run preview` is open.
   webServer: SITE_URL
     ? undefined
     : [
-        { command: `${preview} 4174`, url: local },
-        { command: `npm run build -- --config e2e/vite.off.config.ts && ${preview} 4175 --outDir node_modules/.cache/off`, url: offUrl },
+        { command: `${preview} ${port}`, url: local },
+        { command: `npm run build -- --config e2e/vite.off.config.ts && ${preview} ${offPort} --outDir node_modules/.cache/off`, url: offUrl },
       ],
 })

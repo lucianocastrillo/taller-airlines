@@ -77,6 +77,11 @@ test('a player fights a gang member in the street and wins experience', async ({
   await create(page, 'Ana')
   const foe = `mobs.filter(m=>m.st!='dead'&&m.a&&m.lv<=1&&!safeAt(m.x,m.z)).sort((a,b)=>Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z))[0]`
   await run(page, `window.theFoe=${foe}`)
+  // Level-1 enemies stand in packs of three to six, and a whole pack joining in kills a new player in seconds.
+  // The fight is one against one, so the foe and its home are moved to open street with nobody within 15 steps.
+  await run(page, `{const m=theFoe,open=(x,z)=>!blocked(x,z)&&!safeAt(x,z);let p;
+    for(let r=15;!p;r+=3)for(let a=0;a<6.28&&!p;a+=.2){const q={x:m.x+Math.cos(a)*r,z:m.z+Math.sin(a)*r};if(open(q.x,q.z)&&open(q.x+2,q.z)&&!mobs.some(o=>o!=m&&o.st!='dead'&&dist(o,q)<15))p=q}
+    m.x=m.hx=p.x;m.z=m.hz=p.z}`)
   await placeAt(page, `free(theFoe.x+2,theFoe.z)`)
   // Space picks the nearest enemy, and the player walks to it and hits it until it falls.
   await page.locator('canvas').first().focus()
