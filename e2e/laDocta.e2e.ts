@@ -902,43 +902,78 @@ test('a face with gold grills shows big gold teeth and a glint in the creator an
 })
 
 // The level-up close-up fits the whole head, from the top of any hat or hair to the grills, between the black bars,
-// on desktop and phone. Seen again from the Personaje window it gives nothing and changes nothing in the save.
+// for every hat, hair, beard and glasses in the creator, on desktop and phone. Seen again from the Personaje window
+// it gives nothing and changes nothing in the save.
 test('the level-up close-up frames any hat, hair, beard and glasses, and seeing it again changes nothing', async ({ page, service, problems }) => {
+  test.setTimeout(240_000)
   await open(page, service, problems)
   await create(page, 'Ana')
   // Where the top of the head and the grills fall on screen, as a fraction of its height and width.
   const framed = `(()=>{const b=new THREE.Box3().setFromObject(me.a.torso.children[0]),c=b.getCenter(new THREE.Vector3()),f=v=>{v.project(cam);return[(1+v.x)/2,(1-v.y)/2]};return{top:f(new THREE.Vector3(c.x,b.max.y,c.z)),mouth:f(me.a.fm.localToWorld(new THREE.Vector3(...hp(.02,1.07,.36))))}})()`
+  const inside = ({ top, mouth }: { top: number[]; mouth: number[] }) => top[1] > 0.11 && mouth[1] < 0.89 && [top[0], mouth[0]].every((x) => x > 0.05 && x < 0.95)
+  // Every option of the creator. The close-up starts as in the game and jumps to 1.85 s, when the camera has moved in.
+  const hats = ['flat', 'back', 'side', 'beanie', 'bucket', 'none']
+  const hairs = ['short', 'long', 'rasta', 'afro', 'bun', 'mohawk', 'bald']
+  const looks = hats.flatMap((hat) => hairs.flatMap((hair) => [0, 1].flatMap((beard) => [0, 1].map((shades) => ({ hat, hair, beard, shades })))))
   // What a level-up would give, in the game and in the save (which also saves itself every 5 s with the time and the place).
   const kept = `JSON.stringify([P,saves()[slot]].map(p=>[p.lvl,p.xp,p.pts,p.$,p.it,p.inv,p.eq,p.look]))`
-  const looks = [
-    { hat: 'top', hair: 'afro', beard: 1, shades: 1 },
-    { hat: 'bucket', hair: 'rasta', beard: 0, shades: 0 },
-    { hat: 'beanie', hair: 'mohawk', beard: 1, shades: 0 },
-    { hat: 'none', hair: 'bun', beard: 0, shades: 1 },
-    { hat: 'flat', hair: 'long', beard: 1, shades: 1 },
-  ]
   for (const [width, height] of [[1280, 720], [390, 844]]) {
     await page.setViewportSize({ width, height })
-    for (const look of looks) {
-      await run(page, `{Object.assign(P.look,${JSON.stringify(look)},{grill:'#ffc93c',mask:0});rebuild();save()}`)
+    await page.waitForTimeout(300)
+    const outside = await run<string[]>(page, `(async()=>{const frames=n=>new Promise(r=>{const f=()=>--n?requestAnimationFrame(f):r();requestAnimationFrame(f)}),bad=[];
+      for(const l of ${JSON.stringify(looks)}){Object.assign(P.look,l,{grill:'#ffc93c',mask:0});rebuild();me.cq=P.lvl;me.cr=1;await frames(2);me.cine.t=1.85;await frames(3);
+        const f=${framed};if(!(${inside.toString()})(f))bad.push(JSON.stringify(l)+' '+JSON.stringify(f));cineEnd()}return bad})()`)
+    expect(outside, `${width}x${height}`).toEqual([])
+    // From the Personaje window, with grills and with white teeth: it plays and nothing in the save changes.
+    for (const grill of ['#ffc93c', 0]) {
+      await run(page, `{Object.assign(P.look,{hat:'bucket',hair:'afro',beard:1,shades:1,grill:${JSON.stringify(grill)},mask:0});rebuild();save()}`)
       const before = await run<string>(page, kept)
       const safe = await run<number>(page, `me.inv`)
       await page.keyboard.press('c')
       await page.getByRole('button', { name: 'Ver mi guiño' }).click()
-      // Wink and grills are on screen from 1.5 s; the camera has stopped moving in by then.
       await until(page, `me.cine?.t>1.9`)
-      const { top, mouth } = await run<{ top: number[]; mouth: number[] }>(page, framed)
-      const what = `${JSON.stringify(look)} at ${width}x${height}`
-      expect(top[1], what).toBeGreaterThan(0.11)
-      expect(mouth[1], what).toBeLessThan(0.89)
-      for (const x of [top[0], mouth[0]]) expect(x > 0.05 && x < 0.95, what).toBe(true)
+      const what = `grill ${grill} at ${width}x${height}`
+      expect(inside(await run(page, framed)), what).toBe(true)
       expect(await run(page, `me.a.sm.every(m=>m.visible)&&me.a.sm.length`), what).toBe(13)
+      expect(await run(page, `me.a.sm.slice(1).every(m=>m.material.color.getHexString()==${JSON.stringify(grill ? 'ffc93c' : 'f4efe4')})`), what).toBe(true)
       await until(page, `!me.cine`, 5_000)
       expect(await run<string>(page, kept), what).toBe(before)
       // No extra invulnerability either; time stands still while the window is open and during the close-up.
       expect(await run<number>(page, `me.inv`), what).toBeLessThanOrEqual(safe)
     }
   }
+})
+
+// Levels 5, 10 and 20 get the close-up; the ones in between a short fist up with a grin and gold sparks. With shake
+// off neither moves the camera on its own, and a key skips the close-up.
+test('the close-up plays at levels 5, 10 and 20 and a smaller effect at the levels in between', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  const levelUp = (lvl: number) => run(page, `{P.lvl=${lvl - 1};P.xp=0;gainXp(need(P.lvl)/(1+bsum('xp'))+1)}`)
+  for (const lvl of [5, 10, 20]) {
+    await levelUp(lvl)
+    await until(page, `me.cine?.l==${lvl}`)
+    await expect(page.locator('#cn b')).toHaveText(`Nivel ${lvl}`)
+    await until(page, `!me.cine`, 5_000)
+  }
+  for (const lvl of [6, 11, 21]) {
+    await levelUp(lvl)
+    expect(await run(page, `[P.lvl,me.cq,!!me.cine,me.a.cheer>1]`)).toEqual([lvl, 0, false, true])
+    await until(page, `me.a.ex=='risa'&&me.a.armR.rotation.x<-2.5`)
+    await until(page, `!me.a.cheer`)
+  }
+  // Shake off: the in-between level does not shake, and the close-up neither punches in nor sways.
+  await run(page, `OPT.shake=0`)
+  const still = await run<number>(page, `me.shake`)
+  await levelUp(7)
+  expect(await run<number>(page, `me.shake`)).toBeLessThanOrEqual(still)
+  await run(page, `{me.cq=P.lvl;me.cr=1}`)
+  await until(page, `me.cine?.t>.75`)
+  const angles = await run<number[]>(page, `new Promise(r=>{const a=[],i=setInterval(()=>{a.push(Math.atan2(cam.position.x-me.x,cam.position.z-me.z))},100);setTimeout(()=>{clearInterval(i);r(a)},1500)})`)
+  expect(Math.max(...angles) - Math.min(...angles)).toBeLessThan(0.001)
+  // Any key skips it.
+  await page.keyboard.press('Escape')
+  await until(page, `!me.cine`, 1_000)
 })
 
 // Every slot shows on the body, for the player and for another player online who sees the same character.

@@ -271,6 +271,12 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Movement is only visual.** The walk swagger, an idle pose per class (`look.cls`, also sent to other players) and the hit recoil move the body mesh, never `x`/`z`, hitboxes or combat timings.
 - **The close-up frames itself.** It aims at the middle of the head, measured from the torso's bounding box so any hat counts, and pulls back enough to fit between the bars. Replaying it from Personaje gives no invulnerability and changes no saved progress.
 
+### Level-up scene, replay button and smaller in-between effect
+
+- **In-between levels get a short cheer, not a second close-up.** For 1.2 s the character raises a fist and grins, the grills glint once (Media and Alta), and a column of gold sparks rises inside a second ring. The sparks number 8, 16 or 24 depending on quality, so Baja stays light. The nudge only happens with shake on, and it never interrupts an attack or the player's movement.
+- **Shake off keeps the close-up camera still.** There is no zoom punch and no sway. It still moves in at the start. Escape skips the close-up like any other key, and no longer opens Options underneath it.
+- **The framing journey covers every creator option** (6 hats × 7 hair × beard × glasses, on desktop and phone). It starts each close-up as the game does and jumps to 1.85 s, so all 336 checks take under a minute.
+
 ## Batch 2, part C: A closer, lower camera, with the old one as an option
 
 - **Default is about 15 % closer and seen from about 40° instead of 49°**: only the height changes (`.55` of the distance instead of `.76`). The zoom slider, rooms, the dark view and the ultimate's swing scale it as before.
