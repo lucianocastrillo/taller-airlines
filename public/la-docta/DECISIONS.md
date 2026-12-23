@@ -160,3 +160,9 @@ Every raid boss (El Entrenador, El Muro, El Patrón, El Sereno, La Pelada, Los M
   - Every boss of the three raids has three phases. Each phase's mechanic leaves something different on the floor. In play, El Fisura Mayor's stomp, gas and charge follow his health, and a phase never goes back.
   - El Fisura Mayor is more than 4 times a player at Baja, Media and Alta, the camera pulls back, and his name is above his head.
   - Two players in a band see the same phase: the guest gets each change less than 2 s after the host, with the same banner and HUD.
+
+## Batch 2, part 0: Own test ports and a fast check
+
+- **Free ports per run.** `e2e/ports.ts` asks the system for three free ports (the build, the build with the switch off, and the live check) instead of the fixed 4174, 4175 and 4176, so two worktrees run journeys at the same time. The runner picks them once and puts them in `JOURNEY_PORTS`: Playwright's workers load the config again and would otherwise pick other ports than the servers use.
+- **A fast check per work order:** `npm run check:fast -- "<filter>"` runs the type check, the build, the La Docta journeys whose title matches the filter, and one short Taller Airlines journey as a smoke test ("a talent makes an avatar, visits the six areas..."). With the filter "rolls" it took about 30 s, also with two worktrees running it at once.
+- **The full check is only for publishing.** `npm run check` covers the same as before, and `npm run deploy` still runs it, so nothing is published without it. Later work orders run the fast check, and the full one only before a publish.

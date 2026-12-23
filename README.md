@@ -71,10 +71,13 @@ npm run build      # produce the production build in dist/
 npm run preview    # serve dist/ at http://localhost:4173/taller-airlines/
 npm run test:journey  # play both roles on the build in dist/, at a desktop and a phone size
 npm run check      # run the tests, the type check, the build and the journeys
+npm run check:fast -- "rolls"  # the type check, the build, the La Docta journeys matching "rolls" and one smoke journey
 npm run test:live  # check the live part against the real service, see "Live together"
 ```
 
 The journeys are in `e2e/`. They need a browser, which you install once: `npx playwright install --only-shell chromium`. Those of one person also run with the live service blocked, 30 seconds late, full and cut in the middle of a walk, and with the live part turned off. To run them on the published site: `SITE_URL=https://lucianocastrillo.github.io/taller-airlines/ npm run test:journey`.
+
+Each run picks its own free ports for the servers of the journeys (`e2e/ports.ts`), so two worktrees can run them at the same time. A work order runs `npm run check:fast -- "<filter>"` with a part of the titles of the La Docta journeys it touches, or a regular expression: it takes under a minute instead of the 15 to 20 of the full check. The full `npm run check` runs once before each publish, and `npm run deploy` runs it by itself.
 
 ## Screens and shared pieces
 
