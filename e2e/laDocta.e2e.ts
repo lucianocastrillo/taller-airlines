@@ -1695,3 +1695,95 @@ test('a character saved before the used-car lot loads with no cars and can buy o
   await until(page, `P.car=='unito'`)
   expect(await run(page, `[P.cars,P.$]`)).toEqual([['unito'], 1000])
 })
+
+// Whether the model of a car has a color among its vertices, and how high it reaches.
+const paints = (car: string, color: string) =>
+  `(()=>{const a=${car}.geometry.attributes.color.array,k=new THREE.Color('${color}');for(let i=0;i<a.length;i+=3)if(Math.abs(a[i]-k.r)<1e-4&&Math.abs(a[i+1]-k.g)<1e-4&&Math.abs(a[i+2]-k.b)<1e-4)return true;return false})()`
+const box = (car: string) => `(()=>{const g=${car}.geometry;g.computeBoundingBox();return[+g.boundingBox.min.y.toFixed(2)||0,+g.boundingBox.max.y.toFixed(2)]})()`
+const tune = (page: Page, name: string | RegExp) => page.locator('#wb').getByRole('button', { name, exact: true })
+
+test('a player tunes their car at the lot, each option shows on the car or sounds near it, and it is kept after a reload', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{P.$=10000;P.lvl=20;P.cars=['unito'];P.car='unito'}`)
+  await until(page, `Cars.km=='unito0,0,0,0,0'`)
+  expect(await run(page, `[P.mods,${paints('Cars.m', '#c8322f')},${paints('Cars.m', '#1c2230')},${box('Cars.m')}]`)).toEqual([undefined, true, true, [0, 1.46]])
+  await openLot(page)
+  await expect(page.locator('#wb')).toContainText('Tuneo de El Unito')
+
+  await page.getByRole('button', { name: 'Pintura 4' }).click()
+  await until(page, `Cars.km=='unito4,0,0,0,0'`)
+  expect(await run(page, `[P.$,${paints('Cars.m', '#ff5a8a')},${paints('Cars.m', '#c8322f')}]`)).toEqual([9400, true, false])
+
+  await tune(page, 'Espejado').click()
+  await until(page, `Cars.km=='unito4,3,0,0,0'`)
+  expect(await run(page, `[P.$,${paints('Cars.m', '#9aa6bb')},${paints('Cars.m', '#1c2230')}]`)).toEqual([9100, true, false])
+
+  const plain = await run<number>(page, `Cars.m.geometry.attributes.position.count`)
+  await tune(page, 'Lunares').click()
+  await until(page, `Cars.km=='unito4,3,2,0,0'`)
+  expect(await run(page, `[P.$,Cars.m.geometry.attributes.position.count>${plain},${paints('Cars.m', '#17131c')}]`)).toEqual([8700, true, true])
+
+  await tune(page, /^Suspensión baja/).click()
+  await until(page, `Cars.km=='unito4,3,2,1,0'`)
+  // The body is lower and the wheels still touch the ground.
+  expect(await run(page, `[P.$,${box('Cars.m')}]`)).toEqual([7200, [0, 1.34]])
+
+  await tune(page, /^Bajos que suenan fuerte/).click()
+  await until(page, `Cars.km=='unito4,3,2,1,1'`)
+  expect(await run(page, `[P.$,${paints('Cars.m', '#ff9a3c')}]`)).toEqual([5200, true])
+  await page.keyboard.press('Escape')
+
+  // The bass thumps only near the car, louder closer, never above the cap, and through the effects volume.
+  await run(page, `{AU.th=[];const f=AU.thump.bind(AU);AU.thump=v=>{AU.th.push(v);f(v)}}`)
+  await placeAt(page, `free(LOT.park[0]+3,LOT.park[1]-2)`)
+  await until(page, `AU.th.length>=2`)
+  const near = await run<number>(page, `Cars.bv`)
+  expect(near).toBeGreaterThan(0.2)
+  expect(await run(page, `AU.th.every(v=>v>0&&v<=BASS)`)).toBe(true)
+  await placeAt(page, `free(LOT.park[0]+10,LOT.park[1]-2)`)
+  expect(await run<number>(page, `Cars.bv`)).toBeLessThan(near)
+  await placeAt(page, `free(LOT.x,LOT.z-30)`)
+  await run(page, `AU.th=[]`)
+  await page.waitForTimeout(1500)
+  expect(await run(page, `[Cars.bv,AU.th.length]`)).toEqual([0, 0])
+  // With the effects volume at zero in the options, the bass is silent.
+  await page.locator('#m-opts').click()
+  await page.getByLabel('Efectos').fill('0')
+  expect(await run(page, `[AU.sfx,AU.sg.gain.value]`)).toEqual([0, 0])
+  await page.getByLabel('Efectos').fill('0.7')
+  await page.keyboard.press('Escape')
+
+  // Taking an option off is free; it can be put back on by paying again.
+  await openLot(page)
+  await tune(page, /^Suspensión baja/).click()
+  await until(page, `Cars.km=='unito4,3,2,0,1'`)
+  expect(await run(page, `P.$`)).toBe(5200)
+  await tune(page, /^Suspensión baja/).click()
+  await until(page, `Cars.km=='unito4,3,2,1,1'`)
+  expect(await run(page, `P.$`)).toBe(3700)
+
+  await page.reload()
+  await until(page, `document.querySelector('#menu button')`, 60_000)
+  await page.getByRole('button', { name: 'Seguir con Ana' }).click()
+  await until(page, `mode=='play'&&Cars.km=='unito4,3,2,1,1'`)
+  expect(await run(page, `[P.mods,P.$,${paints('Cars.m', '#ff5a8a')}]`)).toEqual([{ unito: { c: 4, t: 3, s: 2, low: 1, spk: 1 } }, 3700, true])
+})
+
+test('another player sees the paint, tint, stickers and low suspension of a tuned car on the curb of the lot', async ({ page, browser, service, problems }) => {
+  const context = await browser.newContext()
+  const other = await context.newPage()
+  for (const each of [page, other]) await open(each, service, problems)
+  await create(page, 'Ana')
+  await create(other, 'Beto')
+  await until(other, `Net.list().some(a=>a.s?.n=='Ana')`)
+  expect(await run(other, `Cars.rm.size`)).toBe(0)
+  await run(page, `{P.cars=['dunita'];P.car='dunita';P.mods={dunita:{c:5,t:2,s:3,low:1,spk:1}}}`)
+  await until(other, `[...Cars.rm.values()][0]?.key=='dunita,5,2,3,1'`)
+  const car = `[...Cars.rm.values()][0]`
+  expect(await run(other, `[${car}.position.x,${car}.position.z,${paints(car, '#25d0b5')},${paints(car, '#3a1d5c')},${paints(car, '#ff9a3c')},${box(car)}[1]<1.5]`)).toEqual([-129, 77.2, true, true, false, true])
+  // Changing the paint shows for the other player too.
+  await run(page, `P.mods={dunita:{c:3}}`)
+  await until(other, `${car}?.key=='dunita,3,0,0,0'&&${paints(car, '#ffd23f')}`)
+  await context.close()
+})

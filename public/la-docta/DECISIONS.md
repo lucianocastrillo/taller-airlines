@@ -280,3 +280,8 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Usados Don Cacho on the Güemes block (-4, 2)** (`LOT` in data.js, `NB['-4,2']` in world.js, models in cars.js): El Unito level 20 $4.000, El Dunita level 30 $8.000, El Doce level 40 $12.000; original merged toon meshes with outlines, no brands.
 - **Save:** optional `P.cars` (owned, never removed) and `P.car` (active); old saves load with neither. The active car is chosen in the lot window and parked on the curb at `LOT.park`, without collision; other players don't see it yet.
 - **Pending:** driving the cars is out of scope for this order.
+## Batch 2, part D: Car customisation
+- **Tuned in Don Cacho's window, for the active car**, saved per car in optional `P.mods[car]={c,t,s,low,spk}` (indexes into `PAINT`, `GLASS`, `STICK`; 0 = factory). Old saves load stock.
+- **Prices** (`MODP`): paint $600, tint $300, sticker $400, low suspension $1.500, bass $2.000; back to factory or taking something off is free.
+- **Model** (cars.js): paint and glass change, original side stickers, low suspension drops all but the wheels, roof woofers; a bass thump near the car capped at `BASS` (0.4) before the Effects volume.
+- **Other players** get `cr=[car,paint,tint,sticker,low]` (validated in `clean`) and see the car parked on the same curb, one behind another; the bass is local only.

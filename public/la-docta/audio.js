@@ -27,6 +27,8 @@ const AU={mus:.5,sfx:.7,on:0,
   // Temas propios del jugador: se leen en su equipo, no se suben
   play(i){this.stopOwn(1);this.oi=(i+this.own.length)%this.own.length;const a=this.au=new Audio(this.url=URL.createObjectURL(this.own[this.oi]));a.volume=this.mus;a.onended=()=>{this.play(this.oi+1)};a.onerror=()=>{log('Ese archivo no se puede reproducir.','w')};a.play().catch(()=>{})},
   stopOwn(k){if(this.au){this.au.onended=this.au.onerror=null;this.au.pause();URL.revokeObjectURL(this.url);this.au=null}if(!k)this.own=null},
+  // Bajos del auto: un golpe grave que nunca pasa de BASS y va por el volumen de efectos
+  thump(v){const t=this.c.currentTime;v=Math.min(v,BASS);this.o(70,t,.3,v,'sine',38);this.o(140,t,.07,v*.3,'triangle',60)},
   fx(k){if(!this.on)return;const t=this.c.currentTime;({hit:()=>{this.n(t,.09,.6,900,1);this.o(170,t,.1,.5,'square',60)},light:()=>{this.n(t,.06,.5,2200,1.4);this.o(240,t,.06,.35,'square',140)},heavy:()=>{this.n(t,.18,.8,420,.7,'lowpass');this.o(110,t,.2,.7,'sine',38);this.o(150,t,.12,.35,'square',55)},
     crit:()=>{this.n(t,.16,.8,1500,1);this.o(320,t,.18,.5,'sawtooth',60);[1760,2640].forEach((f,i)=>this.o(f,t+.03+i*.04,.3,.14,'triangle'))},swing:()=>this.n(t,.1,.2,2600,2),hurt:()=>this.o(160,t,.16,.45,'sawtooth',80),coin:()=>{this.o(1100,t,.07,.2,'square');this.o(1650,t+.06,.1,.2,'square')},
     drop:()=>{this.o(660,t,.1,.3);this.o(990,t+.09,.2,.3)},lvl:()=>[523,659,784,1046].forEach((f,i)=>this.o(f,t+i*.09,.35,.3,'square')),spray:()=>this.n(t,.3,.3,5500,.7),ok:()=>[600,800,1200].forEach((f,i)=>this.o(f,t+i*.07,.25,.3,'triangle')),fail:()=>{this.o(300,t,.4,.4,'sawtooth',70);this.n(t,.3,.3,500,1)},
