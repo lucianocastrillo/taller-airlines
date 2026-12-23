@@ -13,6 +13,12 @@ const places = {
   'paseo-de-guemes': [-128, 92],
   'parque-sarmiento': [112, 132],
   'costanera-del-suquia': [0, -90],
+  // street corners in front of ordinary blocks, one per neighbourhood, to compare the buildings themselves
+  'barrio-centro': [45, 45],
+  'barrio-nueva-cordoba': [13, 173],
+  'barrio-alberdi': [-147, 13],
+  'barrio-alta-cordoba': [109, -147],
+  'barrio-san-vicente': [237, 13],
 }
 
 // Its 3D runs at a sixth of its speed on the software renderer of headless Chromium, so on a Mac it draws on the GPU.

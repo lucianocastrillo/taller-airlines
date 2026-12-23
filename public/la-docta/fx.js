@@ -6,7 +6,7 @@ const FX={q:-1,wet:(d=>(Math.imul(d.getFullYear()*372+d.getMonth()*31+d.getDate(
     const V='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',S=(f,u)=>new T3.ShaderMaterial({vertexShader:V,fragmentShader:'varying vec2 vU;'+f,uniforms:u,depthTest:false,depthWrite:false});
     this.rt=new T3.WebGLRenderTarget(1,1,{samples:4});this.rt.depthTexture=new T3.DepthTexture(1,1);this.ra=new T3.WebGLRenderTarget(1,1);this.rb=new T3.WebGLRenderTarget(1,1);
     // solo brillan los neones, carteles y faroles: sus materiales escriben alfa 0, todo lo demás 1
-    for(const k of['glow','sign','sign2']){const m=W.mats[k],f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a=0.;')}}
+    for(const k of['glow','sign','sign2','neon']){const m=W.mats[k],f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a=0.;')}}
     this.bright=S('uniform sampler2D tC;void main(){vec4 c=texture2D(tC,vU);gl_FragColor=vec4(c.rgb*(1.-c.a)*smoothstep(.3,.8,max(c.r,max(c.g,c.b))),1.);}',{tC:{value:null}});
     this.blur=S('uniform sampler2D tC;uniform vec2 uD;void main(){vec3 c=texture2D(tC,vU).rgb*.227;for(int i=1;i<5;i++){float w=float(5-i)*.054;c+=(texture2D(tC,vU+uD*float(i))+texture2D(tC,vU-uD*float(i))).rgb*w;}gl_FragColor=vec4(c,1.);}',{tC:{value:null},uD:{value:new T3.Vector2()}});
     // oclusión en dos bandas, teñida de violeta: sombra de dibujito, no de foto
