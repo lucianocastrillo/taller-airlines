@@ -40,7 +40,7 @@ const SKX={tex:{},decals:[],kb:[],slow:0,zoom:0,fired:{},combos:0,
   wind(i,s,go){const c=this.col(),w=s.k=='ult'?.3:['buff','heal'].includes(s.k)?0:.14;if(w){const o=ring(me.x,me.z,s.k=='ult'?5:2.4,c,w);o.inv=1;puff(me.x,1,me.z,c,OPT.q?8:3,1.2,1.5,w+.1);this.snd(i,s,1)}
     me.a.atk=1;if(!w)return go();setTimeout(()=>{if(mode=='play'&&!me.dead)go()},w*1000)},
   // Impacto: grafiti propio, escombros, chispas, temblor, enemigos revoleados y su sonido
-  hit(i,s,x,z,r,a){const q=OPT.q,c=this.col();this.fired[i]=(this.fired[i]||0)+1;this.decal(i,x,z,Math.max(1.6,r),a);
+  hit(i,s,x,z,r,a){const q=OPT.q,c=this.col();this.fired[i]=(this.fired[i]||0)+1;this.decal(i,x,z,Math.max(1.6,r),a);PUM.skill(s,x,z,r,c);
     puff(x,.3,z,['#6b5a4e','#9a8a7a','#3a2f2a',c],q?22:8,4.5,3.4,.75);puff(x,1,z,[c,'#fff3dc'],q?16:6,6,2,.35);if(q>1)puff(x,.2,z,'#cfc3b4',10,2,.6,1.1);
     if(OPT.shake)me.shake=Math.min(.5,me.shake+.1+.025*Math.min(6,s.m||1));this.snd(i,s);
     if(!['buff','heal'].includes(s.k))for(const m of near(r+.5,{x,z}))this.throw(m,x,z,s.push?1.6:1)},
@@ -50,7 +50,7 @@ const SKX={tex:{},decals:[],kb:[],slow:0,zoom:0,fired:{},combos:0,
   combo(m,p){this.combos++;const c=MARKS[p.mk].c;num(m.x,3.4,m.z,'¡Combo! '+p.n,c,1);ring(m.x,m.z,3,c,.5);ring(m.x,m.z,1.6,'#fff3dc',.35);puff(m.x,1.4,m.z,[c,'#fff3dc','#17131c'],OPT.q?30:10,6,3,.6);if(OPT.shake)me.shake=Math.min(.5,me.shake+.18);
     if(AU.on){const t=AU.c.currentTime;AU.o(880,t,.12,.3,'square',1760);AU.o(1320,t+.07,.25,.25,'triangle');AU.n(t,.25,.5,700,.8,'lowpass')}},
   // La definitiva: cartel a pantalla completa, cámara que se acerca y gira, cámara lenta (0,55 s reales) y un grafiti enorme
-  ult(i,s,x=me.x,z=me.z,cls=P.cls,who=P.name,mine=1){const c=SKC[cls],q=OPT.q;this.decal(10,x,z,s.r,time%6,cls,2.4);for(let k=0;k<(q?3:1);k++)setTimeout(()=>ring(x,z,s.r*(.5+k*.25),c,.6),k*110);puff(x,.4,z,['#6b5a4e','#9a8a7a',c,'#fff3dc'],q?60:18,8,5,1);
+  ult(i,s,x=me.x,z=me.z,cls=P.cls,who=P.name,mine=1){const c=SKC[cls],q=OPT.q;this.decal(10,x,z,s.r,time%6,cls,2.4);PUM.skill(s,x,z,s.r,c);for(let k=0;k<(q?3:1);k++)setTimeout(()=>ring(x,z,s.r*(.5+k*.25),c,.6),k*110);puff(x,.4,z,['#6b5a4e','#9a8a7a',c,'#fff3dc'],q?60:18,8,5,1);
     if(OPT.shake&&mine)me.shake=.6;this.snd(10,s,0,cls);if(!mine)return;this.fired[10]=(this.fired[10]||0)+1;this.slow=.55;this.zoom=1;me.ul=(me.ul||0)+1;
     const e=$('#ult');if(e){e.querySelector('b').textContent=s.n;e.querySelector('span').textContent=who+', '+CLASSES[cls].n;e.style.setProperty('--c',c);e.hidden=false;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');clearTimeout(this.ut);this.ut=setTimeout(()=>{e.hidden=true},1100)}},
   // Un amigo cerca tiró su definitiva

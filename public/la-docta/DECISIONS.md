@@ -335,3 +335,9 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Car race** (race.js) rides on presence only, with no new message: `ca` is the lobby `[id,circuit,started,t0,racers]`, `cj` the progress `[id,checkpoints,finish ms]`; the older lobby wins, like the raid host. Each car bumps itself away from the others.
 - **The borrowed car** is `me.drive.rc`: never `P.car`, never `P.cp`, gone at the podium or on leaving; the race gives nothing, so levelling stays the same.
 - **Gentle start**: level 1 enemies within 80 of the plaza come in ones or twos, 12 or more from any group, and are `calm` (no whistle, no group aggro). Other zones and levels did not change.
+
+## Destellos de la pelea (hits.js)
+
+- Estallido de historieta en cada golpe, estela del arma por paso del combo, chispas, siluetas al rodar o embestir y empujón de cámara. Solo se ve: no cambia daño ni tiempos.
+- Todo sale de grupos con tope. En Baja van menos y sin siluetas; el empujón de cámara respeta la opción de temblor.
+- Los personajes pierden las manchas de colores del aerosol; quedan el contorno grueso y la sombra dura.
