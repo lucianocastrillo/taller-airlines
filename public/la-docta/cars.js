@@ -21,11 +21,11 @@ const Cars={geo:{},show:null,k:'',km:'',m:null,bv:0,
     return[[S.box,c,0,.62,0,1.76,.58,4],[S.cyl,c,0,.62,2,.88,.58,.4],[S.cyl,c,0,.62,-2,.88,.58,.4],[S.dome,gl,0,.9,-.1,.82,.58,1.25],[S.dome,c,0,.9,-.1,.7,.66,1],...two(S.cyl,lt,.5,.7,2.3,.16,.08,.16,1.571),...two(S.cyl,rd,.55,.7,-2.3,.12,.08,.12,1.571),[S.box,ch,0,.62,2.37,.5,.2,.06],[S.box,ch,0,.38,2.38,1.5,.12,.12],[S.box,ch,0,.38,-2.38,1.5,.12,.12],...wh(.8,1.4,.33)]},
   // Los vidrios van aparte y se ven a medias, para ver adentro al que maneja y a los que viajan.
   put(k,x,z,r,m=[0,0,0,0,0]){const gl=GLASS[m[1]][1],[g,q]=this.geo[k+m]||(this.geo[k+m]=[0,1].map(i=>merge(this.parts(k,m).filter(p=>(p[1]==gl)==!!i)))),o=new THREE.Mesh(g,this.mat||(this.mat=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad})));o.castShadow=true;o.add(new THREE.Mesh(g,outMat));
-    const w=new THREE.Mesh(q,this.glass||(this.glass=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad,transparent:true,opacity:.3})));w.add(new THREE.Mesh(q,outMat));o.add(w);o.position.set(x,0,z);o.rotation.y=r;scene.add(o);return o},
+    const w=new THREE.Mesh(q,this.glass||(this.glass=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad,transparent:true,opacity:.3})));w.add(new THREE.Mesh(q,outMat));o.add(w);o.k=k;o.position.set(x,0,z);o.rotation.y=r;scene.add(o);return o},
   // Asientos (de costado, de frente) con la trompa a +z: el que maneja adelante a la izquierda, hasta 3 que viajan.
-  // Sentados van más chicos, para que entren bajo el techo; al bajar vuelven a su tamaño.
-  seats:[[.36,.15],[-.36,.15],[.36,-.85],[-.36,-.85]],sat:new Set(),
-  sit(A,o,i){if(!A)return;this.now.add(A);A.root.scale.setScalar(.6);const[u,w]=this.seats[i],f=o.rotation.y,s=Math.sin(f),c=Math.cos(f);A.root.position.set(o.position.x+s*w+c*u,0,o.position.z+c*w-s*u);A.root.rotation.y=A.face=f},
+  // Por modelo (tamaño, altura, de costado, adelante, atrás): sentados van más chicos y sin alas ni arma, con la cabeza bajo el techo; al bajar vuelven.
+  seats:{unito:[.45,.08,.28,.35,-.4],dunita:[.47,.08,.3,.25,-.5],doce:[.43,-.02,.28,.25,-.4]},sat:new Set(),
+  sit(A,o,i){if(!A)return;this.now.add(A);const[k,y,v,a,b]=this.seats[o.k],u=i%2?-v:v,w=i<2?a:b,f=o.rotation.y,s=Math.sin(f),c=Math.cos(f);A.root.scale.setScalar(k);A.hand.visible=false;if(A.wings)A.wings.visible=false;A.root.position.set(o.position.x+s*w+c*u,y,o.position.z+c*w-s*u);A.root.rotation.y=A.face=f},
   // Dónde está el tuyo: abajo tuyo si manejás, donde lo dejaste (P.cp) o en la vereda del lote.
   spot(){return me?.drive?[me.x,me.z,me.drive.f]:P.cp||[...LOT.park,1.571]},
   // El que usás aparece estacionado; cambia al comprar, elegir otro o tunearlo, y se va al volver al menú.
@@ -40,7 +40,7 @@ const Cars={geo:{},show:null,k:'',km:'',m:null,bv:0,
       o.position.set(a.x,0,a.z);o.rotation.y+=wrap(c[1]-o.rotation.y)*Math.min(1,dt*9);this.sit(a.a,o,0);(a.s.pa||[]).forEach((id,i)=>{const r=id==Net.id?me.ride?.id==a.id&&me:Net.av.get(id);if(r&&(r==me||r.s.rd==a.id))this.sit(r.a,o,i+1)})
       if(o.hn!=null&&c[2]>o.hn&&dist(a,me)<30){AU.fx('horn');say(a,'¡Piii!',1.2)}o.hn=c[2]}
     for(const[id,o]of this.o)if(!on.has(id)){scene.remove(o);this.o.delete(id)}
-    for(const A of this.sat)if(!this.now.has(A))A.root.scale.setScalar(1);this.sat=this.now;
+    for(const A of this.sat)if(!this.now.has(A)){A.root.scale.setScalar(1);A.root.position.y=0;A.hand.visible=true;if(A.wings)A.wings.visible=true}this.sat=this.now;
     // Bajos: un golpe grave cada 0,6 s cerca del auto, más fuerte cuanto más cerca, con tope y por el volumen de efectos.
     const d=this.m&&m[4]&&AU.on&&!T?Math.hypot(me.x-this.m.position.x,me.z-this.m.position.z):99;this.bv=d<16?BASS*(1-d/16):0;
     if(this.bv&&AU.c.currentTime>=(this.bt||0)){this.bt=AU.c.currentTime+.6;AU.thump(this.bv)}}};

@@ -2059,6 +2059,25 @@ test('two friends ride in a car and see each other, a third player sees it move 
   for (const each of [beto, caro]) await each.context().close()
 })
 
+// Nothing of a seated rider shows outside the car: every point of the body, head, and any hat on any hair is under the car's roof, glass or body,
+// and the wings and weapon are hidden while riding. The car's height is sampled from above every 5 cm; a point the car does not cover is outside.
+// Returns how far the worst point sticks out (negative: all inside).
+const sticksOut = (car: string) => `{const o=Cars.put('${car}',0,0,0),R=new THREE.Raycaster(),V=new THREE.Vector3(),down=new THREE.Vector3(0,-1,0),hull=[o,o.children[1]],H=new Map(),q=v=>Math.round(v*20);o.updateMatrixWorld(true);let worst=-9
+  for(let x=-24;x<=24;x++)for(let z=-50;z<=50;z++){R.set(new THREE.Vector3(x/20,9,z/20),down);const h=R.intersectObjects(hull,false)[0];if(h)H.set(x+','+z,h.point.y)}
+  const shown=m=>{for(let p=m;p;p=p.parent)if(!p.visible)return false;return true},W=Object.values(WTYPE)
+  const check=root=>root.traverse(m=>{if(!m.isMesh||!shown(m))return;const a=m.geometry.attributes.position;for(let i=0;i<a.count;i++){V.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld);const h=H.get(q(V.x)+','+q(V.z));worst=Math.max(worst,h==null?9:V.y-h)}})
+  ;HATS.flatMap(hat=>[DEF.hair,'afro','mohawk','bun','rasta','long'].map(hair=>({hat,hair}))).forEach((look,n)=>{for(let i=0;i<4;i++){const A=new Actor({...DEF,...look,w:W[(n+i)%W.length]});A.setWings('graf');scene.add(A.root);A.seated='s';A.sh=.5;for(let f=0;f<30;f++){Cars.sit(A,o,i);A.anim(1/30,0)}A.root.updateMatrixWorld(true);check(A.root);A.dispose()}})
+  scene.remove(o);+worst.toFixed(3)}`
+
+test('a rider of any look, with wings and any weapon, stays inside El Unito, El Dunita and El Doce, head under the roof', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  for (const car of ['unito', 'dunita', 'doce']) {
+    const worst = await run<number>(page, sticksOut(car))
+    expect(worst, `${car}: a rider sticks out by ${worst}`).toBeLessThan(0)
+  }
+})
+
 test('a car takes three passengers at most, and a passenger is put out safely when the driver disconnects or dies', async ({ page, browser, service, problems }) => {
   test.setTimeout(90_000)
   const beto = await (await browser.newContext()).newPage()
