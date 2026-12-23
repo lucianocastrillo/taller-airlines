@@ -722,6 +722,97 @@ test('a character has fingers, round joints and cloth folds at Media and Alta, t
   expect(await run(page, `faces.size`)).toBe(4)
 })
 
+// The gold grills read from the creator's distance: big gold teeth in the calm face, an open grin when laughing or talking,
+// a glint at Media and Alta. Without grills the grin shows white teeth. Screenshots of both, on desktop and phone, are attached.
+test('a face with gold grills shows big gold teeth and a glint in the creator and in game, and one without shows white teeth', async ({ page, service, problems }) => {
+  const teeth = (who: string, color: string) => `(a=>{const c=a.fm.geometry.attributes.color,k=new THREE.Color('${color}');let n=0;for(let i=0;i<c.count;i++)if(Math.abs(c.getX(i)-k.r)+Math.abs(c.getY(i)-k.g)+Math.abs(c.getZ(i)-k.b)<.01)n++;return n/36})(${who})`
+  const gold = (who: string) => run<number>(page, teeth(who, '#ffc93c'))
+  const white = (who: string) => run<number>(page, teeth(who, '#f4efe4'))
+  const shot = async (name: string) => test.info().attach(name, { body: await page.screenshot(), contentType: 'image/png' })
+  await open(page, service, problems)
+  await run(page, `{OPT.q=1;resize()}`)
+  await page.getByRole('button', { name: 'Jugar' }).click()
+  await page.getByLabel('Apodo').fill('Ana')
+  await run(page, `{Object.assign(ui.nw.look,{grill:0,mask:0});title.set(ui.nw.look,'bate')}`)
+  // In the creator the character stands calm: without grills, a closed mouth and no glint.
+  await until(page, `title.a.ex=='calma'&&title.a.dq==1`)
+  expect([await gold('title.a'), await run(page, `!!title.a.gs`)]).toEqual([0, false])
+  await shot('creator, no grills')
+  await page.getByRole('button', { name: 'Grills de oro' }).click()
+  await until(page, `title.a.look.grill=='#ffc93c'&&title.a.dq==1`)
+  expect(await gold('title.a')).toBe(5)
+  await until(page, `title.a.gs.visible`)
+  await shot('creator, grills')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.waitForTimeout(400)
+  await shot('creator, grills, phone')
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.getByRole('button', { name: 'Salir a la calle' }).click()
+  await expect(page.locator('#nm')).toHaveText('Ana')
+  // At every quality the gold teeth are there; the glint shows at Media and Alta, not at Baja.
+  for (const q of [0, 1, 2]) {
+    await run(page, `{OPT.q=${q};resize()}`)
+    await until(page, `me.a.dq==${q}&&me.a.ex=='calma'`)
+    expect(await gold('me.a'), `quality ${q}`).toBe(5)
+    const glint = await run<number>(page, `new Promise(r=>{let s=0;const i=setInterval(()=>s|=me.a.gs.visible,40);setTimeout(()=>{clearInterval(i);r(s)},2600)})`)
+    expect(glint, `quality ${q}`).toBe(q ? 1 : 0)
+  }
+  // Laughing, an open grin with two rows of six gold teeth; talking opens it too.
+  await run(page, `emote('laugh')`)
+  await until(page, `me.a.ex=='risa'`)
+  expect([await gold('me.a'), await white('me.a')]).toEqual([12, 0])
+  await shot('laughing, grills')
+  await run(page, `me.a.pose='idle'`)
+  await until(page, `me.a.ex=='calma'`)
+  await run(page, `say(me,'¿Qué onda?')`)
+  await until(page, `me.a.ex=='risa'`)
+  // Without grills: the same grin with white teeth and no gold.
+  await run(page, `{P.look.grill=0;rebuild();emote('laugh')}`)
+  await until(page, `me.a.ex=='risa'`)
+  expect([await gold('me.a'), await white('me.a'), await run(page, `!!me.a.gs`)]).toEqual([0, 6, false])
+  await shot('laughing, no grills')
+})
+
+// The level-up close-up fits the whole head, from the top of any hat or hair to the grills, between the black bars,
+// on desktop and phone. Seen again from the Personaje window it gives nothing and changes nothing in the save.
+test('the level-up close-up frames any hat, hair, beard and glasses, and seeing it again changes nothing', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  // Where the top of the head and the grills fall on screen, as a fraction of its height and width.
+  const framed = `(()=>{const b=new THREE.Box3().setFromObject(me.a.torso.children[0]),c=b.getCenter(new THREE.Vector3()),f=v=>{v.project(cam);return[(1+v.x)/2,(1-v.y)/2]};return{top:f(new THREE.Vector3(c.x,b.max.y,c.z)),mouth:f(me.a.fm.localToWorld(new THREE.Vector3(...hp(.02,1.07,.36))))}})()`
+  // What a level-up would give, in the game and in the save (which also saves itself every 5 s with the time and the place).
+  const kept = `JSON.stringify([P,saves()[slot]].map(p=>[p.lvl,p.xp,p.pts,p.$,p.it,p.inv,p.eq,p.look]))`
+  const looks = [
+    { hat: 'top', hair: 'afro', beard: 1, shades: 1 },
+    { hat: 'bucket', hair: 'rasta', beard: 0, shades: 0 },
+    { hat: 'beanie', hair: 'mohawk', beard: 1, shades: 0 },
+    { hat: 'none', hair: 'bun', beard: 0, shades: 1 },
+    { hat: 'flat', hair: 'long', beard: 1, shades: 1 },
+  ]
+  for (const [width, height] of [[1280, 720], [390, 844]]) {
+    await page.setViewportSize({ width, height })
+    for (const look of looks) {
+      await run(page, `{Object.assign(P.look,${JSON.stringify(look)},{grill:'#ffc93c',mask:0});rebuild();save()}`)
+      const before = await run<string>(page, kept)
+      const safe = await run<number>(page, `me.inv`)
+      await page.keyboard.press('c')
+      await page.getByRole('button', { name: 'Ver mi guiño' }).click()
+      // Wink and grills are on screen from 1.5 s; the camera has stopped moving in by then.
+      await until(page, `me.cine?.t>1.9`)
+      const { top, mouth } = await run<{ top: number[]; mouth: number[] }>(page, framed)
+      const what = `${JSON.stringify(look)} at ${width}x${height}`
+      expect(top[1], what).toBeGreaterThan(0.11)
+      expect(mouth[1], what).toBeLessThan(0.89)
+      for (const x of [top[0], mouth[0]]) expect(x > 0.05 && x < 0.95, what).toBe(true)
+      expect(await run(page, `me.a.sm.every(m=>m.visible)&&me.a.sm.length`), what).toBe(13)
+      await until(page, `!me.cine`, 5_000)
+      expect(await run<string>(page, kept), what).toBe(before)
+      // No extra invulnerability either; time stands still while the window is open and during the close-up.
+      expect(await run<number>(page, `me.inv`), what).toBeLessThanOrEqual(safe)
+    }
+  }
+})
+
 // Every slot shows on the body, for the player and for another player online who sees the same character.
 test('equipping an item in each slot changes how the character looks, and another player sees it', async ({ page, browser, service, problems }) => {
   const other = await browser.newPage()
@@ -1160,6 +1251,8 @@ test('a solo player starts El Hospital Abandonado from Doña Coca and finishes i
   // The roof: La Jefa de Guardia goes through her three phases as her health drops.
   await until(page, `T.fl==4`)
   await run(page, `clearInterval(sweep)`)
+  // Anything she picks up on the roof lands at the end of her bag, so the loot is counted from here on.
+  const bag = await run<number>(page, `P.inv.length`)
   await bossOut(page)
   await expect(page.locator('#rh p')).toContainText('La Jefa de Guardia · Fase 1 de 3')
   await run(page, `{const b=${boss};b.hp=b.mhp*.6}`)
@@ -1170,8 +1263,8 @@ test('a solo player starts El Hospital Abandonado from Doña Coca and finishes i
   await expect(page.locator('#bn')).toContainText('Apagón')
   await run(page, sweep)
   await until(page, `T.st.done`, 60_000)
-  // Everything the boss and the roof dropped is from the hospital's set.
-  const sets = await run<string[]>(page, `drops.filter(d=>d.g&&d.x>600).map(d=>d.g.set)`)
+  // Everything the boss and the roof dropped is from the hospital's set: what is still on the floor plus what she already picked up.
+  const sets = await run<string[]>(page, `[...drops.filter(d=>d.g&&d.x>600).map(d=>d.g.set),...P.inv.slice(${bag}).map(g=>g.set)]`)
   expect(sets.length).toBeGreaterThanOrEqual(5)
   expect(new Set(sets)).toEqual(new Set(['hospital']))
   await goUp(page, 'Bajar con el botín')
