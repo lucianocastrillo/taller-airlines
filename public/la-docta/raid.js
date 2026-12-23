@@ -4,20 +4,20 @@ const RX=1000,RW=21,RH=15;
 const RAIDS={torre:{n:'La Torre Tomada',min:8,lv0:1,t:'15 a 25',d:'Seis pisos, tres jefes y una azotea.',fl:[
   {n:'Piso 1: Seguridad',d:'Limpiá las tres oleadas',c:'#8a90b0',waves:[['guardia','guardia','guardia','guardia','inspector'],['guardia','guardia','urbano','urbano','guardia'],['urbano','urbano','urbano','guardia','guardia','moto']],props:[[-10,-5,4,1.4],[10,-5,4,1.4],[-10,6,4,1.4],[10,6,4,1.4],[0,0,2.4,2.4]]},
   {n:'Piso 2: Cámaras',d:'Rompé las 4 consolas mientras llegan refuerzos',c:'#6a9ab0',consoles:[[-16,-10],[16,-10],[-16,10],[16,10]],flow:['urbano','guardia','urbano','moto'],every:13,cap:7,props:[[-8,0,1.6,9],[8,0,1.6,9],[0,-6,5,1.4],[0,6,5,1.4]]},
-  {n:'Piso 3: El canil',d:'Aguantá a los perros y vencé a El Entrenador',c:'#b08a5a',waves:[['perro','perro','perro','perro','perro'],['perro','perro','perro','perro','perro','perro','urbano']],boss:'entrenador',adds:'perro',props:[[-14,-6,5,.8],[-14,0,5,.8],[-14,6,5,.8],[14,-6,5,.8],[14,0,5,.8],[14,6,5,.8]]},
+  {n:'Piso 3: El canil',d:'Aguantá a los perros y vencé a El Entrenador',c:'#b08a5a',sw:[[-8,11],[8,11]],waves:[['perro','perro','perro','perro','perro'],['perro','perro','perro','perro','perro','perro','urbano']],boss:'entrenador',adds:'perro',props:[[-14,-6,5,.8],[-14,0,5,.8],[-14,6,5,.8],[14,-6,5,.8],[14,0,5,.8],[14,6,5,.8]]},
   {n:'Piso 4: Gas',d:'Esquivá el gas y vencé a El Muro. De frente bloquea todo',c:'#7aa06a',waves:[['infante','infante','infante','urbano'],['infante','infante','infante','infante','guardia','guardia']],boss:'muro',adds:'infante',gas:5.5,props:[[-7,-6,2,2],[7,-6,2,2],[-7,6,2,2],[7,6,2,2]]},
-  {n:'Piso 5: Armería',d:'Resistí 80 segundos hasta que abra el ascensor',c:'#8a8456',hold:80,flow:['militar','infante','militar','perro','urbano'],every:5.5,cap:9,start:['militar','militar','infante'],props:[[-12,-4,3,1.4],[-4,4,3,1.4],[4,-4,3,1.4],[12,4,3,1.4],[-12,8,2,2],[12,-9,2,2]]},
+  {n:'Piso 5: Armería',d:'Resistí 80 segundos hasta que abra el ascensor',c:'#8a8456',carry:[[-17,12],[0,-9]],hold:80,flow:['militar','infante','militar','perro','urbano'],every:5.5,cap:9,start:['militar','militar','infante'],props:[[-12,-4,3,1.4],[-4,4,3,1.4],[4,-4,3,1.4],[12,4,3,1.4],[-12,8,2,2],[12,-9,2,2]]},
   {n:'Azotea: El Patrón',d:'Vencé a El Patrón de la Torre',c:'#a05a90',waves:[['militar','militar','infante','infante']],boss:'patron',adds:'militar',roof:1,gas:9,props:[[-15,-9,3,3],[15,-9,3,3],[-15,9,3,3],[15,9,3,3]]}]},
  tuneles:{n:'Los Túneles',min:5,lv0:0,t:'6 a 12',d:'Cuatro tramos bajo la Plaza San Martín, con la leyenda más vieja de la ciudad al fondo.',fl:[
   {n:'Tramo 1: La bajada',d:'Limpiá las ratas y lo que venga atrás',c:'#8a7a68',k:6,waves:[['rata','rata','rata','rata','rata','rata'],['rata','rata','rata','sombra','sombra'],['sombra','sombra','sombra','sombra']],props:[[-12,-6,1.8,1.8],[-4,-6,1.8,1.8],[4,-6,1.8,1.8],[12,-6,1.8,1.8],[-12,6,1.8,1.8],[-4,6,1.8,1.8],[4,6,1.8,1.8],[12,6,1.8,1.8]]},
-  {n:'Tramo 2: El sereno',d:'Vencé a El Sereno del Túnel',c:'#7a6a78',k:6,waves:[['sombra','sombra','sombra','rata','rata','rata']],boss:'capataz',adds:'rata',props:[[-10,-5,2,2],[10,-5,2,2],[-10,6,2,2],[10,6,2,2]]},
-  {n:'Tramo 3: Se inunda',d:'Resistí 60 segundos hasta que baje el agua',c:'#5a8088',k:6,hold:60,flow:['rata','sombra','rata','sombra'],every:5,cap:9,start:['sombra','sombra','rata','rata'],gas:7,props:[[-13,0,1.8,1.8],[-5,-5,1.8,1.8],[5,-5,1.8,1.8],[13,0,1.8,1.8],[-5,6,1.8,1.8],[5,6,1.8,1.8]]},
+  {n:'Tramo 2: El sereno',d:'Vencé a El Sereno del Túnel',c:'#7a6a78',sw:[[-16,10],[16,10]],k:6,waves:[['sombra','sombra','sombra','rata','rata','rata']],boss:'capataz',adds:'rata',props:[[-10,-5,2,2],[10,-5,2,2],[-10,6,2,2],[10,6,2,2]]},
+  {n:'Tramo 3: Se inunda',d:'Resistí 60 segundos hasta que baje el agua',c:'#5a8088',carry:[[-16,10],[0,-9]],k:6,hold:60,flow:['rata','sombra','rata','sombra'],every:5,cap:9,start:['sombra','sombra','rata','rata'],gas:7,props:[[-13,0,1.8,1.8],[-5,-5,1.8,1.8],[5,-5,1.8,1.8],[13,0,1.8,1.8],[-5,6,1.8,1.8],[5,6,1.8,1.8]]},
   {n:'La cripta',d:'Vencé a La Pelada de la Cañada',c:'#7a78a8',k:6,waves:[['sombra','sombra','sombra','sombra','sombra']],boss:'pelada',adds:'sombra',props:[[-15,-8,2,2],[15,-8,2,2],[-15,8,2,2],[15,8,2,2]]}]},
  galpon:{n:'El Galpón de los Fisuras',min:16,lv0:2,t:'15 a 25',d:'Cinco naves llenas de mutantes gigantes pasados de turbina.',fl:[
   {n:'Nave 1: La cola',d:'Limpiá las tres oleadas',c:'#8a8070',k:4,waves:[['fisura','fisura','fisura','fisura'],['fisura','fisura','fisura','fisura','fisura'],['fisuron','fisura','fisura','fisura']],props:[[-12,-5,4,2],[0,-3,4,2],[12,-5,4,2],[-7,6,4,2],[7,6,4,2]]},
   {n:'Nave 2: La cocina',d:'Rompé las 4 consolas de la turbina',c:'#6a9a70',k:0,consoles:[[-16,-10],[16,-10],[-16,10],[16,10]],flow:['fisura','fisura','fisura','fisura','fisuron'],every:15,cap:7,gas:6,props:[[-6,-4,5,1.6],[6,-4,5,1.6],[-6,5,5,1.6],[6,5,5,1.6]]},
-  {n:'Nave 3: Los Mellizos',d:'Son dos y vienen juntos',c:'#9a7058',k:4,waves:[['fisuron','fisuron','fisura','fisura']],boss:'mellizo',two:1,adds:'fisura',props:[[-14,-7,3,3],[14,-7,3,3],[-14,7,3,3],[14,7,3,3]]},
-  {n:'Nave 4: Abstinencia',d:'Resistí 90 segundos',c:'#7a6a90',k:4,hold:90,flow:['fisura','fisura','fisura','fisuron'],every:7,cap:8,start:['fisuron','fisura','fisura'],props:[[-9,-5,3,2],[9,-5,3,2],[0,4,4,2]]},
+  {n:'Nave 3: Los Mellizos',d:'Son dos y vienen juntos',c:'#9a7058',sw:[[-17,0],[17,0]],k:4,waves:[['fisuron','fisuron','fisura','fisura']],boss:'mellizo',two:1,adds:'fisura',props:[[-14,-7,3,3],[14,-7,3,3],[-14,7,3,3],[14,7,3,3]]},
+  {n:'Nave 4: Abstinencia',d:'Resistí 90 segundos',c:'#7a6a90',carry:[[17,11],[0,-9]],k:4,hold:90,flow:['fisura','fisura','fisura','fisuron'],every:7,cap:8,start:['fisuron','fisura','fisura'],props:[[-9,-5,3,2],[9,-5,3,2],[0,4,4,2]]},
   {n:'El fondo: El Fisura Mayor',d:'Vencé a El Fisura Mayor. Es enorme',c:'#8aa050',k:4,waves:[['fisuron','fisuron','fisuron']],boss:'mayor',adds:'fisura',gas:7,props:[[-17,-10,2,2],[17,-10,2,2],[-17,10,2,2],[17,10,2,2]]}]}};
 const RD={get floors(){return RAIDS[T.rk].fl},diff:[{n:'Normal',hp:1.7,dm:1.15,loot:0},{n:'Pesada',hp:2.8,dm:1.6,loot:1}]};
 const RK=Object.keys(RAIDS);
@@ -36,12 +36,24 @@ function towerFloor(k){const F=RD.floors[k];T.fl=k;clearRaidMobs();if(T.g){scene
   cube(RX,.15,z0+.25,3.6,3.6,.5,'#2e2438');cube(RX-.75,.15,z0+.55,1.4,3.1,.08,'#b8bcc8');cube(RX+.75,.15,z0+.55,1.4,3.1,.08,'#b8bcc8');cube(RX,3.9,z0+.3,2.6,.5,.4,'#ff5a8a','glow');
   for(const[x,z,w,d]of F.props){const X=RX+x,k2=F.k??k;if(k2==6){cube(X,.15,z,w,.5,d,'#6a5c50');geo('piedra',G.cyl,X,2.3,z,'#c8b498',w*.36,3.8,w*.36);cube(X,4.1,z,w,.4,d,'#6a5c50');solid(X-w/2,z-d/2,X+w/2,z+d/2);continue}if(k2==2){cube(X,.15,z,w,1.5,d,'#8a8f9c');for(let q=-w/2+.3;q<w/2;q+=.5)cube(X+q,1.65,z,.08,.7,.08,'#c9ccd6')}else if(k2==4){cube(X,.15,z,w,.8,d,'#6b7050');cube(X,.95,z,w*.7,.5,d*.8,'#8a7f5c')}else if(k2==5){cube(X,.15,z,w,1.6,d,'#6b6078');geo('flat',G.cyl,X,2,z,'#c9ccd6',.9,.6,.9)}else{cube(X,.15,z,w,1.05,d,'#5a4a42');cube(X,1.2,z,w+.2,.12,d+.2,'#8a6a4a');if(w>2)cube(X,1.32,z,.9,.6,.12,'#8fe0ff','glow')}solid(X-w/2,z-d/2,X+w/2,z+d/2,1)}
   for(const[a,b]of[[-18,-13],[18,-13],[-18,13],[18,13],[-7,-13],[7,-13],[0,12]])flatUV('pool',RX+a-7,b-7,RX+a+7,b+7,.2,['#ffb060','#9fd8ff','#ffb060','#b8ff9a','#ffd080','#ff8ac8'][k]);
-  flush(T.g);T.map=hashSolids(W.solids,RX-26,-20,52,40);W.solids=keep;W.lamps=W.lamps0;useMap(T.map);
+  flush(T.g);coopFloor(F);T.map=hashSolids(W.solids,RX-26,-20,52,40);W.solids=keep;W.lamps=W.lamps0;useMap(T.map);
   T.st={ph:-1,w:-1,t:0,done:0,q:1.5,g:4};T.open=0;T.looted=0;T.dmg={};T.seen={};const q=free(RX+rnd(-2,2),z0+3.4);me.x=q.x;me.z=q.z;me.home={x:RX,z:0};standUp();me.path=[];me.tgt=null;me.inv=3;cinit=0;me.zone=T.rk;ui.banner(F.n,F.d);AU.fx('bus')}
 function cyl(x,y,z,r,c){geo('flat',G.cyl,x,y,z,c,r,.02,r)}
+// Mecánicas de a dos: sw son dos botones que hay que pisar a la vez, carry lleva la garrafa hasta la bomba. Hasta resolverla el ascensor no abre.
+// Solo: un botón pisado aguanta 10 s, y la garrafa la levanta uno. Piezas sueltas con contorno, para que se muevan y cambien de color.
+function coopFloor(F){T.cm=null;T.okS=0;T.self=0;me.hold=0;if(!F.sw&&!F.carry)return;const tm=c=>new THREE.MeshToonMaterial({color:c,gradientMap:toonGrad}),part=(g,c,x,y,z,par=T.g)=>{const o=new THREE.Mesh(g,tm(c));o.position.set(x,y,z);o.add(new THREE.Mesh(g,outMat));par.add(o);return o},cy=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,14);
+  if(F.sw){T.cm=F.sw.map(([x,z])=>{part(cy(1.4,1.5,.12),'#3a3240',RX+x,.21,z);return part(cy(1.05,1.2,.22),'#c8322f',RX+x,.38,z)});return}
+  const[[x,z],[sx,sz]]=F.carry,g=new THREE.Group();part(cy(1.3,1.4,.12),'#25d0b5',RX+sx,.21,sz);part(cy(.42,.42,.9),'#ff9a3c',0,.45,0,g);part(cy(.14,.14,.25),'#c9ccd6',0,1.02,0,g);g.position.set(RX+x,.15,z);T.g.add(g);T.cm=g}
+function coop(F,s,pl,dt){const two=pl.length>1;
+  if(F.sw){s.sw=s.sw||[0,0];F.sw.forEach(([x,z],i)=>{s.sw[i]=pl.some(p=>Math.hypot(p.x-RX-x,p.z-z)<1.4)?two?1:10:Math.max(0,s.sw[i]-dt)});if(s.sw[0]>0&&s.sw[1]>0)s.ok=1;s.mc=[s.sw[0]>0?1:0,s.sw[1]>0?1:0,0,0,s.ok?1:0,0];return}
+  const o=s.o=s.o||{x:F.carry[0][0],z:F.carry[0][1]},h=pl.filter(p=>p.ca),up=!s.ok&&h.length>=(two?2:1);
+  if(up){o.x=h.reduce((a,p)=>a+p.x-RX,0)/h.length;o.z=h.reduce((a,p)=>a+p.z,0)/h.length;if(Math.hypot(o.x-F.carry[1][0],o.z-F.carry[1][1])<1.6){s.ok=1;o.x=F.carry[1][0];o.z=F.carry[1][1]}}
+  s.mc=[0,0,Math.round(o.x*10),Math.round(o.z*10),s.ok?1:0,up?1:0]}
+// Solo, una vez por piso: te levantás solo en 4 s sin gastar una vida
+function towerSelf(){if(!T||!me.dead||T.self||me.up>0||mates().some(p=>p.s.i[1]==T.fl&&p.s.h>0))return;T.self=1;me.up=4;me.dead=Math.max(me.dead,4.5)}
 function clearRaidMobs(){for(let i=mobs.length;i--;)if(mobs[i].rd){mobs[i].a?.dispose();mobs.splice(i,1)}for(const s of shots)scene.remove(s.m);shots.length=0;zonesFx.length=0;for(const d of drops.splice(0))if(d.x>600)d.g||d.it||d.$?take2(d):0;else drops.push(d)}
 const take2=d=>{scene.remove(d.m);if(d.g){if(P.inv.length<30)P.inv.push(d.g)}else if(d.$)P.$+=d.$;else give(d.it,d.n)};
-function towerExit(msg){if(!T)return;clearRaidMobs();scene.remove(T.g);T.g.traverse(o=>o.geometry?.dispose());T=null;useMap(W.city);const q=free(me.ret?.x??44,me.ret?.z??131);me.x=q.x;me.z=q.z;cinit=0;me.path=[];me.tgt=null;me.auto=0;me.dead=0;me.a.pose='idle';$('#dead').hidden=true;P.hp=Math.max(P.hp,D.mhp*.5);if(msg)log(msg,'w');save();ui.dirty=1}
+function towerExit(msg){if(!T)return;me.hold=0;me.up=0;clearRaidMobs();scene.remove(T.g);T.g.traverse(o=>o.geometry?.dispose());T=null;useMap(W.city);const q=free(me.ret?.x??44,me.ret?.z??131);me.x=q.x;me.z=q.z;cinit=0;me.path=[];me.tgt=null;me.auto=0;me.dead=0;me.a.pose='idle';$('#dead').hidden=true;P.hp=Math.max(P.hp,D.mhp*.5);if(msg)log(msg,'w');save();ui.dirty=1}
 
 // Quiénes están conmigo en este piso (yo primero)
 const mates=()=>T?Net.list().filter(p=>p.s.i&&p.s.i[0]==T.id):[];
@@ -51,13 +63,14 @@ function rmob(k,x,z){const n=1+mates().length,df=RD.diff[T.df],m=mkMob(k,T.lv+(M
 const edge=()=>{const s=Math.random()*3|0;return s==0?[rnd(-17,17),12.5]:s==1?[-18.5,rnd(-9,11)]:[18.5,rnd(-9,11)]};
 function aoe(x,z,r,t,ty=0){T.ao.push([++T.aoN,Math.round(x*10),Math.round(z*10),Math.round(r*10),Math.round(t*100),ty]);if(T.ao.length>24)T.ao.shift()}
 
-function towerHost(dt){const F=RD.floors[T.fl],s=T.st,live=mobs.filter(m=>m.rd&&m.st!='dead'),pl=[{id:Net.id,x:me.x,z:me.z,ok:!me.dead},...mates().filter(p=>p.s.i[1]==T.fl).map(p=>({id:p.id,x:p.x,z:p.z,ok:p.s.h>0}))].filter(p=>p.ok);
+function towerHost(dt){const F=RD.floors[T.fl],s=T.st,live=mobs.filter(m=>m.rd&&m.st!='dead'),pl=[{id:Net.id,x:me.x,z:me.z,ok:!me.dead,ca:me.hold},...mates().filter(p=>p.s.i[1]==T.fl).map(p=>({id:p.id,x:p.x,z:p.z,ok:p.s.h>0,ca:p.s.ca}))].filter(p=>p.ok);
   if(!s.done){s.q-=dt;s.t+=dt;
     if(F.consoles){if(!s.ini){s.ini=1;for(const[x,z]of F.consoles)rmob('consola',x,z);for(let i=0;i<4;i++)rmob(pick(F.flow),...edge())}const cs=mobs.filter(m=>m.rd&&m.st!='dead'&&m.k=='consola').length;s.txt=`Consolas: ${4-cs} de 4`;if(cs&&s.q<=0&&(s.rn=s.rn||0)<8){s.q=F.every+3;if(live.length-cs<F.cap-2+pl.length&&++s.rn)for(let i=0;i<1+Math.min(3,pl.length);i++)rmob(pick(F.flow),...edge())}if(!cs){s.txt='Limpiá lo que queda';if(!live.length)s.done=1}}
     else if(F.hold){if(!s.ini){s.ini=1;for(const k of F.start)rmob(k,...edge())}const r=Math.max(0,F.hold-s.t);s.txt=r?`La puerta abre en ${Math.ceil(r)} s`:'Limpiá lo que queda';if(r&&s.q<=0){s.q=F.every;if(live.length<F.cap+pl.length)for(let i=0;i<2;i++)rmob(pick(F.flow),...edge())}if(!r&&!live.length)s.done=1}
     else{const nW=F.waves.length;if(!live.length&&s.q<=0){if(s.w<nW-1){s.w++;for(const k of F.waves[s.w])rmob(k,...edge());s.q=2.5}else if(F.boss&&!s.b){s.b=1;const bs=F.two?[rmob(F.boss,-6,3),rmob(F.boss,6,3)]:[rmob(F.boss,0,3)];s.bm=bs.reduce((a,m)=>a+m.mhp,0);s.ph=0;s.q=9}else s.done=1}
       s.txt=s.b?`${MOBS[F.boss].n} · Fase ${s.ph+1} de 3`:`Oleada ${Math.max(1,s.w+1)} de ${nW}`;const b=live.find(m=>m.M.boss);if(b){const bs=live.filter(m=>m.M.boss),f=bs.reduce((a,m)=>a+Math.max(0,m.hp),0)/s.bm,ph=f<.34?2:f<.67?1:0;if(ph>s.ph){s.ph=ph;for(const m of bs){m.wl=1.4;m.cd=1.6;m.dash=null}}}if(b&&s.q<=0){s.q=b.hp<b.mhp*.5?11:16;if(live.length<5)for(let i=0;i<2+(b.hp<b.mhp*.4?1:0);i++)rmob(F.adds,...edge())}}
     if(F.gas&&pl.length&&(s.g-=dt)<=0){s.g=F.gas*rnd(.8,1.2);const p=pick(pl);aoe(p.x-RX+rnd(-2,2),p.z+rnd(-2,2),3.4,1.3,1)}
+    if(F.sw||F.carry){coop(F,s,pl,dt);if(s.done&&!s.ok){s.done=0;s.txt=F.sw?pl.length>1?'Pisen los dos botones a la vez':'Pisá un botón y corré al otro: aguanta 10 s':pl.length>1?'Lleven la garrafa entre dos hasta la bomba':'Llevá la garrafa hasta la bomba'}}
     if(s.done){s.txt='Limpio. Andá a la puerta del fondo';for(const m of live)m.hp=0}}
   // golpes que mandan los demás
   for(const p of mates()){const d=p.s.d||{},sn=T.seen[p.id]=T.seen[p.id]||{};for(const m of live){const v=+d[m.id]||0,o=sn[m.id]||0;if(v>o){sn[m.id]=v;m.hp-=Math.min(v-o,m.mhp*.4);if(m.a)m.a.hurt=1;m.agg=1;if(m.hp<=0&&m.st!='dead')killMob(m)}}}
@@ -78,7 +91,7 @@ function bossAct(m,k,pl,F,live){const X=m.x-RX,p=pick(pl);
   else if(k=='carga'){const d=dist(p,m),n=Math.max(1,Math.min(10,Math.ceil(d/2.6)));for(let i=1;i<=n;i++)aoe(X+(p.x-m.x)*i/n,m.z+(p.z-m.z)*i/n,Math.max(2,d/n*.55),.9+i*.06);m.dash={x:p.x,z:p.z,t:1.4}}
   else if(k=='salto'){aoe(p.x-RX,p.z,3,1.2);m.wl=1.15;m.dash={x:p.x,z:p.z,j:1}}
   else for(const q of pl)aoe(q.x-RX,q.z,4.2,1.3)}
-function towerGuest(dt){const h=mates().filter(p=>p.s.m).sort((a,b)=>a.s.i[2]-b.s.i[2])[0];if(!h||h.s.i[1]!=T.fl)return;const st=h.s.st||[];T.st.txt=String(st[0]||'').slice(0,60);T.st.done=st[1]?1:0;T.st.ph=Number.isFinite(st[2])?clamp(st[2],-1,2):-1;const got=new Set();
+function towerGuest(dt){const h=mates().filter(p=>p.s.m).sort((a,b)=>a.s.i[2]-b.s.i[2])[0];if(!h||h.s.i[1]!=T.fl)return;const st=h.s.st||[];T.st.txt=String(st[0]||'').slice(0,60);T.st.done=st[1]?1:0;T.st.ph=Number.isFinite(st[2])?clamp(st[2],-1,2):-1;T.st.mc=Array.isArray(st[3])?st[3].slice(0,6).map(v=>+v||0):null;const got=new Set();
   for(const r of(Array.isArray(h.s.m)?h.s.m:[]).slice(0,30)){const[id,ki,x,z,f,hp,mhp,ac,tp]=r,k=MK[ki];if(!k||![id,x,z,f,hp,mhp].every(Number.isFinite))continue;got.add(id);let m=mobs.find(q=>q.rd&&q.id==id);if(!m){if(hp<=0)continue;m=mkMob(k,T.lv,RX+x/10,z/10,0);m.rd=1;m.id=id;m.s=id;m.x=RX+x/10;m.z=z/10;m.ac=m.acS=ac;m.dm*=RD.diff[T.df].dm;mobs.push(m)}
     if(m.st=='dead')continue;const nx=RX+x/10,nz=z/10,l=Math.hypot(nx-m.x,nz-m.z);m.mv=l>.12?m.M.sp/3.2:0;const q=Math.min(1,dt*9);m.x+=(nx-m.x)*q;m.z+=(nz-m.z)*q;m.f=f/10;m.mhp=mhp;m.hp=Math.min(m.hp,hp)<=0&&hp>0?1:hp;m.ac=ac;m.tp=tp===undefined?'':(h.s.pl||[])[tp]||'';m.nid=1;T.nid=Math.max(T.nid,id+1);if(hp<=0)killMob(m)}
   for(const m of mobs)if(m.rd&&m.st!='dead'&&!got.has(m.id))killMob(m);
@@ -90,6 +103,12 @@ function towerTick(dt){if(!T)return;const F=RD.floors[T.fl],host=isHost();
   // cambio de fase: el anfitrión la manda en st, así todos la ven a la vez
   const ph=T.st.ph,bo=mobs.find(m=>m.rd&&m.M.boss&&m.st!='dead');T.huge=!!bo?.M.huge;
   if(F.boss&&ph>(T.st.phS??-1)){T.st.phS=ph;const f=FASES[F.boss][ph];ui.banner(`${MOBS[F.boss].n} · Fase ${ph+1} de 3`,`${f[0]}: ${f[1]}`);if(ph&&bo){AU.fx('boom');if(OPT.shake)me.shake=.35;ring(bo.x,bo.z,7,'#ffd23f',.8);puff(bo.x,2,bo.z,['#ffd23f','#ff4a3a','#fff'],[12,30,50][OPT.q],6,4);say(bo,pick(bo.M.say),2.5)}}
+  // de a dos: botones, garrafa, levantar al caído
+  const mc=T.st.mc;if(T.cm&&mc){if(F.sw)T.cm.forEach((o,i)=>o.material.color.set(mc[i]?'#25d0b5':'#c8322f'));else T.cm.position.set(RX+mc[2]/10,mc[5]?2.3:.15,mc[3]/10);if(mc[4]&&!T.okS){T.okS=1;AU.fx('ok');log(F.sw?'¡Se abrió la puerta del ascensor!':'¡La bomba arrancó! El ascensor tiene corriente.','q')}}
+  if(me.hold&&(me.dead||!mc||mc[4]||Math.hypot(RX+mc[2]/10-me.x,mc[3]/10-me.z)>2.6))me.hold=0;
+  if(me.dead){const r=mates().find(p=>p.s.rv?.[0]==Net.id&&p.s.rv[1]!=T.rvS&&dist(p,me)<3);if(r){T.rvS=r.s.rv[1];log(r.s.n+' te levantó.','q');towerRevive(1)}
+    else if(me.up>0&&(me.up-=dt)<=0)towerRevive(1);
+    else{const solo=!mates().some(p=>p.s.i[1]==T.fl&&p.s.h>0),b=$('#dead button'),tx=me.up>0?`Te estás levantando... ${Math.ceil(me.up)} s`:solo&&!T.self?'Apretá E para levantarte solo.':solo?`Volvés por el ascensor en ${Math.ceil(me.dead)} s.`:`Que alguien te levante: ${Math.ceil(me.dead)} s`;b.hidden=!solo||T.self||me.up>0;if($('#dead p').textContent!=tx)$('#dead p').textContent=tx}}
   // todos: animar, recibir golpes, zonas marcadas
   for(const m of mobs){if(!m.rd)continue;if(!m.a&&m.st!='dead'){m.a=new Actor(lookOf(m),keyOf(m));m.a.root.rotation.y=m.f;scene.add(m.a.root)}if(!m.a)continue;
     if(m.st=='dead'){m.dt-=dt;m.a.anim(dt,0);if(m.dt<.5)m.a.root.position.y=-(.5-m.dt)*2;if(m.dt<=0){m.a.dispose();m.a=null;m.gone=1}continue}
@@ -107,4 +126,4 @@ function towerLoot(){const k=T.fl,last=k==RD.floors.length-1,L=T.lv,df=RD.diff[T
   gainXp(Math.round((13+L*7.5)*(last?90:14+k*5)*(1+df*.6)));dr({$:Math.round((40+L*14)*(last?5:1+k*.4))});dr({it:'chapa',n:3+k+(last?8:0)});dr({it:'criollo',n:3});dr({it:'mate',n:2});if(k%2)dr({it:'lata',n:1+df});
   dr({g:mkGear(L+1,Math.random()<.18+df*.2?2:1)});if(last){dr({it:'lata',n:4+df*2});const g=mkGear(L+3,df||Math.random()<.4?3:2);g.n=g.b+({torre:' de La Torre',tuneles:' de Los Túneles',galpon:' del Galpón'})[T.rk];g.up=df?3:2;dr({g});dr({g:mkGear(L+2,2)});P.raids=(P.raids||0)+1;emit('raid:'+T.rk);ui.banner('Raid completa','Agarrá todo y salí por la puerta');log('¡Limpiaron '+RAIDS[T.rk].n+'!','q')}else ui.banner('Piso limpio','La puerta está abierta')}
 function towerUp(){if(!T.st.done)return log('La puerta está trabada hasta limpiar todo.');if(T.fl==RD.floors.length-1){for(const d of [...drops])if(d.x>600)take(d);towerExit();return ui.banner('Afuera','Buen laburo')}towerFloor(T.fl+1)}
-function towerRevive(){me.dead=0;const q=free(RX+rnd(-2,2),-RH+3.4);me.x=q.x;me.z=q.z;P.hp=D.mhp*.7;P.mp=D.mmp*.7;me.inv=3;me.a.pose='idle';me.auto=0;calc();$('#dead').hidden=true;ui.dirty=1}
+function towerRevive(here){me.dead=0;me.up=0;if(!here){T.deaths++;const q=free(RX+rnd(-2,2),-RH+3.4);me.x=q.x;me.z=q.z}P.hp=D.mhp*(here?.5:.7);P.mp=D.mmp*.7;me.inv=3;me.a.pose='idle';me.auto=0;calc();$('#dead').hidden=true;ui.dirty=1}
