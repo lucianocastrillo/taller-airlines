@@ -116,6 +116,8 @@ const EMN={wave:'Saludar',laugh:'Cagarse de risa',dance:'Bailar',point:'Señalar
 // Bares: nombres inventados con guiño. i, j es la manzana. Para sumar uno, agregar una línea
 // Peso de los golpes: congelado (s), empuje y temblor. Pesado: multiplicador desde heavy.from.
 const HIT={light:{stop:.045,push:.35,shake:.06},heavy:{from:1.5,stop:.065,push:.8,shake:.13},crit:{stop:.085,push:1.3,shake:.24}};
+// Rodada (Shift): distancia, duración e invulnerable (s), y espera hasta la próxima.
+const ROLL={d:4.2,t:.36,inv:.36,cd:1.4};
 const BARS=[
   {n:'La Barba',i:-5,j:3,c:'#b8743a',who:'El Barba',say:['Pasá, culiado, hay lugar','Acá adentro no entra ni Dios a molestar']},
   {n:'La Barba',i:-4,j:7,c:'#b8743a',who:'El primo del Barba',say:['La segunda sucursal, papá','Sentate donde quieras']},

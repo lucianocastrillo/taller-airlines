@@ -43,3 +43,15 @@ Six journeys in `e2e/laDocta.e2e.ts`, run by `npm run test:journey` and so by `n
 - **Requests to other sites are aborted** (its web fonts), so the journeys do not depend on the network. The game falls back to system fonts.
 - **On a Mac it draws on the GPU** (`--use-angle=metal`), as in the live check. Elsewhere Chromium uses its software renderer, where the game runs several times slower; that has not been tried, and the raid journeys may need longer timeouts there.
 - **A broken door, seat or lift fails its journey**: checked by breaking `useDoor`, `sit` and `towerUp` one by one in a build, then reverted.
+
+## Stage 3: Dodge roll
+
+Shift, or the roll button in the skill bar (`⇧`, also on a phone), rolls about 4 units in 0.36 s. The player is invulnerable for the whole roll, then waits 1.4 s before the next one. The numbers are in `ROLL` in `data.js`, next to `HIT`.
+
+- **Direction:** the way the player is moving (keys, joystick, or walking a clicked path), or straight backwards when standing still. A backward roll keeps the player's facing and flips backwards; a moving one turns to face the way the roll goes.
+- **Reuses `me.inv`**, the same invulnerability as the raid revive, so `hurtMe` needed no change. Like the revive, it does not protect in duels: a duel's damage arrives over the network, so the timing would not be fair to the other player.
+- **Walls and the edge of the map:** the roll moves in steps of 0.2 with the same `collide` as walking, and stops at the first step that lands on a blocked cell. Leaving the map counts as blocked, and `collide` clamps to the map.
+- **The cooldown shows on the button** with the same dark fill as the skills. A roll pressed during the cooldown, or during a dash, a cutscene or death, does nothing; no message, so mashing Shift does not fill the log.
+- **Peers see it** through a counter `ro` in the presence, like `at` for attacks. It is odd for a backward roll, so peers flip the right way. A player who just appeared does not roll on screen for an old count.
+- **The roll can be used anywhere**, including safe zones and raids, and stands the player up from a seat or a job, as moving does.
+- **Three journeys:** a real enemy blow (a melee wind-up set to land on the next frame) hurts a standing player and does nothing during a roll, and Shift is refused until the cooldown ends; a roll toward a thin wall and toward the map's edge stops short; and on a phone-size page the button rolls and the other player sees a backward roll.
