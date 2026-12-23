@@ -22,11 +22,15 @@ setInterval(()=>mode=='play'&&save(),5000);addEventListener('pagehide',()=>mode=
 function newP(name,cls,look){const s=CLASSES[cls].st;return{name,cls,look,lvl:1,xp:0,$:80,st:{...s},pts:0,inv:[],eq:{},it:{criollo:5,mate:3,fernet:1,chapa:3},hp:999,mp:999,res:0,heat:0,q:0,qn:0,stops:{plaza:1},walls:{},kills:0,wing:'',tag:{t:name.slice(0,8).toUpperCase(),c:0,f:0},last:'fernet',boss:{},up:{},x:3,z:9}}
 const itemVal=g=>Math.round((g.slot=='arma'?(5+g.lv*1.7):(2+g.lv*.55))*QUAL[g.q].m*(1+.13*g.up));
 const gearName=g=>g.n+(g.up?' +'+g.up:'');
-function mkGear(lv,q){const slot=pick(['arma','arma','gorra','buzo','pant','zapas','cadena']),b=pick(GEAR[slot]);return{id:Math.random().toString(36).slice(2,9),slot,b,n:b+(q>1?' '+pick(SUFFIX):''),q,lv,up:0,c:pick(COLORS)}}
+function mkGear(lv,q,set){const slot=pick(['arma','arma','gorra','buzo','pant','zapas','cadena']),S=SETS[set];if(S)return{id:Math.random().toString(36).slice(2,9),slot,b:S.p[slot][0],n:S.p[slot][1],q,lv,up:0,c:S.c,set};const b=pick(GEAR[slot]);return{id:Math.random().toString(36).slice(2,9),slot,b,n:b+(q>1?' '+pick(SUFFIX):''),q,lv,up:0,c:pick(COLORS)}}
+const setOn=k=>Object.values(P.eq).filter(g=>g?.set==k).length;
+// Lo que suman los conjuntos puestos: el de 2 piezas y, con 4, también el de 4
+function setBonus(){const o={};for(const k in SETS){const n=setOn(k),S=SETS[k];for(const b of n>=4?[S.b2,S.b4]:n>=2?[S.b2]:[])for(const s in b)o[s]=(o[s]||0)+b[s]}return o}
 const buffs=[];const bsum=k=>buffs.reduce((a,b)=>a+(b[k]||0),0);
 function calc(){const C=CLASSES[P.cls],s=P.st,L=P.lvl;let def=s.cal*.25+s.agu*.3,atk=0,hp=0,up=0;for(const k in P.eq){const g=P.eq[k];if(!g)continue;if(k=='arma')atk=itemVal(g);else{def+=itemVal(g);hp+=itemVal(g)*3}if(g.up>=7)up++}
   const dr=P.res>80?.65:P.res>50?.85:1,w=P.wing?1:0,terr=0;
   D={mhp:Math.round((90+L*15+s.agu*7+hp)*(w?1.15:1)),mmp:Math.round(45+L*3+s.flo*3.2),dmg:(9+L*1.7+s[C.main]*1.05+s.fue*.25+atk)*(1+bsum('dmg'))*(w?1.2:1)*dr,def:def*(1+bsum('def'))*dr*(w?1.15:1),crit:.05+s.cal*.003,spd:(5.6+s.cal*.012)*(1+bsum('spd')+(w?.12:0))*(dr<1?.93:1),as:(1.15+s.cal*.005)*(1+bsum('as'))*dr,range:C.range};
+  const sb=setBonus();for(const k of['mhp','mmp'])D[k]=Math.round(D[k]*(1+(sb[k]||0)));for(const k of['dmg','def','spd','as'])D[k]*=1+(sb[k]||0);D.crit+=sb.crit||0;
   P.hp=Math.min(P.hp,D.mhp);P.mp=Math.min(P.mp,D.mmp)}
 
 // Cada casillero se ve en el cuerpo: forma según la prenda, su color, y un detalle del color de su calidad. Sin cadena puesta, no hay cadena.
@@ -65,8 +69,9 @@ function killMob(m){m.st='dead';m.rt=m.M.boss?100:m.tmp?1e9:rnd(12,18);m.dt=1.6;
   const dr=(o)=>drops.push(mkDrop(o,m.x+rnd(-1,1),m.z+rnd(-1,1)));
   if(Math.random()<.65||m.M.boss)dr({$:Math.round((3+m.lv*2.2)*rnd(.7,1.4)*(m.M.boss?14:1))});
   const it=(k,p,n=1)=>Math.random()<p&&dr({it:k,n});it('criollo',.1);it('mate',.08);it('chapa',.24);it('agua',.04);it(pick(VICES),.06);it('lata',.02);
-  if(m.M.boss){dr({it:'lata',n:2});dr({it:'chapa',n:6});dr({g:mkGear(m.lv+1,Math.random()<.3?3:2)});dr({g:mkGear(m.lv,1+(Math.random()<.4))});log(`Cayó ${m.M.n}.`,'q')}
-  else if(Math.random()<.13)dr({g:mkGear(Math.max(1,m.lv+(Math.random()*3-1|0)),Math.random()<.015?3:Math.random()<.09?2:Math.random()<.35?1:0)});
+  const set=m.rd&&T?.rk;
+  if(m.M.boss){dr({it:'lata',n:2});dr({it:'chapa',n:6});dr({g:mkGear(m.lv+1,Math.random()<.3?3:2,set)});dr({g:mkGear(m.lv,1+(Math.random()<.4),set)});log(`Cayó ${m.M.n}.`,'q')}
+  else if(Math.random()<.13)dr({g:mkGear(Math.max(1,m.lv+(Math.random()*3-1|0)),Math.random()<.015?3:Math.random()<.09?2:Math.random()<.35?1:0,set)});
   if(me.tgt==m)me.tgt=null}
 const dropG=new THREE.BoxGeometry(.42,.42,.42),beamG=new THREE.CylinderGeometry(.09,.2,3.4,8,1,true);
 function mkDrop(o,x,z){const p=free(x,z),c=o.g?QUAL[o.g.q].c:o.$?'#ffc93c':o.it=='lata'?'#ffd23f':ITEMS[o.it].v?'#d58aff':'#8fe0c8',m=new THREE.Group();m.add(new THREE.Mesh(dropG,new THREE.MeshBasicMaterial({color:c})));if(o.g?.q>0||o.it=='lata'){const b=new THREE.Mesh(beamG,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.32,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));b.position.y=1.7;m.add(b)}

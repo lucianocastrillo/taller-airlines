@@ -180,6 +180,14 @@ const UP=[1,1,1,.75,.75,.75,.55,.55,.4]; // probabilidad de pasar de +n a +n+1
 const upFail=u=>u<3?u:u<6?u-1:u<8?u-2:4;
 const WINGS={graf:{n:'Alas de graffiti',c:['#25d0b5','#ff5a8a','#ffd23f']},neon:{n:'Alas de neón',c:['#ff3fa4','#7af7ff','#ffffff']},chapa:{n:'Alas de chapa',c:['#c9ccd6','#ff9a3c','#7d8290']}};
 const WING_LV=12;
+// Conjuntos de raid: una pieza por lugar del equipo y solo caen en su raid. p: [tipo base, nombre]. b2 y b4 se suman en calc al tener 2 y 4 piezas puestas
+const SETS={
+  torre:{n:'La pilcha del Capanga',c:'#e8b92f',b2:{def:.15},d2:'+15% de defensa',b4:{dmg:.12,mhp:.1},d4:'+12% de daño y +10% de vida',
+    p:{arma:['Llave cruz','La llave del Capanga'],gorra:['Gorra plana','Gorra de la azotea'],buzo:['Campera inflada','Campera del Capanga'],pant:['Bermuda cargo','Cargo de seguridad'],zapas:['Botas de obra','Borcegos de la Torre'],cadena:['Medallón','Llavero del Patrón']}},
+  tuneles:{n:'La pilcha del Sereno',c:'#22a39a',b2:{spd:.1},d2:'+10% de velocidad',b4:{crit:.08,mmp:.15},d4:'+8% de crítico y +15% de flow',
+    p:{arma:['Cadena','El cadenazo del Sereno'],gorra:['Piluso','Piluso de la bajada'],buzo:['Remera larga','Piloto del Sereno'],pant:['Jogging caído','Jogging de la cripta'],zapas:['Zapas de skate','Galochas del túnel'],cadena:['Dije de barrio','Estampita de la Pelada']}},
+  galpon:{n:'La pilcha re fisura',c:'#c44a8c',b2:{as:.12},d2:'+12% de golpes por segundo',b4:{dmg:.15,spd:.06},d4:'+15% de daño y +6% de velocidad',
+    p:{arma:['Micrófono','El micrófono re pasado'],gorra:['Gorro de lana','Gorro sin dormir'],buzo:['Buzo XXL','Buzo de abstinencia'],pant:['Pantalón ancho','Bermudón de los Mellizos'],zapas:['Zapatillas gordas','Zapas de tres noches'],cadena:['Cadena gruesa','Dije del Mayor']}}};
 // Experiencia: bajas necesarias por nivel (16 + 14·nivel^1,3) por lo que da un enemigo de tu nivel
 const need=l=>Math.round((13+l*7.5)*(16+14*Math.pow(l,1.3))), MAXLV=40;
 

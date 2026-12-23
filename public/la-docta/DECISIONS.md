@@ -174,3 +174,24 @@ Three mechanics that need two players, each with a version one player can finish
 - **Art:** the switches are red plates that turn spray teal, the pump is a teal plate, and the garrafa is orange and is carried overhead so it shows above the carriers. They are toon meshes with the same outline as the characters: four or five small meshes per floor, the same at every quality, so Baja costs nothing that matters.
 - **Levelling and saves are untouched:** experience and loot are the same, and nothing new is saved. Players on an older version are drawn as before. They simply never send `ca` or `rv`.
 - **Four journeys:** two players open the switches together and carry the garrafa between them to the pump; a friend lifts a fallen player in time, and a life is lost when nobody comes; a solo player finishes both floors with the held switch and the solo garrafa, and gets up alone once per floor; two players in a raid stay under 100 messages a second.
+
+## Stage 6: Exclusive raid gear sets with 2 and 4 piece bonuses
+
+One set per raid, in `SETS` in `data.js`. Each set has six pieces (weapon, cap, top, trousers, trainers and chain), a colour, a 2 piece bonus and a 4 piece bonus.
+
+| Raid | Set | Colour | 2 pieces | 4 pieces |
+|---|---|---|---|---|
+| La Torre | La pilcha del Capanga | yellow | +15% defence | +12% damage and +10% health |
+| Los Túneles | La pilcha del Sereno | teal | +10% speed | +8% crit and +15% flow |
+| El Galpón | La pilcha re fisura | magenta | +12% hits per second | +15% damage and +6% speed |
+
+- **Only the raid drops its set.** `mkGear(lv,q,set)` makes a set piece when it gets a raid key. Each floor's reward (`towerLoot`) and every raid enemy's drop (`killMob`, which only uses mobs with `rd`) pass `T.rk`. The street never passes a raid key, so it never drops a set piece. A guest in a band kills raid mobs through the same `killMob`, so guests get the same set.
+- **A set piece is a normal item with one more field, `set`.** Its base (`b`) is one of the existing bases, so `GLOOK` and `WTYPE` give it a body shape and a weapon. Its colour (`c`) is the set's colour, so a full set is visible on the character and other players see it, with no new models. Level, quality and upgrades work as for any item.
+- **The old final reward name ("Bate de La Torre") is gone.** The final reward is now a set piece with its own name. It still comes at +2, or +3 on Pesada.
+- **The bonus is a percentage on top of everything else**, applied at the end of `calc()`: health and flow are rounded, and crit is added. Two sets of 2 pieces each give both 2 piece bonuses. With six slots, at most one 4 piece bonus can be active at a time.
+- **The item window shows it** under the item's stats: the set name, how many pieces are worn ("tenés 3 de 6 puestas") and both bonuses. A bonus that is active is shown in bold, one that is not is faded.
+- **Levelling is untouched.** Experience is the same. The bonuses only make gear stronger, the same way a better quality does.
+- **Old saves keep working.** Items saved before this have no `set`. They load, are worn and count for nothing. Nothing new is saved, and the save key is still `docta.v1`.
+- **The quality option is untouched.** Nothing new is drawn: only the colour of existing pieces changes, so Baja costs the same.
+- **Adding a raid:** a new key in `RAIDS` needs its own entry in `SETS`, or its loot will be generic gear.
+- **Three journeys:** each raid drops only its own set and the street drops none; wearing 1 to 4 pieces gives the stated ratios, the character wears the set colour, and the item window marks the active bonuses; a character saved before the sets loads with its gear and opens its backpack.

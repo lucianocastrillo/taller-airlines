@@ -1027,3 +1027,71 @@ test('two players in a raid stay inside the free plan of 100 messages a second',
   expect(await run(page, `T.st.mc[5]`)).toBe(1)
   await context.close()
 })
+
+// Kills a boss next to the player (a raid one with rd) and returns the sets of the gear it dropped. A boss always drops two items.
+const bossSets = (raid: boolean) =>
+  `{const n=drops.length,m=mkMob(Object.keys(MOBS).find(k=>MOBS[k].boss),10,me.x+2,me.z,0);m.rd=${raid ? 1 : 0};mobs.push(m);killMob(m);drops.slice(n).filter(d=>d.g).map(d=>d.g.set||'')}`
+
+test('each raid drops pieces of its own set only, and the street drops none', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  expect(await run(page, bossSets(false))).toEqual(['', ''])
+  await run(page, strong)
+  await enterRaid(page, 'Entrar')
+  await clearFloor(page)
+  // The reward for clearing the floor, and anything the floor's enemies dropped, is all from the Sereno's set (the street boss's drops stay in the street).
+  const floor = await run<string[]>(page, `drops.filter(d=>d.g&&d.x>600).map(d=>d.g.set)`)
+  expect(floor.length).toBeGreaterThan(0)
+  expect(new Set(floor)).toEqual(new Set(['tuneles']))
+  for (const rk of ['torre', 'tuneles', 'galpon']) {
+    await run(page, `T.rk='${rk}'`)
+    expect(await run(page, bossSets(true)), rk).toEqual([rk, rk])
+  }
+  await run(page, `T.rk='tuneles'`)
+  // Every slot of every set has its own piece, with a body shape the character can wear.
+  expect(await run(page, `Object.values(SETS).flatMap(S=>['arma','gorra','buzo','pant','zapas','cadena'].filter(s=>!(s=='arma'?WTYPE:GLOOK)[S.p[s]?.[0]]))`)).toEqual([])
+})
+
+test('wearing 2 and 4 pieces of a set applies its bonuses, shown in the item window and on the character', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  const wear = (n: number) => `{const sl=['gorra','buzo','pant','zapas','cadena'];for(const s of sl)delete P.eq[s];for(const s of sl.slice(0,${n})){let g;do g=mkGear(5,1,'torre');while(g.slot!=s);P.eq[s]=g}calc();rebuild();[D.def,D.dmg,D.mhp]}`
+  // The same items without their set give the base: the ratios are only the set bonus.
+  const base = `{const e={...P.eq},o={};for(const s in e)o[s]={...e[s],set:undefined};P.eq=o;calc();const r=[D.def,D.dmg,D.mhp];P.eq=e;calc();r}`
+  for (const [n, def, dmg] of [[1, 1, 1], [2, 1.15, 1], [3, 1.15, 1], [4, 1.15, 1.12]]) {
+    const on = await run<number[]>(page, wear(n))
+    const off = await run<number[]>(page, base)
+    expect(on[0] / off[0], `${n} piezas, defensa`).toBeCloseTo(def, 2)
+    expect(on[1] / off[1], `${n} piezas, daño`).toBeCloseTo(dmg, 2)
+    expect(on[2] / off[2], `${n} piezas, vida`).toBeCloseTo(n >= 4 ? 1.1 : 1, 1)
+  }
+  // The pieces are the set's colour on the body.
+  expect(await run(page, `[me.a.look.hood,me.a.look.pants,me.a.look.shoe,me.a.look.cap]`)).toEqual(Array(4).fill('#e8b92f'))
+  await run(page, `{ui.sel=null;ui.open('inv')}`)
+  await page.getByRole('button', { name: 'Gorra de la azotea', exact: true }).first().click()
+  const box = page.locator('#wb .set')
+  await expect(box).toContainText('La pilcha del Capanga, tenés 4 de 6 puestas')
+  await expect(box.locator('span.on')).toHaveText(['2 piezas: +15% de defensa', '4 piezas: +12% de daño y +10% de vida'])
+  await page.getByRole('button', { name: 'Sacar' }).click()
+  await until(page, `!P.eq.gorra`)
+  await page.getByRole('button', { name: 'Campera del Capanga', exact: true }).first().click()
+  await expect(box).toContainText('tenés 3 de 6 puestas')
+  await expect(box.locator('span.on')).toHaveText(['2 piezas: +15% de defensa'])
+})
+
+// Items saved before the sets have no set field. The character loads, keeps its gear and stats, and its window opens.
+test('a character saved before the raid sets loads with its gear and opens its backpack', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  const old = (id: string, slot: string, b: string) => `{id:'${id}',slot:'${slot}',b:'${b}',n:'${b} de La Torre',q:3,lv:8,up:2,c:'#2f6fc4'}`
+  await run(page, `{const o={...P,eq:{buzo:${old('a1', 'buzo', 'Buzo XXL')},arma:${old('a2', 'arma', 'Bate')}},inv:[${old('a3', 'gorra', 'Piluso')}]};const s=saves();s[slot]=o;localStorage['docta.v1']=JSON.stringify(s);mode='title'}`)
+  await page.reload()
+  await until(page, `document.querySelector('#menu button')`, 60_000)
+  await page.getByRole('button', { name: 'Seguir con Ana' }).click()
+  await expect(page.locator('#nm')).toHaveText('Ana')
+  expect(await run(page, `[P.eq.buzo.n,P.eq.arma.n,me.a.look.hood,Object.keys(setBonus()).length,D.mhp>0]`)).toEqual(['Buzo XXL de La Torre', 'Bate de La Torre', '#2f6fc4', 0, true])
+  await run(page, `{ui.sel=null;ui.open('inv')}`)
+  await page.getByRole('button', { name: 'Piluso de La Torre +2', exact: true }).first().click()
+  await expect(page.locator('#wb .box')).toContainText('Piluso de La Torre +2')
+  await expect(page.locator('#wb .set')).toHaveCount(0)
+})
