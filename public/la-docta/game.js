@@ -75,7 +75,7 @@ function take(d){if(d.g){if(P.inv.length>=30){if(!d.w){d.w=1;log('Mochila llena.
   AU.fx('coin');scene.remove(d.m);drops.splice(drops.indexOf(d),1);ui.dirty=1}
 const give=(k,n=1)=>P.it[k]=(P.it[k]||0)+n;
 const terr=(x,z)=>{const zo=zoneAt(x,z),w=W.walls.filter(a=>a.zone==zo);return w.length&&w.every(a=>P.walls[a.id])?.15:0};
-function gainXp(n){if(P.lvl>=MAXLV)return;n=Math.round(n*(1+bsum('xp')));P.xp+=n;while(P.lvl<MAXLV&&P.xp>=need(P.lvl)){P.xp-=need(P.lvl);P.lvl++;P.pts+=5;calc();P.hp=D.mhp;P.mp=D.mmp;if(P.lvl==5||P.lvl%10==0)me.cq=P.lvl;AU.fx('lvl');ring(me.x,me.z,4,'#ffd23f',.9);puff(me.x,.5,me.z,['#ffd23f','#25e0c4','#fff'],40,3,5,1.1);ui.banner('Nivel '+P.lvl,CLASSES[P.cls].sk.find(s=>s.lv==P.lvl)?'Habilidad nueva: '+CLASSES[P.cls].sk.find(s=>s.lv==P.lvl).n:'5 puntos para repartir');if(P.lvl==WING_LV)log('Ya podés fabricar alas en el taller de Güemes.','q')}ui.dirty=1}
+function gainXp(n){if(P.lvl>=MAXLV)return;n=Math.round(n*(1+bsum('xp')));P.xp+=n;while(P.lvl<MAXLV&&P.xp>=need(P.lvl)){P.xp-=need(P.lvl);P.lvl++;P.pts+=5;calc();{const C=CLASSES[P.cls].sk,i=C.findIndex(s=>s.lv==P.lvl),j=P.bar.findLastIndex(b=>C[b].lv>P.lvl);if(i>=0&&!P.bar.includes(i)&&j>=0)P.bar[j]=i}P.hp=D.mhp;P.mp=D.mmp;if(P.lvl==5||P.lvl%10==0)me.cq=P.lvl;AU.fx('lvl');ring(me.x,me.z,4,'#ffd23f',.9);puff(me.x,.5,me.z,['#ffd23f','#25e0c4','#fff'],40,3,5,1.1);ui.banner('Nivel '+P.lvl,CLASSES[P.cls].sk.find(s=>s.lv==P.lvl)?'Habilidad nueva: '+CLASSES[P.cls].sk.find(s=>s.lv==P.lvl).n:'5 puntos para repartir');if(P.lvl==WING_LV)log('Ya podés fabricar alas en el taller de Güemes.','q')}ui.dirty=1}
 function addHeat(n){const a=Math.floor(P.heat);P.heat=clamp(P.heat+n,0,5);if(Math.floor(P.heat)>a){AU.fx('siren');log('Te están buscando más fuerte.','w')}}
 function emit(k,n=1){const q=QUESTS[P.q];if(!q||q.k!=k||P.qn>=q.n)return;P.qn=Math.min(q.n,P.qn+n);if(P.qn>=q.n){log('Misión lista: '+q.t+'. Cobrala en la ventana Misiones.','q');AU.fx('ok')}ui.dirty=1}
 
@@ -104,6 +104,7 @@ function roll(){if(mode!='play'||me.dead||me.cine||me.dash||me.roll||me.rcd>0)re
   if(me.dv)me.a.face=Math.atan2(d.x,d.z);me.a.roll=me.dv?1:-1;me.a.atk=me.a.spin=0;const n=(me.roN||0)+1;me.roN=n+(n%2!=(me.dv?0:1));AU.fx('swing')}
 const shotG=new THREE.SphereGeometry(.2,8,6);
 function shoot(a,b,c,cb,sp=17){const m=new THREE.Mesh(shotG,new THREE.MeshBasicMaterial({color:c}));m.position.set(a.x,1.4,a.z);scene.add(m);shots.push({m,b,c,cb,sp,l:2})}
+// P.bar: las cinco habilidades (índices de sk) en las teclas 1, 2, 3, Z y X. Al aprender una nueva ocupa el último lugar que tenga una sin aprender.
 // La habilidad i con la mejora que eligió el jugador (P.up[i] es 0 o 1; sin elegir, como viene).
 const skill=i=>{const s=CLASSES[P.cls].sk[i],u=s?.u?.[P.up[i]];return u?{...s,...u.x}:s};
 function cast(i){const s=skill(i);if(!s||me.dead||mode!='play')return;if(P.lvl<s.lv)return log(`${s.n} se aprende en el nivel ${s.lv}.`);if(me.cds[i]>0)return;if(P.mp<s.mp)return log('Te falta flow. Tomate un mate.');if(me.safe&&!duelFoe()&&!['heal','buff'].includes(s.k))return log('Acá no se pelea, es zona segura.');
@@ -127,7 +128,7 @@ function use(k){const I=ITEMS[k];if(!P.it[k])return log('No te queda '+I.n.toLow
 function tryUp(id){const g=[...Object.values(P.eq),...P.inv].find(x=>x&&x.id==id);if(!g||g.up>=9)return;const c=1+(g.up/2|0);if((P.it.chapa||0)<c)return log('Te faltan chapas.');P.it.chapa-=c;const ok=Math.random()<UP[g.up];if(ok)g.up++;else g.up=upFail(g.up);emit('up');calc();rebuild();save();return ok}
 
 // Entrada al mundo
-function enter(p,s){P=p;slot=s;P.up=P.up||{};{const o=Object.keys(P.walls).filter(k=>k[0]!='w'),c=W.walls.filter(w=>w.zone=='centro');o.forEach((k,i)=>{if(c[i])P.walls[c[i].id]=P.walls[k];delete P.walls[k]})}me={x:p.x,z:p.z,path:[],cds:[0,0,0,0,0],rcd:0,acd:0,inv:2,shake:0,alc:P.alc||0,zone:'',auto:0,last:9,buff(b){const i=buffs.findIndex(q=>q.n==b.n);if(i>=0)buffs.splice(i,1);b.T=b.t;buffs.push(b);calc()}};buffs.length=0;
+function enter(p,s){P=p;slot=s;P.up=P.up||{};P.bar=P.bar||[0,1,2,3,4];{const o=Object.keys(P.walls).filter(k=>k[0]!='w'),c=W.walls.filter(w=>w.zone=='centro');o.forEach((k,i)=>{if(c[i])P.walls[c[i].id]=P.walls[k];delete P.walls[k]})}me={x:p.x,z:p.z,path:[],cds:Array(10).fill(0),rcd:0,acd:0,inv:2,shake:0,alc:P.alc||0,zone:'',auto:0,last:9,buff(b){const i=buffs.findIndex(q=>q.n==b.n);if(i>=0)buffs.splice(i,1);b.T=b.t;buffs.push(b);calc()}};buffs.length=0;
   const q=free(p.x,p.z);me.x=q.x;me.z=q.z;calc();P.hp=P.hp>0?Math.min(P.hp,D.mhp):D.mhp;rebuild();mode='play';title.hide();document.body.className='play';ui.start();for(const w of W.walls)paintWall(w);AU.start();save()}
 function leave(){Radio.stop();Radio.show(null);for(const o of Radio.meshes.values())scene.remove(o);Radio.meshes.clear();if(T)towerExit();if(Net.duel)duelEnd(0);save();Net.lj='';Net.r?.presence({v1:null}).catch(()=>{});for(const a of Net.list()){a.a?.dispose();a.a=null}mode='title';me.a.dispose();if(me.aura)scene.remove(me.aura);document.body.className='';ui.close();P=null;title.show()}
 
@@ -163,7 +164,7 @@ function drunk(dt){P.alc=me.alc=Math.max(0,(me.alc||0)-dt*.45);if(me.alc>88&&!me
 const slur=t=>me.alc>45?t.replace(/s\b/g,'').replace(/r(?=[aeiou])/g,m=>Math.random()<.4?'rr':m).replace(/([aeiou])(?=\s|$)/g,m=>Math.random()<.3?m+m+m:m):t;
 
 // Bucle
-function stepPlayer(dt){me.inv-=dt;me.rcd=Math.max(0,me.rcd-dt);me.last+=dt;me.acd-=dt;for(let i=0;i<5;i++)me.cds[i]=Math.max(0,me.cds[i]-dt);
+function stepPlayer(dt){me.inv-=dt;me.rcd=Math.max(0,me.rcd-dt);me.last+=dt;me.acd-=dt;for(let i=0;i<me.cds.length;i++)me.cds[i]=Math.max(0,me.cds[i]-dt);
   for(let i=buffs.length;i--;){const b=buffs[i];b.t-=dt;if(b.reg)P.hp=Math.min(D.mhp,P.hp+D.mhp*b.reg*dt);if(b.t<=0){buffs.splice(i,1);if(b.crash){me.buff({n:'Bajón',dmg:-.3,spd:-.22,as:-.2,t:16});log('Llegó el bajón.','w')}calc()}}
   if(me.dead){me.dead-=dt;if(me.dead<=0)respawn();return}
   const safe=me.safe&&!Net.duel;P.hp=Math.min(D.mhp,P.hp+D.mhp*(safe?.05:me.last>6?.012:.002)*dt);P.mp=Math.min(D.mmp,P.mp+D.mmp*(safe?.06:.018)*dt);P.res=Math.max(0,P.res-dt*(safe?.5:.16));P.heat=Math.max(0,P.heat-dt*(safe?.09:.011));if((me.ct=(me.ct||0)+dt)>1){me.ct=0;calc()}
@@ -182,7 +183,7 @@ function stepPlayer(dt){me.inv-=dt;me.rcd=Math.max(0,me.rcd-dt);me.last+=dt;me.a
   if(man&&keys[' ']&&me.acd<=0){const m=closest(D.range+1);m&&!safe&&basic(m)}}
 function autoStep(){if(P.hp<D.mhp*.42&&P.it.criollo)use('criollo');if(P.mp<D.mmp*.25&&P.it.mate)use('mate');const dr=drops.find(d=>dist(d,me)<9&&!(d.w)&&lineFree(me,d));if(dr&&!near(4).length){me.tgt=null;if(!me.path.length)me.path=[{x:dr.x,z:dr.z}];return}
   if(!me.tgt||me.tgt.st=='dead'){let b=null,bd=1e9;for(const m of mobs){if(m.st=='dead'||!m.a||(m.lv>P.lvl+6||m.M.boss&&!m.agg)&&!m.rd)continue;const d=dist(m,me);if(dist(m,me.home)<24&&d<bd){bd=d;b=m}}if(T&&(!b||bd>5)){const c=mobs.find(m=>m.rd&&m.M.obj&&m.st!='dead');if(c)b=c}me.tgt=b;if(!b&&!me.path.length&&dist(me,me.home)>3)me.path=findPath(me,me.home)}
-  const t=me.tgt;if(t&&dist(t,me)<Math.max(4,D.range)&&P.mp>D.mmp*.3)for(let i=4;i>=0;i--){const s=skill(i);if(P.lvl>=s.lv&&me.cds[i]<=0&&P.mp>=s.mp){if(s.k=='heal'&&P.hp>D.mhp*.65)continue;cast(i);break}}}
+  const t=me.tgt;if(t&&dist(t,me)<Math.max(4,D.range)&&P.mp>D.mmp*.3)for(const i of[...P.bar].reverse()){const s=skill(i);if(P.lvl>=s.lv&&me.cds[i]<=0&&P.mp>=s.mp){if(s.k=='heal'&&P.hp>D.mhp*.65)continue;cast(i);break}}}
 const lookOf=m=>m.k=='perro'?{dog:1,scale:1.1}:m.k=='rata'?{dog:1,scale:.72}:bandLook(m.k,m.s)||mobLook(m.k);
 const keyOf=m=>m.M.band&&m.k!='rata'?m.k+m.s%12:m.k;
 // Militar: un lugar cerca que no se vea desde el jugador; si no hay, se agacha donde está.

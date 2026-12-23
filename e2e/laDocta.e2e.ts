@@ -540,22 +540,23 @@ test('two players in a raid see the same boss phase at the same time', async ({ 
   await context.close()
 })
 
-// Balance: a level 10 player of each class, with 45 points in its main stat and a full set of common level 10 gear,
+// Balance: a level 10 player of each class, with 45 points in its main stat, a full set of common level 10 gear and the
+// five skills it has learned by then in its bar,
 // against a group of 4 level 10 enemies from Nueva Córdoba, in an open street with no one else around.
-const level10 = `{const C=CLASSES[P.cls];P.lvl=10;P.xp=0;P.pts=0;P.st={...C.st};P.st[C.main]+=45;P.it={};P.heat=0
+const level10 = `{const C=CLASSES[P.cls];P.lvl=10;P.xp=0;P.pts=0;P.st={...C.st};P.st[C.main]+=45;P.it={};P.heat=0;P.bar=[0,1,2,5,6]
   for(const slot of['arma','gorra','buzo','pant','zapas','cadena']){const b=slot=='arma'?Object.keys(WTYPE).find(k=>WTYPE[k]==C.w):GEAR[slot][0];P.eq[slot]={id:slot,slot,b,n:b,q:0,lv:10,up:0,c:'#3a3742'}}
   calc();P.hp=D.mhp;P.mp=D.mmp;rebuild()}`
 // A spot in the street where 10 units all around are open, and the group around it, 6 units away.
 const brawl = `{for(const m of mobs)m.a?.dispose();mobs.length=0;const open=(x,z)=>[-9,-6,-3,0,3,6,9].every(k=>lineFree({x:x-10,z:z+k},{x:x+10,z:z+k})&&lineFree({x:x+k,z:z-10},{x:x+k,z:z+10}))&&![[0,0],[12,0],[-12,0],[0,12],[0,-12]].some(([a,b])=>safeAt(x+a,z+b))
   const q=(()=>{for(let r=4;r<260;r+=2)for(let a=0;a<r*4;a++){const x=Math.floor(2+Math.cos(a/r/4*6.283)*r)+.5,z=Math.floor(8+Math.sin(a/r/4*6.283)*r)+.5;if(open(x,z))return{x,z}}})()
-  Object.assign(me,{x:q.x,z:q.z,path:[],tgt:null,inv:0,rcd:0,cds:[0,0,0,0,0]})
+  Object.assign(me,{x:q.x,z:q.z,path:[],tgt:null,inv:0,rcd:0,cds:Array(10).fill(0)})
   ;['urbano','jujeno','sureno','cordobes'].forEach((k,i)=>{const x=q.x+Math.cos(i*1.571)*6,z=q.z+Math.sin(i*1.571)*6,m=mkMob(k,10,x,z,1);Object.assign(m,{x,z,agg:1});mobs.push(m)});window.t0=time}`
-// Playing well: dodges every blow it sees coming (a roll, or a few steps back while the roll waits), uses its skills
+// Playing well: dodges every blow it sees coming (a roll, or a few steps back while the roll waits), uses the skills of its bar
 // when they reach someone (the heal only when hurt) and otherwise hits the closest enemy. No food or drinks.
 const playWell = `window.bot=setInterval(()=>{if(me.dead||me.roll||me.dash)return;const f=mobs.filter(m=>m.st!='dead'&&m.a);if(!f.length)return
   const t=f.filter(m=>m.wind&&!m.wind.at&&m.wind.t<.22&&dist(m,me)<m.M.r+1.4);if(t.length){let x=0,z=0;for(const m of t){x+=me.x-m.x;z+=me.z-m.z}const l=Math.hypot(x,z)||1
     if(me.rcd<=0){me.dv={x:x/l,z:z/l};roll()}else{me.tgt=null;me.path=[{x:me.x+x/l*3,z:me.z+z/l*3}]}return}
-  for(let i=4;i>=0;i--){const s=skill(i);if(P.lvl<s.lv||me.cds[i]>0||P.mp<s.mp)continue;if(s.k=='heal'?P.hp<D.mhp*.6:s.k=='buff'||near(s.k=='hit'||s.k=='dash'||s.k=='leap'?3:s.r||4).length){cast(i);return}}
+  for(const i of[...P.bar].reverse()){const s=skill(i);if(P.lvl<s.lv||me.cds[i]>0||P.mp<s.mp)continue;if(s.k=='heal'?P.hp<D.mhp*.6:s.k=='buff'||near(s.k=='hit'||s.k=='dash'||s.k=='leap'?3:s.r||4).length){cast(i);return}}
   if((!me.tgt||me.tgt.st=='dead')&&!me.path.length)me.tgt=closest(40)},50)`
 // Standing still: never moves, rolls or uses a skill; it only hits back whoever is within reach.
 const standStill = `window.bot=setInterval(()=>{if(me.dead)return;me.path=[];me.tgt=null;if(me.acd<=0){const m=closest(D.range+1);if(m)basic(m)}},50)`
@@ -586,10 +587,55 @@ for (const kind of ['Pesado', 'Grafitero', 'MC', 'Skater']) {
   })
 }
 
-test('every class has five skills, the last two at levels 12 and 20, each with two upgrades that change it', async ({ page, service, problems }) => {
+test('every class has ten skills, five by level 10 and none at 15, each with two upgrades that change it', async ({ page, service, problems }) => {
   await open(page, service, problems)
-  const shape = await run(page, `Object.values(CLASSES).map(c=>[c.sk.map(s=>s.lv).join(),c.sk.every(s=>s.u.length==2&&s.u.every(u=>u.n&&u.d&&Object.keys(u.x).some(k=>JSON.stringify(u.x[k])!==JSON.stringify(s[k]))))])`)
-  expect(shape).toEqual([['1,3,6,12,20', true], ['1,3,6,12,20', true], ['1,3,6,12,20', true], ['1,3,6,12,20', true]])
+  const shape = await run(page, `Object.values(CLASSES).map(c=>[c.sk.map(s=>s.lv).join(),c.sk.filter(s=>s.lv<=10).length,c.sk.every(s=>s.u.length==2&&s.u.every(u=>u.n&&u.d&&Object.keys(u.x).some(k=>JSON.stringify(u.x[k])!==JSON.stringify(s[k]))))])`)
+  // The first five keep the index and level they had, so saved upgrade and bar choices still point to the same skill.
+  expect(shape).toEqual(Array(4).fill(['1,3,6,12,20,4,9,17,28,40', 5, true]))
+})
+
+// At level 10 a Pesado has Cabezazo (learned at 4) but an untouched bar still holds the first five. The player puts it on Z
+// in the character window; Z and the Z button then cast it, with its own cooldown, and the choice stays after a reload.
+test('a player puts a learned skill in a slot of the bar and casts it with that key and button', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{P.lvl=10;calc();P.mp=D.mmp}`)
+  await run(page, arena)
+  await until(page, `!me.safe`)
+  await run(page, `{const m=mkMob('urbano',10,spot.x+2,spot.z,1);Object.assign(m,{x:spot.x+2,z:spot.z,stun:999});mobs.push(m);window.theFoe=m;me.tgt=m}`)
+  await page.keyboard.press('c')
+  await expect(page.getByRole('button', { name: 'Cabezazo en Z' })).toHaveAttribute('aria-pressed', 'false')
+  await page.getByRole('button', { name: 'Cabezazo en Z' }).click()
+  await expect(page.getByRole('button', { name: 'Cabezazo en Z' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Empujón en 1' })).toHaveAttribute('aria-pressed', 'true')
+  // Skills not learned yet cannot go in the bar.
+  await expect(page.getByRole('button', { name: 'Abrazo de oso en Z' })).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Avalancha en Z' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  expect(await run(page, `P.bar`)).toEqual([0, 1, 2, 5, 4])
+  await expect(page.locator('#sk [data-s="3"]')).toHaveAttribute('aria-label', 'Cabezazo')
+
+  await run(page, `{P.mp=D.mmp;window.hp0=theFoe.hp}`)
+  await page.keyboard.press('z')
+  await until(page, `me.cds[5]>0&&theFoe.hp<hp0`)
+  expect(await run(page, `me.cds[3]`)).toBe(0)
+  await run(page, `{me.cds[5]=0;P.mp=D.mmp;window.hp0=theFoe.hp}`)
+  await page.locator('#sk [data-s="3"]').click()
+  await until(page, `me.cds[5]>0&&theFoe.hp<hp0`)
+
+  await page.reload()
+  await until(page, `document.querySelector('#menu button')`, 60_000)
+  await page.getByRole('button', { name: 'Seguir con Ana' }).click()
+  expect(await run(page, `P.bar`)).toEqual([0, 1, 2, 5, 4])
+})
+
+// A new skill goes into the bar by itself when it is learned, in the last slot that holds a skill not learned yet,
+// so the first skills stay on their keys.
+test('a skill learned on a level up takes the last slot of a skill not learned yet', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  expect(await run(page, `{P.lvl=3;P.xp=0;gainXp(need(3));[P.lvl,P.bar]}`)).toEqual([4, [0, 1, 2, 3, 5]])
+  expect(await run(page, `{gainXp(need(4)+need(5)+need(6)+need(7)+need(8));[P.lvl,P.bar]}`)).toEqual([9, [0, 1, 2, 6, 5]])
 })
 
 // Cadenazo reaches 4.6 units plus the enemy's size; its "Cadena larga" upgrade reaches 6.4. An enemy held still at 6 units
@@ -626,12 +672,12 @@ test('a player picks an upgrade for a skill, it changes what the skill does, and
   expect(await run(page, `[P.up[1],skill(1).r]`)).toEqual([0, 6.4])
 })
 
-// A character saved before skills had upgrades: no "up" field, and only three cooldowns in mind. At level 20 it loads
-// with no error, has all five skills on 1, 2, 3, Z and X, and uses the new ones.
+// A character saved before skills had upgrades or a bar: no "up" or "bar" field, and only three cooldowns in mind. At level 20
+// it loads with no error, has its old five skills on 1, 2, 3, Z and X, and uses the new ones.
 test('a character saved before the new skills loads and uses them at its level', async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')
-  await run(page, `{const o={...P,lvl:20};delete o.up;const s=saves();s[slot]=o;localStorage['docta.v1']=JSON.stringify(s);mode='title'}`)
+  await run(page, `{const o={...P,lvl:20};delete o.up;delete o.bar;const s=saves();s[slot]=o;localStorage['docta.v1']=JSON.stringify(s);mode='title'}`)
   await page.reload()
   await until(page, `document.querySelector('#menu button')`, 60_000)
   await page.getByRole('button', { name: 'Seguir con Ana' }).click()
@@ -645,7 +691,7 @@ test('a character saved before the new skills loads and uses them at its level',
     await page.keyboard.press(key)
     await until(page, `me.cds[${i}]>0&&theFoe.hp<hp0`)
   }
-  expect(await run(page, `P.up`)).toEqual({})
+  expect(await run(page, `[P.up,P.bar]`)).toEqual([{}, [0, 1, 2, 3, 4]])
 })
 
 test('a player switches the quality in game: Baja draws as before, Alta adds shadows, glow and depth, and it is saved', async ({ page, service, problems }) => {
