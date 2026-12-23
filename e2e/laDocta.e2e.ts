@@ -540,22 +540,23 @@ test('two players in a raid see the same boss phase at the same time', async ({ 
   await context.close()
 })
 
-// Balance: a level 10 player of each class, with 45 points in its main stat and a full set of common level 10 gear,
+// Balance: a level 10 player of each class, with 45 points in its main stat, a full set of common level 10 gear and the
+// five skills it has learned by then in its bar,
 // against a group of 4 level 10 enemies from Nueva Córdoba, in an open street with no one else around.
-const level10 = `{const C=CLASSES[P.cls];P.lvl=10;P.xp=0;P.pts=0;P.st={...C.st};P.st[C.main]+=45;P.it={};P.heat=0
+const level10 = `{const C=CLASSES[P.cls];P.lvl=10;P.xp=0;P.pts=0;P.st={...C.st};P.st[C.main]+=45;P.it={};P.heat=0;P.bar=[0,1,2,5,6]
   for(const slot of['arma','gorra','buzo','pant','zapas','cadena']){const b=slot=='arma'?Object.keys(WTYPE).find(k=>WTYPE[k]==C.w):GEAR[slot][0];P.eq[slot]={id:slot,slot,b,n:b,q:0,lv:10,up:0,c:'#3a3742'}}
   calc();P.hp=D.mhp;P.mp=D.mmp;rebuild()}`
 // A spot in the street where 10 units all around are open, and the group around it, 6 units away.
 const brawl = `{for(const m of mobs)m.a?.dispose();mobs.length=0;const open=(x,z)=>[-9,-6,-3,0,3,6,9].every(k=>lineFree({x:x-10,z:z+k},{x:x+10,z:z+k})&&lineFree({x:x+k,z:z-10},{x:x+k,z:z+10}))&&![[0,0],[12,0],[-12,0],[0,12],[0,-12]].some(([a,b])=>safeAt(x+a,z+b))
   const q=(()=>{for(let r=4;r<260;r+=2)for(let a=0;a<r*4;a++){const x=Math.floor(2+Math.cos(a/r/4*6.283)*r)+.5,z=Math.floor(8+Math.sin(a/r/4*6.283)*r)+.5;if(open(x,z))return{x,z}}})()
-  Object.assign(me,{x:q.x,z:q.z,path:[],tgt:null,inv:0,rcd:0,cds:[0,0,0,0,0]})
+  Object.assign(me,{x:q.x,z:q.z,path:[],tgt:null,inv:0,rcd:0,cds:Array(11).fill(0)})
   ;['urbano','jujeno','sureno','cordobes'].forEach((k,i)=>{const x=q.x+Math.cos(i*1.571)*6,z=q.z+Math.sin(i*1.571)*6,m=mkMob(k,10,x,z,1);Object.assign(m,{x,z,agg:1});mobs.push(m)});window.t0=time}`
-// Playing well: dodges every blow it sees coming (a roll, or a few steps back while the roll waits), uses its skills
+// Playing well: dodges every blow it sees coming (a roll, or a few steps back while the roll waits), uses the skills of its bar
 // when they reach someone (the heal only when hurt) and otherwise hits the closest enemy. No food or drinks.
 const playWell = `window.bot=setInterval(()=>{if(me.dead||me.roll||me.dash)return;const f=mobs.filter(m=>m.st!='dead'&&m.a);if(!f.length)return
   const t=f.filter(m=>m.wind&&!m.wind.at&&m.wind.t<.22&&dist(m,me)<m.M.r+1.4);if(t.length){let x=0,z=0;for(const m of t){x+=me.x-m.x;z+=me.z-m.z}const l=Math.hypot(x,z)||1
     if(me.rcd<=0){me.dv={x:x/l,z:z/l};roll()}else{me.tgt=null;me.path=[{x:me.x+x/l*3,z:me.z+z/l*3}]}return}
-  for(let i=4;i>=0;i--){const s=skill(i);if(P.lvl<s.lv||me.cds[i]>0||P.mp<s.mp)continue;if(s.k=='heal'?P.hp<D.mhp*.6:s.k=='buff'||near(s.k=='hit'||s.k=='dash'||s.k=='leap'?3:s.r||4).length){cast(i);return}}
+  for(const i of[...P.bar].reverse()){const s=skill(i);if(P.lvl<s.lv||me.cds[i]>0||P.mp<s.mp)continue;if(s.k=='heal'?P.hp<D.mhp*.6:s.k=='buff'||near(s.k=='hit'||s.k=='dash'||s.k=='leap'?3:s.r||4).length){cast(i);return}}
   if((!me.tgt||me.tgt.st=='dead')&&!me.path.length)me.tgt=closest(40)},50)`
 // Standing still: never moves, rolls or uses a skill; it only hits back whoever is within reach.
 const standStill = `window.bot=setInterval(()=>{if(me.dead)return;me.path=[];me.tgt=null;if(me.acd<=0){const m=closest(D.range+1);if(m)basic(m)}},50)`
@@ -586,14 +587,88 @@ for (const kind of ['Pesado', 'Grafitero', 'MC', 'Skater']) {
   })
 }
 
-test('every class has five skills, the last two at levels 12 and 20, each with two upgrades that change it', async ({ page, service, problems }) => {
+// (a) Every class has ten skills and a level 15 ultimate, and the skill window places them. A new skill goes into the bar by
+// itself in the last slot of a skill not learned yet. In the window a player picks a learned skill and puts it in a slot with
+// a key or a tap; unlearned ones cannot be picked. The keys and buttons then cast it, the choice stays after a reload, and
+// the window fits a phone held upright with big slots.
+test('every class has ten skills and an ultimate, and the skill window puts any learned one in any slot, by key and by tap, and keeps it', async ({ page, service, problems }) => {
   await open(page, service, problems)
-  const shape = await run(page, `Object.values(CLASSES).map(c=>[c.sk.map(s=>s.lv).join(),c.sk.every(s=>s.u.length==2&&s.u.every(u=>u.n&&u.d&&Object.keys(u.x).some(k=>JSON.stringify(u.x[k])!==JSON.stringify(s[k]))))])`)
-  expect(shape).toEqual([['1,3,6,12,20', true], ['1,3,6,12,20', true], ['1,3,6,12,20', true], ['1,3,6,12,20', true]])
+  const shape = await run(page, `Object.values(CLASSES).map(c=>[c.sk.map(s=>s.lv).join(),c.sk.filter(s=>s.lv<=10).length,c.sk.every(s=>s.u.length==2&&s.u.every(u=>u.n&&u.d&&Object.keys(u.x).some(k=>JSON.stringify(u.x[k])!==JSON.stringify(s[k])))),c.sk[10].k,c.sk[10].cd>=60])`)
+  // The first five keep the index and level they had, so saved upgrade and bar choices still point to the same skill.
+  expect(shape).toEqual(Array(4).fill(['1,3,6,12,20,4,9,17,28,40,15', 5, true, 'ult', true]))
+  await create(page, 'Ana')
+  expect(await run(page, `{P.lvl=3;P.xp=0;gainXp(need(3));[P.lvl,P.bar]}`)).toEqual([4, [0, 1, 2, 3, 5]])
+  expect(await run(page, `{gainXp(need(4)+need(5)+need(6)+need(7)+need(8));[P.lvl,P.bar]}`)).toEqual([9, [0, 1, 2, 6, 5]])
+
+  // The level-ups above queue the level 5 close-up; skip it so the keys reach the game.
+  await run(page, `{me.cq=0;cineEnd();P.lvl=15;P.bar=[0,1,2,3,4];calc();P.mp=D.mmp}`)
+  await run(page, arena)
+  await until(page, `!me.safe`)
+  await run(page, `{const m=mkMob('urbano',15,spot.x+2,spot.z,1);Object.assign(m,{x:spot.x+2,z:spot.z,stun:999,hp:1e7,mhp:1e7});mobs.push(m);window.theFoe=m;me.tgt=m}`)
+  await page.keyboard.press('k')
+  await expect(page.locator('#wt')).toHaveText('Habilidades')
+  // Avalancha is learned at 28: it shows its level and cannot be picked.
+  await expect(page.locator('[data-a=skpick][data-v="8"]')).toBeDisabled()
+  await expect(page.locator('[data-a=skpick][data-v="8"]')).toContainText('Se aprende en el nivel 28')
+  await expect(page.locator('[data-a=skpick][data-v="5"]')).toContainText('Combo:')
+  await page.locator('[data-a=skpick][data-v="5"]').click()
+  await page.keyboard.press('z')
+  await page.locator('[data-a=skpick][data-v="10"]').click()
+  await page.getByRole('button', { name: 'Terremoto en la Cañada en X' }).click()
+  await expect(page.locator('.skb')).toContainText('Terremoto en la Cañada')
+  await page.keyboard.press('Escape')
+  expect(await run(page, `P.bar`)).toEqual([0, 1, 2, 5, 10])
+  await expect(page.locator('#sk [data-s="3"]')).toHaveAttribute('aria-label', 'Cabezazo')
+
+  await run(page, `{P.mp=D.mmp;window.hp0=theFoe.hp}`)
+  await page.keyboard.press('z')
+  await until(page, `me.cds[5]>0&&theFoe.hp<hp0`)
+  expect(await run(page, `me.cds[3]`)).toBe(0)
+  await run(page, `{me.cds[5]=0;P.mp=D.mmp;window.hp0=theFoe.hp}`)
+  await page.locator('#sk [data-s="3"]').click()
+  await until(page, `me.cds[5]>0&&theFoe.hp<hp0`)
+  await run(page, `{P.mp=D.mmp;window.hp0=theFoe.hp}`)
+  await page.keyboard.press('x')
+  await until(page, `me.cds[10]>=60&&theFoe.hp<hp0&&SKX.fired[10]>0`)
+
+  await page.reload()
+  await until(page, `document.querySelector('#menu button')`, 60_000)
+  await page.getByRole('button', { name: 'Seguir con Ana' }).click()
+  expect(await run(page, `P.bar`)).toEqual([0, 1, 2, 5, 10])
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.locator('#m-skills').click()
+  await expect(page.locator('#wt')).toHaveText('Habilidades')
+  const boxes = await page.locator('.skb button').evaluateAll((all) => all.map((e) => e.getBoundingClientRect()).map((r) => [r.left >= 0 && r.right <= 390, r.height >= 48 && r.width >= 48]))
+  expect(boxes).toEqual(Array(5).fill([true, true]))
+})
+
+// (b) Every skill, the ultimate and the two combos of each class, cast at the top level next to a sturdy enemy: each one draws
+// its own effect with no console error, the ultimate shows its full-screen moment and a nearby friend sees it, and each
+// set-up skill leaves its mark for the other skill to cash in (a zone keeps marking whoever stays in it).
+test('every skill, ultimate and combination of every class casts with no error and spawns its effect', async ({ page, browser, service, problems }) => {
+  test.setTimeout(150_000)
+  const context = await browser.newContext()
+  const friend = await context.newPage()
+  for (const each of [page, friend]) await open(each, service, problems)
+  await create(page, 'Ana')
+  await create(friend, 'Beto')
+  await run(page, arena)
+  await until(page, `!me.safe`)
+  const spot = await run<{ x: number; z: number }>(page, `spot`)
+  await run(friend, `{me.x=${spot.x - 3};me.z=${spot.z};me.path=[]}`)
+  const result = await run(page, `(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t)),out=[],foe=()=>{for(const m of mobs)m.a?.dispose();mobs.length=0;zonesFx.length=0;const m=mkMob('urbano',40,spot.x+2,spot.z,1);Object.assign(m,{x:spot.x+2,z:spot.z,stun:999,hp:1e9,mhp:1e9});mobs.push(m);me.tgt=m;return m},
+    ready=()=>{Object.assign(me,{x:spot.x,z:spot.z,path:[],dash:null});me.cds.fill(0);P.mp=1e6;P.hp=D.mhp}
+    for(const c of Object.keys(CLASSES)){P.cls=c;P.lvl=40;calc();const C=CLASSES[c].sk
+      for(let i=0;i<C.length;i++){foe();ready();const f=SKX.fired[i]||0;cast(i);await wait(C[i].k=='ult'?400:700);const u=C[i].k=='ult'?!document.querySelector('#ult').hidden&&SKX.zoom>0:true;await wait(300);out.push([c,i,(SKX.fired[i]||0)>f&&u])}
+      for(const s of C.filter(s=>s.mk)){const i=C.indexOf(s),j=C.findIndex(o=>o.pay?.mk==s.mk),m=foe();ready();cast(i);await wait(s.k=='zone'?1300:900);const marked=m.mk?.k==s.mk;Object.assign(m,{x:spot.x+2,z:spot.z});ready();const n=SKX.combos;cast(j);await wait(900);out.push([c,s.mk,marked&&SKX.combos>n&&(s.k=='zone'||!m.mk)])}}
+    return out.filter(r=>!r[2])})()`)
+  expect(result).toEqual([])
+  await until(friend, `LOG.some(l=>JSON.stringify(l).includes('Ana tiró'))`)
+  await context.close()
 })
 
 // Cadenazo reaches 4.6 units plus the enemy's size; its "Cadena larga" upgrade reaches 6.4. An enemy held still at 6 units
-// is out of reach until the player picks that upgrade in the character window; the choice stays after a reload.
+// is out of reach until the player picks that upgrade in the skill window; the choice stays after a reload.
 test('a player picks an upgrade for a skill, it changes what the skill does, and it is saved', async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')
@@ -610,7 +685,7 @@ test('a player picks an upgrade for a skill, it changes what the skill does, and
   }
   expect(await cadenazo()).toBe(false)
 
-  await page.keyboard.press('c')
+  await page.keyboard.press('k')
   await expect(page.getByRole('button', { name: /^Cadena larga/ })).toHaveAttribute('aria-pressed', 'false')
   await page.getByRole('button', { name: /^Cadena larga/ }).click()
   await expect(page.getByRole('button', { name: /^Cadena larga/ })).toHaveAttribute('aria-pressed', 'true')
@@ -626,12 +701,12 @@ test('a player picks an upgrade for a skill, it changes what the skill does, and
   expect(await run(page, `[P.up[1],skill(1).r]`)).toEqual([0, 6.4])
 })
 
-// A character saved before skills had upgrades: no "up" field, and only three cooldowns in mind. At level 20 it loads
-// with no error, has all five skills on 1, 2, 3, Z and X, and uses the new ones.
+// A character saved before skills had upgrades or a bar: no "up" or "bar" field, and only three cooldowns in mind. At level 20
+// it loads with no error, has its old five skills on 1, 2, 3, Z and X, and uses the new ones.
 test('a character saved before the new skills loads and uses them at its level', async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')
-  await run(page, `{const o={...P,lvl:20};delete o.up;const s=saves();s[slot]=o;localStorage['docta.v1']=JSON.stringify(s);mode='title'}`)
+  await run(page, `{const o={...P,lvl:20};delete o.up;delete o.bar;const s=saves();s[slot]=o;localStorage['docta.v1']=JSON.stringify(s);mode='title'}`)
   await page.reload()
   await until(page, `document.querySelector('#menu button')`, 60_000)
   await page.getByRole('button', { name: 'Seguir con Ana' }).click()
@@ -645,7 +720,7 @@ test('a character saved before the new skills loads and uses them at its level',
     await page.keyboard.press(key)
     await until(page, `me.cds[${i}]>0&&theFoe.hp<hp0`)
   }
-  expect(await run(page, `P.up`)).toEqual({})
+  expect(await run(page, `[P.up,P.bar]`)).toEqual([{}, [0, 1, 2, 3, 4]])
 })
 
 test('a player switches the quality in game: Baja draws as before, Alta adds shadows, glow and depth, and it is saved', async ({ page, service, problems }) => {
@@ -667,6 +742,59 @@ test('a player switches the quality in game: Baja draws as before, Alta adds sha
   await page.reload()
   await until(page, `!document.querySelector('#load')&&document.querySelector('#menu button')`, 60_000)
   expect(await run(page, `OPT.q`)).toBe(0)
+})
+
+// How far the camera is from what it looks at, and how high, once it has caught up with the player.
+const camera = `(()=>({d:cam.position.distanceTo(new THREE.Vector3(me.x,1,me.z)),h:cam.position.y}))()`
+// Clicking the ground a few steps away walks there: the click lands where it was aimed, whatever the camera.
+async function clickLands(page: Page) {
+  await run(page, `window.aim=free(me.x-3,me.z+4)`)
+  await clickGround(page, `aim`)
+  expect(await run<number>(page, `Math.hypot(me.click.x-aim.x,me.click.z-aim.z)`)).toBeLessThan(0.3)
+}
+// Where El Fisura Mayor's top and feet land on the screen.
+const fisuraOn = `(()=>{const b=${boss},y=new THREE.Box3().setFromObject(b.a.body).max.y;return[proj(b.x,y,b.z).on,proj(b.x,0,b.z).on]})()`
+
+test('the camera is closer and lower by default, the old one is an option in Opc., and the choice is saved', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await page.waitForTimeout(500)
+  const near = await run<{ d: number; h: number }>(page, camera)
+  await clickLands(page)
+  await page.getByRole('button', { name: 'Opc.' }).click()
+  await page.getByRole('button', { name: 'Cámara de antes, lejos y alta' }).click()
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(500)
+  const far = await run<{ d: number; h: number }>(page, camera)
+  // About 15 % closer, and seen from 40° above the ground instead of 49°.
+  expect(near.d / far.d).toBeGreaterThan(0.8)
+  expect(near.d / far.d).toBeLessThan(0.9)
+  expect(Math.asin(near.h / near.d) * 57.3).toBeLessThan(43)
+  expect(Math.asin(far.h / far.d) * 57.3).toBeGreaterThan(47)
+  await clickLands(page)
+  // The choice survives a reload.
+  await page.reload()
+  await until(page, `document.querySelector('#menu button')`, 60_000)
+  await page.getByRole('button', { name: 'Seguir con Ana' }).click()
+  await expect(page.locator('#nm')).toHaveText('Ana')
+  await page.waitForTimeout(500)
+  expect((await run<{ d: number }>(page, camera)).d).toBeCloseTo(far.d, 0)
+  // El Fisura Mayor, who pulls the camera back, stays in frame with both cameras, on a computer and on a phone:
+  // whole when he stands between the camera and the player, and his feet when he is behind the player.
+  await run(page, fisuraMayor('solo'))
+  await bossOut(page)
+  for (const size of [{ width: 1280, height: 720 }, { width: 390, height: 844 }])
+    for (const old of [1, 0]) {
+      await page.setViewportSize(size)
+      for (const [dx, dz] of [[-6, -6], [6, 6]]) {
+        await run(page, `{OPT.far=${old};me.inv=99;const b=${boss};me.x=b.x+${dx};me.z=b.z+${dz}}`)
+        await page.waitForTimeout(400)
+        const [top, feet] = await run<boolean[]>(page, fisuraOn)
+        const where = `${size.width}x${size.height}, old camera ${old}, from ${dx},${dz}`
+        expect(feet, where).toBe(true)
+        if (dx < 0 && dz < 0) expect(top, where).toBe(true)
+      }
+    }
 })
 
 test('the rain stays outside: it stops inside a house and comes back on the street', async ({ page, service, problems }) => {
@@ -919,6 +1047,48 @@ test('street life moves, is lighter at Baja, never blocks a player and leaves co
 })
 
 // La Cañada has a stone bridge at the middle of each block: a player crosses the stream on foot.
+test('each neighbourhood has its own palette, and its street props and details are lighter at Baja than at Alta', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  // Seven neighbourhoods: no two share a sidewalk colour, and their sidewalks plus fronts are far apart in colour (0-255 per channel).
+  const Z = `['centro','nueva','guemes','alberdi','alta','vicente','cerro']`
+  expect(await run(page, `new Set(${Z}.map(z=>WALK[z])).size`)).toBe(7)
+  const gap = await run<number>(page, `(()=>{const rgb=h=>[1,3,5].map(i=>parseInt(h.length==4?h[i/2+.5|0].repeat(2):h.slice(i,i+2),16)),avg=L=>[0,1,2].map(k=>L.reduce((a,h)=>a+rgb(h)[k],0)/L.length),d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+    let m=1e9;for(const a of ${Z})for(const b of ${Z})if(a<b)m=Math.min(m,d(rgb(WALK[a]),rgb(WALK[b]))+d(avg(TINT[a]),avg(TINT[b])));return m})()`)
+  expect(gap).toBeGreaterThan(50)
+  // Kiosks and stalls of five kinds along the streets, and the artisans' tables only in Güemes.
+  expect(await run(page, `[W.stalls.length>=10,new Set(W.stalls.map(s=>s.t)).size,W.stalls.some(s=>s.t=='feria'),W.stalls.every(s=>s.t!='feria'||s.zone=='guemes')]`)).toEqual([true, 6, true, true])
+  const drawn = `(()=>{let n=0;scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.visible)n+=o.geometry.attributes.position.count});return n})()`
+  await run(page, `OPT.q=0`)
+  await until(page, `FX.q==0&&W.det.every(m=>!m.visible)`)
+  const baja = await run<number>(page, drawn)
+  await run(page, `OPT.q=2`)
+  await until(page, `FX.q==2&&W.det.every(m=>m.visible)`)
+  const alta = await run<number>(page, drawn)
+  expect(baja).toBeLessThan(alta * 0.8)
+})
+test('kiosks and stalls never trap a player, house doors stay free and collisions do not change with the quality', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  // Each stall is away from doors, with the strip along the wall free behind it and a way round to the street in front.
+  expect(await run(page, `W.stalls.filter(s=>{const a=(s.x0+s.x1)/2,y=s.z0-.5,to={x:a,z:s.z1+2.5},p=findPath({x:a,z:y},to);
+    return W.doors.some(d=>Math.hypot(d.x-a,d.z-(s.z0+s.z1)/2)<3.5)||blocked(a,y)||!lineFree({x:s.x0-1.5,z:y},{x:s.x1+1.5,z:y})||!p.length||Math.hypot(p.at(-1).x-to.x,p.at(-1).z-to.z)>2}).length`)).toBe(0)
+  // In front of every house door there is room to stand.
+  expect(await run(page, `W.doors.filter(d=>d.r.k=='casa').filter(d=>{const r=d.r,o=1.1,q=d.hz?{x:d.x,z:d.z<(r.z0+r.z1)/2?r.z0-o:r.z1+o}:{x:d.x<(r.x0+r.x1)/2?r.x0-o:r.x1+o,z:d.z};return blocked(q.x,q.z)}).length`)).toBe(0)
+  // The same solids and the same grid at Baja and at Alta.
+  const grid = `[W.solids.length,W.city.grid.reduce((a,v)=>a+v,0)]`
+  await run(page, `OPT.q=0`)
+  await until(page, `FX.q==0`)
+  const baja = await run(page, grid)
+  await run(page, `OPT.q=2`)
+  await until(page, `FX.q==2`)
+  expect(await run(page, grid)).toEqual(baja)
+  // A player walks behind a stall, between it and the wall, from one end to the other.
+  await run(page, `{me.inv=99;const s=window.st=W.stalls[0];window.to={x:s.x1+1.5,z:s.z0-.5}}`)
+  await placeAt(page, `({x:st.x0-1.5,z:st.z0-.5})`)
+  await clickGround(page, `to`)
+  await until(page, `Math.hypot(me.x-to.x,me.z-to.z)<.8`)
+})
 test('a player crosses La Cañada over its bridge', async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')
