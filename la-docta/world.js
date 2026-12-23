@@ -4,12 +4,12 @@ const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h
 const tex=(c,rep=1)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
 W.cut.value=new THREE.Vector4(0,0,1,0);W.room.value=new THREE.Vector4(1e6,0,1e6,0);
 
-// Recorta lo que tapa al jugador. Adentro de una casa saca el techo y baja las dos paredes de adelante.
+// Recorta lo que tapa al jugador. Adentro de una casa saca el techo y baja las paredes que quedan del lado de la cámara, la mire de donde la mire.
 function cutout(m){m.onBeforeCompile=s=>{s.uniforms.uCut=W.cut;s.uniforms.uRoom=W.room;
   s.vertexShader=s.vertexShader.replace('void main() {','varying vec3 vW;\nvoid main() {').replace('#include <project_vertex>','#include <project_vertex>\n vW=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('void main() {',`uniform vec4 uCut;uniform vec4 uRoom;varying vec3 vW;
 void main() { bool inR=vW.x>uRoom.x-.5&&vW.x<uRoom.z+.5&&vW.z>uRoom.y-.5&&vW.z<uRoom.w+.5;
- if(inR){if(vW.y>3.12)discard;if((vW.x>uRoom.z-.42||vW.z>uRoom.w-.42)&&vW.y>.95)discard;}
+ if(inR){if(vW.y>3.12)discard;if((cameraPosition.x>uRoom.z&&vW.x>uRoom.z-.42||cameraPosition.x<uRoom.x&&vW.x<uRoom.x+.42||cameraPosition.z>uRoom.w&&vW.z>uRoom.w-.42||cameraPosition.z<uRoom.y&&vW.z<uRoom.y+.42)&&vW.y>.95)discard;}
  else if(vViewPosition.z<uCut.w){float d=distance(gl_FragCoord.xy,uCut.xy)/uCut.z;
  float n=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
  if(n>smoothstep(.72,1.,d)*1.01)discard;}`)};return m}
@@ -71,9 +71,9 @@ function makeMats(){
   W.signs=['Kiosco 24','Galería Oeste','Lomitos Beto','Farmacia','Hotel Sol','Disquería','Pizza y Fugazza','Locutorio','Zapas','Café','Pancho 3x1','Ferretería','La Vereda','El Sótano','Unión y Fernet','Taller'];
   const sg=cv(1024,512,(g)=>{W.signs.forEach((t,i)=>{const x=i%4*256,y=(i>>2)*128,[bg,fg]=[['#c8322f','#fff3d8'],['#17131c','#25d0b5'],['#ffb52e','#2a1216'],['#17131c','#ff7ab0'],['#1f5fa8','#fff3d8'],['#f3e7cf','#c8322f']][i%6];
     g.fillStyle=bg;g.fillRect(x,y,256,128);g.strokeStyle=fg;g.lineWidth=5;g.strokeRect(x+9,y+9,238,110);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let s=66;do g.font=`800 ${s-=3}px "Barlow Condensed",sans-serif`;while(g.measureText(t).width>214);g.fillText(t,x+128,y+67)})});
-  M.sign=cutout(new THREE.MeshLambertMaterial({map:tex(sg,0),emissiveMap:tex(sg,0),emissive:0xffffff,emissiveIntensity:.75,vertexColors:true}));
+  M.sign=cutout(new THREE.MeshLambertMaterial({map:tex(sg,0),emissiveMap:tex(sg,0),emissive:0xffffff,emissiveIntensity:.75,vertexColors:true,side:THREE.DoubleSide}));
   const bn=[...new Set(BARS.map(b=>b.n))],s2=cv(512,1344,g=>bn.forEach((t,i)=>{const y=i*168;g.fillStyle='#1c1218';g.fillRect(0,y,512,168);g.strokeStyle='#ffb52e';g.lineWidth=7;g.strokeRect(10,y+10,492,148);g.textAlign='center';g.textBaseline='middle';let z=104;do g.font=`${z-=4}px "Sedgwick Ave Display",cursive`;while(g.measureText(t).width>440);g.shadowColor='#ff5a3c';g.shadowBlur=22;g.fillStyle='#ffe6b0';g.fillText(t,256,y+88);g.shadowBlur=0}));W.barSign=n=>bn.indexOf(n);
-  M.sign2=cutout(new THREE.MeshLambertMaterial({map:tex(s2,0),emissiveMap:tex(s2,0),emissive:0xffffff,emissiveIntensity:.9,vertexColors:true}));
+  M.sign2=cutout(new THREE.MeshLambertMaterial({map:tex(s2,0),emissiveMap:tex(s2,0),emissive:0xffffff,emissiveIntensity:.9,vertexColors:true,side:THREE.DoubleSide}));
   // toldos a rayas: el color lo pone cada toldo
   M.awn=cutout(new THREE.MeshLambertMaterial({map:tex(cv(64,16,g=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#ffffff':'#bdb6b0';g.fillRect(i*8,0,8,16)}})),vertexColors:true,side:THREE.DoubleSide}));
   // afiches pegados en las persianas, todos inventados
@@ -107,11 +107,11 @@ function makeMats(){
   // carteles de neón que salen de la pared, con el texto en vertical; brillan como los demás carteles
   const NE=[['HOTEL','#ff5a8a'],['BAR','#25d0b5'],['PIZZA','#ffd23f'],['BAILE','#ff7ab0'],['CAFÉ','#ffb52e'],['TATUAJE','#7fd8ff'],['BILLAR','#c8f58a'],['KIOSCO','#ff7a3c']];
   M.neon=cutout(new THREE.MeshLambertMaterial({map:tex(cv(512,256,g=>NE.forEach(([t,c],i)=>{const x=i*64;g.fillStyle=O;g.fillRect(x,0,64,256);g.strokeStyle=c;g.lineWidth=4;g.shadowColor=c;g.shadowBlur=10;g.strokeRect(x+5,5,54,246);
-    g.fillStyle='#fff8ee';g.textAlign='center';g.textBaseline='middle';const s=Math.min(44,236/t.length);g.font=`800 ${s}px "Barlow Condensed",sans-serif`;[...t].forEach((l,k)=>g.fillText(l,x+32,128+(k-(t.length-1)/2)*s));g.shadowBlur=0})),0),emissive:0xffffff,emissiveIntensity:.9,vertexColors:true}));
+    g.fillStyle='#fff8ee';g.textAlign='center';g.textBaseline='middle';const s=Math.min(44,236/t.length);g.font=`800 ${s}px "Barlow Condensed",sans-serif`;[...t].forEach((l,k)=>g.fillText(l,x+32,128+(k-(t.length-1)/2)*s));g.shadowBlur=0})),0),emissive:0xffffff,emissiveIntensity:.9,vertexColors:true,side:THREE.DoubleSide}));
   M.neon.emissiveMap=M.neon.map;
   // carteles con el nombre de cada lugar conocido
   M.name=cutout(new THREE.MeshLambertMaterial({map:tex(cv(512,512,g=>LANDMARKS.forEach((l,i)=>{const y=i*128;g.fillStyle='#14324a';g.fillRect(0,y,512,128);g.strokeStyle='#fff3dc';g.lineWidth=6;g.strokeRect(10,y+10,492,108);
-    g.fillStyle='#fff3dc';g.textAlign='center';g.textBaseline='middle';let z=76;do g.font=`800 ${z-=4}px "Barlow Condensed",sans-serif`;while(g.measureText(l.n).width>450);g.fillText(l.n,256,y+67)})),0),emissive:0xffffff,emissiveIntensity:.55,vertexColors:true}));
+    g.fillStyle='#fff3dc';g.textAlign='center';g.textBaseline='middle';let z=76;do g.font=`800 ${z-=4}px "Barlow Condensed",sans-serif`;while(g.measureText(l.n).width>450);g.fillText(l.n,256,y+67)})),0),emissive:0xffffff,emissiveIntensity:.55,vertexColors:true,side:THREE.DoubleSide}));
   const pl=cv(128,128,g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,178,92,.85)');r.addColorStop(.45,'rgba(255,140,60,.32)');r.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
   W.poolTex=tex(pl,0);
   M.pool=new THREE.MeshBasicMaterial({map:W.poolTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,opacity:.62});
@@ -262,7 +262,7 @@ function buildings(cx,cz,zone){
 }
 // Un ambiente al que se entra. gaps: {s:lado, c:centro, t:'d' puerta | 'w' ventana}
 function room(x0,z0,x1,z1,o){const T0=.3,H=3.3,R0={x0,z0,x1,z1,...o,id:W.rooms.length};W.rooms.push(R0);flat('walk',x0,z0,x1,z1,.17,2.4,o.floor||'#c89a6a');
-  for(const sd of['n','s','w','e']){const hz=sd=='n'||sd=='s',a0=hz?x0:z0,a1=hz?x1:z1,f=sd=='n'?z0:sd=='s'?z1-T0:sd=='w'?x0:x1-T0,B4=(p,q,y0,y1,c)=>hz?box('flat',p,f,q,f+T0,y0,y1,1,1,c||o.col,c||o.col):box('flat',f,p,f+T0,q,y0,y1,1,1,c||o.col,c||o.col),S4=(p,q)=>{const L=hz?{x0:p,z0:f,x1:q,z1:f+T0}:{x0:f,z0:p,x1:f+T0,z1:q};W.solids.push(L);return L};
+  for(const sd of['n','s','w','e']){const hz=sd=='n'||sd=='s',a0=hz?x0:z0,a1=hz?x1:z1,f=sd=='n'?z0:sd=='s'?z1-T0:sd=='w'?x0:x1-T0,B4=(p,q,y0,y1,c)=>hz?box('flat',p,f,q,f+T0,y0,y1,1,1,c||o.col,c||o.col):box('flat',f,p,f+T0,q,y0,y1,1,1,c||o.col,c||o.col),S4=(p,q)=>{const L=hz?{x0:p,z0:f,x1:q,z1:f+T0,h:H+.1}:{x0:f,z0:p,x1:f+T0,z1:q,h:H+.1};W.solids.push(L);return L};
     let p=a0;for(const g of o.gaps.filter(g=>g.s==sd).sort((a,b)=>a.c-b.c)){const w=g.t=='d'?1.8:1.7,l=g.c-w/2,h=g.c+w/2;B4(p,l,.1,H);S4(p,l);p=h;const X=hz?g.c:f+T0/2,Z=hz?f+T0/2:g.c;
       if(g.t=='d'){B4(l,h,2.65,H);const d={x:X,z:Z,hz,open:o.open?1:0,lock:o.lock?1:0,col:o.door||'#6a3f2a',r:R0,i:W.doors.length};d.so=S4(l,h);d.so.off=d.open;W.doors.push(d)}
       else{B4(l,h,.1,1.15);B4(l,h,2.35,H);S4(l,h);W.glass.push({x:X,z:Z,hz,r:R0,w,lit:o.lit,i:W.glass.length})}}
@@ -365,6 +365,7 @@ function buildWorld(scene){
       flat('road',x-16,z-16,x-12,z+16,0);flat('road',x+12,z-16,x+16,z+16,0);flat('road',x-12,z-16,x+12,z-12,0);flat('road',x-12,z+12,x+12,z+16,0);
       flat('walk',x-12,z-12,x-3,z+12,.15,3);flat('walk',x+3,z-12,x+12,z+12,.15,3);flat('water',x-3,z-12,x+3,z+12,-1.6,6);
       const st='#d8c6a8';quad('piedra',[x-3,-1.7,z+12],[x-3,-1.7,z-12],[x-3,.15,z-12],[x-3,.15,z+12],[1,0,0],[[0,0],[2.4,0],[2.4,.2],[0,.2]],st);quad('piedra',[x-3,-1.7,z-12],[x+3,-1.7,z-12],[x+3,.15,z-12],[x-3,.15,z-12],[0,0,1],[[0,0],[.6,0],[.6,.2],[0,.2]],st);
+      quad('piedra',[x+3,-1.7,z-12],[x+3,-1.7,z+12],[x+3,.15,z+12],[x+3,.15,z-12],[-1,0,0],[[0,0],[2.4,0],[2.4,.2],[0,.2]],st);quad('piedra',[x+3,-1.7,z+12],[x-3,-1.7,z+12],[x-3,.15,z+12],[x+3,.15,z+12],[0,0,-1],[[0,0],[.6,0],[.6,.2],[0,.2]],st);
       // puente de piedra en arco a mitad de cuadra: por ahí se cruza el arroyo
       for(const[a,b]of[[z-12,z-1.3],[z+1.3,z+12]]){box('piedra',x-3.5,a,x-3,b,.15,.95,10,12,st,st);box('piedra',x+3,a,x+3.5,b,.15,.95,10,12,st,st);solid(x-3.5,a,x+3.5,b,1)}
       box('piedra',x-3.5,z-1.3,x+3.5,z+1.3,-.25,.2,10,12,st,'#cdbb9c');for(const q of[-1.3,1.3]){box('piedra',x-3.5,z+q-(q<0?.25:0),x+3.5,z+q+(q>0?.25:0),.2,.75,10,12,st,st);geo('piedra',G.arc,x,-1.75,z+q,st,3,1.5,1.6)}

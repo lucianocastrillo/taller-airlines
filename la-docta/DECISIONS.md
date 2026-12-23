@@ -323,3 +323,21 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Prices** (`MODP`): paint $600, tint $300, sticker $400, low suspension $1.500, bass $2.000; back to factory or taking something off is free.
 - **Model** (cars.js): paint and glass change, original side stickers, low suspension drops all but the wheels, roof woofers; a bass thump near the car capped at `BASS` (0.4) before the Effects volume.
 - **Other players** get `md=[paint,tint,sticker,low]` (validated in `clean`) with both the moving car (`cr`) and the parked one (`pk`), and see it wherever it is; the bass is local only.
+
+## Free camera, closer zoom and glasses under a cap
+- **Free camera**: right-drag (two fingers on a phone) turns it all the way round and tilts it 12° to 60°; double right click or Inicio resets. `OPT.yaw`/`OPT.tilt`/`OPT.zoom` (4 to 44) are saved; keys, joystick and car steering follow the view (the car stick keeps the angle it was pushed at, since the car pulls the camera behind it). Below zoom 18 it looks up to the chest and head.
+- **Walls**: the camera comes closer instead of entering a solid (room walls carry `h`, so it passes over them); the indoor cut-out lowers the walls on the camera's side; rooftop signs are double-sided and the arroyo got its missing walls. The minimap keeps north up and its arrow shows the view.
+- **Glasses**: under a visor or brim the lenses sit lower, the brim's outline is thinned (`thin` in `merge`), and the lenses have none and the brows are not drawn: both showed as black lines across the face.
+- **Los Túneles with two players** already worked (switches on Tramo 2, the garrafa goes to the middle of both carriers on Tramo 3); only the live test changed, to step on the switches and carry the garrafa.
+
+## Play with friends: invite link, car race, gentler start
+- **Invite link** is `?con=<name>`, only a name: the friend makes a character in one step, is found by name in presence and joins through a new invite kind `l`; if nobody answers in 6 s they start in Plaza San Martín.
+- **Car race** (race.js) rides on presence only, with no new message: `rz` is the lobby `[id,circuit,started,t0,racers]` (not `ca`, the raid garrafa), `cj` the progress `[id,checkpoints,finish ms]`; the older lobby wins, like the raid host. Each car bumps itself away from the others.
+- **The borrowed car** is `me.drive.rc`: never `P.car`, never `P.cp`, gone at the podium or on leaving; the race gives nothing, so levelling stays the same.
+- **Gentle start**: level 1 enemies within 80 of the plaza come in ones or twos, 12 or more from any group, and are `calm` (no whistle, no group aggro). Other zones and levels did not change.
+
+## Destellos de la pelea (hits.js)
+
+- Estallido de historieta en cada golpe, estela del arma por paso del combo, chispas, siluetas al rodar o embestir y empujón de cámara. Solo se ve: no cambia daño ni tiempos.
+- Todo sale de grupos con tope. En Baja van menos y sin siluetas; el empujón de cámara respeta la opción de temblor.
+- Los personajes pierden las manchas de colores del aerosol; quedan el contorno grueso y la sombra dura.
