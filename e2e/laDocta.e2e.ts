@@ -852,6 +852,59 @@ test('enemies use the same detailed body and faces', async ({ page, service, pro
   expect(await run(page, `foe.a.ex`)).toMatch(/calma|bronca|dolor|risa/)
 })
 
+// The pose of an actor at one moment of its animation, standing (0) or walking (1), with no hit reaction going on.
+const pose = (actor: string, mv: number) => `(A=>{A.ouch=0;A.pose='idle';A.t=1.3;A.anim(0,${mv});return[A.torso.rotation.x,A.torso.rotation.y,A.torso.rotation.z,A.torso.position.y,A.armL.rotation.x,A.armL.rotation.z,
+  A.armR.rotation.x,A.armR.rotation.z,A.legL.rotation.x,A.legL.rotation.z,A.legR.rotation.z,A.body.rotation.z,A.body.position.z].map(v=>v.toFixed(2)).join()})(${actor})`
+
+// Each class walks with its own swagger and stands its own way, and a hit makes the body flinch, stagger or lash back
+// by how hard it was. Beto sees Ana do the same. It is only the drawing: combat keeps its own hits and timings.
+test('each class has its own swagger and idle, a hit gets a reaction by its weight, and another player sees them', async ({ page, browser, service, problems }) => {
+  const other = await browser.newPage()
+  for (const each of [page, other]) await open(each, service, problems)
+  await create(page, 'Ana')
+  await create(other, 'Beto')
+  await until(other, `Net.list().some(a=>a.s?.n=='Ana'&&a.a)`)
+  await run(other, `window.ana=Net.list().find(a=>a.s.n=='Ana')`)
+  const idle = new Set<string>(), walk = new Set<string>()
+  for (const kind of ['pesado', 'grafitero', 'mc', 'skater']) {
+    await run(page, `{P.cls='${kind}';rebuild()}`)
+    const [still, moving] = [await run<string>(page, pose('me.a', 0)), await run<string>(page, pose('me.a', 1))]
+    expect(still, kind).not.toBe(moving)
+    idle.add(still)
+    walk.add(moving)
+    // Beto draws Ana with her class, standing and walking the same way.
+    await until(other, `ana.a?.look.cls=='${kind}'`)
+    expect([await run(other, pose('ana.a', 0)), await run(other, pose('ana.a', 1))], kind).toEqual([still, moving])
+  }
+  expect([idle.size, walk.size]).toEqual([4, 4])
+  // A hit sets a reaction by its weight, each with its own pose, and it wears off.
+  const still = await run<string>(page, pose('me.a', 0))
+  const reacted = new Set<string>()
+  for (const [weight, reaction] of [['light', 'flinch'], ['heavy', 'stagger'], ['crit', 'lash']]) {
+    const [react, hit] = await run<[string, string]>(page, `{const A=me.a;A.hit('${weight}');A.t=1.3;A.anim(.05,0);[A.react,[A.torso.rotation.x,A.torso.rotation.y,A.torso.rotation.z,A.torso.position.y,A.armL.rotation.x,A.armL.rotation.z,
+      A.armR.rotation.x,A.armR.rotation.z,A.legL.rotation.x,A.legL.rotation.z,A.legR.rotation.z,A.body.rotation.z,A.body.position.z].map(v=>v.toFixed(2)).join()]}`)
+    expect(react).toBe(reaction)
+    expect(hit, weight).not.toBe(still)
+    reacted.add(hit)
+  }
+  expect(reacted.size).toBe(3)
+  await until(page, `me.a.ouch==0`)
+  // In the street the game picks it: an enemy hit light, heavy or critical reacts by it, and a big blow to Ana throws her back.
+  await run(page, arena)
+  await run(page, foe('urbano', 3))
+  await run(page, `theFoe.cd=99`)
+  await until(page, `theFoe.a`)
+  const enemy = (mult: number, crit: number) => run<string>(page, `{const m=theFoe;m.hp=m.mhp=1e9;const c=D.crit;D.crit=0;hitMob(m,${mult},{crit:${crit}});D.crit=c;m.a.react}`)
+  expect([await enemy(1.12, 0), await enemy(2.8, 0), await enemy(1.12, 1)]).toEqual(['flinch', 'stagger', 'lash'])
+  await run(other, `{window.got=[];const h=ana.a.hit.bind(ana.a);ana.a.hit=k=>{got.push(k);h(k)}}`)
+  await run(page, `P.hp=D.mhp`)
+  await until(other, `ana.hp==100`)
+  expect(await run(page, `{me.inv=0;hurtMe(D.mhp*.5);me.a.react}`)).toBe('lash')
+  // Beto sees Ana thrown back too.
+  await until(other, `got.includes('crit')`)
+  await other.close()
+})
+
 // A character saved with gear from before: the same item fields as always. It loads and wears it on the body.
 test('a character saved before visible gear loads and wears its gear', async ({ page, service, problems }) => {
   await open(page, service, problems)
