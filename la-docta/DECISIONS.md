@@ -262,6 +262,23 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Stalls (`STALL`, `stall()`):** kiosco, diarios, verdulería, choripán cart, flores and Güemes' artisans' table. There is one at most per building block, in the middle of the sidewalk facing +z, where nothing else is solid. It is a low solid of 2.2×.9, at least 1 step from the wall, so the strip along the wall, the pedestrians' ring and the street stay free. Stalls are kept away from doors and bus stops. The structure shows at every quality, so collisions never depend on quality; the goods are DET.
 - **Dressing (`dress()`, DET only):** puddles along the kerb, stickers on the corner lamp, and bin bags. Houses get puddles and stickers only, with no stalls. Everything is placed with `HSH`, so the city's `RND` sequence and layout do not change. Left for later: stalls on the house blocks of Alberdi and Alta Córdoba, which barely get any now.
 
+## Batch 2, part B: Characters with 90s graffiti and rap-rock style
+
+- **Bigger parts by scaling, not by new coordinates.** `grow` scales the head, face, close-up and glint together from the neck (`HK`, `HY`, `HZ` in actors.js), and the hands and shoes from their own centres. Old saves draw the same way, and the face cache key includes the quality.
+- **Style covered by #32** (grills, 90s graffiti style, swagger, level-up close-up). This order only made the head, hands, sneakers and clothes bigger on top of it.
+- **Style lives only on characters.** The thick, uneven ink outline (`inkMat`), two-tone shading (`inkGrad`) and spray grain (`spray`) apply to people, enemies and their weapons. Buildings, street life and raid props keep `outMat` and `toonGrad`. The grain is a cheap hash in the shader, so Baja still runs on a phone.
+- **Grills:** five big gold teeth when calm, two rows of six when smiling or talking (talking means a speech bubble is up), and a glint at Media and Alta. Characters without grills show white teeth.
+- **Movement is only visual.** The walk swagger, an idle pose per class (`look.cls`, also sent to other players) and the hit recoil move the body mesh, never `x`/`z`, hitboxes or combat timings.
+- **The close-up frames itself.** It aims at the middle of the head, measured from the torso's bounding box so any hat counts, and pulls back enough to fit between the bars. Replaying it from Personaje gives no invulnerability and changes no saved progress.
+
+- **Cocky, not worried (CARAS.md).** The calm face has brows with the inner ends down, eyelids and a half smile, with and without grills, for the player, enemies and street people. Laughing and winking keep the brows level or lower inside; only pain raises them. Under a visor or brim the brows sit just below it (a per-hat height in `faceGeo`), because the close-up camera sees the brim edge-on and it hides anything at its height.
+
+### Level-up scene, replay button and smaller in-between effect
+
+- **In-between levels get a short cheer, not a second close-up.** For 1.2 s the character raises a fist and grins, the grills glint once (Media and Alta), and a column of gold sparks rises inside a second ring. The sparks number 8, 16 or 24 depending on quality, so Baja stays light. The nudge only happens with shake on, and it never interrupts an attack or the player's movement.
+- **Shake off keeps the close-up camera still.** There is no zoom punch and no sway. It still moves in at the start. Escape skips the close-up like any other key, and no longer opens Options underneath it.
+- **The framing journey covers every creator option** (6 hats × 7 hair × beard × glasses, on desktop and phone). It starts each close-up as the game does and jumps to 1.85 s, so all 336 checks take under a minute.
+
 ## Batch 2, part C: A closer, lower camera, with the old one as an option
 
 - **Default is about 15 % closer and seen from about 40° instead of 49°**: only the height changes (`.55` of the distance instead of `.76`). The zoom slider, rooms, the dark view and the ultimate's swing scale it as before.
@@ -273,3 +290,36 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **No game objects come back from `run`:** an enemy returned from `page.evaluate` (`window.theFoe=…`, `me.tgt`) carries its three.js tree up to the scene, which the street dressing made too big to serialize, so the page died ("Execution context was destroyed"). These expressions now end in `;0`, or return `!!me.tgt`. The doors and seats chosen the same way do too.
 - **La Cañada is crossed in two clicks (-96, then -90):** with the low camera, a point 12 steps away is below the screen, so a single click missed the canvas.
 - **The hospital solo journey also counts the boss loot already in `P.inv`**, as the stadium's does, so a picked-up drop no longer fails it.
+
+## Batch 2, part D: Used-car lot and the three classic cars
+
+- **Usados Don Cacho on the Güemes block (-4, 2)** (`LOT` in data.js, `NB['-4,2']` in world.js, models in cars.js): El Unito level 20 $4.000, El Dunita level 30 $8.000, El Doce level 40 $12.000; original merged toon meshes with outlines, no brands.
+- **Save:** optional `P.cars` (owned, never removed) and `P.car` (active); old saves load with neither. The active car is chosen in the lot window and parked on the curb at `LOT.park`, without collision; other players don't see it yet.
+- **Pending:** driving the cars is out of scope for this order.
+
+## Batch 2, part D: Driving
+
+- **Handling (`dr` in `CARS`, data.js):** El Unito top speed 16, acceleration 12, turn 2.7 rad/s, grip 5, takes 85 % of the damage; El Dunita 13, 8, 1.9, grip 11 (it doesn't slide), 70 %; El Doce 10, 5, 1.6, grip 8, 45 %. Reverse is 40 % of top speed and braking is 2.5× acceleration. `sz` is half the length and half the width, for collisions.
+- **Controls:** E beside the active car (2.8 units) gets in, E again gets out on the nearest free spot reachable from the car without crossing a wall. Arrows or WASD drive tank-style; on a phone the stick points where to go and the car turns there (pull the other way to reverse). H or the horn button honks; T or the tow button recovers the car.
+- **Never trapped, never lost:** the car stops at the city's solids and never enters a room (`roomAt`), so no house or indoor place. Traffic, parked cars and other players' cars have no collision. T puts a stuck car on the nearest spot where it fits and can move; on foot it brings the car beside the player. Where the car was left is saved in `P.cp`; buying or choosing a car parks it back at the lot. Dying at the wheel gets the player out.
+- **No harm:** cars pass through players, mobs and walkers without damage or push. No raid starts at the wheel; near a raid's gatekeeper E only gets out. No rolls or skills while driving.
+- **Other players** get the car in presence (`cr`: car, heading, horn count) and draw it in the driver's place, with the driver hidden. Passengers are another order.
+
+## Batch 2, part D: Passengers and other players seeing the car
+
+- **Passengers:** E beside another player's car asks to ride (`v` kind `c`). Band mates get in at once, others when the driver accepts; 3 at most, listed in the driver's `pa`, and each one names the driver in `rd`. Passengers can't drive, roll, use skills or start a raid. E gets them out on the driver's free exit spot (`outSpot`), and they are put out the same way when the driver gets out, dies, disconnects or drops them.
+- **Seen:** everyone in a car sits smaller behind see-through glass (`Cars.seats`, per model). Others draw the car ahead by the speed it sends (`cv`, at most 0.5 s) and ease its heading. A parked car is sent as `pk` (model, x, z, heading) and drawn where its owner left it within 48 units; this replaces the provisional row behind the lot curb from the customisation order.
+- **Under the roof:** each model has its own rider size, height and seats (El Unito 45 %, El Dunita 47 %, El Doce 43 % and a little sunk), and wings and the weapon hide while riding, so no hat, hair or head of any look goes through the roof or the sides; a journey samples each car's height every 5 cm and checks every point of every look in all four seats.
+- **Rate (from the code):** presence goes out only when it changes, at most once every max(0.3 s, n²/75 s) per player, plus one repeat every 8 s. Passengers keep sending their boarding spot (others place them from the driver), and `pk` changes only on getting out or towing. So a moving car is one sender: about 3.3 messages/s, each delivered to n-1 players (about 13 copies/s with 5 nearby). The channel stays under n(n-1)/max(0.3, n²/75) < 75 even with everyone moving, against a limit of 100.
+
+## Batch 2, part D: Radio from the car
+
+- **Same speaker, same player:** in the car the carried speaker goes with the driver and plays on getting in and out; nothing in `radio.js` changed. The player stays the official 256×200 embed.
+- **Layout, not the player:** `#yt` comes after the place banner so nothing paints over it. On short touch screens (sideways phones) it sits bottom-left and, only while it shows, the stick moves to its right and the get-in/out button moves up.
+
+## Batch 2, part D: Car customisation
+
+- **Tuned in Don Cacho's window, for the active car**, saved per car in optional `P.mods[car]={c,t,s,low,spk}` (indexes into `PAINT`, `GLASS`, `STICK`; 0 = factory). Old saves load stock.
+- **Prices** (`MODP`): paint $600, tint $300, sticker $400, low suspension $1.500, bass $2.000; back to factory or taking something off is free.
+- **Model** (cars.js): paint and glass change, original side stickers, low suspension drops all but the wheels, roof woofers; a bass thump near the car capped at `BASS` (0.4) before the Effects volume.
+- **Other players** get `md=[paint,tint,sticker,low]` (validated in `clean`) with both the moving car (`cr`) and the parked one (`pk`), and see it wherever it is; the bass is local only.

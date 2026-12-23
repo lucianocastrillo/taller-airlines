@@ -35,7 +35,7 @@ const RD={get floors(){return RAIDS[T.rk].fl},diff:[{n:'Normal',hp:1.7,dm:1.15,l
 const RK=Object.keys(RAIDS);
 let T=null; // estado de la raid en curso
 
-function towerStart(id,lv,df,fl,t0,rk='torre'){if(T||me.dead)return;if(Net.duel)duelEnd(0);me.ret={x:me.x,z:me.z};T={rk,id,lv,df,fl:-1,t0:t0||Date.now(),nid:1,seen:{},dmg:{},deaths:0,aoN:0,ao:[],aoSeen:0,g:null,tm:0,xpT:0};me.auto=0;me.tgt=null;me.path=[];P.heat=0;ui.close();towerFloor(fl||0);log('Entraste a '+RAIDS[rk].n+'. Dificultad '+RD.diff[df].n.toLowerCase()+'.','q')}
+function towerStart(id,lv,df,fl,t0,rk='torre'){if(T||me.dead)return;if(me.drive||me.ride)return log('Bajate del auto para entrar.');if(Net.duel)duelEnd(0);me.ret={x:me.x,z:me.z};T={rk,id,lv,df,fl:-1,t0:t0||Date.now(),nid:1,seen:{},dmg:{},deaths:0,aoN:0,ao:[],aoSeen:0,g:null,tm:0,xpT:0};me.auto=0;me.tgt=null;me.path=[];P.heat=0;ui.close();towerFloor(fl||0);log('Entraste a '+RAIDS[rk].n+'. Dificultad '+RD.diff[df].n.toLowerCase()+'.','q')}
 function towerFloor(k){const F=RD.floors[k];T.fl=k;clearRaidMobs();if(T.g){scene.remove(T.g);T.g.traverse(o=>o.geometry?.dispose())}T.g=new THREE.Group();scene.add(T.g);W.lamps0=W.lamps;W.lamps=[];const keep=W.solids;W.solids=[];reseed(900+k);
   const x0=RX-RW,x1=RX+RW,z0=-RH,z1=RH,c=F.c,dk=dark(c,.55);
   flat(F.roof?'road':'walk',x0,z0,x1,z1,.15,F.roof?8:4,c);
@@ -85,7 +85,7 @@ function towerHost(dt){const F=RD.floors[T.fl],s=T.st,live=mobs.filter(m=>m.rd&&
     if(F.sw||F.carry){coop(F,s,pl,dt);if(s.done&&!s.ok){s.done=0;s.txt=F.sw?pl.length>1?'Pisen los dos botones a la vez':'Pisá un botón y corré al otro: aguanta 10 s':pl.length>1?'Lleven la garrafa entre dos hasta la bomba':'Llevá la garrafa hasta la bomba'}}
     if(s.done){s.txt='Limpio. Andá a la puerta del fondo';for(const m of live)m.hp=0}}
   // golpes que mandan los demás
-  for(const p of mates()){const d=p.s.d||{},sn=T.seen[p.id]=T.seen[p.id]||{};for(const m of live){const v=+d[m.id]||0,o=sn[m.id]||0;if(v>o){sn[m.id]=v;m.hp-=Math.min(v-o,m.mhp*.4);if(m.a)m.a.hurt=1;m.agg=1;if(m.hp<=0&&m.st!='dead')killMob(m)}}}
+  for(const p of mates()){const d=p.s.d||{},sn=T.seen[p.id]=T.seen[p.id]||{};for(const m of live){const v=+d[m.id]||0,o=sn[m.id]||0;if(v>o){sn[m.id]=v;m.hp-=Math.min(v-o,m.mhp*.4);if(m.a)m.a.hit(blow((v-o)/m.mhp));m.agg=1;if(m.hp<=0&&m.st!='dead')killMob(m)}}}
   for(const m of live){if(m.st=='dead')continue;const M=m.M;m.cd-=dt;m.stun-=dt;m.slow-=dt;m.mv=0;if(M.obj||!pl.length||m.stun>0)continue;let t=pl[0],bd=1e9;for(const p of pl){const d=dist(p,m);if(d<bd){bd=d;t=p}}m.f=face(m,t);if(m.wl>0){m.wl-=dt;continue}
     if(m.dash){const g=m.dash,d=dist(g,m),k=g.j?1:Math.min(1,26*dt/(d||1));m.x+=(g.x-m.x)*k;m.z+=(g.z-m.z)*k;collide(m,m.r);m.x=clamp(m.x,RX-RW+.6,RX+RW-.6);m.z=clamp(m.z,-RH+.6,RH-.6);m.mv=g.j?0:3;if(g.j||d<.3||(g.t-=dt)<=0)m.dash=null;continue}
     const reach=M.r+(M.boss?.6:0);
