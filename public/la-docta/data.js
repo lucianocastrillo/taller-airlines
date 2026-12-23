@@ -22,11 +22,11 @@ const ZONES={
   estacion:{n:'Plaza de la Estación',safe:1,sub:'Zona segura. Kiosco y colectivo',c:'#5fae6d'},
   vicente:{n:'San Vicente',lv:[26,33],c:'#a8605a',mobs:['cordobes','esquina','militar','cordobes','infante']},
   cerro:{n:'Cerro de las Rosas',lv:[30,38],c:'#4f9a86',mobs:['militar','infante','moto','militar']},
-  galpon:{n:'El Galpón',lv:[18,40],c:'#7a3f8a',mobs:['fisura']},
-  tuneles:{n:'Los Túneles',lv:[6,40],c:'#7a3f8a',mobs:['sombra']},
-  torre:{n:'La Torre Tomada',lv:[8,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['guardia']},
-  hospital:{n:'El Hospital Abandonado',lv:[14,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['enfermera']},
-  estadio:{n:'El Estadio Olvidado',lv:[16,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['conscripto']}
+  galpon:{n:'El Galpón',lv:[18,60],c:'#7a3f8a',mobs:['fisura']},
+  tuneles:{n:'Los Túneles',lv:[6,60],c:'#7a3f8a',mobs:['sombra']},
+  torre:{n:'La Torre Tomada',lv:[8,60],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['guardia']},
+  hospital:{n:'El Hospital Abandonado',lv:[14,60],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['enfermera']},
+  estadio:{n:'El Estadio Olvidado',lv:[16,60],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['conscripto']}
 };
 // Lugares conocidos: cartel en la calle, marca en el mapa y, los que no son barrio, un aviso al llegar (r). El orden es el de sus carteles.
 const LANDMARKS=[{n:'Catedral',x:-32,z:-5,r:14,sub:'Con el Cabildo y su recova al lado'},{n:'Paseo del Buen Pastor',x:0,z:96,r:13,sub:'Los chorros bailan toda la noche'},{n:'La Cañada',x:-96,z:0},{n:'Parque Sarmiento',x:112,z:112}];
@@ -207,7 +207,7 @@ const SETS={
   estadio:{n:'La pilcha del Sargento',c:'#e2742a',b2:{dmg:.1},d2:'+10% de daño',b4:{as:.1,def:.08},d4:'+10% de golpes por segundo y +8% de defensa',
     p:{arma:['Bate','El bate del bombo'],gorra:['Gorra plana','Gorra de la tropa'],buzo:['Campera inflada','Campera de la popular'],pant:['Bermuda cargo','Cargo de la colimba'],zapas:['Botas de obra','Borcegos del Sargento'],cadena:['Medallón','Silbato del Sargento']}}};
 // Experiencia: bajas necesarias por nivel (16 + 14·nivel^1,3) por lo que da un enemigo de tu nivel
-const need=l=>Math.round((13+l*7.5)*(16+14*Math.pow(l,1.3))), MAXLV=40;
+const need=l=>Math.round((13+l*7.5)*(16+14*Math.pow(l,1.3))), MAXLV=60;
 
 const QUESTS=[
   {t:'Primeros papeles',d:'Bajá 5 inspectores en el Centro',k:'kill:inspector',n:5,r:{xp:240,$:60,criollo:3}},

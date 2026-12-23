@@ -648,6 +648,27 @@ test('a character saved before the new skills loads and uses them at its level',
   expect(await run(page, `P.up`)).toEqual({})
 })
 
+// The cap went from 40 to 60 on the same curve: the experience from 1 to 40 is the one it always was, and a character
+// saved at 40 under the old cap loads, goes on to 60 and stops there.
+test('level cap: the curve to 40 is unchanged, a save at 40 reaches 60 and never 61', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  expect(await run(page, `(()=>{let t=0;for(let l=1;l<40;l++)t+=need(l);return[t,need(40),MAXLV]})()`)).toEqual([6380527, 535099, 60])
+  await run(page, `{const o={...P,lvl:40,xp:500000,pts:0};const s=saves();s[slot]=o;localStorage['docta.v1']=JSON.stringify(s);mode='title'}`)
+  await page.reload()
+  await until(page, `document.querySelector('#menu button')`, 60_000)
+  await page.getByRole('button', { name: 'Seguir con Ana' }).click()
+  await until(page, `mode=='play'&&P.lvl==40`)
+  await run(page, `gainXp(35099)`)
+  expect(await run(page, `[P.lvl,P.xp,P.pts]`)).toEqual([41, 0, 5])
+  await expect(page.locator('#lv')).toHaveText('41')
+  await run(page, `{let t=0;for(let l=41;l<60;l++)t+=need(l);gainXp(t)}`)
+  expect(await run(page, `[P.lvl,P.xp,P.pts]`)).toEqual([60, 0, 100])
+  await run(page, `gainXp(1e9)`)
+  expect(await run(page, `[P.lvl,P.xp,raidLv()]`)).toEqual([60, 0, 60])
+  await expect(page.locator('#lv')).toHaveText('60')
+})
+
 test('a player switches the quality in game: Baja draws as before, Alta adds shadows, glow and depth, and it is saved', async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')
