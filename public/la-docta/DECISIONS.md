@@ -275,3 +275,8 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Default is about 15 % closer and seen from about 40° instead of 49°**: only the height changes (`.55` of the distance instead of `.76`). The zoom slider, rooms, the dark view and the ultimate's swing scale it as before.
 - **The old camera is "Cámara de antes, lejos y alta" in Opc.**, saved as `OPT.far` with the other options; the cut-out through walls follows the real camera distance in both.
 - **El Fisura Mayor pulls the new camera back 1.55 instead of 1.3** so he fits as well as with the old one; the old camera keeps 1.3. Neither shows his head when the player stands right in front of him.
+## Batch 2, part D: Used-car lot and the three classic cars
+
+- **Usados Don Cacho on the Güemes block (-4, 2)** (`LOT` in data.js, `NB['-4,2']` in world.js, models in cars.js): El Unito level 20 $4.000, El Dunita level 30 $8.000, El Doce level 40 $12.000; original merged toon meshes with outlines, no brands.
+- **Save:** optional `P.cars` (owned, never removed) and `P.car` (active); old saves load with neither. The active car is chosen in the lot window and parked on the curb at `LOT.park`, without collision; other players don't see it yet.
+- **Pending:** driving the cars is out of scope for this order.

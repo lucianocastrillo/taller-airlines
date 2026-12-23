@@ -18,6 +18,7 @@ Abrir http://localhost:8000. Así funciona para un jugador. Three.js 0.160.0 y e
 | `world.js` | La ciudad: manzanas, casas, bares, puertas, choques y mapa |
 | `actors.js` | Personajes, gestos y escena de subida de nivel |
 | `raid.js` | Las cinco raids, piso por piso |
+| `cars.js` | Los tres autos clásicos del lote de Don Cacho y el tuyo estacionado |
 | `radio.js` | Parlante con YouTube: usa el reproductor oficial, siempre a la vista |
 | `net.js` | Jugadores conectados, banda, duelos y convidar |
 | `game.js` | Combate, movimiento, botín, borrachera y cámara |

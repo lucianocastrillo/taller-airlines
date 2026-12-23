@@ -1629,3 +1629,69 @@ test('two players in a band finish El Estadio Olvidado together, light towers an
   }
   await context.close()
 })
+
+// Walks up to Don Cacho at the used-car lot in Güemes and opens his window with E.
+async function openLot(page: Page) {
+  if (await page.locator('#wt').isVisible()) await page.keyboard.press('Escape')
+  await placeAt(page, `(()=>{const n=npcs.find(n=>n.id=='autos');return free(n.x+1.4,n.z+1.4)})()`)
+  expect(await run(page, `[me.near?.t,zoneAt(me.x,me.z)]`)).toEqual(['Hablar con Don Cacho', 'guemes'])
+  await page.keyboard.press('e')
+  await expect(page.locator('#wt')).toHaveText('Usados Don Cacho')
+}
+const car = (page: Page, name: string) => page.locator('#wb .li', { hasText: name }).getByRole('button')
+
+test('the used-car lot sells each classic car from its level, one player owns all three, picks the active one, and it is saved', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  // Three different models on the lot, and none parked yet.
+  expect(await run(page, `[Cars.show.length,new Set(Cars.show.map(o=>o.geometry.attributes.position.count)).size,Cars.m]`)).toEqual([3, 3, null])
+  await run(page, `{P.$=50000;P.lvl=19}`)
+  await openLot(page)
+  for (const [name, lv] of [['El Unito', 20], ['El Dunita', 30], ['El Doce', 40]] as const) {
+    await expect(page.locator('#wb .li', { hasText: name })).toContainText(`Te lo vendo cuando seas nivel ${lv}.`)
+    await expect(car(page, name)).toHaveText(`Nivel ${lv}`)
+    await expect(car(page, name)).toBeDisabled()
+  }
+  await expect(page.locator('#wb')).toContainText('Liviano y rápido')
+  await expect(page.locator('#wb')).toContainText('Estable y con un baúl enorme')
+  await expect(page.locator('#wb')).toContainText('Lento pero duro como una piedra')
+
+  for (const [name, key, lv, next] of [['El Unito', 'unito', 20, 'El Dunita'], ['El Dunita', 'dunita', 30, 'El Doce'], ['El Doce', 'doce', 40, '']] as const) {
+    await run(page, `P.lvl=${lv - 1}`)
+    await openLot(page)
+    await expect(car(page, name)).toBeDisabled()
+    await run(page, `P.lvl=${lv}`)
+    await openLot(page)
+    if (next) await expect(car(page, next)).toBeDisabled()
+    await car(page, name).click()
+    await until(page, `P.cars.includes('${key}')&&P.car=='${key}'&&Cars.k=='${key}'`)
+    await expect(car(page, name)).toHaveText('Lo usás')
+  }
+  expect(await run(page, `[P.cars,P.car,P.$]`)).toEqual([['unito', 'dunita', 'doce'], 'doce', 26000])
+
+  await car(page, 'El Unito').click()
+  await until(page, `P.car=='unito'&&Cars.k=='unito'`)
+  await expect(car(page, 'El Doce')).toHaveText('Usar este')
+  expect(await run(page, `[Cars.m.position.x,Cars.m.position.z]`)).toEqual([-123, 77.2])
+
+  await page.reload()
+  await until(page, `document.querySelector('#menu button')`, 60_000)
+  await page.getByRole('button', { name: 'Seguir con Ana' }).click()
+  await until(page, `mode=='play'&&Cars.k=='unito'`)
+  expect(await run(page, `[P.cars,P.car,P.$]`)).toEqual([['unito', 'dunita', 'doce'], 'unito', 26000])
+})
+
+test('a character saved before the used-car lot loads with no cars and can buy one', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{const o={...P,lvl:25,$:5000};delete o.cars;delete o.car;const s=saves();s[slot]=o;localStorage['docta.v1']=JSON.stringify(s);mode='title'}`)
+  await page.reload()
+  await until(page, `document.querySelector('#menu button')`, 60_000)
+  await page.getByRole('button', { name: 'Seguir con Ana' }).click()
+  await until(page, `mode=='play'&&P.lvl==25`)
+  expect(await run(page, `[P.cars,P.car,Cars.m]`)).toEqual([undefined, undefined, null])
+  await openLot(page)
+  await car(page, 'El Unito').click()
+  await until(page, `P.car=='unito'`)
+  expect(await run(page, `[P.cars,P.$]`)).toEqual([['unito'], 1000])
+})
