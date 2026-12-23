@@ -315,3 +315,10 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 
 - **Same speaker, same player:** in the car the carried speaker goes with the driver and plays on getting in and out; nothing in `radio.js` changed. The player stays the official 256×200 embed.
 - **Layout, not the player:** `#yt` comes after the place banner so nothing paints over it. On short touch screens (sideways phones) it sits bottom-left and, only while it shows, the stick moves to its right and the get-in/out button moves up.
+
+## Batch 2, part D: Car customisation
+
+- **Tuned in Don Cacho's window, for the active car**, saved per car in optional `P.mods[car]={c,t,s,low,spk}` (indexes into `PAINT`, `GLASS`, `STICK`; 0 = factory). Old saves load stock.
+- **Prices** (`MODP`): paint $600, tint $300, sticker $400, low suspension $1.500, bass $2.000; back to factory or taking something off is free.
+- **Model** (cars.js): paint and glass change, original side stickers, low suspension drops all but the wheels, roof woofers; a bass thump near the car capped at `BASS` (0.4) before the Effects volume.
+- **Other players** get `md=[paint,tint,sticker,low]` (validated in `clean`) with both the moving car (`cr`) and the parked one (`pk`), and see it wherever it is; the bass is local only.

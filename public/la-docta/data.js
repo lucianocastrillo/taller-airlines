@@ -225,6 +225,12 @@ const CARS={unito:{n:'El Unito',lv:20,p:4000,c:'#c8322f',s:'Liviano y rápido',d
   doce:{n:'El Doce',lv:40,p:12000,c:'#4f9a86',s:'Lento pero duro como una piedra',d:'Más viejo que la Cañada y no lo para nadie.',dr:{v:10,a:5,t:1.6,g:8,arm:.45},sz:[2.4,.88]}};
 // El lote de Don Cacho, en Güemes: los tres en exhibición y el lugar en la vereda donde queda estacionado el tuyo.
 const LOT={x:-128,z:64,show:[['unito',-134,65],['dunita',-128,65],['doce',-122,65]],park:[-123,77.2]};
+// Tuneo en el lote, por auto (P.mods[auto]): pintura, polarizado y calco son índices (0 = de fábrica); bajo y bajos son 0 o 1.
+// Cada cambio se paga; volver a lo de fábrica o sacar algo es gratis.
+const PAINT=['','#17131c','#e8e2d6','#ffd23f','#ff5a8a','#25d0b5','#7a6bff','#ff9a3c'];
+const GLASS=[['Sin polarizar','#1c2230'],['Humo','#060609'],['Violeta','#3a1d5c'],['Espejado','#9aa6bb']];
+const STICK=['Sin calco','Raya','Lunares','Rayo'];
+const MODP={c:600,t:300,s:400,low:1500,spk:2000};
 const KIOSK={x:-86.4,z:-4,n:'Kiosco La Cañada'};
 const VICES=Object.keys(ITEMS).filter(k=>ITEMS[k].v);
 const UP=[1,1,1,.75,.75,.75,.55,.55,.4]; // probabilidad de pasar de +n a +n+1

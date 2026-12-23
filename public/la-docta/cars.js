@@ -1,7 +1,17 @@
 // Autos clásicos: los tres modelos, los de exhibición en el lote de Don Cacho y el que usás, estacionado en la vereda del lote.
 // Diseños propios de cajas, cilindros y cúpulas con contorno, sin marcas, escudos ni logos. La trompa mira a +z.
-const Cars={geo:{},show:null,k:'',m:null,
-  parts(k){const c=CARS[k].c,gl='#1c2230',lt='#ffe6ad',rd='#e2352f',ch='#c9ccd6',bk='#2b2631',
+// Bajos: tope del golpe grave, antes del volumen de efectos de Opciones.
+const BASS=.4;
+const Cars={geo:{},show:null,k:'',km:'',m:null,bv:0,
+  // El tuneo del auto que usás, como [pintura, polarizado, calco, bajo, bajos]
+  my(){const o=P.mods?.[P.car]||{};return[o.c|0,o.t|0,o.s|0,o.low|0,o.spk|0]},
+  roof:{unito:[1.46,-.45],dunita:[1.49,-.15],doce:[1.56,-.1]},
+  // Pintura y vidrios van en el modelo; los calcos van a los dos costados, los bajos en el techo; el bajo baja todo menos las ruedas.
+  parts(k,m=[0,0,0,0,0]){const c=PAINT[m[0]]||CARS[k].c,L=this.shape(k,c,GLASS[m[1]][1]),[,,,by,,w,h,l]=L[0],X=w/2+.012,sc=new THREE.Color(c).getHSL({}).l>.5?'#17131c':'#fff3dc',R=this.roof[k];
+    for(const a of[-1,1]){if(m[2]==1)L.push([S.box,sc,a*X,by+h*.15,0,.02,.1,l*.8]);if(m[2]==2)for(const z of[-l/4,0,l/4])L.push([S.cyl,sc,a*X,by,z,.17,.02,.17,0,0,1.571]);if(m[2]==3)[-.5,0,.5].forEach((z,i)=>L.push([S.box,sc,a*X,by,z,.02,.08,.62,i%2?.6:-.6]));
+      if(m[4])L.push([S.cyl,'#17131c',a*.36,R[0]+.06,R[1],.24,.12,.24],[S.cyl,'#ff9a3c',a*.36,R[0]+.13,R[1],.1,.02,.1])}
+    return m[3]?L.map(p=>p[1]=='#121016'?p:(p=[...p],p[3]-=.12,p)):L},
+  shape(k,c,gl){const lt='#ffe6ad',rd='#e2352f',ch='#c9ccd6',bk='#2b2631',
       wh=(x,z,r)=>[[-1,-1],[-1,1],[1,-1],[1,1]].map(([a,b])=>[S.cyl,'#121016',a*x,r,b*z,r,.24,r,0,0,1.571]),two=(g,col,x,y,z,sx,sy,sz,rx)=>[-1,1].map(a=>[g,col,a*x,y,z,sx,sy,sz,rx||0]);
     // El Unito: chiquito y cuadrado, cola cortada
     if(k=='unito')return[[S.box,c,0,.58,0,1.6,.56,3.6],[S.box,gl,0,1.12,-.4,1.5,.52,2.7],[S.box,c,0,1.42,-.45,1.54,.08,2.5],[S.box,bk,0,.62,1.81,.6,.18,.05],...two(S.box,lt,.56,.64,1.81,.34,.22,.05),...two(S.box,rd,.62,.72,-1.81,.2,.3,.05),[S.box,bk,0,.34,1.84,1.62,.14,.1],[S.box,bk,0,.34,-1.84,1.62,.14,.1],...wh(.76,1.12,.3)];
@@ -10,7 +20,7 @@ const Cars={geo:{},show:null,k:'',m:null,
     // El Doce: más viejo, todo redondeado, faros redondos y paragolpes cromados
     return[[S.box,c,0,.62,0,1.76,.58,4],[S.cyl,c,0,.62,2,.88,.58,.4],[S.cyl,c,0,.62,-2,.88,.58,.4],[S.dome,gl,0,.9,-.1,.82,.58,1.25],[S.dome,c,0,.9,-.1,.7,.66,1],...two(S.cyl,lt,.5,.7,2.3,.16,.08,.16,1.571),...two(S.cyl,rd,.55,.7,-2.3,.12,.08,.12,1.571),[S.box,ch,0,.62,2.37,.5,.2,.06],[S.box,ch,0,.38,2.38,1.5,.12,.12],[S.box,ch,0,.38,-2.38,1.5,.12,.12],...wh(.8,1.4,.33)]},
   // Los vidrios van aparte y se ven a medias, para ver adentro al que maneja y a los que viajan.
-  put(k,x,z,r){const[g,q]=this.geo[k]||(this.geo[k]=[0,1].map(i=>merge(this.parts(k).filter(p=>(p[1]=='#1c2230')==!!i)))),o=new THREE.Mesh(g,this.mat||(this.mat=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad})));o.castShadow=true;o.add(new THREE.Mesh(g,outMat));
+  put(k,x,z,r,m=[0,0,0,0,0]){const gl=GLASS[m[1]][1],[g,q]=this.geo[k+m]||(this.geo[k+m]=[0,1].map(i=>merge(this.parts(k,m).filter(p=>(p[1]==gl)==!!i)))),o=new THREE.Mesh(g,this.mat||(this.mat=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad})));o.castShadow=true;o.add(new THREE.Mesh(g,outMat));
     const w=new THREE.Mesh(q,this.glass||(this.glass=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad,transparent:true,opacity:.3})));w.add(new THREE.Mesh(q,outMat));o.add(w);o.position.set(x,0,z);o.rotation.y=r;scene.add(o);return o},
   // Asientos (de costado, de frente) con la trompa a +z: el que maneja adelante a la izquierda, hasta 3 que viajan.
   // Sentados van más chicos, para que entren bajo el techo; al bajar vuelven a su tamaño.
@@ -18,19 +28,22 @@ const Cars={geo:{},show:null,k:'',m:null,
   sit(A,o,i){if(!A)return;this.now.add(A);A.root.scale.setScalar(.6);const[u,w]=this.seats[i],f=o.rotation.y,s=Math.sin(f),c=Math.cos(f);A.root.position.set(o.position.x+s*w+c*u,0,o.position.z+c*w-s*u);A.root.rotation.y=A.face=f},
   // Dónde está el tuyo: abajo tuyo si manejás, donde lo dejaste (P.cp) o en la vereda del lote.
   spot(){return me?.drive?[me.x,me.z,me.drive.f]:P.cp||[...LOT.park,1.571]},
-  // El que usás aparece estacionado; cambia al comprar o elegir otro, y se va al volver al menú.
-  // Los de los demás llegan en su presencia (cr: modelo, rumbo y bocinazos) y van donde está su dueño (net.js lo mueve suave), que va sentado al volante.
+  // El que usás aparece estacionado; cambia al comprar, elegir otro o tunearlo, y se va al volver al menú.
+  // Los de los demás llegan en su presencia (cr: modelo, rumbo y bocinazos; md: su tuneo menos los bajos) y van donde está su dueño (net.js lo mueve suave), que va sentado al volante.
   // Los que viajan (pa en la presencia del que maneja, rd en la de cada uno) van sentados en sus asientos.
   // Los estacionados de los demás (pk: modelo y dónde lo dejaron) se ven ahí, si quedan cerca.
   o:new Map(),
-  tick(dt){this.now=new Set();if(!this.show)this.show=LOT.show.map(([k,x,z])=>this.put(k,x,z,0));const k=mode=='play'&&P.car||'';if(k!=this.k){this.k=k;if(this.m)scene.remove(this.m);this.m=k?this.put(k,0,0,0):null}
+  tick(dt){this.now=new Set();if(!this.show)this.show=LOT.show.map(([k,x,z])=>this.put(k,x,z,0));const k=mode=='play'&&P.car||'',m=k?this.my():null,km=k+m;if(km!=this.km){this.k=k;this.km=km;if(this.m)scene.remove(this.m);this.m=k?this.put(k,0,0,0,m):null}
     if(this.m){const[x,z,f]=this.spot();this.m.position.set(x,0,z);this.m.rotation.y=f;if(me.drive){this.sit(me.a,this.m,0);(me.pa||[]).forEach((p,i)=>{const r=Net.av.get(p.id);if(r?.s.rd==Net.id)this.sit(r.a,this.m,i+1)})}}
-    const on=new Set();for(const a of mode=='play'?Net.list():[]){const c=a.a&&a.s.cr,p=!a.s.cr&&a.s.pk,k=c?c[0]:p&&Math.hypot(p[1]-me.x,p[2]-me.z)<48&&p[0];if(!k)continue;on.add(a.id);let o=this.o.get(a.id);if(!o||o.k!=k){if(o)scene.remove(o);o=this.put(k,0,0,0);o.k=k;o.rotation.y=c?c[1]:0;this.o.set(a.id,o)}
+    const on=new Set();for(const a of mode=='play'?Net.list():[]){const c=a.a&&a.s.cr,p=!a.s.cr&&a.s.pk,k=c?c[0]:p&&Math.hypot(p[1]-me.x,p[2]-me.z)<48&&p[0];if(!k)continue;on.add(a.id);const md=[...a.s.md||[0,0,0,0],0],key=k+md;let o=this.o.get(a.id);if(!o||o.key!=key){if(o)scene.remove(o);o=this.put(k,0,0,0,md);o.key=key;o.rotation.y=c?c[1]:0;this.o.set(a.id,o)}
       if(p){o.position.set(p[1],0,p[2]);o.rotation.y=p[3];continue}
       o.position.set(a.x,0,a.z);o.rotation.y+=wrap(c[1]-o.rotation.y)*Math.min(1,dt*9);this.sit(a.a,o,0);(a.s.pa||[]).forEach((id,i)=>{const r=id==Net.id?me.ride?.id==a.id&&me:Net.av.get(id);if(r&&(r==me||r.s.rd==a.id))this.sit(r.a,o,i+1)})
       if(o.hn!=null&&c[2]>o.hn&&dist(a,me)<30){AU.fx('horn');say(a,'¡Piii!',1.2)}o.hn=c[2]}
     for(const[id,o]of this.o)if(!on.has(id)){scene.remove(o);this.o.delete(id)}
-    for(const A of this.sat)if(!this.now.has(A))A.root.scale.setScalar(1);this.sat=this.now}};
+    for(const A of this.sat)if(!this.now.has(A))A.root.scale.setScalar(1);this.sat=this.now;
+    // Bajos: un golpe grave cada 0,6 s cerca del auto, más fuerte cuanto más cerca, con tope y por el volumen de efectos.
+    const d=this.m&&m[4]&&AU.on&&!T?Math.hypot(me.x-this.m.position.x,me.z-this.m.position.z):99;this.bv=d<16?BASS*(1-d/16):0;
+    if(this.bv&&AU.c.currentTime>=(this.bt||0)){this.bt=AU.c.currentTime+.6;AU.thump(this.bv)}}};
 
 // Manejar. El auto es una caja de medio largo y medio ancho CARS[k].sz con su rumbo f (con f=0 la trompa mira a +z).
 // Choca con todo lo sólido y nunca entra a una casa, bar o boliche (roomAt). A la gente, los enemigos y el tránsito los atraviesa sin lastimar a nadie.
