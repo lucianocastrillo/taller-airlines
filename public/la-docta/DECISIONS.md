@@ -280,3 +280,11 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Usados Don Cacho on the Güemes block (-4, 2)** (`LOT` in data.js, `NB['-4,2']` in world.js, models in cars.js): El Unito level 20 $4.000, El Dunita level 30 $8.000, El Doce level 40 $12.000; original merged toon meshes with outlines, no brands.
 - **Save:** optional `P.cars` (owned, never removed) and `P.car` (active); old saves load with neither. The active car is chosen in the lot window and parked on the curb at `LOT.park`, without collision; other players don't see it yet.
 - **Pending:** driving the cars is out of scope for this order.
+
+## Batch 2, part D: Driving
+
+- **Handling (`dr` in `CARS`, data.js):** El Unito top speed 16, acceleration 12, turn 2.7 rad/s, grip 5, takes 85 % of the damage; El Dunita 13, 8, 1.9, grip 11 (it doesn't slide), 70 %; El Doce 10, 5, 1.6, grip 8, 45 %. Reverse is 40 % of top speed and braking is 2.5× acceleration. `sz` is half the length and half the width, for collisions.
+- **Controls:** E beside the active car (2.8 units) gets in, E again gets out on the nearest free spot reachable from the car without crossing a wall. Arrows or WASD drive tank-style; on a phone the stick points where to go and the car turns there (pull the other way to reverse). H or the horn button honks; T or the tow button recovers the car.
+- **Never trapped, never lost:** the car stops at the city's solids and never enters a room (`roomAt`), so no house or indoor place. Traffic, parked cars and other players' cars have no collision. T puts a stuck car on the nearest spot where it fits and can move; on foot it brings the car beside the player. Where the car was left is saved in `P.cp`; buying or choosing a car parks it back at the lot. Dying at the wheel gets the player out.
+- **No harm:** cars pass through players, mobs and walkers without damage or push. No raid starts at the wheel; near a raid's gatekeeper E only gets out. No rolls or skills while driving.
+- **Other players** get the car in presence (`cr`: car, heading, horn count) and draw it in the driver's place, with the driver hidden. Passengers are another order.

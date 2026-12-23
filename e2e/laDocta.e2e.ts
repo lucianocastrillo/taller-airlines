@@ -1695,3 +1695,153 @@ test('a character saved before the used-car lot loads with no cars and can buy o
   await until(page, `P.car=='unito'`)
   expect(await run(page, `[P.cars,P.$]`)).toEqual([['unito'], 1000])
 })
+
+// Driving. A straight street toward +x, outside any safe zone, where the longest car fits for 30 units, and the player owns all three cars.
+const road = `{P.lvl=40;P.cars=['unito','dunita','doce'];P.car='unito';const q=(()=>{for(let r=4;r<200;r++)for(let a=0;a<r*8;a++){const x=Math.floor(2+Math.cos(a/r/8*6.283)*r)+.5,z=Math.floor(8+Math.sin(a/r/8*6.283)*r)+.5
+  if(!safeAt(x,z)&&!safeAt(x+30,z)&&[0,6,12,18,24,30].every(e=>carFits(x+e,z,Math.PI/2,'doce')))return{x,z}}})();window.road=q;P.cp=[q.x,q.z,Math.PI/2]}`
+// The player stands beside the parked car and gets in with E.
+async function getIn(page: Page, name: string) {
+  await placeAt(page, `(()=>{const[x,z]=Cars.spot();return free(x,z+2)})()`)
+  expect(await run(page, `me.near?.t`)).toBe(`Manejar ${name}`)
+  await page.keyboard.press('e')
+  await until(page, `!!me.drive`)
+}
+// Gets out with E, on a free spot near the car reached without crossing a wall.
+async function getOut(page: Page) {
+  await until(page, `me.near?.t=='Bajarse del auto'`)
+  await page.keyboard.press('e')
+  await until(page, `!me.drive`)
+  expect(await run(page, `{const[x,z]=Cars.spot();[!blocked(me.x,me.z),!roomAt(me.x,me.z),lineFree({x,z},me),Math.hypot(x-me.x,z-me.z)<4.5]}`)).toEqual([true, true, true, true])
+}
+
+test('a player gets in their car with E, drives with the keys, honks, gets out on a free spot, each car handles differently, it never enters a house or a raid, and T recovers it', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, road)
+  const went: Record<string, number> = {}
+  const hurt: Record<string, number> = {}
+  for (const [key, name] of [['unito', 'El Unito'], ['dunita', 'El Dunita'], ['doce', 'El Doce']] as const) {
+    await run(page, `{P.car='${key}';P.cp=[road.x,road.z,Math.PI/2]}`)
+    await getIn(page, name)
+    await until(page, `!me.a.root.visible&&Cars.m.position.x==me.x&&me.drive.k=='${key}'`)
+    // Shift and skills do nothing at the wheel.
+    await page.keyboard.press('Shift')
+    expect(await run(page, `[!!me.roll,me.roN||0]`)).toEqual([false, 0])
+    await page.keyboard.down('ArrowUp')
+    await page.waitForTimeout(1000)
+    await page.keyboard.up('ArrowUp')
+    expect(await run<number>(page, `me.x-road.x`)).toBeGreaterThan(1)
+    await until(page, `me.drive.v==0`, 5_000)
+    // The same second at full throttle from the same spot, in fixed steps so the frame rate does not count.
+    went[key] = await run<number>(page, `{const s={x:me.x,z:me.z};Object.assign(me,{x:road.x,z:road.z});Object.assign(me.drive,{f:Math.PI/2,v:0,vx:0,vz:0});keys.ArrowUp=1;for(let i=0;i<60;i++)stepCar(1/60);keys.ArrowUp=0;const d=me.x-road.x;Object.assign(me,s);Object.assign(me.drive,{v:0,vx:0,vz:0});d}`)
+    // Toughness: what the same blow takes from the driver.
+    hurt[key] = await run<number>(page, `{const r=Math.random;Math.random=()=>.5;me.inv=0;P.hp=D.mhp;hurtMe(60,{});Math.random=r;D.mhp-P.hp}`)
+    await getOut(page)
+  }
+  expect(went.unito).toBeGreaterThan(went.dunita)
+  expect(went.dunita).toBeGreaterThan(went.doce)
+  expect(hurt.unito).toBeGreaterThan(hurt.dunita)
+  expect(hurt.dunita).toBeGreaterThan(hurt.doce)
+
+  // Steering left while going forward turns the nose; the horn sounds with H; it stays where it was left, also after a reload.
+  await run(page, `{P.car='unito';P.cp=[road.x,road.z,Math.PI/2]}`)
+  await getIn(page, 'El Unito')
+  await page.keyboard.down('ArrowUp')
+  await page.waitForTimeout(400)
+  await page.keyboard.down('ArrowLeft')
+  await page.waitForTimeout(300)
+  await page.keyboard.up('ArrowLeft')
+  await page.keyboard.up('ArrowUp')
+  expect(await run<number>(page, `me.drive.f`)).toBeGreaterThan(Math.PI / 2 + 0.1)
+  await page.keyboard.press('h')
+  expect(await run(page, `[me.hn,bubbles.some(b=>b.o==me&&b.t=='¡Piii!')]`)).toEqual([1, true])
+  await until(page, `me.drive.v==0`, 5_000)
+  await getOut(page)
+  const left = await run<number[]>(page, `P.cp.map(v=>+v.toFixed(2))`)
+  await run(page, `save()`)
+  await page.reload()
+  await until(page, `document.querySelector('#menu button')`, 60_000)
+  await page.getByRole('button', { name: 'Seguir con Ana' }).click()
+  await until(page, `mode=='play'&&Cars.k=='unito'`)
+  expect(await run(page, `[Cars.m.position.x,Cars.m.position.z].map(v=>+v.toFixed(2))`)).toEqual(left.slice(0, 2))
+  await run(page, road)
+  // In front of an open house door, nose in: the car stops at the wall and never gets inside.
+  await run(page, `{const d=window.theDoor=W.doors.find(d=>d.r.k=='casa'&&!d.lock&&!d.open&&!d.hz);d.open=1;setDoor(d);const r=d.r,out=d.x<(r.x0+r.x1)/2,x=out?r.x0-3.2:r.x1+3.2,f=out?Math.PI/2:-Math.PI/2;P.cp=carSpot(x,d.z,f,'unito');P.cp[2]=f
+    window.inside=0;clearInterval(window.watch);window.watch=setInterval(()=>{if(me.drive&&(roomAt(me.x,me.z)||me.room))inside=1},16)}`)
+  expect(await run(page, `Math.abs(wrap(P.cp[2]-(theDoor.x<(theDoor.r.x0+theDoor.r.x1)/2?Math.PI/2:-Math.PI/2)))<.01`)).toBe(true)
+  await getIn(page, 'El Unito')
+  await page.keyboard.down('ArrowUp')
+  await page.waitForTimeout(1500)
+  await page.keyboard.up('ArrowUp')
+  expect(await run(page, `[inside,carFits(me.x,me.z,me.drive.f,'unito')]`)).toEqual([0, true])
+  await getOut(page)
+
+  // Beside the raid's gatekeeper, E only gets out of the car, and a raid never starts at the wheel.
+  await getIn(page, 'El Unito')
+  await run(page, `{const n=npcs.find(n=>n.rk=='hospital'),q=carSpot(n.x,n.z,0,'unito');Object.assign(me,{x:q[0],z:q[1]});me.drive.f=q[2]}`)
+  await until(page, `me.near?.t=='Bajarse del auto'`)
+  await run(page, `towerStart('x',20,0,0,0,'hospital')`)
+  expect(await run(page, `[!!T,!!me.drive]`)).toEqual([false, true])
+  await getOut(page)
+
+  // Wedged against a wall where it cannot move or turn: T puts it on the nearest free spot, and it drives again.
+  await run(page, `{const q=(()=>{for(let r=2;r<200;r++)for(let a=0;a<r*8;a++){const x=Math.floor(road.x+Math.cos(a/r/8*6.283)*r)+.5,z=Math.floor(road.z+Math.sin(a/r/8*6.283)*r)+.5
+    if(!blocked(x,z)&&!roomAt(x,z)&&!safeAt(x,z)&&[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]].every(([u,v])=>!carFits(x+u,z+v,0,'unito')&&!carFits(x+u,z+v,.3,'unito')&&!carFits(x+u,z+v,-.3,'unito')))return{x,z}}})();
+    Object.assign(me,{x:q.x,z:q.z,path:[],tgt:null});me.drive={k:'unito',f:0,v:0,vx:0,vz:0};window.wedge=q}`)
+  await page.keyboard.down('ArrowUp')
+  await page.waitForTimeout(500)
+  await page.keyboard.up('ArrowUp')
+  expect(await run<number>(page, `Math.hypot(me.x-wedge.x,me.z-wedge.z)`)).toBeLessThan(0.3)
+  await page.keyboard.press('t')
+  expect(await run(page, `carFits(me.x,me.z,me.drive.f,'unito')`)).toBe(true)
+  await run(page, `window.from={x:me.x,z:me.z}`)
+  await page.keyboard.down('ArrowUp')
+  await page.waitForTimeout(500)
+  await page.keyboard.up('ArrowUp')
+  expect(await run<number>(page, `Math.hypot(me.x-from.x,me.z-from.z)`)).toBeGreaterThan(0.5)
+  await until(page, `me.drive.v==0`, 5_000)
+  await getOut(page)
+
+  // Far from the car, T brings it beside the player, so it is never lost.
+  await placeAt(page, `free(road.x+60,road.z+40)`)
+  await page.keyboard.press('t')
+  expect(await run(page, `{const[x,z,f]=Cars.spot();[Math.hypot(x-me.x,z-me.z)<8,carFits(x,z,f,'unito')]}`)).toEqual([true, true])
+})
+
+// On a phone the stick drives and the buttons get in, honk and get out. Another player sees the car move, hears the horn and is never hurt or pushed.
+test('a player on a phone drives with the stick and buttons, and another player sees the car pass through them unharmed', async ({ page, browser, service, problems }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const phone = await context.newPage()
+  for (const each of [page, phone]) await open(each, service, problems)
+  await create(page, 'Beto')
+  await create(phone, 'Ana')
+  await run(phone, road)
+  await until(page, `Net.list().some(a=>a.s?.n=='Ana'&&a.a)`)
+  await placeAt(phone, `(()=>{const[x,z]=Cars.spot();return free(x,z+2)})()`)
+  await expect(phone.locator('#act')).toHaveText('Manejar El Unito')
+  await phone.locator('#act').tap()
+  await until(phone, `!!me.drive`)
+  await expect(phone.locator('#sk [data-horn]')).toBeVisible()
+  // Beto stands in the way, 8 units ahead.
+  await run(page, `{const[x,z]=[${await run<number>(phone, 'road.x')}+8,${await run<number>(phone, 'road.z')}];Object.assign(me,{x,z,path:[],tgt:null});window.at={x,z};P.hp=D.mhp}`)
+  await until(page, `Cars.o.size==1&&!Net.list().find(a=>a.s.n=='Ana').a.root.visible`)
+  const x0 = await run<number>(page, `[...Cars.o.values()][0].position.x`)
+  // The stick pushed toward the right of the screen and down, which is +x in the world: the car drives that way, through Beto.
+  const box = (await phone.locator('#joy').boundingBox())!
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2
+  await phone.mouse.move(cx, cy)
+  await phone.mouse.down()
+  await phone.mouse.move(cx + box.width * 0.35, cy + box.height * 0.35, { steps: 4 })
+  await until(phone, `me.x>road.x+14`, 8_000)
+  await phone.mouse.up()
+  await until(page, `[...Cars.o.values()][0].position.x>${x0}+10`)
+  expect(await run(page, `[P.hp==D.mhp,Math.hypot(me.x-at.x,me.z-at.z)<.05]`)).toEqual([true, true])
+  await phone.locator('#sk [data-horn]').tap()
+  await until(page, `bubbles.some(b=>b.t=='¡Piii!'&&b.o.s?.n=='Ana')`)
+  await until(phone, `me.drive.v==0`, 5_000)
+  await expect(phone.locator('#act')).toHaveText('Bajarse del auto')
+  await phone.locator('#act').tap()
+  await until(phone, `!me.drive&&!blocked(me.x,me.z)`)
+  await until(page, `Cars.o.size==0&&Net.list().find(a=>a.s.n=='Ana').a.root.visible`)
+  await context.close()
+})
