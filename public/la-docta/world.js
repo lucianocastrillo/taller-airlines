@@ -1,5 +1,5 @@
 // La ciudad: geometría unida por material y por sector, choques y mapa.
-const W={rooms:[],doors:[],glass:[],loot:[],seats:[],safe:[],room:{value:null},buckets:{},solids:[],walls:[],lamps:[],mats:{},det:[],spots:[],cut:{value:null}};
+const W={stalls:[],rooms:[],doors:[],glass:[],loot:[],seats:[],safe:[],room:{value:null},buckets:{},solids:[],walls:[],lamps:[],mats:{},det:[],spots:[],cut:{value:null}};
 const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
 const tex=(c,rep=1)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
 W.cut.value=new THREE.Vector4(0,0,1,0);W.room.value=new THREE.Vector4(1e6,0,1e6,0);
@@ -184,13 +184,37 @@ function cable(a,b,sag,col='#1a161e'){const n=6,pt=i=>{const t=i/n;return new TH
   if(HSH(a[0],a[2],9)<.25){const p=pt(3);for(const k of[-.12,.12]){geo('flat',G.cyl,p.x+k,p.y-.25,p.z,'#e8e2d6',.008,.5,.008);cube(p.x+k,p.y-.62,p.z,.14,.12,.3,'#f4f0e8')}}}
 function litter(x,z){const k=HSH(x,z,5);if(k<.3)geo('flat',G.ico,x,.2,z,'#ece6d8',.09,.07,.09,k*9,k*7);else if(k<.5)geo('flat',G.cyl,x,.22,z,pick2(['#c8322f','#c9ccd6','#2f8a55']),.05,.16,.05,1.571,k*20,0);
   else if(k<.7)flat('flat',x-.2,z-.15,x+.2,z+.15,.18,1,'#ddd2bc');else{geo('flat',G.ico,x,.38,z,'#17131c',.32,.28,.3,k,k*3);geo('flat',G.ico,x+.35,.3,z+.2,'#2b2631',.24,.2,.24)}}
+// Puestos de vereda, de frente a la calle (+z), 2.2 de largo y .9 de fondo: la estructura es sólida y baja y se ve siempre; la mercadería es detalle (DET).
+function stall(a,b,t,c){const L=(dl,dz,y,sl,sz,h,col,m)=>cube(a+dl,y,b+dz,sl,h,sz,col,m),D=f=>{DET=1;f();DET=0},C=['#c8322f','#ffd23f','#2f6fc4','#3f9a55','#ff7ab0','#ff8a2a','#f4f0e8'],hc=k=>hpick(C,a+k,b,k),legs=()=>{for(const p of[-1,1])for(const q of[-.38,.38])L(p,q,.15,.08,.08,.6,'#3a3340')};
+  if(t=='kiosco'){L(0,0,.15,2.2,.9,2.3,c);L(0,.1,2.45,2.5,1.2,.14,'#ffd23f');L(0,.46,1,1.8,.02,.85,'#ffe6ad','glow');L(0,.52,.9,2,.2,.08,'#8a5a36');poster('x',a+1.1,b,0);D(()=>{for(let k=0;k<6;k++)L(-.8+k*.32,.52,.98,.2,.16,.14+HSH(a,k)*.12,hc(k))})}
+  else if(t=='diarios'){L(0,-.05,.15,2.2,.8,1.6,'#2f6a4a');L(0,.05,1.95,2.4,1,.1,'#1f4a34');poster('x',a+1.1,b,1);for(let k=0;k<3;k++)L(0,.42-k*.1,.45+k*.42,2,.14,.06,'#1f4a34');D(()=>{for(let k=0;k<3;k++)for(let m=0;m<6;m++)L(-.85+m*.34,.4-k*.1,.51+k*.42,.26,.03,.34,hc(k*6+m))})}
+  else if(t=='fruta'){legs();L(0,0,.75,2.2,.9,.08,'#8a5a36');for(const p of[-1.05,1.05])L(p,-.4,.83,.06,.06,1.6,'#3a3340');for(let k=0;k<4;k++)L(-.825+k*.55,-.05,2.43,.55,1.1,.06,k%2?'#f4f0e8':c);
+    D(()=>{for(let k=0;k<3;k++){L(-.7+k*.7,0,.83,.62,.7,.2,'#b8864a');const fc=hpick(['#ff8a2a','#c8322f','#ffe04a','#6fbf4a'],a,b,k);for(const[p,q]of[[-.15,-.15],[.15,-.15],[-.15,.15],[.15,.15]])geo('flat',G.sph,a-.7+k*.7+p,1.12,b+q,fc,.13,.12,.13)}L(1,.46,.85,.3,.02,.2,'#f4f0e8')})}
+  else if(t=='choripan'){L(0,0,.4,1.8,.8,.8,c);L(0,0,1.2,1.7,.7,.06,'#2b2631');for(const p of[-.6,.6])geo('flat',G.cyl,a+p,.3,b,'#17131c',.3,.9,.3,1.571,0,0);L(.8,-.3,1.2,.06,.06,1.6,'#3a3340');geo('flat',G.cone,a+.8,3.05,b-.3,'#ffd23f',1.3,.5,1.3);
+    D(()=>{L(0,0,1.26,1.5,.5,.02,'#ff6a2a','glow');for(let k=0;k<4;k++)geo('flat',G.cyl,a-.5+k*.33,1.34,b,'#8a3a22',.07,.5,.07,1.571,0,0);L(.6,.25,1.26,.45,.28,.12,'#e8b070')})}
+  else if(t=='flores'){L(0,-.2,.15,2.2,.5,.5,'#5a4a42');L(0,.2,.15,2.2,.4,.3,'#5a4a42');L(0,-.42,.65,2.2,.06,1.2,c);D(()=>{for(let k=0;k<10;k++){const px=-.9+k%5*.45,r=k<5?-.2:.2,y=k<5?.65:.45;geo('flat',G.cyl,a+px,y+.12,b+r,'#c9ccd6',.13,.25,.13);geo('flat',G.ico,a+px,y+.42,b+r,hc(k),.2,.18,.2)}})}
+  else{legs();L(0,0,.75,2.2,.9,.06,c);L(0,.46,.25,2.2,.02,.56,c);for(const p of[-1.05,1.05])L(p,-.42,.81,.06,.06,1.3,'#3a3340');L(0,-.42,2.05,2.2,.06,.06,'#3a3340');
+    D(()=>{for(let k=0;k<4;k++){geo('flat',G.cyl,a-.8+k*.4,.9,b+.1,hc(k),.09,.18,.09);geo('flat',G.cyl,a-.76+k*.4,1.05,b+.1,'#c9ccd6',.012,.2,.012)}L(.6,-.1,.81,.6,.5,.12,'#c8322f');for(let k=0;k<5;k++)L(-.8+k*.4,-.42,1.6,.14,.04,.42,hc(k+4))})}
+  solid(a-1.1,b-.45,a+1.1,b+.45,1);W.stalls.push({x0:a-1.1,z0:b-.45,x1:a+1.1,z1:b+.45,t,zone:zoneAt(a,b)})}
+// Vereda de una manzana (con DET puesto): charcos en el cordón, calcomanías en el farol de la esquina y, en edificios, bolsas junto al tacho.
+function dress(x,z,bld){const h=k=>HSH(x,z,40+k);
+  for(const[px,pz,r]of[[x+13.4+h(0)*2.4,z-9+h(1)*18,.7+h(2)*.6],[x-9+h(3)*18,z+13.6+h(4)*2,.6+h(5)*.7]])geo('water',G.cyl,px,.006,pz,'#c8d8e8',r,.01,r*.6,0,h(6)*3,0);
+  if(h(7)<.5)geo('water',G.cyl,x-10.8,.156,z-4+h(8)*8,'#c8d8e8',.45,.01,.3);
+  for(let k=0;k<4;k++){const c=hpick(['#ff7ab0','#ffd23f','#25a08e','#f4f0e8','#2f6fc4'],x,z,50+k);k%2?cube(x+11.3,1.1+k*.24,z+11.37,.12,.14,.01,c):cube(x+11.37,1.1+k*.24,z+11.3,.01,.14,.12,c)}
+  if(!bld)return;for(const[bx,bz]of[[x-8.6,z+11.55],[x+11.55,z+9.2]])for(let k=0;k<2+(h(bx)*2|0);k++)geo('flat',G.sph,bx+(k%2?.4:-.1),.4,bz+(k>1?.35:0),k==2?'#3f7a55':'#1d1a22',.3,.27,.26,0,k,0)}
 function poster(f,w,p,k){const[x,z]=onFace(f,w,p,.04+k*.004),i=(HSH(x,z,k)*8)|0,u=i%4*.25,v=i<4?.5:0,uv=[[u,v],[u+.25,v],[u+.25,v+.5],[u,v+.5]],y=.85+HSH(z,x,k)*.25,h=1.05,ww=.7;
   f=='x'?quad('poster',[x,y,z+ww/2],[x,y,z-ww/2],[x,y+h,z-ww/2],[x,y+h,z+ww/2],[1,0,0],uv):quad('poster',[x-ww/2,y,z],[x+ww/2,y,z],[x+ww/2,y+h,z],[x-ww/2,y+h,z],[0,0,1],uv)}
 const nameSign=(i,x,y,z,f,w=5,h=1.25)=>{const v=1-(i+1)/4,uv=[[0,v],[1,v],[1,v+.25],[0,v+.25]];f=='x'?quad('name',[x,y,z+w/2],[x,y,z-w/2],[x,y+h,z-w/2],[x,y+h,z+w/2],[1,0,0],uv):quad('name',[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z],[0,0,1],uv)};
 // pared pintable: lugar en la pared y hacia dónde mira
 const wall=(x,z,ax)=>W.walls.push({x,z,ax,zone:zoneAt(x+(ax=='x'?2:0),z+(ax=='z'?2:0)),id:'w'+Math.round(x)+'_'+Math.round(z)});
 
-const TINT={centro:['#fff','#e8dccb','#cfd3dc','#e3c9b4','#bfb7c4'],nueva:['#fff','#ffd9c4','#e8c0ae','#fff1e6'],guemes:['#ffd27a','#8fd8c8','#ff9d86','#c9e08a','#e8b8dc'],alberdi:['#9fc8ea','#f2e2c0','#c3d9e8','#e8a88f'],cuartel:['#c9cfae','#b4b89c','#dcd6bc'],obs:['#e8c9a0','#d8a27a','#f2e2c0','#b8c8a0'],altalb:['#a8b8e0','#e8d8c0','#c89a8a','#8fb0c8'],alta:['#f0d090','#e8b890','#d8d0c0','#c8a070'],vicente:['#e0a090','#f0d8b0','#b0a0a8','#d88870'],cerro:['#ffffff','#e8f0e8','#f0e0d0','#d0e0e0'],uni:['#fff','#ffe8c8','#e8e0d8']};
+// Paleta de cada barrio: colores de frente (TINT) y de vereda (WALK), bien distintos entre barrios para que se sepa dónde se está.
+const TINT={centro:['#d8dce6','#c0c8d8','#e6e2da','#aab4c8','#cfd3dc'],nueva:['#e8866a','#d0644e','#f4e2d0','#e0a080'],guemes:['#ffd27a','#8fd8c8','#ff9d86','#c9e08a','#e8b8dc'],alberdi:['#7cb8ec','#f4f4ee','#a8d4f4','#5c9ce0'],cuartel:['#c9cfae','#b4b89c','#dcd6bc'],obs:['#e8c9a0','#d8a27a','#f2e2c0','#b8c8a0'],altalb:['#8aa8e8','#e8e0d0','#b0c8f0','#7090d0'],alta:['#f0c050','#e8a040','#f4d890','#d88a30'],vicente:['#e86a58','#f4a888','#d04c44','#f4c8a0'],cerro:['#ffffff','#d0f0dc','#b8e8d0','#eef8f0'],uni:['#fff','#ffe8c8','#e8e0d8']};
+const WALK={centro:'#b8bcc8',nueva:'#e0b0a0',guemes:'#e6b894',alberdi:'#a8c8e0',cuartel:'#c0c0a0',obs:'#e0c8a0',altalb:'#b0c0e8',alta:'#e8cc78',vicente:'#e09a88',cerro:'#c8e8d0',uni:'#e8dcc8'};
+// Puestos de vereda por barrio: probabilidad por manzana, tipos y colores.
+const STALL={centro:[.5,['diarios','kiosco','flores'],['#2f6fc4','#c8322f']],nueva:[.45,['kiosco','flores','kiosco'],['#17131c','#c8609a']],guemes:[.8,['feria','feria','choripan','flores'],['#6b3fa0','#25a08e','#ff7ab0']],
+  alberdi:[.6,['choripan','fruta','kiosco'],['#2f6fc4','#e8e2d6']],altalb:[.5,['fruta','choripan'],['#2f6fc4']],alta:[.6,['fruta','kiosco','diarios'],['#d8562c','#e8b92f']],obs:[.4,['fruta','kiosco'],['#d8562c']],
+  vicente:[.65,['fruta','choripan','kiosco'],['#c8322f','#e8b92f']],cerro:[.3,['flores','diarios'],['#25a08e']],uni:[.3,['diarios','kiosco'],['#2f6fc4']]};
 // Carácter de cada barrio en sus fachadas: la probabilidad de cada detalle y de qué tipo o color.
 // bal: tipo de balcón; ne y mu: los neones y murales que le tocan (índices de sus atlas); tk: tanques de agua; vc: luz de las vidrieras.
 const STY={
@@ -345,7 +369,7 @@ function buildWorld(scene){
     if(zo=='uni'&&(i+j)%2){flat('grass',x-16,z-16,x+16,z+16,.02,6);flat('walk',x-16,z-2,x+16,z+2,.05,3,'#c8a888');flat('walk',x-2,z-16,x+2,z+16,.055,3,'#c8a888');for(let q=0;q<6;q++){const a=(RND()<.5?-1:1)*(5+RND()*8),b=(RND()<.5?-1:1)*(5+RND()*8);tree(x+a,z+b,.9+RND()*.5)}lamp(x+3,z+3);lamp(x-9,z-3);bench(x+7,z+3.2);continue}
     flat('road',x-16,z-16,x+16,z+16,0);
     const k=i+','+j,br=BARS.find(b=>b.i==i&&b.j==j);
-    if(NB[k])NB[k]();else if(br)bar(br);else if((LOWZ.includes(zo)||zo=='alta')&&zo!='guemes'&&RND()<.42){flat('walk',x-12,z-12,x+12,z+12,.15,3);houses(x,z,zo)}else{flat('walk',x-12,z-12,x+12,z+12,.15,3);buildings(x,z,zo);(W.bld||(W.bld=new Set)).add(k);lamp(x+11.3,z+11.3);if(RND()<.7)lamp(x+11.3,z-6);if(RND()<.6)lamp(x-6,z+11.3);
+    if(NB[k])NB[k]();else if(br)bar(br);else if((LOWZ.includes(zo)||zo=='alta')&&zo!='guemes'&&RND()<.42){flat('walk',x-12,z-12,x+12,z+12,.15,3,WALK[zo]);houses(x,z,zo);(W.hou||(W.hou=[])).push([x,z])}else{flat('walk',x-12,z-12,x+12,z+12,.15,3,WALK[zo]);buildings(x,z,zo);(W.bld||(W.bld=new Set)).add(k);lamp(x+11.3,z+11.3);if(RND()<.7)lamp(x+11.3,z-6);if(RND()<.6)lamp(x-6,z+11.3);
       if(RND()<.8)wall(x+10.06,z+(RND()<.5?-5:5),'x');if(RND()<.7)wall(x+(RND()<.5?-5:5),z+10.06,'z');
       if(RND()<.45)tree(x+11,z+2,.7);
       if(RND()<.6)cube(x+11,.15,z+6+RND()*2,.8,1,.8,pick2(['#3f7a55','#4a4653'])) }
@@ -355,10 +379,15 @@ function buildWorld(scene){
     for(let q=0;q<5;q++){flat('flat',x+12.4+q*1.6,z+10.2,x+13.2+q*1.6,z+12.2,.021,1,'#cfc8c0');flat('flat',x+10.2,z+12.4+q*1.6,x+12.2,z+13.2+q*1.6,.021,1,'#cfc8c0')}
   }
   // cables que cruzan la calle entre dos manzanas de edificios, y basura en el cordón
-  DET=1;for(const k of W.bld){const[i,j]=k.split(',').map(Number),x=i*B,z=j*B,many=(STY[zoneAt(x,z)]||STY.centro).cab>.6;
+  // puestos en la vereda: a mitad de la cara que mira a +z, donde no hay nada sólido; queda libre el paso pegado a la pared y la calle
+  for(const k of W.bld){const[i,j]=k.split(',').map(Number),x=i*B,z=j*B,zo=zoneAt(x,z),P=STALL[zo];if(!P||HSH(x,z,30)>=P[0])continue;const a=x+HSH(z,x,31)*2-1,b=z+11.45;
+    if(!W.doors.some(d=>Math.hypot(d.x-a,d.z-b)<4)&&!STOPS.some(s=>Math.hypot(s[1]-a,s[2]-b)<5))stall(a,b,hpick(P[1],x,z,32),hpick(P[2],z,x,33))}
+  // bolsas junto al tacho, charcos en el cordón y calcomanías en el farol de la esquina; en casas, charcos y calcomanías
+  DET=1;for(const[x,z]of W.hou||[]){dress(x,z,0)}
+  for(const k of W.bld){const[i,j]=k.split(',').map(Number),x=i*B,z=j*B,many=(STY[zoneAt(x,z)]||STY.centro).cab>.6;
     if(W.bld.has((i+1)+','+j))for(const q of many?[-4.5,-.5,3.5,7.5]:[-4.5,3.5])cable([x+10,5.4+HSH(x,z+q)*.8,z+q+HSH(z,x)],[x+22,5.2+HSH(z+q,x)*.8,z+q-HSH(x,q)],.7);
     if(W.bld.has(i+','+(j+1)))for(const q of many?[-7.5,-3.5,.5,4.5]:[-3.5,4.5])cable([x+q,5.6,z+10],[x+q+HSH(q,z)*2-1,5.3,z+22],.8);
-    for(let q=0;q<4;q++){const t=HSH(x,z,20+q)*22-11;litter(q%2?x+12.4:x+t,q%2?z+t:z+12.4)}}DET=0;
+    for(let q=0;q<4;q++){const t=HSH(x,z,20+q)*22-11;litter(q%2?x+12.4:x+t,q%2?z+t:z+12.4)}dress(x,z,1)}DET=0;
   // vidrieras sobre las persianas, según el barrio, y si no afiches; todo lejos de las paredes que se pintan
   for(const[f,w,p,S,c]of W.spots){const[x,z]=onFace(f,w,p,0),[vx,vz]=onFace(f,w,c,0);
     if(HSH(c,w,24)<S.vit&&!W.walls.some(a=>Math.hypot(a.x-vx,a.z-vz)<4)){DET=1;vitrine(f,w,c,hpick(S.vc,w,c,25),hpick(S.aw,c,w,26));DET=0;continue}

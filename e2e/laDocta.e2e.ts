@@ -828,6 +828,48 @@ test('street life moves, is lighter at Baja, never blocks a player and leaves co
 })
 
 // La Cañada has a stone bridge at the middle of each block: a player crosses the stream on foot.
+test('each neighbourhood has its own palette, and its street props and details are lighter at Baja than at Alta', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  // Seven neighbourhoods: no two share a sidewalk colour, and their sidewalks plus fronts are far apart in colour (0-255 per channel).
+  const Z = `['centro','nueva','guemes','alberdi','alta','vicente','cerro']`
+  expect(await run(page, `new Set(${Z}.map(z=>WALK[z])).size`)).toBe(7)
+  const gap = await run<number>(page, `(()=>{const rgb=h=>[1,3,5].map(i=>parseInt(h.length==4?h[i/2+.5|0].repeat(2):h.slice(i,i+2),16)),avg=L=>[0,1,2].map(k=>L.reduce((a,h)=>a+rgb(h)[k],0)/L.length),d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+    let m=1e9;for(const a of ${Z})for(const b of ${Z})if(a<b)m=Math.min(m,d(rgb(WALK[a]),rgb(WALK[b]))+d(avg(TINT[a]),avg(TINT[b])));return m})()`)
+  expect(gap).toBeGreaterThan(50)
+  // Kiosks and stalls of five kinds along the streets, and the artisans' tables only in Güemes.
+  expect(await run(page, `[W.stalls.length>=10,new Set(W.stalls.map(s=>s.t)).size,W.stalls.some(s=>s.t=='feria'),W.stalls.every(s=>s.t!='feria'||s.zone=='guemes')]`)).toEqual([true, 6, true, true])
+  const drawn = `(()=>{let n=0;scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.visible)n+=o.geometry.attributes.position.count});return n})()`
+  await run(page, `OPT.q=0`)
+  await until(page, `FX.q==0&&W.det.every(m=>!m.visible)`)
+  const baja = await run<number>(page, drawn)
+  await run(page, `OPT.q=2`)
+  await until(page, `FX.q==2&&W.det.every(m=>m.visible)`)
+  const alta = await run<number>(page, drawn)
+  expect(baja).toBeLessThan(alta * 0.8)
+})
+test('kiosks and stalls never trap a player, house doors stay free and collisions do not change with the quality', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  // Each stall is away from doors, with the strip along the wall free behind it and a way round to the street in front.
+  expect(await run(page, `W.stalls.filter(s=>{const a=(s.x0+s.x1)/2,y=s.z0-.5,to={x:a,z:s.z1+2.5},p=findPath({x:a,z:y},to);
+    return W.doors.some(d=>Math.hypot(d.x-a,d.z-(s.z0+s.z1)/2)<3.5)||blocked(a,y)||!lineFree({x:s.x0-1.5,z:y},{x:s.x1+1.5,z:y})||!p.length||Math.hypot(p.at(-1).x-to.x,p.at(-1).z-to.z)>2}).length`)).toBe(0)
+  // In front of every house door there is room to stand.
+  expect(await run(page, `W.doors.filter(d=>d.r.k=='casa').filter(d=>{const r=d.r,o=1.1,q=d.hz?{x:d.x,z:d.z<(r.z0+r.z1)/2?r.z0-o:r.z1+o}:{x:d.x<(r.x0+r.x1)/2?r.x0-o:r.x1+o,z:d.z};return blocked(q.x,q.z)}).length`)).toBe(0)
+  // The same solids and the same grid at Baja and at Alta.
+  const grid = `[W.solids.length,W.city.grid.reduce((a,v)=>a+v,0)]`
+  await run(page, `OPT.q=0`)
+  await until(page, `FX.q==0`)
+  const baja = await run(page, grid)
+  await run(page, `OPT.q=2`)
+  await until(page, `FX.q==2`)
+  expect(await run(page, grid)).toEqual(baja)
+  // A player walks behind a stall, between it and the wall, from one end to the other.
+  await run(page, `{me.inv=99;const s=window.st=W.stalls[0];window.to={x:s.x1+1.5,z:s.z0-.5}}`)
+  await placeAt(page, `({x:st.x0-1.5,z:st.z0-.5})`)
+  await clickGround(page, `to`)
+  await until(page, `Math.hypot(me.x-to.x,me.z-to.z)<.8`)
+})
 test('a player crosses La Cañada over its bridge', async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')
