@@ -161,6 +161,20 @@ Every raid boss (El Entrenador, El Muro, El Patrón, El Sereno, La Pelada, Los M
   - El Fisura Mayor is more than 4 times a player at Baja, Media and Alta, the camera pulls back, and his name is above his head.
   - Two players in a band see the same phase: the guest gets each change less than 2 s after the host, with the same banner and HUD.
 
+## Batch 2, part 0: The street-fight journey was unstable
+
+The journey "a player fights a gang member in the street and wins experience" failed about 1 run in 5, on old code too.
+
+- **Cause: the foe was never alone.** Every level-1 enemy stands in a pack: the plaza spawns inspectors in threes, and those spots overlap the zone's own spawns, so the chosen foe had 2 to 6 others of level 1 or 2 within 9 steps (at the start no level-1 enemy had nobody within 12 steps, in any run). Every enemy within 6 steps of the player joins in, and Space picks the enemy nearest the player, often not the chosen one. A level-1 player then went from about 170 health to 0 in 3 seconds, came back in a safe zone more than 20 steps away, the pack went home, and the 30 seconds ran out. Runs passed when the pack was small. Logged run by run: both failures out of 10 were this. None were a foe that does not attack back or flees, a dodge, a critical hit, or the 1 second loop.
+- **The fix is in the journey, not in the game.** The journey is a one-on-one fight, so before it starts it moves the foe and its home to open street (not blocked, not a safe zone) with no living enemy within 15 steps, and puts the player 2 steps from it as before. The player still presses Space, walks up and trades hits. A pack that kills a new player near the plaza is how the game plays, so its balance was not changed.
+- **Result:** 20 runs in a row passed, each in about 27 s. Before the fix, passing runs took 27 to 60 s. No retry or skip was added.
+
+## Batch 2, part 0: Own test ports and a fast check
+
+- **Free ports per run.** `e2e/ports.ts` asks the system for three free ports (the build, the build with the switch off, and the live check) instead of the fixed 4174, 4175 and 4176, so two worktrees run journeys at the same time. The runner picks them once and puts them in `JOURNEY_PORTS`: Playwright's workers load the config again and would otherwise pick other ports than the servers use.
+- **A fast check per work order:** `npm run check:fast -- "<filter>"` runs the type check, the build, the La Docta journeys whose title matches the filter, and one short Taller Airlines journey as a smoke test ("a talent makes an avatar, visits the six areas..."). With the filter "rolls" it took about 30 s, also with two worktrees running it at once.
+- **The full check is only for publishing.** `npm run check` covers the same as before, and `npm run deploy` still runs it, so nothing is published without it. Later work orders run the fast check, and the full one only before a publish.
+
 ## Stage 5: Cooperative raid mechanics with a solo version
 
 Three mechanics that need two players, each with a version one player can finish. The switches and the garrafa are floor data in `RAIDS` (`raid.js`): `sw` is two switch spots and `carry` is where the garrafa starts and where the pump is.
@@ -221,6 +235,11 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Levelling and saves are untouched.** Experience per floor and per kill follows the same formulas as every raid. Nothing new is saved. `P.raids` counts it like the others, and a save from before simply has no hospital pieces. The raid's index in presence (`i[6]`) is 3, appended after the other three.
 - **Spanish with Córdoba slang** for everything the player reads ("¿Sacó turno, corazón?", "¿Quién pidió traslado, culiado?", "Treinta años sin franco, mirá"), funny and never mean.
 - **Two journeys**: a solo player talks to Doña Coca in Alta Córdoba, enters, clears all five floors with the held switch and the solo garrafa, sees the three phases of La Jefa de Guardia, gets only hospital pieces and goes home with the raid counted; and two players in a band do the whole raid together, with both switches at once and the garrafa between them, and both go home with it counted. The existing journeys now also check the new boss's phases and the new set.
+- **The ultimate is skill index 10** (level 15, `k:'ult'`, 75 s cooldown), so `P.up` and `P.bar` keep pointing at the same skills. Wind-up, graffiti, sound, knockback and marks live in `skills.js` (`SKX`); `game.js` only calls it.
+- **Each skill is recognised by its ground graffiti** (`SHP[i]`) in its class colour. Baja drops the spray and most particles; shake only with `OPT.shake`.
+- **Combos**: `mk` leaves a 5 s mark (a zone marks whoever stands in it), `pay` cashes it once for +60–70%. Without the combo a skill hits as before, so levelling is not faster.
+- **Network**: the ultimate travels as a counter (`ul`) and raid marks as up to 6 `[id,mark]` pairs (`mk`) inside the presence already sent; no new messages.
+- **Left**: no journey with two players sharing marks inside a raid (the local combo and a friend seeing the ultimate are covered).
 
 ## Stage 5: New raid, El Estadio Olvidado in Alberdi
 
