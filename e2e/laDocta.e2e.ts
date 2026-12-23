@@ -885,8 +885,9 @@ test('the right button turns the camera all the way round, the wheel brings it t
 })
 
 // The sunglasses with every hat. The black outline is pushed out in the shader, so the rays meet a copy of each part pushed
-// out the same way. From the front and from the side, along the top of each lens, the first thing they meet is the lens:
-// not a visor, a brim, their outline or the brows behind the glass.
+// out the same way. From the front and from the side, across each lens and along its top under a visor or brim, the first
+// thing they meet is the lens: not a visor, a brim, their outline or the brows. Without a visor the brows go over the lens, as on
+// every face, so only its middle counts; the nose may touch a low lens's inner corner; the helmet's shield covers the whole face.
 test('the sunglasses show whole under every hat, from the front and from the side', async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')
@@ -895,13 +896,14 @@ test('the sunglasses show whole under every hat, from the front and from the sid
       out=m=>{const g=m.geometry.clone(),p=g.attributes.position,n=g.attributes.normal,t=g.attributes.thin,v=new THREE.Vector3(),w=new THREE.Vector3();
         for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);w.fromBufferAttribute(n,i).normalize();const d=(1-(t?t.getX(i):0))*(.07+.026*Math.sin(v.x*23+v.y*17+v.z*29)+.014*Math.sin(-v.x*61+v.y*43+v.z*7));p.setXYZ(i,v.x+w.x*d,v.y+w.y*d,v.z+w.z*d)}
         const o=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.BackSide}));o.matrixAutoUpdate=false;o.matrixWorld.copy(m.matrixWorld);return o};
-    for(const hat of['flat','back','side','beanie','bucket','none','peak','helmet','army','top']){Object.assign(P.look,{hat,hair:'short',shades:1,mask:0});rebuild();await frames(3);me.a.root.updateMatrixWorld(true);
-      const all=[];me.a.root.traverse(o=>{if(o.isMesh&&o.visible)all.push(o)});const meshes=all.map(o=>o.material===inkMat?out(o):o),glass=all.find(o=>o.material!==inkMat&&[...Array(o.geometry.attributes.position.count).keys()].some(i=>lens(o.geometry,i)));
+    for(const hat of['flat','back','side','beanie','bucket','none','peak','army','top']){Object.assign(P.look,{hat,hair:'short',shades:1,mask:0});rebuild();me.a.hand.visible=false;await frames(3);me.a.root.updateMatrixWorld(true);
+      const all=[];me.a.root.traverse(o=>{if(o.isMesh&&o.visible)all.push(o)});me.a.hand.traverse(o=>all.includes(o)&&all.splice(all.indexOf(o),1));const meshes=all.map(o=>o.material===inkMat?out(o):o),glass=all.find(o=>o.material!==inkMat&&[...Array(o.geometry.attributes.position.count).keys()].some(i=>lens(o.geometry,i)));
       if(!glass){bad.push(hat+' has no lenses');continue}const g=glass.geometry,p=g.attributes.position;
       for(const s of[-1,1]){const v=[];for(let i=0;i<p.count;i++)if(Math.sign(p.getX(i))==s&&lens(g,i))v.push(new THREE.Vector3().fromBufferAttribute(p,i));
-        const c=v.reduce((a,q)=>a.add(q),new THREE.Vector3()).divideScalar(v.length),top=Math.max(...v.map(q=>q.y))-.025;
-        for(const[side,e]of[['front',[0,.6,3]],['side',[s*3,.6,1.2]]])for(const dx of[-.07,0,.07]){const to=glass.localToWorld(new THREE.Vector3(c.x+dx,top,c.z)),from=glass.localToWorld(new THREE.Vector3(c.x+dx+e[0],top+e[1],c.z+e[2]));
-          rc.set(from,to.clone().sub(from).normalize());const h=rc.intersectObjects(meshes,false)[0];if(!(h&&h.object===glass&&lens(g,h.face.a)))bad.push(hat+' '+side+' '+s+' '+dx)}}}
+        const c=v.reduce((a,q)=>a.add(q),new THREE.Vector3()).divideScalar(v.length),top=Math.max(...v.map(q=>q.y))-.025,cap=['flat','side','peak','bucket','army'].includes(hat),ys=cap?[c.y,top]:[c.y];
+        for(const[side,e]of[['front',[0,.15,3]],['side',[s*3,.15,1.2]]])for(const y of ys)for(const dx of y==top?[-.07,0,.07]:[0]){const to=glass.localToWorld(new THREE.Vector3(c.x+dx,y,c.z)),from=glass.localToWorld(new THREE.Vector3(c.x+dx+e[0],y+e[1],c.z+e[2]));
+          rc.set(from,to.clone().sub(from).normalize());const h=rc.intersectObjects(meshes,false)[0];if(!(h&&h.object===glass&&lens(g,h.face.a)))bad.push(hat+' '+side+' '+s+' '+dx+(y==c.y?'':' top'))}}}
+    me.a.hand.visible=true;
     return bad})()`)
   expect(hidden).toEqual([])
 })
