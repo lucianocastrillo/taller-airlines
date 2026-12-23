@@ -132,7 +132,7 @@ const bandLook=(k,s)=>{const sk=['#e8b890','#c98a62','#a5673f','#8a5a3c'][s%4],p
   fisura:{...B0,skin:p(['#a8b88a','#b8a890']),hood:p(['#6b6058','#5a5048']),pants:'#4a4440',hat:'none',hair:p(['long','mohawk']),beard:1,chain:0,shoe:'#5a4a42',scale:1.25,wide:.95},
   fisuron:{...B0,skin:'#a8b88a',hood:'#5a5048',pants:'#4a4440',hat:'none',hair:'long',beard:1,chain:0,scale:2.05,wide:1.35,w:'llave'},
   mellizo:{...B0,skin:'#a8c07a',hood:'#7a3f3a',pants:'#3a3742',hat:'none',hair:'mohawk',hairc:'#c8f542',beard:1,chain:'#c9ccd6',scale:2.15,wide:1.3,w:'cadena'},
-  mayor:{...B0,skin:'#9ac06a',hood:'#4a3a5a',pants:'#3a3742',hat:'none',hair:'long',hairc:'#e8e2d6',beard:1,grill:'#c8f542',chain:'#c8f542',scale:3,wide:1.45,w:'llave'},
+  mayor:{...B0,skin:'#9ac06a',hood:'#4a3a5a',pants:'#3a3742',hat:'none',hair:'long',hairc:'#e8e2d6',beard:1,grill:'#c8f542',chain:'#c8f542',scale:5,wide:1.45,w:'llave'},
   sombra:{skin:'#b8c8e8',hood:'#5a6a98',pants:'#4a5a88',shoe:'#6a7aa8',cap:'#4a5a88',hat:'beanie',hair:'bald',chain:0,ghost:1,w:'palo'},
   pelada:{skin:'#f0f0ff',hood:'#e8ecff',pants:'#d8dcf8',shoe:'#c8ccf0',hat:'none',hair:'bald',chain:0,ghost:1,scale:1.9,w:'cadena'},
   capataz:{...B0,hood:'#6a5a3a',pants:'#4a4030',hat:'helmet',cap:'#e8b92f',beard:1,chain:0,scale:1.75,wide:1.25,w:'llave'}}[k]};

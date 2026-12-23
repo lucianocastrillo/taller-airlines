@@ -428,6 +428,113 @@ test('two players in a band enter Los Túneles together and go up from the first
   await context.close()
 })
 
+// Raid bosses: three phases each, at 2/3 and 1/3 of their health, with a different mechanic in each (FASES in data.js).
+// The journeys go straight to El Fisura Mayor's floor with towerStart, the same call as the raid window's buttons.
+const fisuraMayor = (id: string) => `{let g;do g=mkGear(40,3);while(g.slot!='arma');g.up=9;P.eq.arma=g;P.lvl=Math.max(P.lvl,16);calc();P.hp=D.mhp;rebuild();towerStart('${id}',16,0,4,0,'galpon')}`
+// Clears the floor's waves until the boss comes out, and keeps the player from dying meanwhile.
+async function bossOut(page: Page) {
+  for (let i = 0; i < 60 && !(await run(page, `T.st.ph>=0`)); i++) {
+    await run(page, `{me.inv=99;for(const m of mobs)if(m.rd&&!m.M.boss&&m.st!='dead'){m.hp=0;killMob(m)}}`)
+    await page.waitForTimeout(500)
+  }
+  await until(page, `T.st.ph==0&&mobs.some(m=>m.rd&&m.M.boss&&m.a)`)
+}
+const boss = `mobs.find(m=>m.rd&&m.M.boss&&m.st!='dead')`
+
+test('every raid boss has three phases, each with its own mechanic, not only more health', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, fisuraMayor('solo'))
+  await bossOut(page)
+  // Every boss of the three raids has three phases with three different mechanics.
+  const bosses = await run<string[]>(page, `[...new Set(Object.values(RAIDS).flatMap(r=>r.fl.map(f=>f.boss)).filter(Boolean))]`)
+  expect(bosses.sort()).toEqual(['capataz', 'entrenador', 'mayor', 'mellizo', 'muro', 'patron', 'pelada'])
+  // And each mechanic does something different on the floor: what it marks, gasses, calls or where the boss goes.
+  const marks = await run<Record<string, string[]>>(page, `(()=>{const F=RD.floors[T.fl],b=${boss},home={x:b.x,z:b.z},out={}
+    for(const k of Object.keys(FASES))out[k]=FASES[k].map(f=>{T.ao.length=0;b.dash=null;b.x=home.x;b.z=home.z;const n=mobs.length;me.x=RX+9;me.z=6
+      bossAct(b,f[2],[{id:Net.id,x:me.x,z:me.z,ok:1}],F,[]);const s=JSON.stringify([T.ao.map(a=>[a[3],a[5]]),mobs.length-n,b.dash?b.dash.j?'salto':'carga':0])
+      for(const m of mobs.slice(n)){m.hp=0;killMob(m)}return s});T.ao.length=0;b.dash=null;return out})()`)
+  for (const k of bosses) expect(new Set(marks[k]).size, k).toBe(3)
+
+  // In play the phase follows its health, the HUD and a banner say which one, and the boss does that phase's thing.
+  await expect(page.locator('#rh p')).toContainText('El Fisura Mayor · Fase 1 de 3')
+  await until(page, `T.ao.some(a=>a[3]==60)`, 30_000) // Pisotón: one big blast around him
+  await run(page, `{const b=${boss};b.hp=b.mhp*.6}`)
+  await until(page, `T.st.ph==1`)
+  await expect(page.locator('#bn')).toContainText('Fase 2 de 3')
+  await expect(page.locator('#bn')).toContainText('Turbina')
+  await run(page, `{const b=${boss};b.hp=b.mhp*.3}`)
+  await until(page, `T.st.ph==2`)
+  await expect(page.locator('#bn')).toContainText('Fase 3 de 3')
+  const from = await run<{ x: number; z: number }>(page, `(({x,z})=>({x,z}))(${boss})`)
+  await until(page, `${boss}.dash`, 30_000) // ¡CULIAAADOOO!: he charges across the floor
+  await page.waitForTimeout(1500)
+  const to = await run<{ x: number; z: number }>(page, `(({x,z})=>({x,z}))(${boss})`)
+  expect(Math.hypot(to.x - from.x, to.z - from.z)).toBeGreaterThan(3)
+  // Healing does not take a phase back.
+  await run(page, `{const b=${boss};b.hp=b.mhp}`)
+  await page.waitForTimeout(500)
+  expect(await run(page, `T.st.ph`)).toBe(2)
+})
+
+test('El Fisura Mayor is several times the size of a player at every quality', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, fisuraMayor('solo'))
+  await bossOut(page)
+  for (const q of [0, 1, 2]) {
+    await run(page, `{OPT.q=${q};resize()}`)
+    await page.waitForTimeout(400)
+    const ratio = await run<number>(page, `(()=>{const h=o=>new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).y;return h(${boss}.a.body)/h(me.a.body)})()`)
+    expect(ratio, `quality ${q}`).toBeGreaterThan(4)
+  }
+  // The camera pulls back so he fits, and his name sits over his head.
+  expect(await run(page, `T.huge`)).toBe(true)
+  const head = await run<{ label: number; top: number }>(page, `(()=>{const b=${boss},y=new THREE.Box3().setFromObject(b.a.body).max.y;return{label:proj(b.x,b.M.tall,b.z).y,top:proj(b.x,y,b.z).y}})()`)
+  expect(head.label).toBeLessThan(head.top)
+})
+
+test('two players in a raid see the same boss phase at the same time', async ({ page, browser, service, problems }) => {
+  test.setTimeout(150_000)
+  const context = await browser.newContext()
+  const other = await context.newPage()
+  for (const each of [page, other]) await open(each, service, problems)
+  await create(page, 'Ana')
+  await create(other, 'Beto')
+  await until(page, `Net.list().some(a=>a.s?.n=='Beto')`)
+  await page.keyboard.press('g')
+  await page.getByRole('button', { name: 'A la banda' }).click()
+  await page.keyboard.press('Escape')
+  await other.locator('#ask [data-a=yes]').click()
+  await until(page, `Net.mates().length==1`)
+
+  await run(page, fisuraMayor('banda'))
+  // Beto joins as "Entrar con la banda" does: the leader's raid, level, difficulty and floor.
+  await until(other, `Net.mates().some(a=>a.s.i)`)
+  await run(other, `{let g;do g=mkGear(40,3);while(g.slot!='arma');P.eq.arma=g;P.lvl=16;calc();P.hp=D.mhp;rebuild();const a=Net.mates().find(a=>a.s.i);towerStart(a.s.i[0],a.s.i[4],a.s.i[5],a.s.i[1],0,RK[a.s.i[6]])}`)
+  await until(page, `mates().length==1`)
+  expect(await run(other, `isHost()`)).toBe(false)
+  await run(other, `setInterval(()=>{if(T)me.inv=99},200)`)
+  await bossOut(page)
+  await until(other, `T.st.ph==0`)
+  await expect(other.locator('#rh p')).toContainText('El Fisura Mayor · Fase 1 de 3')
+
+  // Ana's hits take him to the next phase; Beto sees it within a moment, with the same banner.
+  for (const [hp, ph, name] of [[0.6, 1, 'Turbina'], [0.3, 2, 'CULIAAADOOO']] as const) {
+    await run(page, `{const b=${boss};b.hp=b.mhp*${hp}}`)
+    await until(page, `T.st.ph==${ph}`)
+    const seen = Date.now()
+    await until(other, `T.st.ph==${ph}`, 3000)
+    expect(Date.now() - seen).toBeLessThan(2000)
+    for (const each of [page, other]) {
+      await expect(each.locator('#bn')).toContainText(`Fase ${ph + 1} de 3`)
+      await expect(each.locator('#bn')).toContainText(name)
+      await expect(each.locator('#rh p')).toContainText(`Fase ${ph + 1} de 3`)
+    }
+  }
+  await context.close()
+})
+
 // Balance: a level 10 player of each class, with 45 points in its main stat and a full set of common level 10 gear,
 // against a group of 4 level 10 enemies from Nueva Córdoba, in an open street with no one else around.
 const level10 = `{const C=CLASSES[P.cls];P.lvl=10;P.xp=0;P.pts=0;P.st={...C.st};P.st[C.main]+=45;P.it={};P.heat=0

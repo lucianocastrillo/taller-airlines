@@ -143,3 +143,20 @@ Characters, enemies and other players are all built by `humanGeo` in `actors.js`
   - The four places are named, the Catedral and the Buen Pastor show their banner on arrival, the jets move, and the facade details are hidden at Baja and shown at Media.
   - Street life is lighter at Baja and moves. A car waits for a player in front of it and the player is not pushed. A player walks straight through a pedestrian. The solids and the collision grid stay the same.
   - A player crosses La Cañada over its bridge.
+
+## Stage 5: Three-phase bosses and an enormous El Fisura Mayor
+
+Every raid boss (El Entrenador, El Muro, El Patrón, El Sereno, La Pelada, Los Mellizos and El Fisura Mayor) has three phases, in `FASES` in `data.js`: a name, what it does, and a mechanic. Each phase changes what the boss does, not its health.
+
+- **Phases by health:** phase 2 starts at 2/3 of its health and phase 3 at 1/3. The phase never goes back, even if the boss heals. For Los Mellizos the phase is their combined health, so killing one first moves both on.
+- **Eight mechanics in `bossAct` (`raid.js`)**, with three different ones for each boss: `golpe` (a blast where each player stands), `linea` (blasts in a line ahead), `anillo` (one big blast around the boss: get away), `gas` (gas under each player), `lluvia` (blasts all over the floor), `jauria` (calls the floor's reinforcements), `carga` (a line of blasts up to one player, and the boss runs it) and `salto` (a blast next to one player, and the boss lands there). Phase 1 is close to what each boss did before. The old roof and crypt rule, the same blast with more rings as health dropped, is gone.
+- **Everything that hurts goes through `aoe`**, as before, so the other players see the same marks. The list sent to them now keeps the last 24 marks, up from 9, because a charge or a rain makes up to 12 at once.
+- **The phase is shared:** the host sends it as the third value of `st`, next to the HUD text, and every player shows the change on their own screen. At a phase change everyone sees a banner with the phase's name and what it does, the boss stops for 1.4 s, shouts, and gets a yellow ring, a burst of particles, a boom and a shake (if shake is on). The raid HUD shows "Fase N de 3" all the time.
+- **El Fisura Mayor is drawn at 5 times the size of a player (was 3).** He measures about 13 units, 4.8 to 5.6 times a player depending on the quality's body shapes. His body radius (`rad`) is 2.2, so players hit his legs and do not stand inside him. His melee reach went from 4.2 to 4.6 to match his size. His name goes over his head (`tall`).
+- **The size is the same at every quality,** so every player fights the same boss. What depends on the quality is how much he shakes the floor. Each step within 24 units shakes the camera, more the closer you are (if shake is on), at every quality. Each step also raises dust: none at Baja, 8 particles at Media and 16 at Alta. The phase-change burst is 12, 30 or 50 particles. At Baja he costs nothing more than before: the same body, one actor, no new meshes.
+- **The camera pulls back 30 % while he is alive**, so he fits on the screen, on a phone too.
+- **Levelling and saves are untouched:** experience, loot and boss health are the same, and nothing new is saved.
+- **Three journeys:**
+  - Every boss of the three raids has three phases. Each phase's mechanic leaves something different on the floor. In play, El Fisura Mayor's stomp, gas and charge follow his health, and a phase never goes back.
+  - El Fisura Mayor is more than 4 times a player at Baja, Media and Alta, the camera pulls back, and his name is above his head.
+  - Two players in a band see the same phase: the guest gets each change less than 2 s after the host, with the same banner and HUD.

@@ -89,7 +89,7 @@ const MOBS={
   pelada:{n:'La Pelada de la Cañada',boss:1,hp:9,dm:1.35,sp:3,r:3,lv:6,band:1,say:['¿Me acompañás hasta la esquina?','¿Por qué corrés, corazón?']},
   capataz:{n:'El Sereno del Túnel',boss:1,hp:7,dm:1.3,sp:2.5,r:3,lv:6,band:1,say:['Acá abajo no se fuma']},
   mellizo:{n:'El Mellizo Fisura',boss:1,hp:7,dm:1.4,sp:3.3,r:3.3,lv:16,band:1,say:['¡Mi hermano también tiene hambre!']},
-  mayor:{n:'El Fisura Mayor',boss:1,hp:9,dm:1.7,sp:2.7,r:4.2,lv:18,band:1,say:['¡TODA LA TURBINA ES MÍA!','¡NO ME DEJAN DORMIR!','¡CULIAAADOOO!']},
+  mayor:{n:'El Fisura Mayor',boss:1,hp:9,dm:1.7,sp:2.7,r:4.6,rad:2.2,huge:1,tall:15.5,lv:18,band:1,say:['¡TODA LA TURBINA ES MÍA!','¡NO ME DEJAN DORMIR!','¡CULIAAADOOO!']},
   consola:{n:'Consola de cámaras',obj:1,hp:1.7,dm:0,sp:0,r:0,say:['Bip']},
   entrenador:{n:'El Entrenador',boss:1,hp:7,dm:1.3,sp:3.4,r:3,lv:10,say:['¡Busquen!','¡Ataquen, mis perros!']},
   muro:{n:'El Muro',boss:1,shield:14,hp:9,dm:1.5,sp:2.2,r:3.2,lv:10,say:['Nadie pasa','Por acá no']},
@@ -98,6 +98,18 @@ const MOBS={
   intendente:{n:'El Intendente Fantasma',boss:1,hp:11,dm:1.5,sp:2.8,r:3.2,lv:17,say:['Voten por mí o desaparezcan']},
   coronel:{n:'El Coronel',boss:1,hp:13,dm:1.6,sp:2.7,r:3.4,lv:28,say:['¡Cuerpo a tierra!']}
 };
+
+// Fases de los jefes de raid: a 2/3 y 1/3 de la vida cambian de mecánica, no solo de vida. [nombre, qué hace, mecánica]
+// Mecánicas (raid.js, bossAct): golpe donde está cada uno, linea al frente, anillo alrededor del jefe, gas bajo cada uno,
+// lluvia de golpes por todo el piso, jauria (llama refuerzos), carga en línea recta hasta uno, salto al lado de uno.
+const FASES={
+  entrenador:[['Correa corta','Muerde en línea al frente','linea'],['¡Busquen!','Suelta a toda la jauría','jauria'],['Sin correa','Se te tira encima en línea recta','carga']],
+  muro:[['Paso firme','Golpea donde estás parado','golpe'],['Onda expansiva','Golpea el piso: alejate de él','anillo'],['Lacrimógenos','Tira gas donde estás','gas']],
+  patron:[['¿Sabés quién soy?','Golpea donde estás parado','golpe'],['Guardaespaldas','Llama a sus militares','jauria'],['Lluvia de plomo','Disparan desde el helicóptero por toda la azotea','lluvia']],
+  capataz:[['La ronda','Golpea donde estás parado','golpe'],['Humo de la caldera','Llena el túnel de humo','gas'],['El silbato','Te alcanza de un salto','salto']],
+  pelada:[['¿Me acompañás?','Golpea donde estás parado','golpe'],['Aparecida','Desaparece y aparece al lado tuyo','salto'],['El llanto','Se viene abajo la cripta','lluvia']],
+  mellizo:[['De a dos','Golpean donde estás parado','golpe'],['Hambre','Muerden en línea al frente','linea'],['Mi hermano','Se te tiran encima en línea recta','carga']],
+  mayor:[['Pisotón','Hace temblar todo: alejate de él','anillo'],['Turbina','Larga gas verde donde estás','gas'],['¡CULIAAADOOO!','Cruza la nave a la carrera','carga']]};
 
 const QUAL=[{n:'Común',c:'#e9dfcf',m:1},{n:'De marca',c:'#4fb4ff',m:1.3},{n:'Edición limitada',c:'#ffb52e',m:1.7},{n:'Legendario',c:'#ff5a8a',m:2.3}];
 const GEAR={
