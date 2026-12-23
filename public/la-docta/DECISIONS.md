@@ -221,3 +221,11 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Levelling and saves are untouched.** Experience per floor and per kill follows the same formulas as every raid. Nothing new is saved. `P.raids` counts it like the others, and a save from before simply has no hospital pieces. The raid's index in presence (`i[6]`) is 3, appended after the other three.
 - **Spanish with Córdoba slang** for everything the player reads ("¿Sacó turno, corazón?", "¿Quién pidió traslado, culiado?", "Treinta años sin franco, mirá"), funny and never mean.
 - **Two journeys**: a solo player talks to Doña Coca in Alta Córdoba, enters, clears all five floors with the held switch and the solo garrafa, sees the three phases of La Jefa de Guardia, gets only hospital pieces and goes home with the raid counted; and two players in a band do the whole raid together, with both switches at once and the garrafa between them, and both go home with it counted. The existing journeys now also check the new boss's phases and the new set.
+
+## Stage 5: New raid, El Estadio Olvidado in Alberdi
+
+- **Fictional stadium in Alberdi taken by El Coronel's troops.** `estadio` in `RAIDS`, set and enemies at the end of `MOBS`, boss in `FASES`, El Utilero Ramón (`id:'raid'`, `rk:'estadio'`) at `-145, -26` beside La cancha. Five floors reuse the hospital's layout and mechanics: waves, light towers (`sw`), garrafa (`carry`), flare smoke (`gas`), boss.
+- **El Sargento Bombo, not El Coronel**, is the boss, so El Coronel stays the street boss of "Zona liberada". His phases are `anillo`, `jauria` and `lluvia`. New enemies: Conscripto, Tamborero (`charge`) and Bengalero (`shoot`), plain toon bodies, so Baja costs the same.
+- **La pilcha del Sargento** (`#e2742a`): 2 pieces +10% damage, 4 pieces +10% hits per second and +8% defence. Level 16 and up, shared experience formulas, nothing new saved. Presence index `i[6]` is 4.
+- **Normal is 14 to 22 minutes.** In one run at level 16 with auto-fight and the mechanics solved at once, it took 13.8 min (floors 144, 128, 136, 173 and 245 s), so that is the low end.
+- **Pending:** the hospital's solo journey counts only the boss loot left on the floor and fails when the player picks it up first. The stadium's journey also counts what went into the backpack. The help text still says "Hay tres raids".

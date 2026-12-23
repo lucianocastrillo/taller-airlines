@@ -25,7 +25,8 @@ const ZONES={
   galpon:{n:'El Galpón',lv:[18,40],c:'#7a3f8a',mobs:['fisura']},
   tuneles:{n:'Los Túneles',lv:[6,40],c:'#7a3f8a',mobs:['sombra']},
   torre:{n:'La Torre Tomada',lv:[8,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['guardia']},
-  hospital:{n:'El Hospital Abandonado',lv:[14,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['enfermera']}
+  hospital:{n:'El Hospital Abandonado',lv:[14,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['enfermera']},
+  estadio:{n:'El Estadio Olvidado',lv:[16,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['conscripto']}
 };
 // Lugares conocidos: cartel en la calle, marca en el mapa y, los que no son barrio, un aviso al llegar (r). El orden es el de sus carteles.
 const LANDMARKS=[{n:'Catedral',x:-32,z:-5,r:14,sub:'Con el Cabildo y su recova al lado'},{n:'Paseo del Buen Pastor',x:0,z:96,r:13,sub:'Los chorros bailan toda la noche'},{n:'La Cañada',x:-96,z:0},{n:'Parque Sarmiento',x:112,z:112}];
@@ -102,7 +103,12 @@ const MOBS={
   enfermera:{n:'Enfermera de guardia',hp:1,dm:1.05,sp:3.3,r:2.1,slow:1,say:['¿Sacó turno, corazón?','Sentate y esperá, que ya te llaman','No duele nada, mentira']},
   camillero:{n:'Camillero sin franco',hp:1.45,dm:1.2,sp:2.5,r:2.5,charge:1,say:['¡Abran paso que viene la camilla!','¿Quién pidió traslado, culiado?','Treinta años sin franco, mirá']},
   paciente:{n:'Paciente que se escapó',hp:.65,dm:.85,sp:4.6,r:1.8,say:['¡Me dieron el alta, culiado!','¡A la cama no vuelvo ni loco!','¿Y el suero? Ni idea, bigote']},
-  jefa:{n:'La Jefa de Guardia',boss:1,hp:10,dm:1.5,sp:2.9,r:3.3,lv:16,say:['¡Silencio, que esto es un hospital!','Acá la que manda soy yo, mi amor','¿Quién te firmó el alta a vos?']}
+  jefa:{n:'La Jefa de Guardia',boss:1,hp:10,dm:1.5,sp:2.9,r:3.3,lv:16,say:['¡Silencio, que esto es un hospital!','Acá la que manda soy yo, mi amor','¿Quién te firmó el alta a vos?']},
+  // El Estadio Olvidado (raid de Alberdi): la tropa de El Coronel se quedó con la cancha
+  conscripto:{n:'Conscripto del Coronel',hp:.7,dm:.85,sp:4.4,r:1.8,say:['¡Firme, culiado!','Yo vine por la colimba, no por esto','¿Y el franco cuándo, mi sargento?']},
+  tambor:{n:'Tamborero de la tropa',hp:1.5,dm:1.2,sp:2.5,r:2.5,charge:1,say:['¡Bum, bum, a formar!','Sin bombo no hay batalla, bigote','¡Abran cancha que entra la banda!']},
+  bengalero:{n:'Bengalero de la tribuna',hp:.95,dm:1.05,sp:2.7,r:9,shoot:1,say:['¡Ahí va la bengala!','Fuegos artificiales, papá','¡Cuidado que quema, culiado!']},
+  sargento:{n:'El Sargento Bombo',boss:1,hp:10,dm:1.55,sp:2.8,r:3.4,lv:18,say:['¡El Coronel me dejó a cargo de la cancha!','¡Cuerpo a tierra, culiados!','Acá el único que hace goles soy yo']}
 };
 
 // Fases de los jefes de raid: a 2/3 y 1/3 de la vida cambian de mecánica, no solo de vida. [nombre, qué hace, mecánica]
@@ -116,7 +122,8 @@ const FASES={
   pelada:[['¿Me acompañás?','Golpea donde estás parado','golpe'],['Aparecida','Desaparece y aparece al lado tuyo','salto'],['El llanto','Se viene abajo la cripta','lluvia']],
   mellizo:[['De a dos','Golpean donde estás parado','golpe'],['Hambre','Muerden en línea al frente','linea'],['Mi hermano','Se te tiran encima en línea recta','carga']],
   mayor:[['Pisotón','Hace temblar todo: alejate de él','anillo'],['Turbina','Larga gas verde donde estás','gas'],['¡CULIAAADOOO!','Cruza la nave a la carrera','carga']],
-  jefa:[['La ronda de las tres','Empuja la camilla en línea al frente','linea'],['Código azul','Llama a toda la guardia','jauria'],['Apagón','Se corta la luz y aparece al lado tuyo','salto']]};
+  jefa:[['La ronda de las tres','Empuja la camilla en línea al frente','linea'],['Código azul','Llama a toda la guardia','jauria'],['Apagón','Se corta la luz y aparece al lado tuyo','salto']],
+  sargento:[['¡Cuerpo a tierra!','Golpea el piso: alejate de él','anillo'],['¡Refuerzos de la tribuna!','Llama a los conscriptos','jauria'],['Lluvia de bengalas','Le llueven bengalas a toda la cancha','lluvia']]};
 
 const QUAL=[{n:'Común',c:'#e9dfcf',m:1},{n:'De marca',c:'#4fb4ff',m:1.3},{n:'Edición limitada',c:'#ffb52e',m:1.7},{n:'Legendario',c:'#ff5a8a',m:2.3}];
 const GEAR={
@@ -196,7 +203,9 @@ const SETS={
   galpon:{n:'La pilcha re fisura',c:'#c44a8c',b2:{as:.12},d2:'+12% de golpes por segundo',b4:{dmg:.15,spd:.06},d4:'+15% de daño y +6% de velocidad',
     p:{arma:['Micrófono','El micrófono re pasado'],gorra:['Gorro de lana','Gorro sin dormir'],buzo:['Buzo XXL','Buzo de abstinencia'],pant:['Pantalón ancho','Bermudón de los Mellizos'],zapas:['Zapatillas gordas','Zapas de tres noches'],cadena:['Cadena gruesa','Dije del Mayor']}},
   hospital:{n:'La pilcha de la guardia',c:'#3f9a55',b2:{mhp:.15},d2:'+15% de vida',b4:{def:.1,crit:.06},d4:'+10% de defensa y +6% de crítico',
-    p:{arma:['Tabla','La tabla de la camilla'],gorra:['Gorro de lana','Gorro de quirófano'],buzo:['Remera larga','Ambo de la guardia'],pant:['Jogging caído','Pantalón de ambo'],zapas:['Zapas de skate','Zuecos del turno noche'],cadena:['Dije de barrio','Credencial vencida']}}};
+    p:{arma:['Tabla','La tabla de la camilla'],gorra:['Gorro de lana','Gorro de quirófano'],buzo:['Remera larga','Ambo de la guardia'],pant:['Jogging caído','Pantalón de ambo'],zapas:['Zapas de skate','Zuecos del turno noche'],cadena:['Dije de barrio','Credencial vencida']}},
+  estadio:{n:'La pilcha del Sargento',c:'#e2742a',b2:{dmg:.1},d2:'+10% de daño',b4:{as:.1,def:.08},d4:'+10% de golpes por segundo y +8% de defensa',
+    p:{arma:['Bate','El bate del bombo'],gorra:['Gorra plana','Gorra de la tropa'],buzo:['Campera inflada','Campera de la popular'],pant:['Bermuda cargo','Cargo de la colimba'],zapas:['Botas de obra','Borcegos del Sargento'],cadena:['Medallón','Silbato del Sargento']}}};
 // Experiencia: bajas necesarias por nivel (16 + 14·nivel^1,3) por lo que da un enemigo de tu nivel
 const need=l=>Math.round((13+l*7.5)*(16+14*Math.pow(l,1.3))), MAXLV=40;
 
@@ -227,6 +236,7 @@ const NPCS=[
   {id:'raid',rk:'tuneles',n:'El Topo',job:'Bajada a Los Túneles',x:-13.5,z:3,look:{hood:'#5a4a3a',pants:'#3a3742',hat:'bucket',beard:1},say:['Abajo hay cosas más viejas que la ciudad','¿Oíste eso, culiado?']},
   {id:'raid',rk:'galpon',n:'El Tuerto Omar',job:'Portón del Galpón',x:238,z:67,look:{hood:'#8a8790',pants:'#7a5236',hat:'side',beard:1},say:['Adentro son enormes, no te miento','Se tomaron toda la turbina y mirá cómo quedaron']},
   {id:'raid',rk:'hospital',n:'Doña Coca',job:'Portón del hospital',x:-41.5,z:-138,look:{hood:'#3f9a55',pants:'#e8e2d6',hat:'none',hair:'bun',hairc:'#8a8790'},say:['Ahí adentro la guardia nunca cerró, mi amor','Treinta años cerrado y todavía suena el timbre, culiado','Andá con la banda, que la Jefa no te da ni un turno']},
+  {id:'raid',rk:'estadio',n:'El Utilero Ramón',job:'Boletería del estadio',x:-145,z:-26,look:{hood:'#e2742a',pants:'#2f6fc4',hat:'flat',cap:'#2f6fc4',beard:1},say:['La tropa de El Coronel se quedó con la cancha, culiado','Treinta años lavando camisetas y ahora ni me dejan entrar','Andá con la banda, que el Sargento no cobra ni un penal']},
   {id:'raid',rk:'torre',n:'La Llave',job:'Entrada a La Torre',x:45.5,z:131,look:{hood:'#2a2a32',pants:'#c8322f',hat:'beanie',shades:1},say:['Adentro son seis pisos. No vayas solo','La Torre no perdona']},
   {id:'taller',n:'El Chispa',job:'Taller clandestino',x:-139,z:89,look:{hood:'#3a3742',pants:'#2f6fc4',hat:'back'},say:['Traeme chapas, culiado, y lo hago brillar','Con +7 ya no te mira nadie igual']},
   {id:'cafe',n:'Nilda',job:'Café La Vereda',x:-117,z:89,look:{hood:'#22a39a',pants:'#3a3742',hat:'none',hair:'bun'},say:['Sentate, ¿qué te sirvo?','Acá se charla tranquilo']},
