@@ -89,6 +89,31 @@ test('a player fights a gang member in the street and wins experience', async ({
   expect(await run<number>(page, `P.xp`)).toBeGreaterThan(0)
 })
 
+// Light, heavy and critical hits each freeze the action for their own time, push the enemy back, shake the camera and sound different.
+test('light, heavy and critical hits each have their own weight', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{window.theFoe=mobs.find(m=>m.st!='dead'&&m.a&&!m.M.boss&&!m.M.obj&&!safeAt(m.x,m.z));window.sounds=[];const fx=AU.fx.bind(AU);AU.fx=k=>{sounds.push(k);fx(k)}}`)
+  const hit = (mult: number, crit: number) =>
+    run<{ stop: number; push: number; shake: number; sound: string }>(page, `{const m=theFoe;m.hp=m.mhp=1e9;m.st='idle';me.x=m.x+1;me.z=m.z;me.shake=0;HS=0;const c=D.crit;D.crit=0;
+      const x=m.x,z=m.z;hitMob(m,${mult},{crit:${crit}});D.crit=c;({stop:HS,push:Math.hypot(m.x-x,m.z-z),shake:me.shake,sound:sounds.at(-1)})}`)
+  const light = await hit(1.12, 0), heavy = await hit(2.8, 0), crit = await hit(1.12, 1)
+  for (const { stop } of [light, heavy, crit]) {
+    expect(stop).toBeGreaterThanOrEqual(0.04)
+    expect(stop).toBeLessThanOrEqual(0.09)
+  }
+  expect(light.stop).toBeLessThan(heavy.stop)
+  expect(heavy.stop).toBeLessThan(crit.stop)
+  expect(light.push).toBeGreaterThan(0)
+  expect(crit.push).toBeGreaterThan(light.push)
+  expect(light.shake).toBeGreaterThan(0)
+  expect(crit.shake).toBeGreaterThan(light.shake)
+  expect(new Set([light.sound, heavy.sound, crit.sound]).size).toBe(3)
+  // With the camera shake turned off, a hit still freezes and pushes but the camera stays still.
+  await run(page, `OPT.shake=0`)
+  expect((await hit(1.12, 1)).shake).toBe(0)
+})
+
 test('a player opens the door of a house and walks in', async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')

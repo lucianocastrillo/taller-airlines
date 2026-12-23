@@ -6,9 +6,9 @@ const cam=new THREE.PerspectiveCamera(30,1,.5,170);
 scene.add(new THREE.HemisphereLight(0xb7a8ff,0x5a3a3a,1.75));const moon=new THREE.DirectionalLight(0xc4ceff,1.5);moon.position.set(4,9,7);scene.add(moon);
 const warm=new THREE.PointLight(0xffa860,60,17,1.7);scene.add(warm);
 const isTouch=matchMedia('(pointer:coarse)').matches;
-let OPT={mus:.5,sfx:.7,q:isTouch?1:2,zoom:32,shake:1};try{Object.assign(OPT,JSON.parse(localStorage['docta.opt']||'{}'))}catch(e){}
+let OPT={mus:.5,sfx:.7,q:isTouch?1:2,zoom:32,shake:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1};try{Object.assign(OPT,JSON.parse(localStorage['docta.opt']||'{}'))}catch(e){}
 AU.mus=OPT.mus;AU.sfx=OPT.sfx;
-let P=null,slot=0,mode='title',D={},me=null,VW=1,VH=1,time=0,paused=false;
+let P=null,slot=0,mode='title',D={},me=null,VW=1,VH=1,time=0,paused=false,HS=0;
 const mobs=[],drops=[],shots=[],zonesFx=[],nums=[],rings=[],bubbles=[],npcs=[];
 
 function resize(){VW=innerWidth;VH=innerHeight;const dpr=Math.min(devicePixelRatio||1,[1,1.5,2][OPT.q]);R.setPixelRatio(dpr);R.setSize(VW,VH,false);OV.width=VW*dpr;OV.height=VH*dpr;ox.setTransform(dpr,0,0,dpr,0,0);cam.aspect=VW/VH;cam.fov=(VW<VH?40:30)/(OPT.view?2.08:1);cam.far=OPT.view?260:170;scene.fog.near=OPT.view?80:46;scene.fog.far=OPT.view?150:105;document.documentElement.classList.toggle('zv',!!OPT.view);cam.updateProjectionMatrix()}
@@ -76,11 +76,12 @@ function emit(k,n=1){const q=QUESTS[P.q];if(!q||q.k!=k||P.qn>=q.n)return;P.qn=Ma
 
 // Combate
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-function hitMob(m,mult,o={}){if(m.st=='dead'||m.st=='down')return;let c=Math.random()<D.crit+(o.crit||0),d=D.dmg*mult*rnd(.88,1.12)*(c?1.85:1);
-  if(m.rn){const u=Net.duel;if(!u||u.id!=m.id||u.t>0)return;d=Math.max(1,Math.round(d*.38*100/(100+m.lv*2.2)));u.dealt+=d;if(m.a)m.a.hurt=1;num(m.x,2.2,m.z,d,c?'#ffd23f':'#fff',c);puff(m.x,1.2,m.z,'#ff9a5a',5,2.6,1.5,.35);AU.fx(c?'crit':'hit');return}
+function hitMob(m,mult,o={}){if(m.st=='dead'||m.st=='down')return;let c=Math.random()<D.crit+(o.crit||0),d=D.dmg*mult*rnd(.88,1.12)*(c?1.85:1),k=c?'crit':mult>=HIT.heavy.from?'heavy':'light',w=HIT[k];
+  if(m.rn&&(Net.duel?.id!=m.id||Net.duel.t>0))return;HS=Math.max(HS,w.stop);if(OPT.shake)me.shake=Math.min(.35,me.shake+w.shake);
+  if(m.rn){const u=Net.duel;d=Math.max(1,Math.round(d*.38*100/(100+m.lv*2.2)));u.dealt+=d;if(m.a)m.a.hurt=1;num(m.x,2.2,m.z,d,c?'#ffd23f':'#fff',c);puff(m.x,1.2,m.z,'#ff9a5a',5,2.6,1.5,.35);AU.fx(k);return}
   if(m.M.shield&&!o.area&&!m.stun){const a=Math.atan2(me.x-m.x,me.z-m.z)-m.f;if(Math.cos(a)>.35){d*=.4;num(m.x,2.6,m.z,'Bloqueo','#b8c8d8')}}
-  d=Math.max(1,Math.round(d*100/(100+m.lv*2.2)));const gst=m.rd&&!T?.host;if(gst){T.dmg[m.id]=(T.dmg[m.id]||0)+d;m.hp=Math.max(1,m.hp-d)}else m.hp-=d;if(m.a)m.a.hurt=1;m.agg=1;num(m.x,2.2+(m.M.boss?1.4:0),m.z,d,c?'#ffd23f':'#fff',c);puff(m.x,1.2,m.z,c?'#ffd23f':'#ff9a5a',c?9:4,2.6,1.5,.35);AU.fx(c?'crit':'hit');
-  if(o.stun)m.stun=Math.max(m.stun,m.M.boss?o.stun*.3:o.stun);if(o.push&&!m.M.boss&&!m.M.obj&&!gst){const l=dist(m,me)||1;m.x+=(m.x-me.x)/l*o.push;m.z+=(m.z-me.z)/l*o.push;collide(m,m.r)}
+  d=Math.max(1,Math.round(d*100/(100+m.lv*2.2)));const gst=m.rd&&!T?.host;if(gst){T.dmg[m.id]=(T.dmg[m.id]||0)+d;m.hp=Math.max(1,m.hp-d)}else m.hp-=d;if(m.a)m.a.hurt=1;m.agg=1;num(m.x,2.2+(m.M.boss?1.4:0),m.z,d,c?'#ffd23f':'#fff',c);puff(m.x,1.2,m.z,c?'#ffd23f':'#ff9a5a',c?9:4,2.6,1.5,.35);AU.fx(k);
+  if(o.stun)m.stun=Math.max(m.stun,m.M.boss?o.stun*.3:o.stun);if(!m.M.boss&&!m.M.obj&&!gst){const l=dist(m,me)||1,pu=(o.push||0)+w.push;m.x+=(m.x-me.x)/l*pu;m.z+=(m.z-me.z)/l*pu;collide(m,m.r)}
   if(m.M.call&&!m.called&&m.hp<m.mhp*.5){m.called=1;AU.fx('whistle');for(const q of mobs)if(q!=m&&q.st!='dead'&&dist(q,m)<13)q.agg=1}
   if(m.hp<=0)killMob(m)}
 const foes=()=>{const f=duelFoe();return f?[f]:mobs};
@@ -221,13 +222,13 @@ function overlay(dt){ox.clearRect(0,0,VW,VH);ox.textAlign='center';ox.textBaseli
   for(let i=bubbles.length;i--;){const b=bubbles[i];b.l-=dt;if(b.l<=0){bubbles.splice(i,1);continue}if(mode!='play'||me.cine||b.o.rn&&!b.o.a)continue;const p=proj(b.o.x,b.o.job?3.4:b.o.M?.boss?5.3:3.15,b.o.z);if(!p.on)continue;ox.font=`600 14px ${F}`;const L=[];let c='';for(const w of b.t.split(' ')){if(ox.measureText(c+w).width>170){L.push(c);c=''}c+=w+' '}L.push(c);const w=Math.max(...L.map(l=>ox.measureText(l).width))+18,h=L.length*17+10,y=p.y-h-12;ox.fillStyle='#fff6e2';ox.strokeStyle='#17131c';ox.lineWidth=2.5;ox.beginPath();ox.roundRect(p.x-w/2,y,w,h,9);ox.moveTo(p.x-6,y+h);ox.lineTo(p.x,y+h+8);ox.lineTo(p.x+6,y+h);ox.stroke();ox.fill();ox.fillStyle='#17131c';L.forEach((l,k)=>ox.fillText(l.trim(),p.x,y+19+k*17))}}
 
 const keys={},joy={x:0,y:0};let cx=0,cz=0,cinit=0;
-function frame(dt){time+=dt;W.water.offset.y=time*.05;W.water.offset.x=Math.sin(time*.4)*.04;
+function frame(dt){time+=dt;const g=HS>0?0:dt;HS=Math.max(0,HS-dt);W.water.offset.y=time*.05;W.water.offset.x=Math.sin(time*.4)*.04;
   for(const n of npcs){const d=mode=='play'?dist(n,me):Math.hypot(n.x+128,n.z-94),v=mode=='play'&&d<38;n.a.root.visible=v;if(!v)continue;n.a.anim(dt,0);if(n.st)n.a.root.position.set(n.x,0,n.z);if(mode=='play'&&(n.sayT-=dt)<0){n.sayT=rnd(9,24);if(d<16&&!ui.cur)say(n,Math.random()<.55&&n.say?pick(n.say):pick(CHAT.g))}}
   if(mode=='play'){const z=zoneAt(me.x,me.z),sf=safeAt(me.x,me.z);if(sf!=me.safe){me.safe=sf;if(sf){me.auto=0;me.tgt=null}}{const rm=T?null:roomAt(me.x,me.z);if(rm!=me.room){me.room=rm;if(rm)W.room.value.set(rm.x0,rm.z0,rm.x1,rm.z1);else W.room.value.set(1e6,0,1e6,0);if(rm?.n)ui.banner(rm.n,'Zona segura. Sentate y pedite algo');AU.zone(rm?.k=='club'?'club':rm?.k=='bar'?'bar':z);me.lz=1}}if(z!=me.zone){const o=me.zone;me.zone=z;const Z=ZONES[z];ui.banner(Z.n,Z.sub||`Niveles ${Z.lv[0]} a ${Z.lv[1]}`);ui.dirty=1;if(!me.room)AU.zone(z)}if(!me.room&&me.lz){me.lz=0;AU.zone(z)}
     if(me.cq&&!T&&!Net.duel&&!me.dead&&!ui.cur&&!me.dash)cine(me.cq);
-    if(me.cine)stepFx(dt);else if(!paused||T||Net.duel){if(!ui.cur||T||Net.duel)stepPlayer(dt);stepMobs(dt);if(T)towerTick(dt);stepFx(dt)}
+    if(me.cine)stepFx(dt);else if(!paused||T||Net.duel){if(!ui.cur||T||Net.duel)stepPlayer(g);stepMobs(g);if(T)towerTick(g);stepFx(g)}
     if(!T&&!$('#rh').hidden)$('#rh').hidden=true;Net.tick(dt);Radio.tick(dt);
-    const a=me.a;if(me.cine){for(const m of mobs)if(m.a)m.a.root.visible=false;for(const n of npcs)n.a.root.visible=false;for(const q of Net.list())if(q.a)q.a.root.visible=false}a.root.position.set(me.x,me.y||0,me.z);a.anim(dt,me.cine?0:me.mv);if(me.aura){me.aura.position.set(me.x,.24,me.z);me.aura.scale.setScalar(.95+Math.sin(time*4)*.12)}
+    const a=me.a;if(me.cine){for(const m of mobs)if(m.a)m.a.root.visible=false;for(const n of npcs)n.a.root.visible=false;for(const q of Net.list())if(q.a)q.a.root.visible=false}a.root.position.set(me.x,me.y||0,me.z);a.anim(g,me.cine?0:me.mv);if(me.aura){me.aura.position.set(me.x,.24,me.z);me.aura.scale.setScalar(.95+Math.sin(time*4)*.12)}
     if((P.eq.arma?.up||0)>8&&Math.random()<.4)puff(me.x+rnd(-.6,.6),rnd(.6,2),me.z+rnd(-.6,.6),'#ff3fa4',1,.4,1,.7);
     if(me.a.pose=='fumar'&&Math.random()<.25)puff(me.x+Math.sin(a.face)*.4,1.9,me.z+Math.cos(a.face)*.4,'#a8a0b0',1,.25,.9,1.5);for(const q of Net.list())if(q.a&&EM[q.s.e]=='fumar'&&Math.random()<.2)puff(q.x+Math.sin(q.s.f)*.4,1.9,q.z+Math.cos(q.s.f)*.4,'#a8a0b0',1,.25,.9,1.5);
     for(const s of STOPS)if(!P.stops[s[0]]&&Math.hypot(s[1]-me.x,s[2]-me.z)<9){P.stops[s[0]]=1;log('Parada descubierta: '+ZONES[s[0]].n,'q')}
