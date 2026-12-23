@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
+import { livePort } from './ports.ts'
 
 // La Docta with two players against the real service: npm run test:live. With SITE_URL=https://lucianocastrillo.github.io/taller-airlines/
 // it plays the published page; without it, the build on this computer. Both on the channel la-docta.
-const url = new URL('la-docta/', process.env.SITE_URL ?? 'http://localhost:4176/taller-airlines/').href
+const url = new URL('la-docta/', process.env.SITE_URL ?? `http://localhost:${livePort}/taller-airlines/`).href
 
 // Its 3D runs at a sixth of its speed on the software renderer of headless Chromium, so on a Mac it draws on the GPU.
 test.use({ launchOptions: { args: ['--use-angle=metal'] } })
