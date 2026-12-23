@@ -116,6 +116,9 @@ const EMN={wave:'Saludar',laugh:'Cagarse de risa',dance:'Bailar',point:'Señalar
 // Bares: nombres inventados con guiño. i, j es la manzana. Para sumar uno, agregar una línea
 // Peso de los golpes: congelado (s), empuje y temblor. Pesado: multiplicador desde heavy.from.
 const HIT={light:{stop:.045,push:.35,shake:.06},heavy:{from:1.5,stop:.065,push:.8,shake:.13},crit:{stop:.085,push:1.3,shake:.24}};
+// Combo de tres golpes por arma: multiplicador de cada golpe. Cada fila suma 3, así el daño total es el de antes.
+// COMBO_WIN: segundos para volver a pegar después de que termina la espera del golpe; si no, el combo vuelve al primero.
+const COMBO={bate:[.8,.85,1.35],cadena:[.9,.9,1.2],tabla:[.85,.8,1.35],llave:[.85,.85,1.3],aerosol:[.9,.9,1.2],micro:[.9,.85,1.25]},COMBO_WIN=.45;
 const BARS=[
   {n:'La Barba',i:-5,j:3,c:'#b8743a',who:'El Barba',say:['Pasá, culiado, hay lugar','Acá adentro no entra ni Dios a molestar']},
   {n:'La Barba',i:-4,j:7,c:'#b8743a',who:'El primo del Barba',say:['La segunda sucursal, papá','Sentate donde quieras']},

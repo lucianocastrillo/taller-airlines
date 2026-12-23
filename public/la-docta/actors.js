@@ -98,6 +98,15 @@ const bandLook=(k,s)=>{const sk=['#e8b890','#c98a62','#a5673f','#8a5a3c'][s%4],p
   pelada:{skin:'#f0f0ff',hood:'#e8ecff',pants:'#d8dcf8',shoe:'#c8ccf0',hat:'none',hair:'bald',chain:0,ghost:1,scale:1.9,w:'cadena'},
   capataz:{...B0,hood:'#6a5a3a',pants:'#4a4030',hat:'helmet',cap:'#e8b92f',beard:1,chain:0,scale:1.75,wide:1.25,w:'llave'}}[k]};
 const geoCache={};
+// Combo de cada arma: por golpe, pose de carga y pose al final del golpe [brazo arriba, barrido, apertura, giro del torso] y extras:
+// lx inclina el torso, sp da una vuelta entera, hop salta, two suma el otro brazo, sh sacude antes de pegar.
+const SWING={
+  bate:[[[-1.6,1.3,.2,.5],[-1.4,-1.2,.2,-.6]],[[-1.4,-1.3,.2,-.6],[-1.6,1.2,.2,.5]],[[-3,0,.1,.2],[-.6,0,.1,0],{lx:.45,two:1}]],
+  cadena:[[[-2.9,.4,.6,.3],[-.9,-.3,.2,-.2]],[[-1.2,1.5,1,.4],[-1.2,-1.5,1,-.4]],[[-1.5,0,1.3,0],[-1.5,0,1.3,0],{sp:1}]],
+  tabla:[[[-1,0,.1,.3],[-1.7,0,.1,-.2],{lx:.3}],[[-.2,0,.3,0],[-3,0,.3,0],{lx:-.2}],[[-3,0,.1,0],[-.8,0,.1,0],{lx:.5,hop:.8,two:1}]],
+  llave:[[[-1.3,1,.6,.5],[-1.5,-.6,.2,-.4]],[[-.3,0,.1,-.2],[-2.4,.2,.1,.3],{lx:-.25}],[[-3.1,-.3,0,-.3],[-.7,.2,0,.2],{lx:.5,two:1}]],
+  aerosol:[[[-1.5,.9,.2,.3],[-1.5,-.5,.2,-.3]],[[-1.5,-.5,.2,-.3],[-1.5,.9,.2,.3]],[[-2.6,0,.4,0],[-1.6,0,.1,0],{lx:.3,sh:1}]],
+  micro:[[[-1.9,0,.2,.3],[-1.5,0,.2,-.1],{lx:.1}],[[-1.2,1.4,1.1,.6],[-1.2,-.4,.6,-.5]],[[-2.8,0,.3,0],[-1.6,0,.2,0],{lx:-.45,two:1}]]};
 class Actor{
   constructor(look,key){this.look=look;this.root=new THREE.Group();this.body=new THREE.Group();this.root.add(this.body);
     const g=key&&geoCache[key]||(look.obj?{torso:merge([[S.box,'#2e2438',0,.6,0,1.5,1.2,.9],[S.box,'#8fe0ff',0,1.5,.1,1.3,.7,.12,-.2],[S.box,'#ff5a8a',-.4,1.24,.38,.2,.06,.1],[S.box,'#ffd23f',0,1.24,.38,.2,.06,.1],[S.box,'#25d0b5',.4,1.24,.38,.2,.06,.1],[S.cyl,'#c9ccd6',.6,2,0,.03,.8,.03]])}:look.dog?dogGeo():humanGeo(look));if(key)geoCache[key]=g;this.own=!key;
@@ -107,7 +116,7 @@ class Actor{
     if(look.obj)this.torso=add(g.torso,this.body,0,.15,0);
     else if(look.dog){this.torso=add(g.torso,this.body,0,.55,0);this.legL=add(g.legL,this.body,-.15,.52,-.4);this.legR=add(g.legR,this.body,.15,.52,-.4);this.armL=add(g.armL,this.body,-.15,.52,.3);this.armR=add(g.armR,this.body,.15,.52,.3)}
     else{this.legL=add(g.legL,this.body,-.23*w,.97,0);this.legR=add(g.legR,this.body,.23*w,.97,0);this.torso=add(g.torso,this.body,0,.92,0);this.torso.children.forEach(m=>m.scale.x=w);
-      this.armL=add(g.armL,this.torso,-.52*w,.76,0);this.armR=add(g.armR,this.torso,.52*w,.76,0);
+      this.armL=add(g.armL,this.torso,-.52*w,.76,0);this.armR=add(g.armR,this.torso,.52*w,.76,0);this.armR.rotation.order=this.armL.rotation.order='YXZ';
       this.hand=new THREE.Group();this.hand.position.set(0,-.66,.08);this.hand.rotation.x=1.35;this.armR.add(this.hand);if(look.w)this.setWeapon(look.w);
       if(look.shield)add(weaponGeo('escudo'),this.armL,0,-.4,.1);if(look.moto){add(motoGeo(),this.body,0,0,0);this.moto=1}}
     this.body.scale.setScalar(look.scale||1);this.t=Math.random()*9;this.atk=0;this.pose='idle';this.face=0;this.hurt=0;
@@ -124,7 +133,7 @@ class Actor{
     A.body.rotation.x=0;const s=mv?Math.sin(t*5.2):0;
     if(A.moto){A.legL.rotation.set(-1,0,-.25);A.legR.rotation.set(-1,0,.25);A.legL.position.y=A.legR.position.y=1.05;A.torso.position.y=1;A.armL.rotation.x=-1.1;A.body.rotation.z=s*.05}
     else{A.legL.rotation.x=s*.75;A.legR.rotation.x=-s*.75;A.torso.position.y=.92+(mv?Math.abs(Math.cos(t*5.2))*.07:Math.sin(t*2.6)*.022);A.torso.rotation.set(mv?.1:.03,s*.12,mv?s*.05:Math.sin(t*1.3)*.03);A.armL.rotation.set(-s*.7,0,-.2);A.legL.rotation.z=-.06;A.legR.rotation.z=.06}
-    A.body.position.y=0;let ra=s*.6-.15,rz=.2;
+    A.body.position.y=0;let ra=s*.6-.15,rz=.2,ry=0,by=0;
     if(A.look.w=='fusil'){ra=-1.2;A.hand.rotation.x=1.5}
     if(A.pose=='dance'){const q=t*5.6;A.torso.rotation.set(.06,Math.sin(q/2)*.35,Math.sin(q)*.14);A.armL.rotation.set(-1.3+Math.sin(q)*.5,0,-.5);ra=-1.4-Math.sin(q)*.6;rz=.5;A.legL.rotation.x=Math.sin(q)*.22;A.legR.rotation.x=-Math.sin(q)*.22;A.body.position.y=Math.abs(Math.sin(q))*.09}
     if(A.pose!=A.pp){A.pp=A.pose;A.prop(A.pose);if(A.pose!='sit'&&A.pose!='floor'&&!A.moto){A.legL.rotation.y=A.legR.rotation.y=0}}
@@ -138,9 +147,12 @@ class Actor{
     if(A.pose=='brindar'){ra=-2.1+Math.sin(t*3)*.12;rz=.05}
     if(A.pose=='lean'){A.torso.rotation.set(-.12,.1,Math.sin(t*1.9)*.025);A.legR.rotation.x=-.35;A.legL.rotation.x=.05;A.armL.rotation.set(-.35,0,-.35);ra=-.1}
     if(A.pose=='paint'){ra=-1.7+Math.sin(t*9)*.35;rz=.2+Math.cos(t*7)*.4}
-    if(A.atk>0){A.atk=Math.max(0,A.atk-dt*(A.as||3.2));const k=1-A.atk;ra=k<.35?-2.6*(k/.35):-2.6+3.1*((k-.35)/.65);A.torso.rotation.y+=k<.35?.4*k/.35:.4-.9*(k-.35)/.65}
-    if(A.spin>0){A.spin-=dt;A.body.rotation.y=A.spin*22;ra=-1.5;rz=1.2}else A.body.rotation.y=0;
-    A.armR.rotation.set(ra,0,rz);
+    if(A.atk>0){A.atk=Math.max(0,A.atk-dt*(A.as||3.2));const k=1-A.atk,h=A.ck!=null&&SWING[A.look.w]?.[A.ck];
+      if(h){const[W,S,x={}]=h,c=k<.3,q=c?k/.3:(k-.3)/.7,e=c?q:1-(1-q)*(1-q),p=(c?[-.15,0,.2,0]:W).map((v,i)=>v+((c?W:S)[i]-v)*e),u=Math.sin(k*Math.PI);
+        ra=p[0]+(x.sh&&c?Math.sin(k*90)*.25:0);ry=p[1];rz=p[2];A.torso.rotation.y+=p[3];A.torso.rotation.x+=(x.lx||0)*u;if(x.hop)A.body.position.y=x.hop*u;if(x.sp&&!c)by=-e*6.283;if(x.two)A.armL.rotation.set(ra,-ry,-rz)}
+      else{ra=k<.35?-2.6*(k/.35):-2.6+3.1*((k-.35)/.65);A.torso.rotation.y+=k<.35?.4*k/.35:.4-.9*(k-.35)/.65}}
+    if(A.spin>0){A.spin-=dt;A.body.rotation.y=A.spin*22;ra=-1.5;rz=1.2}else A.body.rotation.y=by;
+    A.armR.rotation.set(ra,ry,rz);
     if(A.wings)for(const w of A.wings.children)w.rotation.y=w.userData.s*(-.35-Math.sin(t*(mv?6:2.4))*.32);
     if(A.gm){const p=.5+.5*Math.sin(t*5);A.gm.opacity=.16+(A.up-3)*.05+(A.up>8?p*.25:0);A.wm.emissiveIntensity=.12+(A.up-3)*.07+(A.up>8?p*.3:0)}}
   // Lo que tiene en la mano al hacer un gesto

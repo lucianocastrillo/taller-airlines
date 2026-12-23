@@ -114,7 +114,39 @@ test('light, heavy and critical hits each have their own weight', async ({ page,
   expect((await hit(1.12, 1)).shake).toBe(0)
 })
 
-test('a player opens the door of a house and walks in', async ({ page, service, problems }) => {
+// Each weapon chains three hits when attack is pressed in time; the third lands heavy, and a late press starts over.
+test('each of the six weapons has a three-hit combo with its own swing', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{window.theFoe=mobs.find(m=>m.st!='dead'&&m.a&&!m.M.boss&&!m.M.obj&&!safeAt(m.x,m.z));window.sounds=[];const fx=AU.fx.bind(AU);AU.fx=k=>{sounds.push(k);fx(k)}}`)
+  // No critical hits here: the game recalculates the stats every second, so crit is turned off in calc itself.
+  await run(page, `{const c=calc;window.calc=()=>{c();D.crit=0};calc()}`)
+  const weapons = ['Bate', 'Cadena', 'Tabla', 'Llave cruz', 'Aerosol', 'Micrófono']
+  // Presses attack once; late=1 presses after the window has closed.
+  const press = async (late = 0) => {
+    const step = await run<number>(page, `{sounds.length=0;const m=theFoe;m.hp=m.mhp=1e9;m.st='idle';me.x=m.x+1;me.z=m.z;me.acd=${late ? '-COMBO_WIN-.1' : '0'};basic(m);me.cb}`)
+    await page.waitForTimeout(400)
+    // The first hit sound is the target's; the others are the splash on whoever stands next to it.
+    return { step, sound: await run<string>(page, `sounds.find(k=>['light','heavy','crit'].includes(k))`) }
+  }
+  const poses = new Set<string>()
+  for (const name of weapons) {
+    await run(page, `{const g=mkGear(1,1);g.slot='arma';g.b=g.n='${name}';P.eq.arma=g;calc();rebuild()}`)
+    const hits = [await press(1), await press(), await press()]
+    expect(hits.map((h) => h.step), name).toEqual([0, 1, 2])
+    expect(hits.map((h) => h.sound), name).toEqual(['light', 'light', 'heavy'])
+    expect((await press()).step, name).toBe(0)
+    expect((await press(1)).step, `${name}, late`).toBe(0)
+    // Halfway through each hit, the arms and body are posed differently for every weapon and every hit.
+    for (const n of [0, 1, 2])
+      poses.add(await run<string>(page, `{const A=me.a;A.ck=${n};A.atk=.5;A.anim(0,0);[A.armR.rotation.x,A.armR.rotation.y,A.armR.rotation.z,A.armL.rotation.x,A.body.position.y,A.body.rotation.y].map(v=>v.toFixed(2)).join()}`))
+  }
+  expect(poses.size).toBe(18)
+  // Each row of COMBO adds up to three plain hits, so the combo deals the same total damage as before.
+  expect(await run(page, `Object.keys(COMBO).sort().join()==Object.values(WTYPE).sort().join()&&Object.values(COMBO).every(r=>r.length==3&&Math.abs(r[0]+r[1]+r[2]-3)<1e-9)`)).toBe(true)
+})
+
+test('a player opens the door of a house and walks in',async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')
   await run(page, `window.theDoor=W.doors.find(d=>d.r.k=='casa'&&!d.lock&&!d.open)`)

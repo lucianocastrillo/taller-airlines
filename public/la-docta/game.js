@@ -76,7 +76,7 @@ function emit(k,n=1){const q=QUESTS[P.q];if(!q||q.k!=k||P.qn>=q.n)return;P.qn=Ma
 
 // Combate
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-function hitMob(m,mult,o={}){if(m.st=='dead'||m.st=='down')return;let c=Math.random()<D.crit+(o.crit||0),d=D.dmg*mult*rnd(.88,1.12)*(c?1.85:1),k=c?'crit':mult>=HIT.heavy.from?'heavy':'light',w=HIT[k];
+function hitMob(m,mult,o={}){if(m.st=='dead'||m.st=='down')return;let c=Math.random()<D.crit+(o.crit||0),d=D.dmg*mult*rnd(.88,1.12)*(c?1.85:1),k=c?'crit':mult>=HIT.heavy.from||o.fin?'heavy':'light',w=HIT[k];
   if(m.rn&&(Net.duel?.id!=m.id||Net.duel.t>0))return;HS=Math.max(HS,w.stop);if(OPT.shake)me.shake=Math.min(.35,me.shake+w.shake);
   if(m.rn){const u=Net.duel;d=Math.max(1,Math.round(d*.38*100/(100+m.lv*2.2)));u.dealt+=d;if(m.a)m.a.hurt=1;num(m.x,2.2,m.z,d,c?'#ffd23f':'#fff',c);puff(m.x,1.2,m.z,'#ff9a5a',5,2.6,1.5,.35);AU.fx(k);return}
   if(m.M.shield&&!o.area&&!m.stun){const a=Math.atan2(me.x-m.x,me.z-m.z)-m.f;if(Math.cos(a)>.35){d*=.4;num(m.x,2.6,m.z,'Bloqueo','#b8c8d8')}}
@@ -90,7 +90,7 @@ function closest(r,p=me){let b=null,bd=r;for(const m of foes()){if(m.st=='dead'|
 function hurtMe(d,m,duel){if(me.dead||me.cine||me.inv>0&&!duel||me.safe&&!duel||Net.duel&&!duel)return;d=Math.max(1,Math.round(d*rnd(.88,1.12)*100/(100+D.def*2.4)));P.hp-=d;me.a.hurt=1;me.last=0;num(me.x,2.4,me.z,d,'#ff6a5a');AU.fx('hurt');if(OPT.shake)me.shake=Math.min(.35,me.shake+.1);if(P.hp<=0&&duel){P.hp=1;return duelEnd(0)}if(P.hp<=0){P.hp=0;standUp();me.dead=T?8:3.4;if(T)T.deaths++;me.a.pose='dead';me.path=[];me.tgt=null;const l=T?0:Math.round(need(P.lvl)*.03);P.xp=Math.max(0,P.xp-l);ui.dead(m?.M.n)}}
 function respawn(){if(T)return towerRevive();me.dead=0;me.x=2;me.z=8;P.hp=D.mhp*.6;P.mp=D.mmp*.6;P.heat=0;buffs.length=0;me.a.pose='idle';me.alc=0;me.auto=0;calc();$('#dead').hidden=true;for(const m of mobs)m.agg=0;ui.dirty=1}
 const face=(o,t)=>Math.atan2(t.x-o.x,t.z-o.z);
-function basic(m){const C=CLASSES[P.cls];me.atN=(me.atN||0)+1;me.acd=1/D.as;me.a.as=D.as*2.4;me.a.atk=1;me.a.face=face(me,m);AU.fx('swing');if(C.range>3)setTimeout(()=>m.st!='dead'&&shoot(me,m,P.cls=='mc'?'#ffd23f':'#25e0c4',()=>hitMob(m,1)),160/D.as);else setTimeout(()=>{if(dist(m,me)<D.range+m.r+1.2){hitMob(m,1.12);for(const q of near(1.5,m))if(q!=m)hitMob(q,.35,{area:1})}},190/D.as)}
+function basic(m){const C=CLASSES[P.cls],n=me.cb=me.acd>-COMBO_WIN&&me.cb<2?me.cb+1:0,cm=COMBO[me.a.look.w][n],o={fin:n==2};me.atN=(me.atN||0)+1;me.acd=1/D.as;me.a.as=D.as*2.4;me.a.ck=n;me.a.atk=1;me.a.face=face(me,m);AU.fx('swing');if(C.range>3)setTimeout(()=>m.st!='dead'&&shoot(me,m,P.cls=='mc'?'#ffd23f':'#25e0c4',()=>hitMob(m,cm,o)),160/D.as);else setTimeout(()=>{if(dist(m,me)<D.range+m.r+1.2){hitMob(m,1.12*cm,o);for(const q of near(1.5,m))if(q!=m)hitMob(q,.35,{area:1})}},190/D.as)}
 const shotG=new THREE.SphereGeometry(.2,8,6);
 function shoot(a,b,c,cb,sp=17){const m=new THREE.Mesh(shotG,new THREE.MeshBasicMaterial({color:c}));m.position.set(a.x,1.4,a.z);scene.add(m);shots.push({m,b,c,cb,sp,l:2})}
 function cast(i){const C=CLASSES[P.cls],s=C.sk[i];if(!s||me.dead||mode!='play')return;if(P.lvl<s.lv)return log(`${s.n} se aprende en el nivel ${s.lv}.`);if(me.cds[i]>0)return;if(P.mp<s.mp)return log('Te falta flow. Tomate un mate.');if(me.safe&&!duelFoe()&&!['heal','buff'].includes(s.k))return log('Acá no se pelea, es zona segura.');
