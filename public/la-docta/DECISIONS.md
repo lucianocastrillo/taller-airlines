@@ -288,3 +288,8 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Never trapped, never lost:** the car stops at the city's solids and never enters a room (`roomAt`), so no house or indoor place. Traffic, parked cars and other players' cars have no collision. T puts a stuck car on the nearest spot where it fits and can move; on foot it brings the car beside the player. Where the car was left is saved in `P.cp`; buying or choosing a car parks it back at the lot. Dying at the wheel gets the player out.
 - **No harm:** cars pass through players, mobs and walkers without damage or push. No raid starts at the wheel; near a raid's gatekeeper E only gets out. No rolls or skills while driving.
 - **Other players** get the car in presence (`cr`: car, heading, horn count) and draw it in the driver's place, with the driver hidden. Passengers are another order.
+
+## Batch 2, part D: Radio from the car
+
+- **Same speaker, same player:** in the car the carried speaker goes with the driver and plays on getting in and out; nothing in `radio.js` changed. The player stays the official 256×200 embed.
+- **Layout, not the player:** `#yt` comes after the place banner so nothing paints over it. On short touch screens (sideways phones) it sits bottom-left and, only while it shows, the stick moves to its right and the get-in/out button moves up.
