@@ -22,11 +22,11 @@ const ZONES={
   estacion:{n:'Plaza de la Estación',safe:1,sub:'Zona segura. Kiosco y colectivo',c:'#5fae6d'},
   vicente:{n:'San Vicente',lv:[26,33],c:'#a8605a',mobs:['cordobes','esquina','militar','cordobes','infante']},
   cerro:{n:'Cerro de las Rosas',lv:[30,38],c:'#4f9a86',mobs:['militar','infante','moto','militar']},
-  galpon:{n:'El Galpón',lv:[18,40],c:'#7a3f8a',mobs:['fisura']},
-  tuneles:{n:'Los Túneles',lv:[6,40],c:'#7a3f8a',mobs:['sombra']},
-  torre:{n:'La Torre Tomada',lv:[8,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['guardia']},
-  hospital:{n:'El Hospital Abandonado',lv:[14,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['enfermera']},
-  estadio:{n:'El Estadio Olvidado',lv:[16,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['conscripto']}
+  galpon:{n:'El Galpón',lv:[18,60],c:'#7a3f8a',mobs:['fisura']},
+  tuneles:{n:'Los Túneles',lv:[6,60],c:'#7a3f8a',mobs:['sombra']},
+  torre:{n:'La Torre Tomada',lv:[8,60],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['guardia']},
+  hospital:{n:'El Hospital Abandonado',lv:[14,60],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['enfermera']},
+  estadio:{n:'El Estadio Olvidado',lv:[16,60],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['conscripto']}
 };
 // Lugares conocidos: cartel en la calle, marca en el mapa y, los que no son barrio, un aviso al llegar (r). El orden es el de sus carteles.
 const LANDMARKS=[{n:'Catedral',x:-32,z:-5,r:14,sub:'Con el Cabildo y su recova al lado'},{n:'Paseo del Buen Pastor',x:0,z:96,r:13,sub:'Los chorros bailan toda la noche'},{n:'La Cañada',x:-96,z:0},{n:'Parque Sarmiento',x:112,z:112}];
@@ -217,6 +217,14 @@ const BARS=[
   {n:'La Valquiria',i:1,j:3,c:'#5a4a8a',who:'Sigrid de Unquillo',say:['¡Salud, guerrero!','El que rompe un vaso, lava todos']},
   {n:'El Jangada',i:1,j:-1,c:'#2f7a8a',who:'El Jangada',say:['Lo mejor del Centro, culiado','Hoy toca una banda']},
   {n:'Club Diamante',i:-1,j:-4,c:'#8a2f6a',club:1,who:'La Diamante',say:['Cruzaste el río, ahora bailá','La pista está al fondo']}];
+// Autos usados: cada uno se compra desde su nivel y queda para siempre (P.cars). El que usás es P.car.
+// Manejo (dr): v velocidad tope, a aceleración, t giro (rad/s), g agarre (cuánto sigue la trompa en vez de patinar),
+// arm daño que recibís adentro. sz: medio largo y medio ancho para los choques.
+const CARS={unito:{n:'El Unito',lv:20,p:4000,c:'#c8322f',s:'Liviano y rápido',d:'Chiquito y cuadrado, lo metés en cualquier lado.',dr:{v:16,a:12,t:2.7,g:5,arm:.85},sz:[1.8,.8]},
+  dunita:{n:'El Dunita',lv:30,p:8000,c:'#2f6fc4',s:'Estable y con un baúl enorme',d:'Una caja con ruedas: entra la banda y el asado.',dr:{v:13,a:8,t:1.9,g:11,arm:.7},sz:[2.2,.87]},
+  doce:{n:'El Doce',lv:40,p:12000,c:'#4f9a86',s:'Lento pero duro como una piedra',d:'Más viejo que la Cañada y no lo para nadie.',dr:{v:10,a:5,t:1.6,g:8,arm:.45},sz:[2.4,.88]}};
+// El lote de Don Cacho, en Güemes: los tres en exhibición y el lugar en la vereda donde queda estacionado el tuyo.
+const LOT={x:-128,z:64,show:[['unito',-134,65],['dunita',-128,65],['doce',-122,65]],park:[-123,77.2]};
 const KIOSK={x:-86.4,z:-4,n:'Kiosco La Cañada'};
 const VICES=Object.keys(ITEMS).filter(k=>ITEMS[k].v);
 const UP=[1,1,1,.75,.75,.75,.55,.55,.4]; // probabilidad de pasar de +n a +n+1
@@ -236,7 +244,7 @@ const SETS={
   estadio:{n:'La pilcha del Sargento',c:'#e2742a',b2:{dmg:.1},d2:'+10% de daño',b4:{as:.1,def:.08},d4:'+10% de golpes por segundo y +8% de defensa',
     p:{arma:['Bate','El bate del bombo'],gorra:['Gorra plana','Gorra de la tropa'],buzo:['Campera inflada','Campera de la popular'],pant:['Bermuda cargo','Cargo de la colimba'],zapas:['Botas de obra','Borcegos del Sargento'],cadena:['Medallón','Silbato del Sargento']}}};
 // Experiencia: bajas necesarias por nivel (16 + 14·nivel^1,3) por lo que da un enemigo de tu nivel
-const need=l=>Math.round((13+l*7.5)*(16+14*Math.pow(l,1.3))), MAXLV=40;
+const need=l=>Math.round((13+l*7.5)*(16+14*Math.pow(l,1.3))), MAXLV=60;
 
 const QUESTS=[
   {t:'Primeros papeles',d:'Bajá 5 inspectores en el Centro',k:'kill:inspector',n:5,r:{xp:240,$:60,criollo:3}},
@@ -271,6 +279,7 @@ const NPCS=[
   {id:'cafe',n:'Nilda',job:'Café La Vereda',x:-117,z:89,look:{hood:'#22a39a',pants:'#3a3742',hat:'none',hair:'bun'},say:['Sentate, ¿qué te sirvo?','Acá se charla tranquilo']},
   {id:'boliche',n:'DJ Persiana',job:'Boliche El Sótano',x:-117,z:103.500,look:{hood:'#6b4bb0',pants:'#e8e2d6',hat:'side'},say:['Esta noche no se duerme','Fernet hay, culiado. Siempre hay']},
   {id:'club',n:'Don Hugo',job:'Club Unión y Fernet',x:-139,z:103.500,look:{hood:'#2f6fc4',pants:'#8a8790',hat:'beanie'},say:['Pasá, el club es de todos','Hay catres atrás si querés dormir']},
+  {id:'autos',n:'Don Cacho',job:'Usados Don Cacho',x:-119,z:73,look:{hood:'#e8b92f',pants:'#7a5236',hat:'flat',cap:'#c8322f',beard:1,shades:1},say:['Fierros con historia, culiado','Este no te deja a pie ni a palos','Lo usaba una viejita para ir a misa nomá']},
   {id:'dealer',n:'El Mosca',job:'Contacto',x:-134.5,z:94,look:{hood:'#3f9a55',pants:'#3a3742',hat:'side'},say:['Pst, ¿qué andás buscando?','Yo no te vendí nada']},
 ];
 const EXTRAS=[[38,-164],[25,-168],[-6,-6],[7,-5],[-4,9],[9,2],[-125,90],[-122,99],[-131,104],[-136,100],[-123,93]];

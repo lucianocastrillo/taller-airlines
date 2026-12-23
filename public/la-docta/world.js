@@ -336,6 +336,12 @@ function buildWorld(scene){
     cube(x-9,.16,z+4,2.6,.8,1.5,'#7a5236');cube(x-9,.96,z+4,2.4,.08,1.3,'#3f9a55');solid(x-10.3,z+3.2,x-7.7,z+4.8,1);
     for(const[a,b,c]of[[-3,-6,'#ffb060'],[4,3,'#ff8ab8'],[-4,6,'#7fd8ff'],[13,3,'#ffb060'],[-13,0,'#ffb060']])lamp(x+a,z+b,c);tree(x-3,z+1,.9);box('casa',x-6,z-11,x+6,z-10,.15,6,10,12,'#cbb',null);solid(x-6,z-14,x+6,z-10);bench(x-12,z-3);bench(x+3,z+7);
     for(let i=0;i<=14;i++)for(const q of[-7,7]){const t=i/14;geo('glow',G.sph,x-15+30*t,5.6-Math.sin(t*3.14)*1.1,z+q,pick2(['#ffcf7a','#ff7ab0','#7fd8ff','#c8f58a']),.13,.13,.13)}};
+  NB['-4,2']=()=>{ // Usados Don Cacho: lote de autos con oficinita y banderines; los autos están en cars.js
+    const x=LOT.x,z=LOT.z;flat('walk',x-12,z-12,x+12,z+12,.15,3,'#d8c8b4');flat('road',x-10,z-6,x+10,z+7,.16,8);
+    box('casa',x-10,z-11,x-2,z-7,.15,3.4,10,12,'#ffd27a','#7a4a3c');solid(x-10,z-11,x-2,z-7);cube(x-6,.15,z-6.95,1.4,2.4,.1,'#ffd08a','glow');
+    for(const[,a,b]of LOT.show){cube(a,.16,b,2.6,.06,5.2,'#e8e2d6');solid(a-.95,b-2.5,a+.95,b+2.5,1)}
+    for(const a of[-11,11])geo('flat',G.cyl,x+a,2.2,z+8,'#2b2631',.07,4.4,.07);for(let i=0;i<=14;i++){const t=i/14;geo('glow',G.sph,x-11+22*t,4.3-Math.sin(t*3.14)*.9,z+8,['#ffd23f','#c8322f','#2f6fc4','#25d0b5'][i%4],.14,.14,.14)}
+    for(let k=0;k<3;k++)geo('flat',G.cyl,x+9,.35+k*.4,z-9,'#17131c',.45,.38,.45);solid(x+8.5,z-9.5,x+9.5,z-8.5,1);lamp(x+11,z-10);lamp(x-11,z-4)};
   NB['5,-1']=()=>{ // Cuartel ficticio
     const x=160,z=-32;flat('road',x-12,z-12,x+12,z+12,.12,8,'#b9b79a');box('casa',x-2,z-10,x+10,z-2,.15,8,10,12,'#a8ae86','#4c5038');solid(x-2,z-10,x+10,z-2);for(const[a,b]of[[-11,-11],[-11,11],[11,11]]){cube(x+a,.1,z+b,1.8,6,1.8,'#6b7050');cube(x+a,6,z+b,2.6,1.6,2.6,'#565b40');geo('glow',G.sph,x+a,6.8,z+b,'#fff0c0',.4,.4,.4);solid(x+a-1,z+b-1,x+a+1,z+b+1)}for(let i=0;i<5;i++)cube(x-8+i*1.3,.12,z+7,1.2,.8,.7,'#8a7f5c');solid(x-8.6,z+6.6,x-2.2,z+7.4,1);lamp(x-5,z);lamp(x+5,z+5)};
 

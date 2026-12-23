@@ -290,3 +290,23 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **No game objects come back from `run`:** an enemy returned from `page.evaluate` (`window.theFoe=…`, `me.tgt`) carries its three.js tree up to the scene, which the street dressing made too big to serialize, so the page died ("Execution context was destroyed"). These expressions now end in `;0`, or return `!!me.tgt`. The doors and seats chosen the same way do too.
 - **La Cañada is crossed in two clicks (-96, then -90):** with the low camera, a point 12 steps away is below the screen, so a single click missed the canvas.
 - **The hospital solo journey also counts the boss loot already in `P.inv`**, as the stadium's does, so a picked-up drop no longer fails it.
+
+## Batch 2, part D: Used-car lot and the three classic cars
+
+- **Usados Don Cacho on the Güemes block (-4, 2)** (`LOT` in data.js, `NB['-4,2']` in world.js, models in cars.js): El Unito level 20 $4.000, El Dunita level 30 $8.000, El Doce level 40 $12.000; original merged toon meshes with outlines, no brands.
+- **Save:** optional `P.cars` (owned, never removed) and `P.car` (active); old saves load with neither. The active car is chosen in the lot window and parked on the curb at `LOT.park`, without collision; other players don't see it yet.
+- **Pending:** driving the cars is out of scope for this order.
+
+## Batch 2, part D: Driving
+
+- **Handling (`dr` in `CARS`, data.js):** El Unito top speed 16, acceleration 12, turn 2.7 rad/s, grip 5, takes 85 % of the damage; El Dunita 13, 8, 1.9, grip 11 (it doesn't slide), 70 %; El Doce 10, 5, 1.6, grip 8, 45 %. Reverse is 40 % of top speed and braking is 2.5× acceleration. `sz` is half the length and half the width, for collisions.
+- **Controls:** E beside the active car (2.8 units) gets in, E again gets out on the nearest free spot reachable from the car without crossing a wall. Arrows or WASD drive tank-style; on a phone the stick points where to go and the car turns there (pull the other way to reverse). H or the horn button honks; T or the tow button recovers the car.
+- **Never trapped, never lost:** the car stops at the city's solids and never enters a room (`roomAt`), so no house or indoor place. Traffic, parked cars and other players' cars have no collision. T puts a stuck car on the nearest spot where it fits and can move; on foot it brings the car beside the player. Where the car was left is saved in `P.cp`; buying or choosing a car parks it back at the lot. Dying at the wheel gets the player out.
+- **No harm:** cars pass through players, mobs and walkers without damage or push. No raid starts at the wheel; near a raid's gatekeeper E only gets out. No rolls or skills while driving.
+- **Other players** get the car in presence (`cr`: car, heading, horn count) and draw it in the driver's place, with the driver hidden. Passengers are another order.
+
+## Batch 2, part D: Passengers and other players seeing the car
+
+- **Passengers:** E beside another player's car asks to ride (`v` kind `c`). Band mates get in at once, others when the driver accepts; 3 at most, listed in the driver's `pa`, and each one names the driver in `rd`. Passengers can't drive, roll, use skills or start a raid. E gets them out on the driver's free exit spot (`outSpot`), and they are put out the same way when the driver gets out, dies, disconnects or drops them.
+- **Seen:** everyone in a car sits at 60 % size behind see-through glass (`Cars.seats`). Others draw the car ahead by the speed it sends (`cv`, at most 0.5 s) and ease its heading. A parked car is sent as `pk` (model, x, z, heading) and drawn where its owner left it within 48 units; this replaces the provisional row behind the lot curb from the customisation order.
+- **Rate (from the code):** presence goes out only when it changes, at most once every max(0.3 s, n²/75 s) per player, plus one repeat every 8 s. Passengers keep sending their boarding spot (others place them from the driver), and `pk` changes only on getting out or towing. So a moving car is one sender: about 3.3 messages/s, each delivered to n-1 players (about 13 copies/s with 5 nearby). The channel stays under n(n-1)/max(0.3, n²/75) < 75 even with everyone moving, against a limit of 100.
