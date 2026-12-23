@@ -1,0 +1,171 @@
+// Datos y reglas del juego. Todo lo que se balancea vive acá.
+const B=32; // tamaño de una manzana con su calle
+// Tamaño de la ciudad en manzanas. Para agrandarla: ampliar estos límites y sumar la zona en zoneAt y ZONES.
+const MAP={i0:-8,i1:8,j0:-7,j1:8};
+let rs=1573;const reseed=n=>rs=n|0, RND=()=>{rs=rs+0x6D2B79F5|0;let t=Math.imul(rs^rs>>>15,1|rs);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0], clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+const ZONES={
+  plaza:{n:'Plaza San Martín',safe:1,sub:'Zona segura',c:'#5fae6d'},
+  guemes:{n:'Güemes',safe:1,sub:'Zona segura. Cafés, boliche, club y taller',c:'#d98a3d'},
+  centro:{n:'Centro',lv:[1,6],c:'#8d7f94',mobs:['inspector','inspector','guardia','inspector','esquina']},
+  canada:{n:'La Cañada',lv:[5,9],c:'#4f9aa0',mobs:['guardia','urbano','urbano','esquina']},
+  nueva:{n:'Nueva Córdoba',lv:[8,13],c:'#b0573f',mobs:['urbano','jujeno','sureno','cordobes','moto','jujeno','sureno']},
+  parque:{n:'Parque Sarmiento',lv:[12,17],c:'#3f7a4c',mobs:['moto','perro','cordobes','infante','sureno']},
+  costanera:{n:'Costanera del Suquía',lv:[14,19],c:'#4a6f9c',mobs:['perro','infante','urbano']},
+  alberdi:{n:'Barrio Alberdi',lv:[16,22],c:'#3b8fc4',mobs:['sanjuanino','sanjuanino','infante','sanjuanino','perro','esquina']},
+  cuartel:{n:'General Paz',lv:[20,28],c:'#7b8450',mobs:['militar','militar','infante']},
+  obs:{n:'Observatorio',lv:[9,15],c:'#a07a52',mobs:['esquina','esquina','cordobes','urbano']},
+  uni:{n:'Ciudad Universitaria',lv:[13,19],c:'#6f9a5a',mobs:['jujeno','sureno','guardia','moto','cordobes']},
+  altalb:{n:'Alto Alberdi',lv:[21,27],c:'#5a78b4',mobs:['esquina','cordobes','sanjuanino','perro','moto']},
+  alta:{n:'Alta Córdoba',lv:[18,25],c:'#b48a4a',mobs:['sureno','cordobes','moto','urbano','jujeno']},
+  estacion:{n:'Plaza de la Estación',safe:1,sub:'Zona segura. Kiosco y colectivo',c:'#5fae6d'},
+  vicente:{n:'San Vicente',lv:[26,33],c:'#a8605a',mobs:['cordobes','esquina','militar','cordobes','infante']},
+  cerro:{n:'Cerro de las Rosas',lv:[30,38],c:'#4f9a86',mobs:['militar','infante','moto','militar']},
+  galpon:{n:'El Galpón',lv:[18,40],c:'#7a3f8a',mobs:['fisura']},
+  tuneles:{n:'Los Túneles',lv:[6,40],c:'#7a3f8a',mobs:['sombra']},
+  torre:{n:'La Torre Tomada',lv:[8,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['guardia']}
+};
+function zoneAt(x,z){const i=Math.round(x/B),j=Math.round(z/B);
+  if(x>600)return typeof T!='undefined'&&T?T.rk:'torre'; if(j==-3)return'costanera';
+  if(j<-3)return i==1&&j==-5?'estacion':i<=-3?'cerro':'alta';
+  if(i>=6)return'vicente'; if(i<=-6)return'altalb'; if(j>=6)return i<=-3?'obs':'uni';
+  if(!i&&!j)return'plaza'; if(i==-3)return'canada';
+  if(i<=-4)return j>=2?'guemes':'alberdi'; if(i>=2&&j>=2)return'parque';
+  if(i>=3)return'cuartel'; return j>=3?'nueva':'centro'}
+
+const CLASSES={
+  pesado:{n:'Pesado',d:'Aguanta de todo y pega de cerca.',main:'fue',st:{fue:12,cal:6,agu:12,flo:5},range:2.2,w:'bate',
+    sk:[{n:'Empujón',lv:1,mp:8,cd:4,k:'cone',m:1.7,r:4,push:4},{n:'Cadenazo',lv:3,mp:14,cd:6,k:'aoe',m:1.9,r:4.6},{n:'Plantarse',lv:6,mp:18,cd:20,k:'buff',b:{n:'Plantado',def:.6,t:10}}]},
+  grafitero:{n:'Grafitero',d:'Controla la zona con aerosol.',main:'flo',st:{fue:5,cal:9,agu:8,flo:13},range:7,w:'aerosol',
+    sk:[{n:'Tag explosivo',lv:1,mp:9,cd:3.5,k:'bomb',m:1.7,r:3.4},{n:'Nube de aerosol',lv:3,mp:15,cd:8,k:'zone',m:.6,r:4,t:5},{n:'Charco resbaloso',lv:6,mp:16,cd:14,k:'zone',m:.35,r:5,t:7,slow:1}]},
+  mc:{n:'MC',d:'Cura, aturde y acelera.',main:'flo',st:{fue:6,cal:8,agu:9,flo:12},range:6,w:'micro',
+    sk:[{n:'Grito',lv:1,mp:10,cd:6,k:'aoe',m:1.2,r:5,stun:1.8},{n:'Rima que cura',lv:3,mp:16,cd:11,k:'heal',m:.35},{n:'Beat',lv:6,mp:18,cd:20,k:'buff',b:{n:'Beat',spd:.25,as:.4,t:10}}]},
+  skater:{n:'Skater',d:'Rápido y con golpes críticos.',main:'cal',st:{fue:8,cal:14,agu:8,flo:5},range:2.2,w:'tabla',
+    sk:[{n:'Embestida',lv:1,mp:8,cd:4,k:'dash',m:1.6,r:2.4},{n:'Tablazo',lv:3,mp:11,cd:4.5,k:'hit',m:2.8,crit:.5},{n:'Ollie',lv:6,mp:18,cd:9,k:'leap',m:2.3,r:4.6}]}
+};
+const STATS={fue:'Fuerza',cal:'Calle',agu:'Aguante',flo:'Flow'};
+
+const MOBS={
+  inspector:{n:'Inspector municipal',hp:.8,dm:.7,sp:2.6,r:1.9,say:['¡Papeles!','Multa para vos','¿Tenés habilitación?'],slow:1},
+  guardia:{n:'Guardia de seguridad',hp:1.25,dm:.9,sp:2.2,r:2,say:['¡Circulando!','Acá no se puede estar','¡Refuerzos!'],call:1},
+  urbano:{n:'Policía urbano',hp:1.1,dm:1,sp:3.1,r:2.1,say:['¡Alto ahí!','Contra la pared','¡Quieto!']},
+  moto:{n:'Patrulla en moto',hp:1.1,dm:1.2,sp:4.4,r:2.6,say:['¡Pará la marcha!'],charge:1},
+  infante:{n:'Infantería',hp:1.7,dm:1.1,sp:2.3,r:2.2,say:['¡Avancen!','¡Formación!'],shield:1},
+  perro:{n:'Perro adiestrado',hp:.7,dm:1,sp:5,r:1.8,say:['¡Grrr!','¡Guau!']},
+  militar:{n:'Militar',hp:1.1,dm:1.15,sp:2.6,r:9,say:['¡Objetivo a la vista!','¡Cúbranme!'],shoot:1},
+  rival:{n:'Rival de otra banda',hp:1.15,dm:1.1,sp:3.5,r:2.2,say:['Este barrio es nuestro','¿Qué mirás?','Te equivocaste de esquina'],band:1},
+  // Bandas por origen. Cada una con su orgullo, su ropa y su forma de hablar
+  cordobes:{n:'Cordobés de ley',hp:1.45,dm:1.3,sp:3.6,r:2.2,band:1,crown:1,say:['¿Qué hacé, culiado?','Acá mandamo nosotro, culiado','¡Uh, qué hacé vo acá, bigote!','Te vua dejar má chato que tapita de fernet','Setenta treinta, papá. Aprendé','Culiado, ¡te fuiste al pasto!','Sos má malo que fernet sin hielo','¡Eeeh, cara de verga, volvé!']},
+  sanjuanino:{n:'Sanjuanino',hp:1.2,dm:1.15,sp:3.3,r:2.2,band:1,say:['¡Oiga, chei! ¿Pa dónde va?','No se me haga el vivo, oiga','Acá se toma vino, no esa cosa negra','¡Que lo tiró, chei!','Con el Zonda no se jode','Una semita y lo agarro, vea','¿Y usté de quién es, oiga?']},
+  jujeno:{n:'Jujeño',hp:1.25,dm:1.1,sp:3.4,r:2.2,band:1,say:['¿Quí hacís, chango?','Ahicito nomás te quedás','Más de tres mil metros aguanto, vos ni una cuadra','¡Jallalla, changos!','Despacito y por las piedras, chango','Este changuito se ha perdío','Yo bajé el Carnaval entero, ¿y vos?']},
+  sureno:{n:'Sureño',hp:1.35,dm:1.05,sp:3,r:2.3,band:1,say:['¿Frío? Esto es verano, che','Con este vientito ni me despeino','Allá te vuela la chapa y seguimos tomando mate','Andá abrigándote, porteño','Mirá que vengo de la meseta, eh','Te dejo como cordero al palo']},
+  esquina:{n:'Pibe de la esquina',hp:1.2,dm:1.2,sp:3.7,r:2.2,band:1,pas:1,say:['¿Qué mirá, gato?','Eh, amigo, ¿tené una moneda?','Seguí caminando nomá','¿Vo so de acá?','Lindas llantas, eh','Uh, mirá este personaje','¿Te perdiste, wacho?','Ni saluda el culiado']},
+  // Criaturas de las raids
+  fisura:{n:'Fisura mutante',hp:1.5,dm:1.2,sp:3.1,r:2.6,band:1,say:['¿Tené turbina?','¡Dameee!','Grrr, convidá','No duermo hace un mes']},
+  fisuron:{n:'Fisura gigante',hp:2.3,dm:1.7,sp:2.3,r:3.2,band:1,say:['¡TENGO SED!','¡CONVIDÁ, CULIADO!']},
+  sombra:{n:'Sombra del túnel',hp:1,dm:1.1,sp:3.3,r:2.2,band:1,say:['Uuuh','No debiste bajar']},
+  rata:{n:'Rata de alcantarilla',hp:.6,dm:.8,sp:4.8,r:1.7,band:1,say:['¡Iiik!']},
+  pelada:{n:'La Pelada de la Cañada',boss:1,hp:9,dm:1.35,sp:3,r:3,lv:6,band:1,say:['¿Me acompañás hasta la esquina?','¿Por qué corrés, corazón?']},
+  capataz:{n:'El Sereno del Túnel',boss:1,hp:7,dm:1.3,sp:2.5,r:3,lv:6,band:1,say:['Acá abajo no se fuma']},
+  mellizo:{n:'El Mellizo Fisura',boss:1,hp:7,dm:1.4,sp:3.3,r:3.3,lv:16,band:1,say:['¡Mi hermano también tiene hambre!']},
+  mayor:{n:'El Fisura Mayor',boss:1,hp:9,dm:1.7,sp:2.7,r:4.2,lv:18,band:1,say:['¡TODA LA TURBINA ES MÍA!','¡NO ME DEJAN DORMIR!','¡CULIAAADOOO!']},
+  consola:{n:'Consola de cámaras',obj:1,hp:1.7,dm:0,sp:0,r:0,say:['Bip']},
+  entrenador:{n:'El Entrenador',boss:1,hp:7,dm:1.3,sp:3.4,r:3,lv:10,say:['¡Busquen!','¡Ataquen, mis perros!']},
+  muro:{n:'El Muro',boss:1,shield:1,hp:9,dm:1.5,sp:2.2,r:3.2,lv:10,say:['Nadie pasa','Por acá no']},
+  patron:{n:'El Patrón de la Torre',boss:1,hp:9,dm:1.6,sp:2.9,r:3.4,lv:12,say:['Esta torre la pagué yo','Abajo hay lugar para todos','¿Sabés quién soy?']},
+  comisario:{n:'El Comisario',boss:1,hp:9,dm:1.5,sp:2.6,r:3.2,lv:8,say:['Esta ciudad es mía']},
+  intendente:{n:'El Intendente Fantasma',boss:1,hp:11,dm:1.5,sp:2.8,r:3.2,lv:17,say:['Voten por mí o desaparezcan']},
+  coronel:{n:'El Coronel',boss:1,hp:13,dm:1.6,sp:2.7,r:3.4,lv:28,say:['¡Cuerpo a tierra!']}
+};
+
+const QUAL=[{n:'Común',c:'#e9dfcf',m:1},{n:'De marca',c:'#4fb4ff',m:1.3},{n:'Edición limitada',c:'#ffb52e',m:1.7},{n:'Legendario',c:'#ff5a8a',m:2.3}];
+const GEAR={
+  arma:['Bate','Cadena','Tabla','Llave cruz','Aerosol','Micrófono'],
+  gorra:['Gorra plana','Piluso','Gorro de lana'],buzo:['Buzo XXL','Campera inflada','Remera larga'],
+  pant:['Pantalón ancho','Jogging caído','Bermuda cargo'],zapas:['Zapatillas gordas','Botas de obra','Zapas de skate'],
+  cadena:['Cadena gruesa','Medallón','Dije de barrio']};
+const WTYPE={Bate:'bate',Cadena:'cadena',Tabla:'tabla','Llave cruz':'llave',Aerosol:'aerosol','Micrófono':'micro'};
+const SLOTN={arma:'Arma',gorra:'Gorra',buzo:'Buzo',pant:'Pantalón',zapas:'Zapatillas',cadena:'Cadena',alas:'Alas'};
+const SLOTS=Object.keys(SLOTN);
+const COLORS=['#c8322f','#e2742a','#e8b92f','#3f9a55','#22a39a','#2f6fc4','#6b4bb0','#c44a8c','#e8e2d6','#8a8790','#3a3742','#7a5236'];
+const SUFFIX=['de la Docta','del Cañadón','de Alberdi','del Abasto','de medianoche','del Suquía'];
+
+const ITEMS={
+  criollo:{n:'Criollito',d:'Recupera 40% de la vida.',p:12},
+  mate:{n:'Mate',d:'Recupera 50% del flow.',p:12},
+  agua:{n:'Agua',d:'Baja 30 de resaca.',p:10},
+  cafe:{n:'Café',d:'+10% de velocidad por 60 s.',p:18,b:{n:'Café',spd:.1,t:60}},
+  fernet:{n:'Fernet',v:1,res:16,d:'+25% de daño y +20% de defensa. Se te mueve el piso.',p:40,b:{n:'Fernet',dmg:.25,def:.2,sway:1,t:45}},
+  birra:{n:'Birra',v:1,res:9,d:'Recupera 25% de la vida y +10% de daño.',p:22,b:{n:'Birra',dmg:.1,sway:.4,t:30}},
+  pucho:{n:'Pucho',v:1,res:5,d:'Baja una luz de búsqueda. Menos defensa un rato.',p:20,b:{n:'Pucho',def:-.15,t:25}},
+  porro:{n:'Porro',v:1,res:12,d:'Regenera 3% de vida por segundo, pero vas más lento.',p:55,b:{n:'Porro',reg:.03,spd:-.25,haze:'g',t:25}},
+  turbina:{n:'Turbina',v:1,res:26,d:'+35% de velocidad y +50% de ataque rápido. Después viene el bajón.',p:95,b:{n:'Turbina',spd:.35,as:.5,haze:'o',t:22,crash:1}},
+  neon:{n:'Neón',v:1,res:30,d:'+60% de daño y todo brilla. Después viene el bajón.',p:120,b:{n:'Neón',dmg:.6,haze:'n',t:20,crash:1}},
+  chapa:{n:'Chapa',d:'Para mejorar equipo en el taller.'},
+  lata:{n:'Lata dorada',d:'Para fabricar alas en el taller.'}
+};
+Object.assign(ITEMS,{
+  tabaco:{n:'Tabaco',d:'Para armar puchos.',p:9},flores:{n:'Flores',d:'Para armar un porro.',p:28},
+  botella:{n:'Botella de fernet',d:'Con una coca salen 4 vasos.',p:90},coca:{n:'Coca',d:'Para el fernet. Sola, baja 10 de resaca.',p:14},
+  caramelo:{n:'Caramelo cósmico',v:1,res:18,d:'La ciudad cambia de color y ves cosas que no están. +20% de flow.',p:85,b:{n:'Viaje',trip:1,reg:.005,t:60}}});
+// Lo que se arma a mano: qué gasta, qué sale, cuántos y con qué gesto
+const RECIPES=[{n:'Enrolar un tabaco',i:{tabaco:1},o:'pucho',q:1,e:'armar',t:3},{n:'Enrolar un porro',i:{flores:1},o:'porro',q:1,e:'armar',t:4},{n:'Armar una vuelta de fernet',i:{botella:1,coca:1},o:'fernet',q:4,e:'mezclar',t:4}];
+const EM=['','dance','paint','sit','laugh','wave','armar','fumar','brindar','mezclar','point','floor'];
+const EMN={wave:'Saludar',laugh:'Cagarse de risa',dance:'Bailar',point:'Señalar',brindar:'Brindar',fumar:'Fumar',floor:'Sentarse en el piso'};
+// Bares: nombres inventados con guiño. i, j es la manzana. Para sumar uno, agregar una línea
+const BARS=[
+  {n:'La Barba',i:-5,j:3,c:'#b8743a',who:'El Barba',say:['Pasá, culiado, hay lugar','Acá adentro no entra ni Dios a molestar']},
+  {n:'La Barba',i:-4,j:7,c:'#b8743a',who:'El primo del Barba',say:['La segunda sucursal, papá','Sentate donde quieras']},
+  {n:'La Barba',i:-7,j:0,c:'#b8743a',who:'La Barba mayor',say:['En Alto Alberdi también se toma bien']},
+  {n:'Lúpulo Negro',i:-2,j:4,c:'#5a7a3a',who:'La Colo',say:['Tenemos doce canillas y ninguna es agua','¿Rubia, roja o negra?']},
+  {n:'La Valquiria',i:1,j:3,c:'#5a4a8a',who:'Sigrid de Unquillo',say:['¡Salud, guerrero!','El que rompe un vaso, lava todos']},
+  {n:'El Jangada',i:1,j:-1,c:'#2f7a8a',who:'El Jangada',say:['Lo mejor del Centro, culiado','Hoy toca una banda']},
+  {n:'Club Diamante',i:-1,j:-4,c:'#8a2f6a',club:1,who:'La Diamante',say:['Cruzaste el río, ahora bailá','La pista está al fondo']}];
+const KIOSK={x:-86.4,z:-4,n:'Kiosco La Cañada'};
+const VICES=Object.keys(ITEMS).filter(k=>ITEMS[k].v);
+const UP=[1,1,1,.75,.75,.75,.55,.55,.4]; // probabilidad de pasar de +n a +n+1
+const upFail=u=>u<3?u:u<6?u-1:u<8?u-2:4;
+const WINGS={graf:{n:'Alas de graffiti',c:['#25d0b5','#ff5a8a','#ffd23f']},neon:{n:'Alas de neón',c:['#ff3fa4','#7af7ff','#ffffff']},chapa:{n:'Alas de chapa',c:['#c9ccd6','#ff9a3c','#7d8290']}};
+const WING_LV=12;
+// Experiencia: bajas necesarias por nivel (16 + 14·nivel^1,3) por lo que da un enemigo de tu nivel
+const need=l=>Math.round((13+l*7.5)*(16+14*Math.pow(l,1.3))), MAXLV=40;
+
+const QUESTS=[
+  {t:'Primeros papeles',d:'Bajá 5 inspectores en el Centro',k:'kill:inspector',n:5,r:{xp:240,$:60,criollo:3}},
+  {t:'Dejá tu marca',d:'Pintá 1 pared',k:'paint',n:1,r:{xp:270,$:50,chapa:4}},
+  {t:'Una vuelta',d:'Armá un fernet. Botella y coca, en los bares',k:'craft:fernet',n:1,r:{xp:120,$:70,birra:2}},
+  {t:'Taller clandestino',d:'Mejorá un ítem en Güemes',k:'up',n:1,r:{xp:360,chapa:5}},
+  {t:'Previa',d:'Tomate un fernet',k:'use:fernet',n:1,r:{xp:300,$:80,fernet:2}},
+  {t:'Limpiá la galería',d:'Bajá 10 guardias',k:'kill:guardia',n:10,r:{xp:1050,$:150,chapa:4}},
+  {t:'A ver qué hay',d:'Revisá 5 muebles en casas de los barrios',k:'loot',n:5,r:{xp:500,$:150,chapa:4}},
+  {t:'El dueño del Centro',d:'Vencé a El Comisario',k:'kill:comisario',n:1,r:{xp:2700,$:400,lata:2}},
+  {t:'Noche en Nueva Córdoba',d:'Bajá 12 urbanos',k:'kill:urbano',n:12,r:{xp:2700,$:300,turbina:1}},
+  {t:'Rey del barrio',d:'Pintá 8 paredes',k:'paint',n:8,r:{xp:3300,$:400,lata:3}},
+  {t:'Guerra de bandas',d:'Bajá 12 rivales de cualquier banda',k:'kill:rival',n:12,r:{xp:6000,$:600,lata:3}},
+  {t:'Campaña sucia',d:'Vencé a El Intendente Fantasma',k:'kill:intendente',n:1,r:{xp:12000,$:900,lata:4}},
+  {t:'Lo que hay abajo',d:'Limpiá Los Túneles, desde Plaza San Martín',k:'raid:tuneles',n:1,r:{xp:6000,$:900,lata:2}},
+  {t:'Reyes de la ciudad',d:'Bajá 10 cordobeses de ley',k:'kill:cordobes',n:10,r:{xp:9000,$:1200,fernet:5}},
+  {t:'La Torre',d:'Limpiá La Torre Tomada, en Nueva Córdoba',k:'raid:torre',n:1,r:{xp:20000,$:2500,lata:5}},
+  {t:'Zona liberada',d:'Vencé a El Coronel',k:'kill:coronel',n:1,r:{xp:27000,$:3000,lata:5}}
+];
+
+const NPCS=[
+  {id:'kiosco',n:'El Rulo',job:'Kiosco La Cañada',x:-86.4,z:-1.7,look:{hood:'#e8b92f',pants:'#2f6fc4',hat:'bucket'},say:['La birra está fría, culiado','Sentate acá nomá, mirá el arroyo']},
+  {id:'fita',n:'La Fita',job:'Misiones',x:5,z:7,look:{hood:'#e8b92f',pants:'#3a3742',hat:'none',hair:'rasta'},say:['¿Buscás laburo, culiado?','El Centro está hasta las manos de inspectores']},
+  {id:'tito',n:'Tito',job:'Kiosco',x:-8,z:8,look:{hood:'#c8322f',pants:'#7a5236',hat:'beanie'},say:['Hay criollitos calentitos','Barato, barato']},
+  {id:'tito',n:'Doña Marta',job:'Kiosco del andén',x:26,z:-152,look:{hood:'#c44a8c',pants:'#3a3742',hat:'none',hair:'bun',hairc:'#8a8790'},say:['Acá paran todos los que van al Cerro','¿Querés un criollito, corazón?']},
+  {id:'raid',rk:'tuneles',n:'El Topo',job:'Bajada a Los Túneles',x:-13.5,z:3,look:{hood:'#5a4a3a',pants:'#3a3742',hat:'bucket',beard:1},say:['Abajo hay cosas más viejas que la ciudad','¿Oíste eso, culiado?']},
+  {id:'raid',rk:'galpon',n:'El Tuerto Omar',job:'Portón del Galpón',x:238,z:67,look:{hood:'#8a8790',pants:'#7a5236',hat:'side',beard:1},say:['Adentro son enormes, no te miento','Se tomaron toda la turbina y mirá cómo quedaron']},
+  {id:'raid',rk:'torre',n:'La Llave',job:'Entrada a La Torre',x:45.5,z:131,look:{hood:'#2a2a32',pants:'#c8322f',hat:'beanie',shades:1},say:['Adentro son seis pisos. No vayas solo','La Torre no perdona']},
+  {id:'taller',n:'El Chispa',job:'Taller clandestino',x:-139,z:89,look:{hood:'#3a3742',pants:'#2f6fc4',hat:'back'},say:['Traeme chapas, culiado, y lo hago brillar','Con +7 ya no te mira nadie igual']},
+  {id:'cafe',n:'Nilda',job:'Café La Vereda',x:-117,z:89,look:{hood:'#22a39a',pants:'#3a3742',hat:'none',hair:'bun'},say:['Sentate, ¿qué te sirvo?','Acá se charla tranquilo']},
+  {id:'boliche',n:'DJ Persiana',job:'Boliche El Sótano',x:-117,z:103.500,look:{hood:'#6b4bb0',pants:'#e8e2d6',hat:'side'},say:['Esta noche no se duerme','Fernet hay, culiado. Siempre hay']},
+  {id:'club',n:'Don Hugo',job:'Club Unión y Fernet',x:-139,z:103.500,look:{hood:'#2f6fc4',pants:'#8a8790',hat:'beanie'},say:['Pasá, el club es de todos','Hay catres atrás si querés dormir']},
+  {id:'dealer',n:'El Mosca',job:'Contacto',x:-134.5,z:94,look:{hood:'#3f9a55',pants:'#3a3742',hat:'side'},say:['Pst, ¿qué andás buscando?','Yo no te vendí nada']},
+];
+const EXTRAS=[[38,-164],[25,-168],[-6,-6],[7,-5],[-4,9],[9,2],[-125,90],[-122,99],[-131,104],[-136,100],[-123,93]];
+const CHAT={
+  g:['¿Todo piola, culiado?','Uh, alto fernet me tomé anoche','Cortala con el setenta treinta, yo le pongo mitá y mitá','Ando má seco que lengua de loro','¡Qué hacé, bigote!','Má perdido que turco en la neblina ando','Los sanjuaninos se plantaron en Alberdi, che','En Nueva Córdoba no sabé si te habla un jujeño o uno de Trelew','Ayer cayó la infantería en el parque','Anda diciendo la gente que el Comisario para por el Centro, al este','Me pintaron la persiana de nuevo','Culiado, ¡qué llanta tenés!','En Alberdi hay que ir en grupo','¿Un truquito?','Dicen que con diez latas doradas te hacés unas alas','El colectivo viene cuando quiere'],
+};
+const STOPS=[['plaza',14,14.6],['guemes',-111.5,80],['nueva',16,112],['parque',80,49],['alberdi',-112,0],['costanera',-16,-79],['cuartel',112,-16],['canada',-81,48],['obs',-112,208],['uni',48,208],['altalb',-208,48],['alta',-48,-144],['estacion',46,-146],['vicente',208,48],['cerro',-176,-176],['torre',52,140],['galpon',243,80]];
