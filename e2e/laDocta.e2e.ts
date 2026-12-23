@@ -380,12 +380,12 @@ async function stopFighting(page: Page) {
 }
 
 // Clicks toward the lift, a few steps at a time so the spot is in view, and presses E there.
-async function goUp(page: Page) {
+async function goUp(page: Page, to = 2) {
   for (let i = 0; i < 15 && !(await run(page, `me.near?.k=='lift'`)); i++) {
     await clickGround(page, `(()=>{const dx=RX-me.x,dz=1.5-RH-me.z,k=Math.min(1,6/Math.hypot(dx,dz));return{x:me.x+dx*k,z:me.z+dz*k}})()`)
     await page.waitForTimeout(1000)
   }
-  expect(await run(page, `me.near?.t`)).toBe('Subir al piso 2')
+  expect(await run(page, `me.near?.t`)).toBe(`Subir al piso ${to}`)
   await page.keyboard.press('e')
 }
 
@@ -836,4 +836,199 @@ test('a player crosses La Cañada over its bridge', async ({ page, service, prob
   await placeAt(page, `free(-102,0)`)
   await clickGround(page, `({x:-90,z:0})`)
   await until(page, `me.x>-91`)
+})
+
+// Raid mechanics that need two: two switches at once, a garrafa carried between two, and lifting a fallen friend.
+// Each one has a solo version. Los Túneles has the switches on Tramo 2 and the garrafa on Tramo 3; the host keeps their state.
+const tunnels = (id: string, floor: number) => `{${strong};towerStart('${id}',5,0,${floor},0,'tuneles')}`
+// The host knocks out every enemy until the floor is clean, as a quick fight would; the hold floor skips its wait.
+const sweep = `window.sweep=setInterval(()=>{if(!T)return;if(RD.floors[T.fl].hold)T.st.t=999;for(const m of mobs)if(m.rd&&m.st!='dead'){m.hp=0;killMob(m)}},250)`
+const spot = (x: number, z: number) => `free(RX+${x},${z})`
+const garrafa = `({x:RX+T.st.mc[2]/10,z:T.st.mc[3]/10})`
+
+// Two players in a band, both in Los Túneles on a floor; Ana is the host.
+async function bandIn(page: Page, other: Page, service: StandIn, problems: string[], floor: number) {
+  for (const each of [page, other]) await open(each, service, problems)
+  await create(page, 'Ana')
+  await create(other, 'Beto')
+  await until(page, `Net.list().some(a=>a.s?.n=='Beto')`)
+  await page.keyboard.press('g')
+  await page.getByRole('button', { name: 'A la banda' }).click()
+  await page.keyboard.press('Escape')
+  await other.locator('#ask [data-a=yes]').click()
+  await until(page, `Net.mates().length==1`)
+  await run(page, tunnels('banda', floor))
+  await until(other, `Net.mates().some(a=>a.s.i)`)
+  // Beto joins as "Entrar con la banda" does: the leader's raid, level, difficulty and floor.
+  await run(other, `{${strong};const a=Net.mates().find(a=>a.s.i);towerStart(a.s.i[0],a.s.i[4],a.s.i[5],a.s.i[1],0,RK[a.s.i[6]])}`)
+  await until(page, `mates().length==1`)
+  expect(await run(other, `isHost()`)).toBe(false)
+}
+
+// Walks both players side by side to a spot, a short step at a time, as two people carrying something do.
+async function carryTo(players: Page[], x: number, z: number) {
+  for (let i = 0; i < 60; i++) {
+    const at = await run<{ x: number; z: number }>(players[0], garrafa)
+    const dx = RX(x) - at.x, dz = z - at.z, l = Math.hypot(dx, dz)
+    if (l < 0.5 || (await run(players[0], `T.st.mc[4]`))) return
+    const k = Math.min(1, 1 / l)
+    await Promise.all(players.map((p, n) => run(p, `{me.x=${at.x + dx * k + (players.length > 1 ? (n ? 0.6 : -0.6) : 0)};me.z=${at.z + dz * k}}`)))
+    await players[0].waitForTimeout(450)
+  }
+}
+const RX = (x: number) => 1000 + x
+
+test('two players press both switches together to open the lift, and carry the garrafa between them to the pump', async ({ page, browser, service, problems }) => {
+  test.setTimeout(150_000)
+  const context = await browser.newContext()
+  const other = await context.newPage()
+  await bandIn(page, other, service, problems, 1)
+  for (const each of [page, other]) await run(each, `setInterval(()=>{if(T)me.inv=99},200)`)
+  await run(page, sweep)
+
+  // Clean, but the lift stays shut until both switches are down at the same time.
+  await until(page, `T.st.txt=='Pisen los dos botones a la vez'`, 60_000)
+  await until(other, `T.st.txt=='Pisen los dos botones a la vez'`)
+  expect(await run(page, `T.st.done`)).toBe(0)
+  await placeAt(page, `free(RX,1.5-RH)`)
+  expect(await run(page, `me.near`)).toBeNull()
+  // One switch alone lights up for both, and goes off when Ana steps away.
+  await placeAt(page, spot(-16, 10))
+  await until(other, `T.st.mc[0]==1&&T.st.mc[1]==0`)
+  await placeAt(page, spot(-10, 4))
+  await until(other, `T.st.mc[0]==0`, 5000)
+  await page.waitForTimeout(1000)
+  expect(await run(page, `T.st.mc[4]`)).toBe(0)
+  // Both together: it opens for both, and the lift takes them up.
+  await placeAt(page, spot(-16, 10))
+  await placeAt(other, spot(16, 10))
+  for (const each of [page, other]) await until(each, `T.st.mc[4]==1&&T.st.done`)
+  await goUp(page, 3)
+  for (const each of [page, other]) await until(each, `T&&T.fl==2&&T.st.mc`)
+
+  // The garrafa: Ana alone cannot lift it while Beto is there.
+  await placeAt(page, `free(RX-16,10.8)`)
+  await page.keyboard.press('e')
+  expect(await run(page, `me.hold`)).toBe(1)
+  await run(page, `{me.x+=1.2}`)
+  await page.waitForTimeout(800)
+  expect(await run(page, `[T.st.mc[2],T.st.mc[3],T.st.mc[5]]`)).toEqual([-160, 100, 0])
+  // With Beto holding it too, it goes where they go, and into the pump.
+  await run(page, `{me.x-=1.2}`)
+  await placeAt(other, `free(RX-16,9.2)`)
+  await expect(other.locator('#act')).toHaveText('Agarrar la garrafa')
+  await other.keyboard.press('e')
+  await until(page, `T.st.mc[5]==1`)
+  await until(other, `T.st.mc[5]==1`)
+  await carryTo([page, other], 0, -9)
+  for (const each of [page, other]) await until(each, `T.st.mc[4]==1&&T.st.done&&!me.hold`, 60_000)
+  expect(await run(page, `[T.st.mc[2],T.st.mc[3]]`)).toEqual([0, -90])
+  await goUp(page, 4)
+  for (const each of [page, other]) await until(each, `T&&T.fl==3`)
+  await context.close()
+})
+
+test('a fallen player is lifted by a friend in time, and loses a life when nobody comes', async ({ page, browser, service, problems }) => {
+  test.setTimeout(120_000)
+  const context = await browser.newContext()
+  const other = await context.newPage()
+  await bandIn(page, other, service, problems, 0)
+  await run(page, sweep)
+  await run(page, `setInterval(()=>{if(T)me.inv=99},200)`)
+
+  // Beto falls: he waits where he is, with a countdown, and no life is spent yet.
+  await run(other, `{me.inv=0;hurtMe(1e9)}`)
+  await expect(other.locator('#dead p')).toContainText('Que alguien te levante')
+  expect(await run(other, `me.dead>10`)).toBe(true)
+  const where = await run<{ x: number; z: number }>(other, `({x:me.x,z:me.z})`)
+  await until(page, `mates()[0].s.h==0`)
+  // Ana goes to him and lifts him: two seconds, and he is up on the spot with the band's lives untouched.
+  await placeAt(page, `free(${where.x + 1},${where.z})`)
+  await expect(page.locator('#act')).toHaveText('Levantar a Beto')
+  await page.keyboard.press('e')
+  await until(other, `!me.dead`, 6000)
+  expect(await run(other, `[Math.round(me.x),Math.round(me.z),T.deaths,lives()-used()]`)).toEqual([Math.round(where.x), Math.round(where.z), 0, 6])
+  await expect(other.locator('#dead')).toBeHidden()
+
+  // Beto falls again and Ana does not come: when the time runs out he is back at the lift, and the band has one life less.
+  await run(other, `{me.inv=0;hurtMe(1e9)}`)
+  await expect(other.locator('#dead p')).toContainText('Que alguien te levante')
+  await run(other, `me.dead=1.5`)
+  await until(other, `!me.dead`, 5000)
+  expect(await run(other, `[me.z<-RH+6,T.deaths]`)).toEqual([true, 1])
+  await until(page, `lives()-used()==5`)
+  await context.close()
+})
+
+test('a solo player opens the switches with the held switch, carries the garrafa alone and gets up alone once per floor', async ({ page, service, problems }) => {
+  test.setTimeout(120_000)
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, tunnels('solo', 1))
+  await run(page, sweep)
+  await until(page, `T.st.txt=='Pisá un botón y corré al otro: aguanta 10 s'`, 60_000)
+  // One switch stays down for a while after she leaves it, long enough to run to the other.
+  await placeAt(page, spot(-16, 10))
+  await placeAt(page, spot(0, 10))
+  await page.waitForTimeout(3000)
+  expect(await run(page, `[T.st.mc[0],T.st.mc[4]]`)).toEqual([1, 0])
+  await placeAt(page, spot(16, 10))
+  await until(page, `T.st.mc[4]==1&&T.st.done`)
+
+  // Down once on this floor: she gets up by herself with E, on the spot and without spending a life.
+  await run(page, `{me.inv=0;hurtMe(1e9)}`)
+  await expect(page.locator('#dead button')).toBeVisible()
+  const where = await run<{ x: number; z: number }>(page, `({x:me.x,z:me.z})`)
+  await page.keyboard.press('e')
+  await expect(page.locator('#dead p')).toContainText('Te estás levantando')
+  await until(page, `!me.dead`, 7000)
+  expect(await run(page, `[Math.round(me.x),Math.round(me.z),T.deaths]`)).toEqual([Math.round(where.x), Math.round(where.z), 0])
+  // A second time on the same floor she cannot: the button is gone and she goes back by the lift.
+  await run(page, `{me.inv=0;hurtMe(1e9)}`)
+  await expect(page.locator('#dead p')).toContainText('Volvés por el ascensor')
+  await expect(page.locator('#dead button')).toBeHidden()
+  await run(page, `me.dead=.5`)
+  await until(page, `!me.dead&&T.deaths==1`)
+  await run(page, `setInterval(()=>{if(T)me.inv=99},200)`)
+  await goUp(page, 3)
+  await until(page, `T.fl==2&&T.st.mc`)
+
+  // The garrafa: alone she lifts it, walks slower with it, and puts it in the pump.
+  const walk = `new Promise(r=>{const x=me.x;me.path=[{x:me.x+20,z:me.z}];setTimeout(()=>{me.path=[];r(me.x-x)},1000)})`
+  await placeAt(page, `free(RX-16,10.8)`)
+  const free = await run<number>(page, walk)
+  await placeAt(page, `free(RX-16,10.8)`)
+  await expect(page.locator('#act')).toHaveText('Agarrar la garrafa')
+  await page.keyboard.press('e')
+  await until(page, `T.st.mc[5]==1`)
+  expect(await run<number>(page, walk)).toBeLessThan(free * 0.8)
+  await carryTo([page], 0, -9)
+  await until(page, `T.st.mc[4]==1&&T.st.done`, 60_000)
+  await goUp(page, 4)
+  await until(page, `T.fl==3`)
+  // A new floor, a new chance to get up alone.
+  await run(page, `{clearInterval(sweep);me.inv=0;hurtMe(1e9)}`)
+  await expect(page.locator('#dead button')).toBeVisible()
+})
+
+test('two players in a raid stay inside the free plan of 100 messages a second', async ({ page, browser, service, problems }) => {
+  test.setTimeout(120_000)
+  const context = await browser.newContext()
+  const other = await context.newPage()
+  await bandIn(page, other, service, problems, 2)
+  for (const each of [page, other]) await run(each, `setInterval(()=>{if(T)me.inv=99},200)`)
+  // Ten seconds of the busiest part: enemies, the host's state, and the two carrying the garrafa.
+  await placeAt(page, `free(RX-16,10.8)`)
+  await placeAt(other, `free(RX-16,9.2)`)
+  for (const each of [page, other]) await each.keyboard.press('e')
+  const from = service.sent.length, start = Date.now()
+  await carryTo([page, other], -4, 0)
+  await page.waitForTimeout(Math.max(0, 10_000 - (Date.now() - start)))
+  const sent = service.sent.slice(from)
+  const seconds = (Date.now() - start) / 1000
+  // Every message sent counts, and each broadcast counts once more for the one who gets it.
+  const copies = sent.length + sent.filter((text) => text.includes('"broadcast"')).length
+  expect(copies / seconds).toBeLessThan(100)
+  expect(await run(page, `T.st.mc[5]`)).toBe(1)
+  await context.close()
 })
