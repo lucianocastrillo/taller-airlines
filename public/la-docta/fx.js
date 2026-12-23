@@ -1,5 +1,5 @@
 // Gráficos que dependen de la calidad (OPT.q). Baja: nada de esto, se dibuja directo como siempre.
-// Media: sombras de la luna, brillo en neones y faroles, y lluvia con charcos las noches que llueve. Alta: además oclusión y sombras más finas.
+// Media: los detalles de las fachadas (W.det), sombras de la luna, brillo en neones y faroles, y lluvia con charcos las noches que llueve. Alta: además oclusión y sombras más finas.
 // Llueve una noche de cada tres, según la fecha: todos los conectados ven el mismo clima.
 const FX={q:-1,wet:(d=>(Math.imul(d.getFullYear()*372+d.getMonth()*31+d.getDate(),2654435761)>>>0)%3==0)(new Date()),
   init(){const T3=THREE,quad=new T3.Mesh(new T3.PlaneGeometry(2,2));this.post={scene:new T3.Scene().add(quad),cam:new T3.OrthographicCamera(-1,1,1,-1,0,1),quad};
@@ -34,7 +34,7 @@ void main(){vec4 c=texture2D(tC,vU);
     const s=q>1?2048:1024,r=q>1?34:22,c=moon.shadow.camera;moon.shadow.mapSize.set(s,s);if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null}
     c.left=c.bottom=-r;c.right=c.top=r;c.near=1;c.far=90;c.updateProjectionMatrix();
     scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)});
-    const w=this.wet&&q>0;M.color.setScalar(w?.72:1);M.specular.set(w?0xc08a60:0x5a4a42);M.shininess=w?90:55},
+    for(const m of W.det)m.visible=q>0;const w=this.wet&&q>0;M.color.setScalar(w?.72:1);M.specular.set(w?0xc08a60:0x5a4a42);M.shininess=w?90:55},
   render(){if(!this.post)this.init();if(this.q!=OPT.q)this.apply();const q=this.q,out=mode=='play'&&(T||me.room);if(this.wet&&q&&mode=='play'&&!this.said){this.said=1;log('Está garuando finito, culiado. El asfalto está como jabón.','y')}
     // la luna sigue a lo que mira la cámara, así la sombra cubre la pantalla con un mapa chico
     cam.getWorldDirection(V);const k=-cam.position.y/V.y,fx=cam.position.x+V.x*k,fz=cam.position.z+V.z*k;moon.target.position.set(fx,0,fz);moon.position.set(fx+16,36,fz+28);

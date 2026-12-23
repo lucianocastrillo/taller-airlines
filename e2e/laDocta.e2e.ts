@@ -660,3 +660,68 @@ test('a character saved before visible gear loads and wears its gear', async ({ 
   await expect(page.locator('#nm')).toHaveText('Ana')
   expect(await run(page, `[me.a.look.top,me.a.look.hood,me.a.look.legs,me.a.look.hat,me.a.look.pend,me.a.look.feet]`)).toEqual(['remera', '#2f6fc4', 'jog', 'back', 'no', undefined])
 })
+
+// The four known places of the city are named: the Catedral and the Buen Pastor say so when you arrive, all four are
+// pinned on the map, and the facade details (awnings, balconies, cables) only show from Media up.
+test('the known places are named on arrival and on the map, and the facade details follow the quality', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  expect(await run(page, `LANDMARKS.map(l=>l.n)`)).toEqual(['Catedral', 'Paseo del Buen Pastor', 'La Cañada', 'Parque Sarmiento'])
+  // A name sign on each of the four, drawn in the city.
+  expect(await run(page, `{let n=0;scene.traverse(o=>{if(o.material===W.mats.name)n+=o.geometry.attributes.position.count});n}`)).toBeGreaterThanOrEqual(4 * 6)
+  await run(page, `me.inv=99`)
+  await placeAt(page, `free(-32,-5)`)
+  await expect(page.locator('#bn')).toContainText('Catedral')
+  await placeAt(page, `free(0,92)`)
+  await expect(page.locator('#bn')).toContainText('Paseo del Buen Pastor')
+  await until(page, `LIFE.jets.visible&&LIFE.jets.instanceMatrix.array.some(v=>v>1)`)
+  await page.getByRole('button', { name: 'Opc.' }).click()
+  await page.getByRole('button', { name: 'Baja', exact: true }).click()
+  await until(page, `FX.q==0&&W.det.length>0&&W.det.every(m=>!m.visible)`)
+  await page.getByRole('button', { name: 'Media', exact: true }).click()
+  await until(page, `FX.q==1&&W.det.every(m=>m.visible)`)
+})
+
+// Traffic, people and stray dogs walk the blocks around the player: fewer at Baja, more at Alta. They never add
+// anything solid, so the collision grid stays the same, a car waits for a player in front of it, and a player walks
+// straight through a pedestrian.
+test('street life moves, is lighter at Baja, never blocks a player and leaves collisions alone', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{me.inv=99;window.solids=W.solids.length;window.grid=W.city.grid.reduce((a,v)=>a+v,0)}`)
+  await placeAt(page, `free(30,20)`)
+  await run(page, `{OPT.q=0;resize()}`)
+  await until(page, `LIFE.car.count==6&&LIFE.torso.count==10&&LIFE.dog.count==3`)
+  await run(page, `{OPT.q=2;resize()}`)
+  await until(page, `LIFE.car.count==20&&LIFE.torso.count==36&&LIFE.dog.count==10`)
+  // They move.
+  await until(page, `LIFE.A.car.some(a=>a.ring&&a.go)&&LIFE.A.ped.some(a=>a.ring&&a.go)`)
+  await run(page, `window.was=LIFE.A.ped.map(a=>[a.x,a.z])`)
+  await until(page, `LIFE.A.ped.filter((a,i)=>a.ring&&Math.hypot(a.x-was[i][0],a.z-was[i][1])>.5).length>5`)
+  // A car stops for a player standing in front of it, and the player is not pushed.
+  await run(page, `{const a=window.car=LIFE.A.car.find(a=>a.ring&&a.go&&!blocked(a.x+a.hx*3.5,a.z+a.hz*3.5));me.x=a.x+a.hx*3.5;me.z=a.z+a.hz*3.5;me.path=[];me.tgt=null;window.at=[me.x,me.z]}`)
+  await page.waitForTimeout(400)
+  await run(page, `window.ct=car.t`)
+  await page.waitForTimeout(800)
+  expect(await run(page, `[car.go,car.t==ct,Math.hypot(me.x-at[0],me.z-at[1])<.05]`)).toEqual([0, true, true])
+  // Once the player steps aside, the car goes on.
+  await placeAt(page, `free(car.x+car.hz*8,car.z-car.hx*8)`)
+  await until(page, `car.go&&car.t!=ct`)
+  // A player walks right through a pedestrian to the other side.
+  await run(page, `{const a=window.ped=LIFE.A.ped.find(a=>a.ring&&!blocked(a.x+a.hx*3,a.z+a.hz*3)&&!blocked(a.x-a.hx*1.5,a.z-a.hz*1.5));window.to={x:a.x+a.hx*3,z:a.z+a.hz*3};me.x=a.x-a.hx*1.5;me.z=a.z-a.hz*1.5;me.path=[];me.tgt=null}`)
+  await page.waitForTimeout(600)
+  await clickGround(page, `to`)
+  await until(page, `Math.hypot(me.x-to.x,me.z-to.z)<.8`)
+  expect(await run(page, `[W.solids.length==solids,W.city.grid.reduce((a,v)=>a+v,0)==grid]`)).toEqual([true, true])
+})
+
+// La Cañada has a stone bridge at the middle of each block: a player crosses the stream on foot.
+test('a player crosses La Cañada over its bridge', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `me.inv=99`)
+  expect(await run(page, `[blocked(-96,0),blocked(-96,6)]`)).toEqual([0, 1])
+  await placeAt(page, `free(-102,0)`)
+  await clickGround(page, `({x:-90,z:0})`)
+  await until(page, `me.x>-91`)
+})

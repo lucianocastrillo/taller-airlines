@@ -110,3 +110,36 @@ Characters, enemies and other players are all built by `humanGeo` in `actors.js`
 - **Old saves** need nothing: the look comes from the items already saved (`b` is the same item name as always).
 - **Frames per second** (`scripts/laDoctaFps.ts`, same spot and rainy night): 60 fps capped on every run. Uncapped: laptop Alta 208 fps (1 % low 147, was 225), Media 357 (was 368), phone at Baja with the CPU 4× slower 401 fps (1 % low 196, was 413), phone at Media 271 (was 306). Measured on the same machine and with the same caveat as the previous stage (emulated phone).
 - **Four journeys**: more detail at Media than at Baja and more again at Alta, drawn on screen, plus the four faces in play; equipping each slot through the Mochila changes the body, and another player sees the same body; enemies switch to the detailed body and have faces; a save with old gear loads and wears it.
+
+## Stage 4: Better city
+
+- **Varied facades from a position hash, not the city seed.** Each building picks its facade (centro, art deco, colonial with green shutters, modern with window strips, brick, stone) from a hash of where it stands (`HSH` in `world.js`). The awnings, balconies, AC units, cables, posters and litter use that hash too. `RND` is not touched, so the streets, NPCs, cars and journey positions stay where they were.
+- **The heavy details only show from Media up.** Awnings, balconies, AC units, cables between buildings across the street (some with sneakers hanging) and litter are built into their own merged meshes (`W.det`, buckets with a `d|` key), and `FX.apply()` hides them at Baja. The facade textures, posters, name signs and landmark shapes cost nothing extra, so they show at every quality. Posters are 8 invented Spanish posters, with no brands, and none go over a painted wall.
+- **Four recognisable places, all invented art, each with a name sign** (`LANDMARKS` in `data.js`):
+  - The **Catedral** has a pediment, an arched portal with columns, a belfry with lit bells, and the Cabildo arcade next to it.
+  - The **Paseo del Buen Pastor** has the pink chapel tower with its spire, a lit rose window and arched windows. Nine jets in the fountain rise and fall and change colour.
+  - **La Cañada** has stone parapets and an arched stone bridge in the middle of each block. The bridge is a real way across: the channel's solids are split there.
+  - **Parque Sarmiento** has an entrance gate on the stairs and swan boats on the lake.
+- **How players learn the names.** A banner shows on arrival at the Catedral and the Buen Pastor (La Cañada and the Parque are zones, so they already had one). All four have a yellow star on the map.
+- **Street life is decoration: it never collides** (`life.js`).
+  - Cars, pedestrians and stray dogs are instanced meshes with toon shading and the same outline as the characters. Each kind costs a few draw calls, however many there are.
+  - They follow loops around blocks. A loop is only used if a check against the city's solids shows it is clear (cars on the road, people and dogs on the sidewalk).
+  - They add no solids and do not touch the grid, so they can never block a player or break a path.
+  - A car stops while a player (you or another player online) is in front of it. Two cars on the same loop keep their distance. Pedestrians and dogs turn back when they bump into a player. Dogs stop to sniff now and then.
+  - Only the blocks up to 3 away from the player have life. Anyone further away moves to a block nearby. Life is hidden in raids.
+- **How much life depends on the quality**: cars, people and dogs are 6/10/3 at Baja, 14/24/7 at Media and 20/36/10 at Alta. At Baja that is all the extra cost, and the phone stays well above 30 fps.
+- **The after screenshots** in `docs/*-after.png` now show this stage's city, at Alta on a dry night, from the same six places and with the same script as the before shots. They replace the after shots from the lighting stage, so before and after now compare the city before all of stage 4 with the city after it.
+- **Frames per second** (`scripts/laDoctaFps.ts`, same spot and rainy night): capped, every run holds 60 fps, with the slowest 1 % also at 60. Uncapped:
+
+  | Run | Now | Before this stage |
+  | --- | --- | --- |
+  | Laptop, Alta | 204 fps (1 % low 145) | 208 |
+  | Laptop, Media | 341 fps | 357 |
+  | Phone, Baja, CPU 4× slower | 343 fps (1 % low 175) | 401 |
+  | Phone, Media | 226 fps | 271 |
+
+  That is 60 confirmed on Alta and well over 30 on Baja. Same machine, and the same caveat as before: the phone is emulated.
+- **Three journeys**:
+  - The four places are named, the Catedral and the Buen Pastor show their banner on arrival, the jets move, and the facade details are hidden at Baja and shown at Media.
+  - Street life is lighter at Baja and moves. A car waits for a player in front of it and the player is not pushed. A player walks straight through a pedestrian. The solids and the collision grid stay the same.
+  - A player crosses La Cañada over its bridge.

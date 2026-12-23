@@ -26,6 +26,8 @@ const ZONES={
   tuneles:{n:'Los Túneles',lv:[6,40],c:'#7a3f8a',mobs:['sombra']},
   torre:{n:'La Torre Tomada',lv:[8,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['guardia']}
 };
+// Lugares conocidos: cartel en la calle, marca en el mapa y, los que no son barrio, un aviso al llegar (r). El orden es el de sus carteles.
+const LANDMARKS=[{n:'Catedral',x:-32,z:-5,r:14,sub:'Con el Cabildo y su recova al lado'},{n:'Paseo del Buen Pastor',x:0,z:96,r:13,sub:'Los chorros bailan toda la noche'},{n:'La Cañada',x:-96,z:0},{n:'Parque Sarmiento',x:112,z:112}];
 function zoneAt(x,z){const i=Math.round(x/B),j=Math.round(z/B);
   if(x>600)return typeof T!='undefined'&&T?T.rk:'torre'; if(j==-3)return'costanera';
   if(j<-3)return i==1&&j==-5?'estacion':i<=-3?'cerro':'alta';
