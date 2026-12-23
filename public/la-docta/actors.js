@@ -118,7 +118,11 @@ function mobLook(k){const U={uni:1};return{
   entrenador:{...U,hood:'#6a4a2a',vest:'#c8322f',stripe:'#ffc93c',pants:'#2b2f3c',hat:'peak',cap:'#6a4a2a',beard:1,shades:1,w:'cadena',scale:1.6,wide:1.2},
   muro:{...U,hood:'#1f1f29',vest:'#4a4a58',stripe:'#ff9a3c',pants:'#1f1f29',hat:'helmet',cap:'#34343f',glove:'#17131c',w:'palo',shield:1,scale:1.9,wide:1.45},
   patron:{...U,hood:'#f2ead8',vest:'#5a2a6a',stripe:'#ffc93c',pants:'#f2ead8',hat:'top',cap:'#f2ead8',shades:1,must:1,w:'bate',scale:1.85,wide:1.2},
-  coronel:{...U,hood:'#4a5430',vest:'#2c331c',stripe:'#ffc93c',pants:'#3a4326',hat:'peak',cap:'#4a5430',beard:1,must:1,hairc:'#8a8790',w:'fusil',scale:1.8,wide:1.3}
+  coronel:{...U,hood:'#4a5430',vest:'#2c331c',stripe:'#ffc93c',pants:'#3a4326',hat:'peak',cap:'#4a5430',beard:1,must:1,hairc:'#8a8790',w:'fusil',scale:1.8,wide:1.3},
+  enfermera:{...U,hood:'#e8ecf0',vest:'#e8ecf0',stripe:'#c8322f',pants:'#e8ecf0',hat:'flat',cap:'#e8ecf0',mask:'#bfe8e2',hair:'bun',w:'acta',ghost:1},
+  camillero:{...U,hood:'#7aa08a',vest:'#5a8070',pants:'#7aa08a',hat:'none',mask:'#bfe8e2',w:'palo',wide:1.25,scale:1.08},
+  paciente:{...U,hood:'#bfd0e8',pants:'#bfd0e8',hat:'none',hair:'bald',skin:'#e0d0b8',w:'palo',scale:.95},
+  jefa:{...U,hood:'#e8ecf0',vest:'#2f6fc4',stripe:'#e8ecf0',pants:'#e8ecf0',hat:'flat',cap:'#e8ecf0',mask:'#bfe8e2',hair:'bun',hairc:'#8a8790',w:'acta',scale:1.85,wide:1.2,ghost:1}
 }[k]}
 const rivalLook=s=>({skin:['#8a5a3c','#c98a62','#e8b890'][s%3],hood:['#2a2a32','#5a2a6a','#1f4a44','#6a1f2a'][s%4],pants:['#8a8790','#c9b48a','#2a2a32'][s%3],mask:s%2?'#c8322f':0,hat:['back','beanie','bucket','side'][s%4],cap:['#c8322f','#17131c'][s%2],chain:'#c9ccd6',w:['bate','cadena','llave','tabla'][s%4],hair:'short'});
 
