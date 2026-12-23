@@ -276,7 +276,7 @@ function buildWorld(scene){
       g.fillStyle=i==1&&j==4?'#ff5a8a':ZONES[zo].c;g.globalAlpha=ZONES[zo].safe||i==1&&j==4?1:.75;g.fillRect(i*B-12,j*B-12,24,24);g.globalAlpha=1}});
 }
 function flush(par){for(const k in W.buckets){const b=W.buckets[k],g=new THREE.BufferGeometry();for(const[n,a,s]of[['position',b.p,3],['normal',b.n,3],['uv',b.u,2],['color',b.c,3]])g.setAttribute(n,new THREE.Float32BufferAttribute(a,s));
-    g.computeBoundingSphere();const m=new THREE.Mesh(g,W.mats[b.mat]);m.matrixAutoUpdate=false;if(b.mat=='pool')m.renderOrder=2;par.add(m)}W.buckets={}}
+    g.computeBoundingSphere();const m=new THREE.Mesh(g,W.mats[b.mat]);m.matrixAutoUpdate=false;m.receiveShadow=true;m.castShadow=!/^(road|walk|grass|water|pool|glow)$/.test(b.mat);if(b.mat=='pool')m.renderOrder=2;par.add(m)}W.buckets={}}
 function hashSolids(L,gx,gz,gw,gh){const o={gx,gz,gw,gh,grid:new Uint8Array(gw*gh),hash:new Map()};for(const s of L){for(let a=Math.floor(s.x0/8);a<=Math.floor(s.x1/8);a++)for(let b=Math.floor(s.z0/8);b<=Math.floor(s.z1/8);b++){const k=a*1000+b;(o.hash.get(k)||o.hash.set(k,[]).get(k)).push(s)}
     const r=.42;for(let a=Math.floor(s.x0-r-gx);a<=Math.floor(s.x1+r-gx);a++)for(let b=Math.floor(s.z0-r-gz);b<=Math.floor(s.z1+r-gz);b++){const cx=a+.5+gx,cz=b+.5+gz;if(a>=0&&b>=0&&a<gw&&b<gh&&cx>s.x0-r&&cx<s.x1+r&&cz>s.z0-r&&cz<s.z1+r)o.grid[b*gw+a]=1}}return o}
 const D4=new THREE.Matrix4();

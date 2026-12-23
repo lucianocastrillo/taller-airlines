@@ -535,3 +535,42 @@ test('a character saved before the new skills loads and uses them at its level',
   }
   expect(await run(page, `P.up`)).toEqual({})
 })
+
+test('a player switches the quality in game: Baja draws as before, Alta adds shadows, glow and depth, and it is saved', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  // A rainy night, whatever the date says.
+  await run(page, `FX.wet=true`)
+  await page.getByRole('button', { name: 'Opc.' }).click()
+  await page.getByRole('button', { name: 'Baja', exact: true }).click()
+  await until(page, `FX.q==0`)
+  expect(await run(page, `[R.shadowMap.enabled,FX.rain.visible,FX.puddles.visible]`)).toEqual([false, false, false])
+  await page.getByRole('button', { name: 'Media', exact: true }).click()
+  await until(page, `FX.q==1`)
+  expect(await run(page, `[R.shadowMap.enabled,moon.shadow.mapSize.x,FX.rain.visible,FX.comp.uniforms.uAO.value]`)).toEqual([true, 1024, true, 0])
+  await page.getByRole('button', { name: 'Alta', exact: true }).click()
+  await until(page, `FX.q==2`)
+  expect(await run(page, `[R.shadowMap.enabled,moon.shadow.mapSize.x,FX.rain.visible,FX.comp.uniforms.uAO.value]`)).toEqual([true, 2048, true, 1])
+  await page.getByRole('button', { name: 'Baja', exact: true }).click()
+  await page.reload()
+  await until(page, `!document.querySelector('#load')&&document.querySelector('#menu button')`, 60_000)
+  expect(await run(page, `OPT.q`)).toBe(0)
+})
+
+test('the rain stays outside: it stops inside a house and comes back on the street', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `FX.wet=true;OPT.q=1`)
+  await until(page, `FX.rain.visible`)
+  await expect(page.locator('#ll')).toContainText('Está garuando finito')
+  await run(page, `window.theDoor=W.doors.find(d=>d.r.k=='casa'&&!d.lock&&!d.open)`)
+  const out = `(()=>{const r=theDoor.r,o=1.1;return theDoor.hz?{x:theDoor.x,z:theDoor.z<(r.z0+r.z1)/2?r.z0-o:r.z1+o}:{x:theDoor.x<(r.x0+r.x1)/2?r.x0-o:r.x1+o,z:theDoor.z}})()`
+  await placeAt(page, out)
+  await page.keyboard.press('e')
+  await until(page, `theDoor.open`)
+  await clickGround(page, `({x:(theDoor.r.x0+theDoor.r.x1)/2,z:(theDoor.r.z0+theDoor.r.z1)/2})`)
+  await until(page, `me.room==theDoor.r`, 15_000)
+  await until(page, `!FX.rain.visible&&!FX.puddles.visible`)
+  await clickGround(page, out)
+  await until(page, `!me.room&&FX.rain.visible`, 15_000)
+})

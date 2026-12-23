@@ -111,7 +111,7 @@ class Actor{
   constructor(look,key){this.look=look;this.root=new THREE.Group();this.body=new THREE.Group();this.root.add(this.body);
     const g=key&&geoCache[key]||(look.obj?{torso:merge([[S.box,'#2e2438',0,.6,0,1.5,1.2,.9],[S.box,'#8fe0ff',0,1.5,.1,1.3,.7,.12,-.2],[S.box,'#ff5a8a',-.4,1.24,.38,.2,.06,.1],[S.box,'#ffd23f',0,1.24,.38,.2,.06,.1],[S.box,'#25d0b5',.4,1.24,.38,.2,.06,.1],[S.cyl,'#c9ccd6',.6,2,0,.03,.8,.03]])}:look.dog?dogGeo():humanGeo(look));if(key)geoCache[key]=g;this.own=!key;
     this.mat=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad,transparent:!!look.ghost,opacity:look.ghost?.75:1});
-    const add=(geo,par,x,y,z)=>{const p=new THREE.Group();p.position.set(x,y,z);p.add(new THREE.Mesh(geo,this.mat));if(!look.ghost)p.add(new THREE.Mesh(geo,outMat));par.add(p);return p};
+    const add=(geo,par,x,y,z)=>{const p=new THREE.Group();p.position.set(x,y,z);p.add(Object.assign(new THREE.Mesh(geo,this.mat),{castShadow:true}));if(!look.ghost)p.add(new THREE.Mesh(geo,outMat));par.add(p);return p};
     const w=look.wide||1;
     if(look.obj)this.torso=add(g.torso,this.body,0,.15,0);
     else if(look.dog){this.torso=add(g.torso,this.body,0,.55,0);this.legL=add(g.legL,this.body,-.15,.52,-.4);this.legR=add(g.legR,this.body,.15,.52,-.4);this.armL=add(g.armL,this.body,-.15,.52,.3);this.armR=add(g.armR,this.body,.15,.52,.3)}

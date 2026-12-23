@@ -255,5 +255,5 @@ function frame(dt){time+=dt;const g=HS>0?0:dt;HS=Math.max(0,HS-dt);W.water.offse
     const zb=OPT.view?2.1:1,D0=OPT.zoom*(VW<VH?1.02:1)*zb*(me.room?.8:1),sx=rnd(-1,1)*me.shake,sy=rnd(-1,1)*me.shake;cam.position.set(cx+D0*.46+sx,D0*.76+sy,cz+D0*.46);cam.lookAt(cx+sx,1+sy,cz);const sw=bsum('sway')*.6+(me.alc||0)*.012;if(sw)cam.rotation.z+=Math.sin(time*1.3)*.05*sw;trip(dt);
     warm.position.set(me.x+1.5,4,me.z+1.5);const p=proj(me.x,1.1,me.z),pr=R.getPixelRatio();W.cut.value.set(p.x*pr,(VH-p.y)*pr,Math.min(VW,VH)*(VW<VH?.52:.46)*pr,D0-2.8);if(me.cine)cineCam(dt)}
   else title.frame(dt);
-  R.render(scene,cam);overlay(dt);ui.tick(dt)}
+  FX.render();overlay(dt);ui.tick(dt)}
 let lastT=0;function loop(t){requestAnimationFrame(loop);if(window.HOLD)return;const dt=Math.min(.05,(t-lastT)/1000||.016);lastT=t;frame(dt)}
