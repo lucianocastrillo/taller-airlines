@@ -103,6 +103,9 @@ const GEAR={
   gorra:['Gorra plana','Piluso','Gorro de lana'],buzo:['Buzo XXL','Campera inflada','Remera larga'],
   pant:['Pantalón ancho','Jogging caído','Bermuda cargo'],zapas:['Zapatillas gordas','Botas de obra','Zapas de skate'],
   cadena:['Cadena gruesa','Medallón','Dije de barrio']};
+// Forma que toma en el cuerpo cada prenda (actors.js, humanGeo)
+const GLOOK={'Gorra plana':'flat',Piluso:'bucket','Gorro de lana':'beanie','Buzo XXL':'buzo','Campera inflada':'campera','Remera larga':'remera','Pantalón ancho':'ancho','Jogging caído':'jog','Bermuda cargo':'cargo',
+  'Zapatillas gordas':'gordas','Botas de obra':'botas','Zapas de skate':'skate','Cadena gruesa':'gruesa','Medallón':'medallon','Dije de barrio':'dije'};
 const WTYPE={Bate:'bate',Cadena:'cadena',Tabla:'tabla','Llave cruz':'llave',Aerosol:'aerosol','Micrófono':'micro'};
 const SLOTN={arma:'Arma',gorra:'Gorra',buzo:'Buzo',pant:'Pantalón',zapas:'Zapatillas',cadena:'Cadena',alas:'Alas'};
 const SLOTS=Object.keys(SLOTN);

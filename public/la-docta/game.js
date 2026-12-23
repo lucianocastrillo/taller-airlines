@@ -29,7 +29,9 @@ function calc(){const C=CLASSES[P.cls],s=P.st,L=P.lvl;let def=s.cal*.25+s.agu*.3
   D={mhp:Math.round((90+L*15+s.agu*7+hp)*(w?1.15:1)),mmp:Math.round(45+L*3+s.flo*3.2),dmg:(9+L*1.7+s[C.main]*1.05+s.fue*.25+atk)*(1+bsum('dmg'))*(w?1.2:1)*dr,def:def*(1+bsum('def'))*dr*(w?1.15:1),crit:.05+s.cal*.003,spd:(5.6+s.cal*.012)*(1+bsum('spd')+(w?.12:0))*(dr<1?.93:1),as:(1.15+s.cal*.005)*(1+bsum('as'))*dr,range:C.range};
   P.hp=Math.min(P.hp,D.mhp);P.mp=Math.min(P.mp,D.mmp)}
 
-function dressed(){const l={...P.look},e=P.eq;if(e.buzo)l.hood=e.buzo.c;if(e.pant)l.pants=e.pant.c;if(e.zapas)l.shoe=e.zapas.c;if(e.gorra){l.cap=e.gorra.c;if(l.hat=='none')l.hat='flat'}if(e.cadena)l.chain=QUAL[e.cadena.q].c;l.w=e.arma?WTYPE[e.arma.b]:CLASSES[P.cls].w;return l}
+// Cada casillero se ve en el cuerpo: forma según la prenda, su color, y un detalle del color de su calidad. Sin cadena puesta, no hay cadena.
+function dressed(){const l={...P.look},e=P.eq,q=g=>QUAL[g.q].c;if(e.buzo){l.hood=e.buzo.c;l.top=GLOOK[e.buzo.b];l.tq=q(e.buzo)}if(e.pant){l.pants=e.pant.c;l.legs=GLOOK[e.pant.b];l.lq=q(e.pant)}if(e.zapas){l.shoe=e.zapas.c;l.feet=GLOOK[e.zapas.b];l.fq=q(e.zapas)}
+  if(e.gorra){l.cap=e.gorra.c;const h=GLOOK[e.gorra.b];l.hat=h!='flat'?h||'flat':['flat','back','side'].includes(l.hat)?l.hat:'flat';l.hq=q(e.gorra)}l.pend=e.cadena?GLOOK[e.cadena.b]||'gruesa':'no';if(e.cadena)l.chain=q(e.cadena);l.w=e.arma?WTYPE[e.arma.b]:CLASSES[P.cls].w;return l}
 function rebuild(){const sd=me.a?.seated,sh=me.a?.sh,ps=me.a?.pose;const pos=me.a?me.a.root.position.clone():null,f=me.a?.face||0;me.a?.dispose();me.a=new Actor(dressed());me.a.face=f;me.a.root.rotation.y=f;const g=P.eq.arma;me.a.setWeapon(me.a.look.w,g?.up||0);me.a.setWings(P.wing);if(pos)me.a.root.position.copy(pos);scene.add(me.a.root);if(sd){me.a.seated=sd;me.a.sh=sh;me.a.pose=ps}
   if(me.aura){scene.remove(me.aura);me.aura=null}const mx=Math.max(0,...['zapas','cadena'].map(k=>P.eq[k]?.up||0));if(mx>3){me.aura=new THREE.Mesh(ringG,new THREE.MeshBasicMaterial({color:glowCol(mx),transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));me.aura.rotation.x=-1.571;scene.add(me.aura)}}
 

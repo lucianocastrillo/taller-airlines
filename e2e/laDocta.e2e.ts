@@ -574,3 +574,89 @@ test('the rain stays outside: it stops inside a house and comes back on the stre
   await clickGround(page, out)
   await until(page, `!me.room&&FX.rain.visible`, 15_000)
 })
+
+// What the player's body draws: how many points each part has, and a sum of its colors, so a new shape or a new color both show.
+const looks = (actor: string) => `(()=>{let n=0,c=0;${actor}.root.traverse(o=>{if(!o.isMesh||!o.visible)return;const a=o.geometry.attributes;n+=a.position.count;if(a.color)for(let i=0;i<a.color.array.length;i+=5)c+=a.color.array[i]});return n+':'+c.toFixed(2)})()`
+
+test('a character has fingers, round joints and cloth folds at Media and Alta, the simple shapes at Baja, and changes its face', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  const parts = `[me.a.g.armL,me.a.g.legL,me.a.g.torso].map(g=>g.attributes.position.count)`
+  const counts: number[][] = []
+  for (const q of [0, 1, 2]) {
+    await run(page, `{OPT.q=${q};resize()}`)
+    await until(page, `me.a.dq==${q}`)
+    counts.push(await run<number[]>(page, parts))
+    // The character on screen draws the geometry of this quality.
+    expect(await run(page, `[me.a.armR,me.a.legL,me.a.torso].every((p,i)=>p.children[0].geometry===[me.a.g.armR,me.a.g.legL,me.a.g.torso][i])`)).toBe(true)
+  }
+  for (let i = 0; i < 3; i++) {
+    expect(counts[1][i]).toBeGreaterThan(counts[0][i])
+    expect(counts[2][i]).toBeGreaterThan(counts[1][i])
+  }
+  // Calm standing, angry hitting, in pain when hit, laughing on the emote.
+  await run(page, arena)
+  await until(page, `!me.safe&&me.a.ex=='calma'`)
+  await run(page, `{window.faces=new Set();const f=me.a.anim.bind(me.a);me.a.anim=(dt,mv)=>{f(dt,mv);faces.add(me.a.fm.geometry)};const m=mkMob('urbano',1,spot.x+2,spot.z,1);Object.assign(m,{x:spot.x+2,z:spot.z,stun:999});mobs.push(m);window.theFoe=m;me.tgt=m}`)
+  await page.keyboard.press('Space')
+  await until(page, `me.a.ex=='bronca'`)
+  await until(page, `theFoe.a?.ex=='dolor'`)
+  await run(page, `{mobs.length=0;theFoe.a.dispose();me.tgt=null}`)
+  await until(page, `me.a.ex=='calma'`)
+  await run(page, `{me.inv=0;hurtMe(3,null)}`)
+  await until(page, `me.a.ex=='dolor'`)
+  await run(page, `emote('laugh')`)
+  await until(page, `me.a.ex=='risa'`)
+  expect(await run(page, `faces.size`)).toBe(4)
+})
+
+// Every slot shows on the body, for the player and for another player online who sees the same character.
+test('equipping an item in each slot changes how the character looks, and another player sees it', async ({ page, browser, service, problems }) => {
+  const other = await browser.newPage()
+  for (const each of [page, other]) await open(each, service, problems)
+  await create(page, 'Ana')
+  await create(other, 'Beto')
+  await run(page, `{OPT.q=1;resize()}`)
+  for (const [slot, base] of [['arma', 'Llave cruz'], ['gorra', 'Piluso'], ['buzo', 'Campera inflada'], ['pant', 'Bermuda cargo'], ['zapas', 'Botas de obra'], ['cadena', 'Medallón']]) {
+    const before = await run<string>(page, looks('me.a'))
+    const name = await run<string>(page, `{const g=mkGear(3,2);Object.assign(g,{slot:'${slot}',b:'${base}',n:'${base}'});P.inv=[g];ui.sel=null;ui.open('inv');gearName(g)}`)
+    await page.getByRole('button', { name, exact: true }).first().click()
+    await page.getByRole('button', { name: 'Ponerse' }).click()
+    await until(page, `P.eq['${slot}']?.b=='${base}'`)
+    expect(await run<string>(page, looks('me.a')), slot).not.toBe(before)
+  }
+  const before = await run<string>(page, looks('me.a'))
+  await run(page, `{ui.close();P.wing=Object.keys(WINGS)[0];rebuild()}`)
+  expect(await run<string>(page, looks('me.a')), 'alas').not.toBe(before)
+  expect(await run(page, `[me.a.look.top,me.a.look.legs,me.a.look.feet,me.a.look.pend,me.a.look.hat]`)).toEqual(['campera', 'cargo', 'botas', 'medallon', 'bucket'])
+  // Beto draws Ana with the same body, at the same quality.
+  await run(other, `{OPT.q=1;resize()}`)
+  await until(other, `(a=>a?.a&&a.a.look.pend=='medallon'&&a.a.wings&&a.a.dq==1)(Net.list().find(a=>a.s.n=='Ana'))`)
+  expect(await run(other, `(a=>[a.a.look.top,a.a.look.legs,a.a.look.feet,a.a.look.hat,a.a.look.w,a.a.g.torso.attributes.position.count,a.a.g.legL.attributes.position.count,!!a.a.fm])(Net.list().find(a=>a.s.n=='Ana'))`))
+    .toEqual(['campera', 'cargo', 'botas', 'bucket', 'llave', ...await run<number[]>(page, `[me.a.g.torso.attributes.position.count,me.a.g.legL.attributes.position.count]`), true])
+  await other.close()
+})
+
+// Enemies are built the same way: at Media they get the detailed body, and a face that changes.
+test('enemies use the same detailed body and faces', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{OPT.q=0;resize()}`)
+  await until(page, `mobs.some(m=>m.a?.fm&&m.a.dq==0)`)
+  await run(page, `window.foe=mobs.find(m=>m.a?.fm);window.low=foe.a.g.armL.attributes.position.count`)
+  await run(page, `{OPT.q=1;resize()}`)
+  await until(page, `foe.a.dq==1&&foe.a.g.armL.attributes.position.count>low&&foe.a.armR.children[0].geometry===foe.a.g.armR`)
+  expect(await run(page, `foe.a.ex`)).toMatch(/calma|bronca|dolor|risa/)
+})
+
+// A character saved with gear from before: the same item fields as always. It loads and wears it on the body.
+test('a character saved before visible gear loads and wears its gear', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{const o={...P,eq:{buzo:{id:'a1',slot:'buzo',b:'Remera larga',n:'Remera larga',q:1,lv:2,up:0,c:'#2f6fc4'},pant:{id:'a2',slot:'pant',b:'Jogging caído',n:'Jogging caído',q:0,lv:2,up:0,c:'#3a3742'},gorra:{id:'a3',slot:'gorra',b:'Gorra plana',n:'Gorra plana',q:3,lv:2,up:2,c:'#e8b92f'}}};const s=saves();s[slot]=o;localStorage['docta.v1']=JSON.stringify(s);mode='title'}`)
+  await page.reload()
+  await until(page, `document.querySelector('#menu button')`, 60_000)
+  await page.getByRole('button', { name: 'Seguir con Ana' }).click()
+  await expect(page.locator('#nm')).toHaveText('Ana')
+  expect(await run(page, `[me.a.look.top,me.a.look.hood,me.a.look.legs,me.a.look.hat,me.a.look.pend,me.a.look.feet]`)).toEqual(['remera', '#2f6fc4', 'jog', 'back', 'no', undefined])
+})
