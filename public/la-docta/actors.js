@@ -201,10 +201,10 @@ class Actor{
     if(A.look.obj)return;
     if(A.look.dog){const s=mv?Math.sin(t*9)*.8:0;A.legL.rotation.x=s;A.armR.rotation.x=s;A.legR.rotation.x=-s;A.armL.rotation.x=-s;A.torso.rotation.x=A.atk>0?-.35:Math.sin(t*3)*.03;A.atk=Math.max(0,A.atk-dt*3);return}
     // Hablando (con globo) abre y cierra la boca
-    A.talk=Math.max(0,(A.talk||0)-dt);
-    if(A.fm&&!A.cg){if(A.hurt>.5)A.ouch=.6;A.ouch=Math.max(0,(A.ouch||0)-dt);A.setFace(A.pose=='dead'||A.ouch>0||A.stunC?'dolor':A.atk>0||A.spin>0?'bronca':['dance','laugh','wave','brindar'].includes(A.pose)||A.talk>0&&Math.sin(t*14)>-.3?'risa':'calma')}
-    // Destello que cruza los grills cada tanto (no en Baja, ni en el primer plano que tiene el suyo)
-    if(A.gs){const q=(t%2.4)/.6,on=A.dq>0&&!A.cg&&q<1&&(A.ex=='calma'||A.ex=='risa');A.gs.visible=on;if(on){A.gs.position.set(...hp(((A.ex=='risa'?-.1:-.07)+.24*q)*A.w,1.27+(A.ex=='risa'?-.17:-.19),.39));A.gs.scale.setScalar(.2*Math.sin(q*Math.PI));A.gs.material.rotation=t*3}}
+    A.talk=Math.max(0,(A.talk||0)-dt);A.cheer=Math.max(0,(A.cheer||0)-dt);
+    if(A.fm&&!A.cg){if(A.hurt>.5)A.ouch=.6;A.ouch=Math.max(0,(A.ouch||0)-dt);A.setFace(A.pose=='dead'||A.ouch>0||A.stunC?'dolor':A.atk>0||A.spin>0?'bronca':['dance','laugh','wave','brindar'].includes(A.pose)||A.cheer>0||A.talk>0&&Math.sin(t*14)>-.3?'risa':'calma')}
+    // Destello que cruza los grills cada tanto y al subir de nivel (no en Baja, ni en el primer plano que tiene el suyo)
+    if(A.gs){const q=A.cheer>0?(1.2-A.cheer)/.6:(t%2.4)/.6,on=A.dq>0&&!A.cg&&q<1&&(A.ex=='calma'||A.ex=='risa');A.gs.visible=on;if(on){A.gs.position.set(...hp(((A.ex=='risa'?-.1:-.07)+.24*q)*A.w,1.27+(A.ex=='risa'?-.17:-.19),.39));A.gs.scale.setScalar(.2*Math.sin(q*Math.PI));A.gs.material.rotation=t*3}}
     if(A.pose=='dead'){A.body.rotation.x=Math.max(-1.5,A.body.rotation.x-dt*6);A.body.position.y=.2;return}
     A.body.rotation.x=0;const s=mv?Math.sin(t*5.2):0;
     if(A.moto){A.legL.rotation.set(-1,0,-.25);A.legR.rotation.set(-1,0,.25);A.legL.position.y=A.legR.position.y=1.05;A.torso.position.y=1;A.armL.rotation.x=-1.1;A.body.rotation.z=s*.05}
@@ -238,6 +238,7 @@ class Actor{
     if(A.spin>0){A.spin-=dt;A.body.rotation.y=A.spin*22;ra=-1.5;rz=1.2}else A.body.rotation.y=by;
     // Al cobrar: se va para atrás y se sacude (solo se ve; la posición y los tiempos del combate no cambian)
     if(A.ouch>0&&A.pose!='dead'){const k=A.ouch/.6;A.torso.rotation.x-=.45*k;A.torso.rotation.z+=Math.sin(t*40)*.08*k;A.body.position.z-=.12*k}
+    if(A.cheer>0&&!A.atk&&!A.seated){ra=-2.8;rz=.15}
     A.armR.rotation.set(ra,ry,rz);
     if(A.wings)for(const w of A.wings.children)w.rotation.y=w.userData.s*(-.35-Math.sin(t*(mv?6:2.4))*.32);
     if(A.gm){const p=.5+.5*Math.sin(t*5);A.gm.opacity=.16+(A.up-3)*.05+(A.up>8?p*.25:0);A.wm.emissiveIntensity=.12+(A.up-3)*.07+(A.up>8?p*.3:0)}}
