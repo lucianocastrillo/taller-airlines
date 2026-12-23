@@ -374,13 +374,13 @@ async function stopFighting(page: Page) {
   if (await run(page, `me.auto`)) await page.keyboard.press('f')
 }
 
-// Clicks toward the lift, a few steps at a time so the spot is in view, and presses E there.
-async function goUp(page: Page, to = 2) {
+// Clicks toward the lift, a few steps at a time so the spot is in view, and presses E there. On the last floor it is the way out.
+async function goUp(page: Page, to: number | string = 2) {
   for (let i = 0; i < 15 && !(await run(page, `me.near?.k=='lift'`)); i++) {
     await clickGround(page, `(()=>{const dx=RX-me.x,dz=1.5-RH-me.z,k=Math.min(1,6/Math.hypot(dx,dz));return{x:me.x+dx*k,z:me.z+dz*k}})()`)
     await page.waitForTimeout(1000)
   }
-  expect(await run(page, `me.near?.t`)).toBe(`Subir al piso ${to}`)
+  expect(await run(page, `me.near?.t`)).toBe(typeof to == 'string' ? to : `Subir al piso ${to}`)
   await page.keyboard.press('e')
 }
 
@@ -446,9 +446,9 @@ test('every raid boss has three phases, each with its own mechanic, not only mor
   await create(page, 'Ana')
   await run(page, fisuraMayor('solo'))
   await bossOut(page)
-  // Every boss of the three raids has three phases with three different mechanics.
+  // Every boss of the four raids has three phases with three different mechanics.
   const bosses = await run<string[]>(page, `[...new Set(Object.values(RAIDS).flatMap(r=>r.fl.map(f=>f.boss)).filter(Boolean))]`)
-  expect(bosses.sort()).toEqual(['capataz', 'entrenador', 'mayor', 'mellizo', 'muro', 'patron', 'pelada'])
+  expect(bosses.sort()).toEqual(['capataz', 'entrenador', 'jefa', 'mayor', 'mellizo', 'muro', 'patron', 'pelada'])
   // And each mechanic does something different on the floor: what it marks, gasses, calls or where the boss goes.
   const marks = await run<Record<string, string[]>>(page, `(()=>{const F=RD.floors[T.fl],b=${boss},home={x:b.x,z:b.z},out={}
     for(const k of Object.keys(FASES))out[k]=FASES[k].map(f=>{T.ao.length=0;b.dash=null;b.x=home.x;b.z=home.z;const n=mobs.length;me.x=RX+9;me.z=6
@@ -1043,7 +1043,7 @@ test('each raid drops pieces of its own set only, and the street drops none', as
   const floor = await run<string[]>(page, `drops.filter(d=>d.g&&d.x>600).map(d=>d.g.set)`)
   expect(floor.length).toBeGreaterThan(0)
   expect(new Set(floor)).toEqual(new Set(['tuneles']))
-  for (const rk of ['torre', 'tuneles', 'galpon']) {
+  for (const rk of ['torre', 'tuneles', 'galpon', 'hospital']) {
     await run(page, `T.rk='${rk}'`)
     expect(await run(page, bossSets(true)), rk).toEqual([rk, rk])
   }
@@ -1094,4 +1094,123 @@ test('a character saved before the raid sets loads with its gear and opens its b
   await page.getByRole('button', { name: 'Piluso de La Torre +2', exact: true }).first().click()
   await expect(page.locator('#wb .box')).toContainText('Piluso de La Torre +2')
   await expect(page.locator('#wb .set')).toHaveCount(0)
+})
+
+// El Hospital Abandonado, the raid of Alta Córdoba: Doña Coca starts it, and it is finished alone and with two players.
+// Five floors: waves, two switches, a hold with the garrafa, waves in gas, and La Jefa de Guardia on the roof.
+const hospitalReady = `{let g;do g=mkGear(40,3);while(g.slot!='arma');g.up=9;P.eq.arma=g;P.lvl=Math.max(P.lvl,14);P.st.agu=400;calc();P.hp=D.mhp;rebuild();setInterval(()=>{if(T)me.inv=99},200)}`
+
+// Walks up to Doña Coca in Alta Córdoba, talks to her with E and presses a button of the raid window.
+async function enterHospital(page: Page, button: string) {
+  await placeAt(page, `(()=>{const n=npcs.find(n=>n.rk=='hospital');return free(n.x+1.4,n.z+1.4)})()`)
+  expect(await run(page, `[me.near?.t,zoneAt(me.x,me.z)]`)).toEqual(['Hablar con Doña Coca', 'alta'])
+  await page.keyboard.press('e')
+  await expect(page.locator('#wt')).toHaveText('El Hospital Abandonado')
+  await page.getByRole('button', { name: button }).first().click()
+  await until(page, `T&&T.rk=='hospital'&&T.fl==0`)
+}
+
+// What everyone takes home: the raid counted, and only pieces of the hospital's own set from the raid.
+const takenHome = `[T,P.raids,[...new Set(P.inv.filter(g=>g.set).map(g=>g.set))]]`
+
+test('a solo player starts El Hospital Abandonado from Doña Coca and finishes its five floors and its boss', async ({ page, service, problems }) => {
+  test.setTimeout(180_000)
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, hospitalReady)
+  await enterHospital(page, 'Entrar')
+  expect(await run(page, `[RD.floors.length,RD.diff[T.df].n,SETS[T.rk].n]`)).toEqual([5, 'Normal', 'La pilcha de la guardia'])
+  await run(page, sweep)
+  await until(page, `T.st.done`, 60_000)
+  await goUp(page)
+
+  // Rayos: alone, one switch stays down long enough to run to the other.
+  await until(page, `T.fl==1&&T.st.txt=='Pisá un botón y corré al otro: aguanta 10 s'`, 60_000)
+  await placeAt(page, spot(-16, 10))
+  await placeAt(page, spot(16, 10))
+  await until(page, `T.st.mc[4]==1&&T.st.done`)
+  await goUp(page, 3)
+
+  // Terapia intensiva: alone she lifts the garrafa and takes it to the generator.
+  await until(page, `T.fl==2&&T.st.mc`)
+  await placeAt(page, `free(RX-16,10.8)`)
+  await expect(page.locator('#act')).toHaveText('Agarrar la garrafa')
+  await page.keyboard.press('e')
+  await until(page, `T.st.mc[5]==1`)
+  await carryTo([page], 0, -9)
+  await until(page, `T.st.mc[4]==1&&T.st.done`, 60_000)
+  await goUp(page, 4)
+  await until(page, `T.fl==3`)
+  await until(page, `T.st.done`, 60_000)
+  await goUp(page, 5)
+
+  // The roof: La Jefa de Guardia goes through her three phases as her health drops.
+  await until(page, `T.fl==4`)
+  await run(page, `clearInterval(sweep)`)
+  await bossOut(page)
+  await expect(page.locator('#rh p')).toContainText('La Jefa de Guardia · Fase 1 de 3')
+  await run(page, `{const b=${boss};b.hp=b.mhp*.6}`)
+  await until(page, `T.st.ph==1`)
+  await expect(page.locator('#bn')).toContainText('Código azul')
+  await run(page, `{const b=${boss};b.hp=b.mhp*.3}`)
+  await until(page, `T.st.ph==2`)
+  await expect(page.locator('#bn')).toContainText('Apagón')
+  await run(page, sweep)
+  await until(page, `T.st.done`, 60_000)
+  // Everything the boss and the roof dropped is from the hospital's set.
+  const sets = await run<string[]>(page, `drops.filter(d=>d.g&&d.x>600).map(d=>d.g.set)`)
+  expect(sets.length).toBeGreaterThanOrEqual(5)
+  expect(new Set(sets)).toEqual(new Set(['hospital']))
+  await goUp(page, 'Bajar con el botín')
+  await until(page, `!T`)
+  expect(await run(page, takenHome)).toEqual([null, 1, ['hospital']])
+})
+
+test('two players in a band finish El Hospital Abandonado together, switches and garrafa included', async ({ page, browser, service, problems }) => {
+  test.setTimeout(240_000)
+  const context = await browser.newContext()
+  const other = await context.newPage()
+  for (const each of [page, other]) await open(each, service, problems)
+  await create(page, 'Ana')
+  await create(other, 'Beto')
+  await until(page, `Net.list().some(a=>a.s?.n=='Beto')`)
+  await page.keyboard.press('g')
+  await page.getByRole('button', { name: 'A la banda' }).click()
+  await page.keyboard.press('Escape')
+  await other.locator('#ask [data-a=yes]').click()
+  await until(page, `Net.mates().length==1`)
+  for (const each of [page, other]) await run(each, hospitalReady)
+  await enterHospital(page, 'Entrar')
+  await enterHospital(other, 'Entrar con la banda')
+  await until(page, `mates().length==1`)
+  expect(await run(other, `isHost()`)).toBe(false)
+  await run(page, sweep)
+
+  for (const each of [page, other]) await until(each, `T.st.done`, 60_000)
+  await goUp(page)
+  // Rayos: both switches at the same time.
+  for (const each of [page, other]) await until(each, `T.fl==1&&T.st.txt=='Pisen los dos botones a la vez'`, 60_000)
+  await placeAt(page, spot(-16, 10))
+  await placeAt(other, spot(16, 10))
+  for (const each of [page, other]) await until(each, `T.st.mc[4]==1&&T.st.done`)
+  await goUp(page, 3)
+  // Terapia intensiva: the garrafa between the two of them.
+  for (const each of [page, other]) await until(each, `T.fl==2&&T.st.mc`)
+  await placeAt(page, `free(RX-16,10.8)`)
+  await placeAt(other, `free(RX-16,9.2)`)
+  for (const each of [page, other]) await each.keyboard.press('e')
+  await until(page, `T.st.mc[5]==1`)
+  await carryTo([page, other], 0, -9)
+  for (const each of [page, other]) await until(each, `T.st.mc[4]==1&&T.st.done`, 60_000)
+  await goUp(page, 4)
+  for (const each of [page, other]) await until(each, `T.fl==3&&T.st.done`, 60_000)
+  await goUp(page, 5)
+  // The roof: Beto sees the boss's floor clean as Ana does, and both go down with the loot.
+  for (const each of [page, other]) await until(each, `T.fl==4&&T.st.done`, 60_000)
+  for (const each of [page, other]) await goUp(each, 'Bajar con el botín')
+  for (const each of [page, other]) {
+    await until(each, `!T`)
+    expect(await run(each, takenHome)).toEqual([null, 1, ['hospital']])
+  }
+  await context.close()
 })

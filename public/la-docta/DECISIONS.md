@@ -195,3 +195,29 @@ One set per raid, in `SETS` in `data.js`. Each set has six pieces (weapon, cap, 
 - **The quality option is untouched.** Nothing new is drawn: only the colour of existing pieces changes, so Baja costs the same.
 - **Adding a raid:** a new key in `RAIDS` needs its own entry in `SETS`, or its loot will be generic gear.
 - **Three journeys:** each raid drops only its own set and the street drops none; wearing 1 to 4 pieces gives the stated ratios, the character wears the set colour, and the item window marks the active bonuses; a character saved before the sets loads with its gear and opens its backpack.
+
+## Stage 5: New raid, El Hospital Abandonado in Alta Córdoba
+
+A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty years ago, where the night shift never went home. It is the key `hospital` in `RAIDS` (`raid.js`), its set in `SETS`, its boss in `MOBS` and `FASES`, and Doña Coca in `NPCS` (`data.js`).
+
+- **Doña Coca starts it**, on the sidewalk near the Alta Córdoba bus stop (`-41.5, -138`). She is a normal raid NPC (`id:'raid'`, `rk:'hospital'`), so she gets the usual raid window, the dot on the map, and the street enemies keep 17 units away from her. No new building: the other raids have none either.
+- **Five floors**, using what the earlier stages built, with nothing new in the raid engine:
+
+  | Floor | What it asks | Mechanic |
+  |---|---|---|
+  | Planta baja: La guardia | Three waves | none |
+  | Piso 1: Rayos | Two waves, then both switches | `sw`: two at once, solo held for 10 s |
+  | Piso 2: Terapia intensiva | Hold 75 s, then the garrafa to the generator | `carry`: between two, solo alone |
+  | Piso 3: La morgue | Three waves in formol gas | `gas` |
+  | Azotea: La Jefa de Guardia | One wave, then the boss on the helipad (`roof`) | boss with three phases |
+
+  Lifting a fallen friend, and getting up alone once per floor, work on every floor as in the other raids. The switch and garrafa spots and the props copy Los Túneles' floors, which are already checked to be reachable.
+- **La Jefa de Guardia** has three phases, each a different mechanic from `bossAct`: *La ronda de las tres* (`linea`: she pushes the stretcher in a line), *Código azul* (`jauria`: she calls the ward) and *Apagón* (`salto`: she appears next to you). Health 10 and damage 1.5, between El Patrón and El Fisura Mayor.
+- **Three new enemies**, plain toon bodies from `mobLook` with outlines and no new models: the Enfermera de guardia (slows on hit, `acta` in hand, surgical mask, ghostly), the Camillero sin franco (`charge`, sturdier) and the Paciente que se escapó (fast and weak). They are not gangs (`band` is unset), so they do not count for "Guerra de bandas". They are added at the end of `MOBS`, so the index each enemy has on the wire (`MK`) does not change for players on an older version.
+- **Its own set, La pilcha de la guardia**, in surgical green `#3f9a55`: 2 pieces +15% health, 4 pieces +10% defence and +6% crit. Each piece uses an existing base (`Tabla`, `Gorro de lana`, `Remera larga`, `Jogging caído`, `Zapas de skate`, `Dije de barrio`), so it is drawn with the bodies we already have. The floor rewards, the boss and the raid enemies drop only this set, through the same `T.rk` as the other raids.
+- **Level 14 and up**, enemies at the band's average level +1 (`min:14`, `lv0:1`), between El Galpón (16) and La Torre (8). Alta Córdoba's street is level 18 to 25, so whoever gets there can enter.
+- **Length, Normal: 12 to 20 minutes, as the raid window says.** Measured in a one-off run (not part of `npm run check`): one character with ordinary gear of its level (one "De marca" +2 piece per slot), fighting by itself with F, solving the switches and garrafa straight away, with its health refilled whenever it fell under 35%. It took **10.1 minutes at level 16** (floors 91, 80, 122, 130 and 179 s) and **12.0 minutes at level 22**. A real player also walks, reads, dodges, drinks and sometimes falls, so that is the floor, not the usual time. Two players make the enemies 70% tougher and share the work, as in the other raids.
+- **The quality option is untouched.** The new floors use the same floor, wall and prop builders as the others, and the new enemies are ordinary actors, so Baja costs the same as any raid.
+- **Levelling and saves are untouched.** Experience per floor and per kill follows the same formulas as every raid. Nothing new is saved. `P.raids` counts it like the others, and a save from before simply has no hospital pieces. The raid's index in presence (`i[6]`) is 3, appended after the other three.
+- **Spanish with Córdoba slang** for everything the player reads ("¿Sacó turno, corazón?", "¿Quién pidió traslado, culiado?", "Treinta años sin franco, mirá"), funny and never mean.
+- **Two journeys**: a solo player talks to Doña Coca in Alta Córdoba, enters, clears all five floors with the held switch and the solo garrafa, sees the three phases of La Jefa de Guardia, gets only hospital pieces and goes home with the raid counted; and two players in a band do the whole raid together, with both switches at once and the garrafa between them, and both go home with it counted. The existing journeys now also check the new boss's phases and the new set.
