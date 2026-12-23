@@ -744,6 +744,59 @@ test('a player switches the quality in game: Baja draws as before, Alta adds sha
   expect(await run(page, `OPT.q`)).toBe(0)
 })
 
+// How far the camera is from what it looks at, and how high, once it has caught up with the player.
+const camera = `(()=>({d:cam.position.distanceTo(new THREE.Vector3(me.x,1,me.z)),h:cam.position.y}))()`
+// Clicking the ground a few steps away walks there: the click lands where it was aimed, whatever the camera.
+async function clickLands(page: Page) {
+  await run(page, `window.aim=free(me.x-3,me.z+4)`)
+  await clickGround(page, `aim`)
+  expect(await run<number>(page, `Math.hypot(me.click.x-aim.x,me.click.z-aim.z)`)).toBeLessThan(0.3)
+}
+// Where El Fisura Mayor's top and feet land on the screen.
+const fisuraOn = `(()=>{const b=${boss},y=new THREE.Box3().setFromObject(b.a.body).max.y;return[proj(b.x,y,b.z).on,proj(b.x,0,b.z).on]})()`
+
+test('the camera is closer and lower by default, the old one is an option in Opc., and the choice is saved', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await page.waitForTimeout(500)
+  const near = await run<{ d: number; h: number }>(page, camera)
+  await clickLands(page)
+  await page.getByRole('button', { name: 'Opc.' }).click()
+  await page.getByRole('button', { name: 'Cámara de antes, lejos y alta' }).click()
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(500)
+  const far = await run<{ d: number; h: number }>(page, camera)
+  // About 15 % closer, and seen from 40° above the ground instead of 49°.
+  expect(near.d / far.d).toBeGreaterThan(0.8)
+  expect(near.d / far.d).toBeLessThan(0.9)
+  expect(Math.asin(near.h / near.d) * 57.3).toBeLessThan(43)
+  expect(Math.asin(far.h / far.d) * 57.3).toBeGreaterThan(47)
+  await clickLands(page)
+  // The choice survives a reload.
+  await page.reload()
+  await until(page, `document.querySelector('#menu button')`, 60_000)
+  await page.getByRole('button', { name: 'Seguir con Ana' }).click()
+  await expect(page.locator('#nm')).toHaveText('Ana')
+  await page.waitForTimeout(500)
+  expect((await run<{ d: number }>(page, camera)).d).toBeCloseTo(far.d, 0)
+  // El Fisura Mayor, who pulls the camera back, stays in frame with both cameras, on a computer and on a phone:
+  // whole when he stands between the camera and the player, and his feet when he is behind the player.
+  await run(page, fisuraMayor('solo'))
+  await bossOut(page)
+  for (const size of [{ width: 1280, height: 720 }, { width: 390, height: 844 }])
+    for (const old of [1, 0]) {
+      await page.setViewportSize(size)
+      for (const [dx, dz] of [[-6, -6], [6, 6]]) {
+        await run(page, `{OPT.far=${old};me.inv=99;const b=${boss};me.x=b.x+${dx};me.z=b.z+${dz}}`)
+        await page.waitForTimeout(400)
+        const [top, feet] = await run<boolean[]>(page, fisuraOn)
+        const where = `${size.width}x${size.height}, old camera ${old}, from ${dx},${dz}`
+        expect(feet, where).toBe(true)
+        if (dx < 0 && dz < 0) expect(top, where).toBe(true)
+      }
+    }
+})
+
 test('the rain stays outside: it stops inside a house and comes back on the street', async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')

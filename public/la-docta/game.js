@@ -265,8 +265,8 @@ function frame(dt){time+=dt;const g=HS>0?0:dt*SKX.ts(dt);HS=Math.max(0,HS-dt);W.
     if(me.a.pose=='fumar'&&Math.random()<.25)puff(me.x+Math.sin(a.face)*.4,1.9,me.z+Math.cos(a.face)*.4,'#a8a0b0',1,.25,.9,1.5);for(const q of Net.list())if(q.a&&EM[q.s.e]=='fumar'&&Math.random()<.2)puff(q.x+Math.sin(q.s.f)*.4,1.9,q.z+Math.cos(q.s.f)*.4,'#a8a0b0',1,.25,.9,1.5);
     for(const s of STOPS)if(!P.stops[s[0]]&&Math.hypot(s[1]-me.x,s[2]-me.z)<9){P.stops[s[0]]=1;log('Parada descubierta: '+ZONES[s[0]].n,'q')}
     me.near=me.dead?null:nearby();if(!cinit||Math.hypot(me.x-cx,me.z-cz)>30){cx=me.x;cz=me.z;cinit=1}const k=Math.min(1,dt*9);cx+=(me.x-cx)*k;cz+=(me.z-cz)*k;me.shake*=Math.pow(.02,dt);
-    const zb=OPT.view?2.1:1,D0=OPT.zoom*(VW<VH?1.02:1)*zb*(me.room?.8:1)*(T?.huge?1.3:1),sx=rnd(-1,1)*me.shake,sy=rnd(-1,1)*me.shake;const uz=SKX.zoom*SKX.zoom;cam.position.set(cx+D0*(.46+.22*uz)+sx,D0*(.76-.3*uz)+sy,cz+D0*(.46-.3*uz));cam.lookAt(cx+sx,1+sy,cz);const sw=bsum('sway')*.6+(me.alc||0)*.012;if(sw)cam.rotation.z+=Math.sin(time*1.3)*.05*sw;trip(dt);
-    warm.position.set(me.x+1.5,4,me.z+1.5);const p=proj(me.x,1.1,me.z),pr=R.getPixelRatio();W.cut.value.set(p.x*pr,(VH-p.y)*pr,Math.min(VW,VH)*(VW<VH?.52:.46)*pr,D0-2.8);if(me.cine)cineCam(dt)}
+    const zb=OPT.view?2.1:1,D0=OPT.zoom*(VW<VH?1.02:1)*zb*(me.room?.8:1)*(T?.huge?OPT.far?1.3:1.55:1),sx=rnd(-1,1)*me.shake,sy=rnd(-1,1)*me.shake;const uz=SKX.zoom*SKX.zoom;cam.position.set(cx+D0*(.46+.22*uz)+sx,D0*((OPT.far?.76:.55)-.3*uz)+sy,cz+D0*(.46-.3*uz));cam.lookAt(cx+sx,1+sy,cz);const sw=bsum('sway')*.6+(me.alc||0)*.012;if(sw)cam.rotation.z+=Math.sin(time*1.3)*.05*sw;trip(dt);
+    warm.position.set(me.x+1.5,4,me.z+1.5);const p=proj(me.x,1.1,me.z),pr=R.getPixelRatio();W.cut.value.set(p.x*pr,(VH-p.y)*pr,Math.min(VW,VH)*(VW<VH?.52:.46)*pr,D0*(OPT.far?1:.85)-2.8);if(me.cine)cineCam(dt)}
   else title.frame(dt);
   LIFE.tick(dt);FX.render();overlay(dt);ui.tick(dt)}
 let lastT=0;function loop(t){requestAnimationFrame(loop);if(window.HOLD)return;const dt=Math.min(.05,(t-lastT)/1000||.016);lastT=t;frame(dt)}

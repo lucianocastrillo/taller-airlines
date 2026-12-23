@@ -274,3 +274,9 @@ The journey "a player fights a gang member in the street and wins experience" fa
 - **Palette:** each neighbourhood has its own fronts (`TINT`) and sidewalk (`WALK`) in world.js: grey-blue Centro, terracotta Nueva Córdoba, sky-blue Alberdi, ochre Alta Córdoba, coral San Vicente, mint Cerro, pastel Güemes.
 - **Stalls (`STALL`, `stall()`):** kiosco, diarios, verdulería, choripán cart, flores and Güemes' artisans' table. There is one at most per building block, in the middle of the sidewalk facing +z, where nothing else is solid. It is a low solid of 2.2×.9, at least 1 step from the wall, so the strip along the wall, the pedestrians' ring and the street stay free. Stalls are kept away from doors and bus stops. The structure shows at every quality, so collisions never depend on quality; the goods are DET.
 - **Dressing (`dress()`, DET only):** puddles along the kerb, stickers on the corner lamp, and bin bags. Houses get puddles and stickers only, with no stalls. Everything is placed with `HSH`, so the city's `RND` sequence and layout do not change. Left for later: stalls on the house blocks of Alberdi and Alta Córdoba, which barely get any now.
+
+## Batch 2, part C: A closer, lower camera, with the old one as an option
+
+- **Default is about 15 % closer and seen from about 40° instead of 49°**: only the height changes (`.55` of the distance instead of `.76`). The zoom slider, rooms, the dark view and the ultimate's swing scale it as before.
+- **The old camera is "Cámara de antes, lejos y alta" in Opc.**, saved as `OPT.far` with the other options; the cut-out through walls follows the real camera distance in both.
+- **El Fisura Mayor pulls the new camera back 1.55 instead of 1.3** so he fits as well as with the old one; the old camera keeps 1.3. Neither shows his head when the player stands right in front of him.
