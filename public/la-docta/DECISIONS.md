@@ -262,6 +262,15 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Stalls (`STALL`, `stall()`):** kiosco, diarios, verdulería, choripán cart, flores and Güemes' artisans' table. There is one at most per building block, in the middle of the sidewalk facing +z, where nothing else is solid. It is a low solid of 2.2×.9, at least 1 step from the wall, so the strip along the wall, the pedestrians' ring and the street stay free. Stalls are kept away from doors and bus stops. The structure shows at every quality, so collisions never depend on quality; the goods are DET.
 - **Dressing (`dress()`, DET only):** puddles along the kerb, stickers on the corner lamp, and bin bags. Houses get puddles and stickers only, with no stalls. Everything is placed with `HSH`, so the city's `RND` sequence and layout do not change. Left for later: stalls on the house blocks of Alberdi and Alta Córdoba, which barely get any now.
 
+## Batch 2, part B: Characters with 90s graffiti and rap-rock style
+
+- **Bigger parts by scaling, not by new coordinates.** `grow` scales the head, face, close-up and glint together from the neck (`HK`, `HY`, `HZ` in actors.js), and the hands and shoes from their own centres. Old saves draw the same way, and the face cache key includes the quality.
+- **Style covered by #32** (grills, 90s graffiti style, swagger, level-up close-up). This order only made the head, hands, sneakers and clothes bigger on top of it.
+- **Style lives only on characters.** The thick, uneven ink outline (`inkMat`), two-tone shading (`inkGrad`) and spray grain (`spray`) apply to people, enemies and their weapons. Buildings, street life and raid props keep `outMat` and `toonGrad`. The grain is a cheap hash in the shader, so Baja still runs on a phone.
+- **Grills:** five big gold teeth when calm, two rows of six when smiling or talking (talking means a speech bubble is up), and a glint at Media and Alta. Characters without grills show white teeth.
+- **Movement is only visual.** The walk swagger, an idle pose per class (`look.cls`, also sent to other players) and the hit recoil move the body mesh, never `x`/`z`, hitboxes or combat timings.
+- **The close-up frames itself.** It aims at the middle of the head, measured from the torso's bounding box so any hat counts, and pulls back enough to fit between the bars. Replaying it from Personaje gives no invulnerability and changes no saved progress.
+
 ## Batch 2, part C: A closer, lower camera, with the old one as an option
 
 - **Default is about 15 % closer and seen from about 40° instead of 49°**: only the height changes (`.55` of the distance instead of `.76`). The zoom slider, rooms, the dark view and the ultimate's swing scale it as before.

@@ -850,6 +850,97 @@ test('a character has fingers, round joints and cloth folds at Media and Alta, t
   expect(await run(page, `faces.size`)).toBe(4)
 })
 
+// The gold grills read from the creator's distance: big gold teeth in the calm face, an open grin when laughing or talking,
+// a glint at Media and Alta. Without grills the grin shows white teeth. Screenshots of both, on desktop and phone, are attached.
+test('a face with gold grills shows big gold teeth and a glint in the creator and in game, and one without shows white teeth', async ({ page, service, problems }) => {
+  const teeth = (who: string, color: string) => `(a=>{const c=a.fm.geometry.attributes.color,k=new THREE.Color('${color}');let n=0;for(let i=0;i<c.count;i++)if(Math.abs(c.getX(i)-k.r)+Math.abs(c.getY(i)-k.g)+Math.abs(c.getZ(i)-k.b)<.01)n++;return n/36})(${who})`
+  const gold = (who: string) => run<number>(page, teeth(who, '#ffc93c'))
+  const white = (who: string) => run<number>(page, teeth(who, '#f4efe4'))
+  const shot = async (name: string) => test.info().attach(name, { body: await page.screenshot(), contentType: 'image/png' })
+  await open(page, service, problems)
+  await run(page, `{OPT.q=1;resize()}`)
+  await page.getByRole('button', { name: 'Jugar' }).click()
+  await page.getByLabel('Apodo').fill('Ana')
+  await run(page, `{Object.assign(ui.nw.look,{grill:0,mask:0});title.set(ui.nw.look,'bate')}`)
+  // In the creator the character stands calm: without grills, a closed mouth and no glint.
+  await until(page, `title.a.ex=='calma'&&title.a.dq==1`)
+  expect([await gold('title.a'), await run(page, `!!title.a.gs`)]).toEqual([0, false])
+  await shot('creator, no grills')
+  await page.getByRole('button', { name: 'Grills de oro' }).click()
+  await until(page, `title.a.look.grill=='#ffc93c'&&title.a.dq==1`)
+  expect(await gold('title.a')).toBe(5)
+  await until(page, `title.a.gs.visible`)
+  await shot('creator, grills')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.waitForTimeout(400)
+  await shot('creator, grills, phone')
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.getByRole('button', { name: 'Salir a la calle' }).click()
+  await expect(page.locator('#nm')).toHaveText('Ana')
+  // At every quality the gold teeth are there; the glint shows at Media and Alta, not at Baja.
+  for (const q of [0, 1, 2]) {
+    await run(page, `{OPT.q=${q};resize()}`)
+    await until(page, `me.a.dq==${q}&&me.a.ex=='calma'`)
+    expect(await gold('me.a'), `quality ${q}`).toBe(5)
+    const glint = await run<number>(page, `new Promise(r=>{let s=0;const i=setInterval(()=>s|=me.a.gs.visible,40);setTimeout(()=>{clearInterval(i);r(s)},2600)})`)
+    expect(glint, `quality ${q}`).toBe(q ? 1 : 0)
+  }
+  // Laughing, an open grin with two rows of six gold teeth; talking opens it too.
+  await run(page, `emote('laugh')`)
+  await until(page, `me.a.ex=='risa'`)
+  expect([await gold('me.a'), await white('me.a')]).toEqual([12, 0])
+  await shot('laughing, grills')
+  await run(page, `me.a.pose='idle'`)
+  await until(page, `me.a.ex=='calma'`)
+  await run(page, `say(me,'¿Qué onda?')`)
+  await until(page, `me.a.ex=='risa'`)
+  // Without grills: the same grin with white teeth and no gold.
+  await run(page, `{P.look.grill=0;rebuild();emote('laugh')}`)
+  await until(page, `me.a.ex=='risa'`)
+  expect([await gold('me.a'), await white('me.a'), await run(page, `!!me.a.gs`)]).toEqual([0, 6, false])
+  await shot('laughing, no grills')
+})
+
+// The level-up close-up fits the whole head, from the top of any hat or hair to the grills, between the black bars,
+// on desktop and phone. Seen again from the Personaje window it gives nothing and changes nothing in the save.
+test('the level-up close-up frames any hat, hair, beard and glasses, and seeing it again changes nothing', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  // Where the top of the head and the grills fall on screen, as a fraction of its height and width.
+  const framed = `(()=>{const b=new THREE.Box3().setFromObject(me.a.torso.children[0]),c=b.getCenter(new THREE.Vector3()),f=v=>{v.project(cam);return[(1+v.x)/2,(1-v.y)/2]};return{top:f(new THREE.Vector3(c.x,b.max.y,c.z)),mouth:f(me.a.fm.localToWorld(new THREE.Vector3(...hp(.02,1.07,.36))))}})()`
+  // What a level-up would give, in the game and in the save (which also saves itself every 5 s with the time and the place).
+  const kept = `JSON.stringify([P,saves()[slot]].map(p=>[p.lvl,p.xp,p.pts,p.$,p.it,p.inv,p.eq,p.look]))`
+  const looks = [
+    { hat: 'top', hair: 'afro', beard: 1, shades: 1 },
+    { hat: 'bucket', hair: 'rasta', beard: 0, shades: 0 },
+    { hat: 'beanie', hair: 'mohawk', beard: 1, shades: 0 },
+    { hat: 'none', hair: 'bun', beard: 0, shades: 1 },
+    { hat: 'flat', hair: 'long', beard: 1, shades: 1 },
+  ]
+  for (const [width, height] of [[1280, 720], [390, 844]]) {
+    await page.setViewportSize({ width, height })
+    for (const look of looks) {
+      await run(page, `{Object.assign(P.look,${JSON.stringify(look)},{grill:'#ffc93c',mask:0});rebuild();save()}`)
+      const before = await run<string>(page, kept)
+      const safe = await run<number>(page, `me.inv`)
+      await page.keyboard.press('c')
+      await page.getByRole('button', { name: 'Ver mi guiño' }).click()
+      // Wink and grills are on screen from 1.5 s; the camera has stopped moving in by then.
+      await until(page, `me.cine?.t>1.9`)
+      const { top, mouth } = await run<{ top: number[]; mouth: number[] }>(page, framed)
+      const what = `${JSON.stringify(look)} at ${width}x${height}`
+      expect(top[1], what).toBeGreaterThan(0.11)
+      expect(mouth[1], what).toBeLessThan(0.89)
+      for (const x of [top[0], mouth[0]]) expect(x > 0.05 && x < 0.95, what).toBe(true)
+      expect(await run(page, `me.a.sm.every(m=>m.visible)&&me.a.sm.length`), what).toBe(13)
+      await until(page, `!me.cine`, 5_000)
+      expect(await run<string>(page, kept), what).toBe(before)
+      // No extra invulnerability either; time stands still while the window is open and during the close-up.
+      expect(await run<number>(page, `me.inv`), what).toBeLessThanOrEqual(safe)
+    }
+  }
+})
+
 // Every slot shows on the body, for the player and for another player online who sees the same character.
 test('equipping an item in each slot changes how the character looks, and another player sees it', async ({ page, browser, service, problems }) => {
   const other = await browser.newPage()
@@ -887,6 +978,59 @@ test('enemies use the same detailed body and faces', async ({ page, service, pro
   await run(page, `{OPT.q=1;resize()}`)
   await until(page, `foe.a.dq==1&&foe.a.g.armL.attributes.position.count>low&&foe.a.armR.children[0].geometry===foe.a.g.armR`)
   expect(await run(page, `foe.a.ex`)).toMatch(/calma|bronca|dolor|risa/)
+})
+
+// The pose of an actor at one moment of its animation, standing (0) or walking (1), with no hit reaction going on.
+const pose = (actor: string, mv: number) => `(A=>{A.ouch=0;A.pose='idle';A.t=1.3;A.anim(0,${mv});return[A.torso.rotation.x,A.torso.rotation.y,A.torso.rotation.z,A.torso.position.y,A.armL.rotation.x,A.armL.rotation.z,
+  A.armR.rotation.x,A.armR.rotation.z,A.legL.rotation.x,A.legL.rotation.z,A.legR.rotation.z,A.body.rotation.z,A.body.position.z].map(v=>v.toFixed(2)).join()})(${actor})`
+
+// Each class walks with its own swagger and stands its own way, and a hit makes the body flinch, stagger or lash back
+// by how hard it was. Beto sees Ana do the same. It is only the drawing: combat keeps its own hits and timings.
+test('each class has its own swagger and idle, a hit gets a reaction by its weight, and another player sees them', async ({ page, browser, service, problems }) => {
+  const other = await browser.newPage()
+  for (const each of [page, other]) await open(each, service, problems)
+  await create(page, 'Ana')
+  await create(other, 'Beto')
+  await until(other, `Net.list().some(a=>a.s?.n=='Ana'&&a.a)`)
+  await run(other, `window.ana=Net.list().find(a=>a.s.n=='Ana')`)
+  const idle = new Set<string>(), walk = new Set<string>()
+  for (const kind of ['pesado', 'grafitero', 'mc', 'skater']) {
+    await run(page, `{P.cls='${kind}';rebuild()}`)
+    const [still, moving] = [await run<string>(page, pose('me.a', 0)), await run<string>(page, pose('me.a', 1))]
+    expect(still, kind).not.toBe(moving)
+    idle.add(still)
+    walk.add(moving)
+    // Beto draws Ana with her class, standing and walking the same way.
+    await until(other, `ana.a?.look.cls=='${kind}'`)
+    expect([await run(other, pose('ana.a', 0)), await run(other, pose('ana.a', 1))], kind).toEqual([still, moving])
+  }
+  expect([idle.size, walk.size]).toEqual([4, 4])
+  // A hit sets a reaction by its weight, each with its own pose, and it wears off.
+  const still = await run<string>(page, pose('me.a', 0))
+  const reacted = new Set<string>()
+  for (const [weight, reaction] of [['light', 'flinch'], ['heavy', 'stagger'], ['crit', 'lash']]) {
+    const [react, hit] = await run<[string, string]>(page, `{const A=me.a;A.hit('${weight}');A.t=1.3;A.anim(.05,0);[A.react,[A.torso.rotation.x,A.torso.rotation.y,A.torso.rotation.z,A.torso.position.y,A.armL.rotation.x,A.armL.rotation.z,
+      A.armR.rotation.x,A.armR.rotation.z,A.legL.rotation.x,A.legL.rotation.z,A.legR.rotation.z,A.body.rotation.z,A.body.position.z].map(v=>v.toFixed(2)).join()]}`)
+    expect(react).toBe(reaction)
+    expect(hit, weight).not.toBe(still)
+    reacted.add(hit)
+  }
+  expect(reacted.size).toBe(3)
+  await until(page, `me.a.ouch==0`)
+  // In the street the game picks it: an enemy hit light, heavy or critical reacts by it, and a big blow to Ana throws her back.
+  await run(page, arena)
+  await run(page, foe('urbano', 3))
+  await run(page, `theFoe.cd=99`)
+  await until(page, `theFoe.a`)
+  const enemy = (mult: number, crit: number) => run<string>(page, `{const m=theFoe;m.hp=m.mhp=1e9;const c=D.crit;D.crit=0;hitMob(m,${mult},{crit:${crit}});D.crit=c;m.a.react}`)
+  expect([await enemy(1.12, 0), await enemy(2.8, 0), await enemy(1.12, 1)]).toEqual(['flinch', 'stagger', 'lash'])
+  await run(other, `{window.got=[];const h=ana.a.hit.bind(ana.a);ana.a.hit=k=>{got.push(k);h(k)}}`)
+  await run(page, `P.hp=D.mhp`)
+  await until(other, `ana.hp==100`)
+  expect(await run(page, `{me.inv=0;hurtMe(D.mhp*.5);me.a.react}`)).toBe('lash')
+  // Beto sees Ana thrown back too.
+  await until(other, `got.includes('crit')`)
+  await other.close()
 })
 
 // A character saved with gear from before: the same item fields as always. It loads and wears it on the body.
