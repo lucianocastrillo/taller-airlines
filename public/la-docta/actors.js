@@ -5,7 +5,8 @@ outMat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begi
 // Estilo graffiti de los personajes: contorno de tinta grueso e irregular, sombra dura de dos tonos y grano de aerosol.
 const inkGrad=(()=>{const t=new THREE.DataTexture(new Uint8Array([72,52,118,255,255,250,240,255]),2,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
 const inkMat=new THREE.MeshBasicMaterial({color:0x140d16,side:THREE.BackSide});
-// thin (0 a 1, por pieza en merge) afina el contorno: las viseras y alas sobre los anteojos no tapan los vidrios con tinta
+// thin (0 a 1, por pieza en merge) afina el contorno: las viseras y alas sobre los anteojos no tapan los vidrios con tinta,
+// y los vidrios no tienen: el de abajo salía por la cara como una raya negra
 inkMat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float thin;').replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*(1.-thin)*(.07+.026*sin(dot(position,vec3(23.,17.,29.)))+.014*sin(dot(position,vec3(-61.,43.,7.))));')};
 const spray=m=>{m.onBeforeCompile=s=>{const v='#include <common>\nvarying vec3 vSp;';s.vertexShader=s.vertexShader.replace('#include <common>',v).replace('#include <begin_vertex>','#include <begin_vertex>\nvSp=position;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',v).replace('#include <dithering_fragment>','#include <dithering_fragment>\nfloat sp=fract(sin(dot(floor(vSp*48.),vec3(12.9898,78.233,37.719)))*43758.5453);gl_FragColor.rgb*=1.-.22*step(.8,sp)+.1*step(sp,.08);float sq=fract(sp*91.7);gl_FragColor.rgb=mix(gl_FragColor.rgb,sq<.5?vec3(.15,.82,.71):vec3(1.,.35,.54),.55*step(.975,sp)*step(sp,.99));')};m.customProgramCacheKey=()=>'spray';return m};
@@ -66,7 +67,7 @@ function humanGeo(o,d=0){
   // cabeza grande; cejas y boca van aparte, en faceGeo, para cambiar el gesto
   const h0=T.length,y=1.27;T.push([Q.sph,sk,0,y,0,.35,.36,.34],[Q.sph,sk,0,y-.17,.05,.27,.19,.28],[Q.sph,sk,-.35,y-.02,0,.07,.1,.06],[Q.sph,sk,.35,y-.02,0,.07,.1,.06],[Q.sph,dark(sk,.9),0,y-.05,.36,.075,.07,.09]);
   if(L.mask)T.push([Q.sph,L.mask,0,y-.15,.08,.31,.2,.3]);
-  if(L.shades){const ly=y+lensY(L),lh=ly==y+.07?.16:.13;T.push([Q.box,'#0e0b12',-.14,ly,.33,.27,lh,.08,0,-.25],[Q.box,'#0e0b12',.14,ly,.33,.27,lh,.08,0,.25])}
+  if(L.shades){const ly=y+lensY(L),lh=ly==y+.07?.16:.13;T.push([Q.box,'#0e0b12',-.14,ly,.33,.27,lh,.08,0,-.25,0,1,1],[Q.box,'#0e0b12',.14,ly,.33,.27,lh,.08,0,.25,0,1,1])}
   else for(const s of[-1,1])T.push([Q.sph,'#fff',s*.135,y+.06,.28,.135,.13,.075],[Q.sph,'#17131c',s*.12,y+.04,.345,.062,.075,.025],[Q.sph,'#fff',s*.12+.022,y+.07,.368,.018,.02,.008]);
   if(L.beard)T.push([Q.sph,L.hairc,0,y-.29,.2,.17,.12,.13]);if(L.must)T.push([Q.box,L.hairc,0,y-.135,.35,.26,.06,.06]);
   const hc=L.hairc,cp=L.cap,h=L.hat,tn=L.shades?[0,0,0,1,.8]:[],tr=L.shades?[0,0,1,.8]:[];

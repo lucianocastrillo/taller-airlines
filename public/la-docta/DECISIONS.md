@@ -325,7 +325,7 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Other players** get `md=[paint,tint,sticker,low]` (validated in `clean`) with both the moving car (`cr`) and the parked one (`pk`), and see it wherever it is; the bass is local only.
 
 ## Free camera, closer zoom and glasses under a cap
-- **Free camera**: right-drag (two fingers on a phone) turns it all the way round and tilts it 12° to 60°; double right click or Inicio resets. `OPT.yaw`/`OPT.tilt`/`OPT.zoom` (4 to 44) are saved; keys, joystick and car steering follow the view, and the car pulls the camera behind it. Below zoom 18 it looks up to the chest and head.
+- **Free camera**: right-drag (two fingers on a phone) turns it all the way round and tilts it 12° to 60°; double right click or Inicio resets. `OPT.yaw`/`OPT.tilt`/`OPT.zoom` (4 to 44) are saved; keys, joystick and car steering follow the view (the car stick keeps the angle it was pushed at, since the car pulls the camera behind it). Below zoom 18 it looks up to the chest and head.
 - **Walls**: the camera comes closer instead of entering a solid (room walls carry `h`, so it passes over them); the indoor cut-out lowers the walls on the camera's side; rooftop signs are double-sided and the arroyo got its missing walls. The minimap keeps north up and its arrow shows the view.
-- **Glasses**: under a visor or brim the lenses sit lower, the brim's outline is thinned (`thin` in `merge`) and the brows are not drawn, since they showed through the glass as black lines.
+- **Glasses**: under a visor or brim the lenses sit lower, the brim's outline is thinned (`thin` in `merge`), and the lenses have none and the brows are not drawn: both showed as black lines across the face.
 - **Los Túneles with two players** already worked (switches on Tramo 2, the garrafa goes to the middle of both carriers on Tramo 3); only the live test changed, to step on the switches and carry the garrafa.
