@@ -12,10 +12,10 @@ const RCP=k=>{const[a,b,c,d]=CIRC[k].c;return[[(a[0]+b[0])/2,(a[1]+b[1])/2],b,c,
 const rtime=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
 const Race={R:null,asked:{},mk:null,
   // Carreras abiertas que se ven (de otro, esperando corredores)
-  lobbies(){return Net.list().filter(a=>a.s.ca&&!a.s.ca[2])},
+  lobbies(){return Net.list().filter(a=>a.s.rz&&!a.s.rz[2])},
   can(){return mode=='play'&&!T&&!Net.duel&&!me.dead&&!me.ride&&!this.R},
   open(k){if(!this.can())return;const o=this.lobbies()[0];if(o)return this.join(o);if(me.drive)carOut();this.R={id:rid(),host:1,k,ph:'lobby',t0:Date.now(),rl:[Net.id],pr:0,fin:0};ui.close();AU.fx('ok');log(`Armaste una carrera en ${CIRC[k].n}. Esperá que se sumen y largá.`,'q')},
-  join(a){if(!this.can()||!a.s.ca)return;if(me.drive)carOut();this.asked[a.s.ca[0]]=1;this.R={id:a.s.ca[0],host:0,hid:a.id,k:a.s.ca[1],ph:'lobby',rl:[],pr:0,fin:0};ui.close();AU.fx('ok');log(`Te anotaste en la carrera de ${a.s.n}. ¡Que no te pasen el trapo!`,'q')},
+  join(a){if(!this.can()||!a.s.rz)return;if(me.drive)carOut();this.asked[a.s.rz[0]]=1;this.R={id:a.s.rz[0],host:0,hid:a.id,k:a.s.rz[1],ph:'lobby',rl:[],pr:0,fin:0};ui.close();AU.fx('ok');log(`Te anotaste en la carrera de ${a.s.n}. ¡Que no te pasen el trapo!`,'q')},
   // Salir en cualquier momento: devuelve el auto prestado y te deja a un costado, libre.
   quit(m){const R=this.R;if(!R)return;this.R=null;if(this.mk){scene.remove(this.mk);this.mk=null}$('#rh').hidden=true;if(me.drive?.rc){const q=outSpot({x:me.x,z:me.z},me.drive.f);me.drive=null;me.pa=null;me.x=q.x;me.z=q.z;standUp()}if(me.a.pose=='dance')me.a.pose='idle';log(m||'Dejaste la carrera. El auto prestado vuelve a lo de Don Cacho.');ui.dirty=1},
   go(){const R=this.R;if(R?.host&&R.ph=='lobby'&&R.rl.length>1)this.start()},
@@ -31,12 +31,12 @@ const Race={R:null,asked:{},mk:null,
     return L.sort((p,q)=>p.fin&&q.fin?p.fin-q.fin:p.fin?-1:q.fin?1:q.pr-p.pr)},
   tick(dt){const R=this.R;if(mode!='play')return;
     // Te invitan a la carrera que se arma, una vez por carrera, estés donde estés.
-    if(!R&&this.can()&&!Net.inv)for(const a of this.lobbies())if(!this.asked[a.s.ca[0]]&&a.s.ca[4].length<6){this.asked[a.s.ca[0]]=1;Net.inv={k:'r',id:a.s.ca[0],from:a.id,n:a.s.n,t:25,x:a.s.ca[1]};AU.fx('ok');ui.ask();break}
+    if(!R&&this.can()&&!Net.inv)for(const a of this.lobbies())if(!this.asked[a.s.rz[0]]&&a.s.rz[4].length<6){this.asked[a.s.rz[0]]=1;Net.inv={k:'r',id:a.s.rz[0],from:a.id,n:a.s.n,t:25,x:a.s.rz[1]};AU.fx('ok');ui.ask();break}
     if(!R)return;if(T)return this.quit();me.inv=Math.max(me.inv,.5);
     if(R.ph=='lobby'){if(R.host){for(const a of Net.list())if(a.s.cj?.[0]==R.id&&!R.rl.includes(a.id)&&R.rl.length<6)R.rl.push(a.id);R.rl=R.rl.filter(id=>id==Net.id||Net.av.has(id));
         // Dos carreras a la vez: queda la más vieja, como el anfitrión de la raid
-        const o=this.lobbies().find(a=>a.s.ca[3]<R.t0||a.s.ca[3]==R.t0&&a.id<Net.id);if(o){this.R=null;this.join(o);return}}
-      else{const h=Net.av.get(R.hid),c=h?.s.ca;if(!c||c[0]!=R.id)return this.quit('Se suspendió la carrera: el que la armaba se fue.');R.rl=c[4];if(c[2]){if(R.rl.includes(Net.id))this.start();else return this.quit('La carrera largó sin vos: estaba llena.')}}}
+        const o=this.lobbies().find(a=>a.s.rz[3]<R.t0||a.s.rz[3]==R.t0&&a.id<Net.id);if(o){this.R=null;this.join(o);return}}
+      else{const h=Net.av.get(R.hid),c=h?.s.rz;if(!c||c[0]!=R.id)return this.quit('Se suspendió la carrera: el que la armaba se fue.');R.rl=c[4];if(c[2]){if(R.rl.includes(Net.id))this.start();else return this.quit('La carrera largó sin vos: estaba llena.')}}}
     if(R.ph=='cd'){const o=Math.ceil(R.cd);R.cd-=dt;me.drive.v=me.drive.vx=me.drive.vz=0;if(Math.ceil(R.cd)!=o){ui.banner(R.cd>0?String(Math.ceil(R.cd)):'¡Dale que va!',CIRC[R.k].n);AU.fx(R.cd>0?'click':'horn')}if(R.cd<=0)R.ph='go'}
     if(R.ph=='go'){const P0=RCP(R.k),N=CIRC[R.k].v*5;if(!R.fin){R.t+=dt;const nx=P0[(R.n+1)%5],pv=P0[R.n%5],e=Math.hypot(nx[0]-me.x,nx[1]-me.z);if(e<9){R.n++;AU.fx('coin');if(R.n%5==0){R.lap.push(R.t-(R.lap.reduce((s,v)=>s+v,0)));if(R.n<N)ui.banner('Vuelta '+(R.n/5+1),'La anterior: '+rtime(R.lap.at(-1)))}if(R.n>=N){R.fin=R.t;const p=this.field().findIndex(o=>o.id==Net.id)+1;ui.banner(`¡Llegaste ${p}º!`,rtime(R.fin));AU.fx('lvl')}}
           R.pr=R.n+(R.fin?0:clamp(1-e/(Math.hypot(nx[0]-pv[0],nx[1]-pv[1])||1),0,.99))}
