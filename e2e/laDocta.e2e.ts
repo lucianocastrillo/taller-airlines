@@ -146,7 +146,82 @@ test('each of the six weapons has a three-hit combo with its own swing', async (
   expect(await run(page, `Object.keys(COMBO).sort().join()==Object.values(WTYPE).sort().join()&&Object.values(COMBO).every(r=>r.length==3&&Math.abs(r[0]+r[1]+r[2]-3)<1e-9)`)).toBe(true)
 })
 
-test('a player opens the door of a house and walks in',async ({ page, service, problems }) => {
+// Shift rolls: an enemy blow that lands during the roll does nothing, and a second roll waits for the cooldown.
+test('a player rolls with Shift through an enemy hit, and waits for the cooldown', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `window.theFoe=mobs.filter(m=>m.st!='dead'&&m.a&&m.lv<=1&&!m.M.shoot&&!safeAt(m.x,m.z))[0]`)
+  await placeAt(page, `free(theFoe.x+2,theFoe.z)`)
+  // The enemy's blow lands next frame, from right where the player is heading.
+  const blow = `{const f=me.a.face,d=me.roll||{x:-Math.sin(f),z:-Math.cos(f)};Object.assign(theFoe,{x:me.x+d.x,z:me.z+d.z,stun:0,wind:{t:0}});window.h0=P.hp}`
+  await run(page, `me.inv=0;P.hp=D.mhp`)
+  await run(page, blow)
+  await page.waitForTimeout(300)
+  expect(await run<number>(page, `P.hp-h0`)).toBeLessThan(0)
+
+  await run(page, `P.hp=D.mhp;me.inv=0;window.start={x:me.x,z:me.z,f:me.a.face}`)
+  await page.keyboard.press('Shift')
+  await run(page, blow)
+  await page.waitForTimeout(300)
+  expect(await run<number>(page, `P.hp-h0`)).toBeGreaterThanOrEqual(0)
+  // Standing still, it went backwards.
+  expect(await run<number>(page, `Math.cos(Math.atan2(me.x-start.x,me.z-start.z)-start.f)`)).toBeLessThan(-0.9)
+
+  // The cooldown shows on the button, and Shift does nothing until it ends.
+  const rolls = await run<number>(page, `me.roN`)
+  await page.waitForTimeout(200)
+  expect(await run<number>(page, `parseFloat(document.querySelector('#sk [data-roll] u').style.height)`)).toBeGreaterThan(0)
+  await page.keyboard.press('Shift')
+  expect(await run(page, `[me.roN,!!me.roll]`)).toEqual([rolls, false])
+  await until(page, `me.rcd==0&&document.querySelector('#sk [data-roll] u').style.height=='0%'`, 3_000)
+  await page.keyboard.press('Shift')
+  expect(await run<number>(page, `me.roN`)).toBeGreaterThan(rolls)
+})
+
+// From a spot just before a thin wall, and from the edge of the map, a roll stops short.
+test('a roll never goes through a wall or off the map', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  // Rolls backwards toward +x from a spot, and returns where it ended.
+  const rollFrom = async (spot: string) => {
+    await run(page, `{const q=${spot};Object.assign(me,{x:q.x,z:q.z,path:[],tgt:null,rcd:0});me.a.face=-Math.PI/2;window.start=q}`)
+    await page.waitForTimeout(100)
+    await page.keyboard.press('Shift')
+    await until(page, `!me.roll`, 3_000)
+    return run<{ x: number; z: number; free: boolean; line: boolean }>(page, `({x:me.x,z:me.z,free:!blocked(me.x,me.z),line:lineFree(start,me)})`)
+  }
+  const wall = await run<{ x: number; z: number }>(page, `(()=>{for(let r=4;r<120;r++)for(let a=0;a<r*8;a++){const x=Math.floor(2+Math.cos(a/r/8*6.283)*r)+.5,z=Math.floor(8+Math.sin(a/r/8*6.283)*r)+.5;
+    if(!blocked(x,z)&&!blocked(x+.5,z)&&blocked(x+1.5,z)&&!blocked(x+2.5,z)&&!blocked(x+3.5,z))return{x,z}}})()`)
+  expect(wall).toBeTruthy()
+  const past = await rollFrom(`({x:${wall.x},z:${wall.z}})`)
+  expect(past).toMatchObject({ free: true, line: true })
+  expect(past.x).toBeLessThan(wall.x + 1.5)
+
+  const edge = await rollFrom(`(()=>{for(let z=W.gz+2;z<W.gz+W.gh-2;z++){const x=W.gx+W.gw-2.5;if(!blocked(x,z)&&!blocked(x+1,z))return{x,z}}})()`)
+  expect(edge.free).toBe(true)
+  expect(edge.x).toBeLessThanOrEqual(await run<number>(page, `W.gx+W.gw-1`))
+})
+
+// On a phone the roll has its own button, and the other player sees the roll.
+test('a player on a phone rolls with the button, and another player sees it', async ({ page, browser, service, problems }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const phone = await context.newPage()
+  for (const each of [page, phone]) await open(each, service, problems)
+  await create(page, 'Beto')
+  await create(phone, 'Ana')
+  await until(page, `Net.list().some(a=>a.s?.n=='Ana'&&a.a)`)
+  await run(phone, `me.a.face=0`)
+  await run(page, `{const a=Net.list().find(a=>a.s.n=='Ana');window.ana=a;window.seen=0;const f=a.a.anim.bind(a.a);a.a.anim=(dt,mv)=>{if(a.a.roll&&!seen)seen=a.a.roll;f(dt,mv)}}`)
+  const button = phone.locator('#sk [data-roll]')
+  await expect(button).toBeVisible()
+  await button.tap()
+  expect(await run<number>(phone, `me.roN`)).toBe(1)
+  // Standing still it was backwards, and Beto sees it that way.
+  await until(page, `ana.s.ro==1&&seen==-1`)
+  await context.close()
+})
+
+test('a player opens the door of a house and walks in', async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')
   await run(page, `window.theDoor=W.doors.find(d=>d.r.k=='casa'&&!d.lock&&!d.open)`)

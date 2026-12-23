@@ -91,6 +91,11 @@ function hurtMe(d,m,duel){if(me.dead||me.cine||me.inv>0&&!duel||me.safe&&!duel||
 function respawn(){if(T)return towerRevive();me.dead=0;me.x=2;me.z=8;P.hp=D.mhp*.6;P.mp=D.mmp*.6;P.heat=0;buffs.length=0;me.a.pose='idle';me.alc=0;me.auto=0;calc();$('#dead').hidden=true;for(const m of mobs)m.agg=0;ui.dirty=1}
 const face=(o,t)=>Math.atan2(t.x-o.x,t.z-o.z);
 function basic(m){const C=CLASSES[P.cls],n=me.cb=me.acd>-COMBO_WIN&&me.cb<2?me.cb+1:0,cm=COMBO[me.a.look.w][n],o={fin:n==2};me.atN=(me.atN||0)+1;me.acd=1/D.as;me.a.as=D.as*2.4;me.a.ck=n;me.a.atk=1;me.a.face=face(me,m);AU.fx('swing');if(C.range>3)setTimeout(()=>m.st!='dead'&&shoot(me,m,P.cls=='mc'?'#ffd23f':'#25e0c4',()=>hitMob(m,cm,o)),160/D.as);else setTimeout(()=>{if(dist(m,me)<D.range+m.r+1.2){hitMob(m,1.12*cm,o);for(const q of near(1.5,m))if(q!=m)hitMob(q,.35,{area:1})}},190/D.as)}
+// Rodada: hacia donde caminás, o para atrás si estás quieto. Invulnerable mientras dura y después espera ROLL.cd.
+// me.roN cuenta las rodadas para los demás: impar si fue para atrás.
+function roll(){if(mode!='play'||me.dead||me.cine||me.dash||me.roll||me.rcd>0)return;if(me.seat||me.a.seated||me.job)standUp();
+  const f=me.a.face,d=me.dv||{x:-Math.sin(f),z:-Math.cos(f)};me.roll={x:d.x,z:d.z,t:0};me.rcd=ROLL.cd;me.inv=Math.max(me.inv,ROLL.inv);me.path=[];me.tgt=null;me.goal=null;me.want=null;
+  if(me.dv)me.a.face=Math.atan2(d.x,d.z);me.a.roll=me.dv?1:-1;me.a.atk=me.a.spin=0;const n=(me.roN||0)+1;me.roN=n+(n%2!=(me.dv?0:1));AU.fx('swing')}
 const shotG=new THREE.SphereGeometry(.2,8,6);
 function shoot(a,b,c,cb,sp=17){const m=new THREE.Mesh(shotG,new THREE.MeshBasicMaterial({color:c}));m.position.set(a.x,1.4,a.z);scene.add(m);shots.push({m,b,c,cb,sp,l:2})}
 function cast(i){const C=CLASSES[P.cls],s=C.sk[i];if(!s||me.dead||mode!='play')return;if(P.lvl<s.lv)return log(`${s.n} se aprende en el nivel ${s.lv}.`);if(me.cds[i]>0)return;if(P.mp<s.mp)return log('Te falta flow. Tomate un mate.');if(me.safe&&!duelFoe()&&!['heal','buff'].includes(s.k))return log('Acá no se pelea, es zona segura.');
@@ -114,7 +119,7 @@ function use(k){const I=ITEMS[k];if(!P.it[k])return log('No te queda '+I.n.toLow
 function tryUp(id){const g=[...Object.values(P.eq),...P.inv].find(x=>x&&x.id==id);if(!g||g.up>=9)return;const c=1+(g.up/2|0);if((P.it.chapa||0)<c)return log('Te faltan chapas.');P.it.chapa-=c;const ok=Math.random()<UP[g.up];if(ok)g.up++;else g.up=upFail(g.up);emit('up');calc();rebuild();save();return ok}
 
 // Entrada al mundo
-function enter(p,s){P=p;slot=s;{const o=Object.keys(P.walls).filter(k=>k[0]!='w'),c=W.walls.filter(w=>w.zone=='centro');o.forEach((k,i)=>{if(c[i])P.walls[c[i].id]=P.walls[k];delete P.walls[k]})}me={x:p.x,z:p.z,path:[],cds:[0,0,0],acd:0,inv:2,shake:0,alc:P.alc||0,zone:'',auto:0,last:9,buff(b){const i=buffs.findIndex(q=>q.n==b.n);if(i>=0)buffs.splice(i,1);b.T=b.t;buffs.push(b);calc()}};buffs.length=0;
+function enter(p,s){P=p;slot=s;{const o=Object.keys(P.walls).filter(k=>k[0]!='w'),c=W.walls.filter(w=>w.zone=='centro');o.forEach((k,i)=>{if(c[i])P.walls[c[i].id]=P.walls[k];delete P.walls[k]})}me={x:p.x,z:p.z,path:[],cds:[0,0,0],rcd:0,acd:0,inv:2,shake:0,alc:P.alc||0,zone:'',auto:0,last:9,buff(b){const i=buffs.findIndex(q=>q.n==b.n);if(i>=0)buffs.splice(i,1);b.T=b.t;buffs.push(b);calc()}};buffs.length=0;
   const q=free(p.x,p.z);me.x=q.x;me.z=q.z;calc();P.hp=P.hp>0?Math.min(P.hp,D.mhp):D.mhp;rebuild();mode='play';title.hide();document.body.className='play';ui.start();for(const w of W.walls)paintWall(w);AU.start();save()}
 function leave(){Radio.stop();Radio.show(null);for(const o of Radio.meshes.values())scene.remove(o);Radio.meshes.clear();if(T)towerExit();if(Net.duel)duelEnd(0);save();Net.lj='';Net.r?.presence({v1:null}).catch(()=>{});for(const a of Net.list()){a.a?.dispose();a.a=null}mode='title';me.a.dispose();if(me.aura)scene.remove(me.aura);document.body.className='';ui.close();P=null;title.show()}
 
@@ -150,13 +155,14 @@ function drunk(dt){P.alc=me.alc=Math.max(0,(me.alc||0)-dt*.45);if(me.alc>88&&!me
 const slur=t=>me.alc>45?t.replace(/s\b/g,'').replace(/r(?=[aeiou])/g,m=>Math.random()<.4?'rr':m).replace(/([aeiou])(?=\s|$)/g,m=>Math.random()<.3?m+m+m:m):t;
 
 // Bucle
-function stepPlayer(dt){me.inv-=dt;me.last+=dt;me.acd-=dt;for(let i=0;i<3;i++)me.cds[i]=Math.max(0,me.cds[i]-dt);
+function stepPlayer(dt){me.inv-=dt;me.rcd=Math.max(0,me.rcd-dt);me.last+=dt;me.acd-=dt;for(let i=0;i<3;i++)me.cds[i]=Math.max(0,me.cds[i]-dt);
   for(let i=buffs.length;i--;){const b=buffs[i];b.t-=dt;if(b.reg)P.hp=Math.min(D.mhp,P.hp+D.mhp*b.reg*dt);if(b.t<=0){buffs.splice(i,1);if(b.crash){me.buff({n:'Bajón',dmg:-.3,spd:-.22,as:-.2,t:16});log('Llegó el bajón.','w')}calc()}}
   if(me.dead){me.dead-=dt;if(me.dead<=0)respawn();return}
   const safe=me.safe&&!Net.duel;P.hp=Math.min(D.mhp,P.hp+D.mhp*(safe?.05:me.last>6?.012:.002)*dt);P.mp=Math.min(D.mmp,P.mp+D.mmp*(safe?.06:.018)*dt);P.res=Math.max(0,P.res-dt*(safe?.5:.16));P.heat=Math.max(0,P.heat-dt*(safe?.09:.011));if((me.ct=(me.ct||0)+dt)>1){me.ct=0;calc()}
   let vx=0,vz=0,man=0;const k=keys;let ix=(k.d||k.ArrowRight?1:0)-(k.a||k.ArrowLeft?1:0)+joy.x,iy=(k.w||k.ArrowUp?1:0)-(k.s||k.ArrowDown?1:0)-joy.y;
   const il=Math.hypot(ix,iy);if(il>.15){if(me.seat||me.a.seated||me.job)standUp();const n=Math.max(1,il);ix/=n;iy/=n;const dz=me.alc>40?Math.sin(time*1.7)*(me.alc-40)*.011:0,cs=Math.cos(dz),sn=Math.sin(dz);{const X=(ix-iy)*.7071,Z=(-ix-iy)*.7071;vx=X*cs-Z*sn;vz=X*sn+Z*cs}man=1;me.path=[];me.tgt=null;me.goal=null;me.want=null;if(me.auto)me.home={x:me.x,z:me.z}}
   if(me.dash){const d=me.dash;d.t+=dt;const q=Math.min(1,d.t/d.T);me.x=d.x+(d.X-d.x)*q;me.z=d.z+(d.Z-d.z)*q;me.y=d.j?Math.sin(q*3.14)*2.4:0;puff(me.x,.4,me.z,'#ff9a3c',2,1,1,.3);if(q>=1){me.dash=null;me.y=0;collide(me);d.cb()}return}
+  if(me.roll){const r=me.roll,s=Math.min(dt,ROLL.t-r.t),n=Math.ceil(s*ROLL.d/ROLL.t/.2);r.t+=dt;for(let i=0;i<n;i++){const x=me.x,z=me.z;me.x+=r.x*s*ROLL.d/ROLL.t/n;me.z+=r.z*s*ROLL.d/ROLL.t/n;collide(me);if(blocked(me.x,me.z)){me.x=x;me.z=z;break}}puff(me.x,.3,me.z,'#c9b8a0',1,1,.6,.4);if(r.t>=ROLL.t)me.roll=null;return}
   if(me.auto&&!man)autoStep();
   if(me.path.length&&(me.a.seated||me.job))standUp();
   if(me.job){const j=me.job;j.t+=dt;if(j.t>=j.T){me.job=null;me.a.pose=me.a.seated?(me.a.seated=='f'?'floor':'sit'):'idle';j.cb();ui.dirty=1}}
@@ -164,7 +170,7 @@ function stepPlayer(dt){me.inv-=dt;me.last+=dt;me.acd-=dt;for(let i=0;i<3;i++)me
   drunk(dt);if(me.a.seated){P.hp=Math.min(D.mhp,P.hp+D.mhp*.02*dt);me.junta=(me.junta||0)+dt;const c=Net.list().filter(a=>a.a&&dist(a,me)<5&&['sit','floor'].includes(EM[a.s.e])).length;if(c&&me.junta>15){me.junta=0;me.buff({n:'Buena junta',xp:.1,t:300})}}
   const t=me.tgt;if(t&&!man){if(t.st=='dead'||(safe&&!me.goal)&&safeAt(t.x,t.z))me.tgt=null;else{const d=dist(t,me),r=me.want!=null?2.6:D.range+t.r;if(d<=r&&(D.range<3||lineFree(me,t))){me.path=[];if(me.want!=null)cast(me.want);else if(me.acd<=0&&!safe)basic(t);else if(me.acd<.1)me.a.face=face(me,t)}else if((me.pt=(me.pt||0)-dt)<=0){me.pt=.35;me.path=findPath(me,t)}}}
   if(!man&&me.path.length){let w=me.path[0],d=dist(me,w);while(me.path.length>1&&d<.3){me.path.shift();w=me.path[0];d=dist(me,w)}if(d<.15){me.path.shift();if(!me.path.length&&me.goal){me.goal=null;me.near=nearby();if(me.near)interact()}}else{vx=(w.x-me.x)/d;vz=(w.z-me.z)/d;const s=Math.min(1,d/(D.spd*dt));vx*=s;vz*=s}}
-  let sp=D.spd*(me.slow>0?.6:1);me.slow-=dt;const l=Math.hypot(vx,vz);if(l>.02){me.x+=vx*sp*dt;me.z+=vz*sp*dt;collide(me);if(me.a.atk<=0||man)me.a.face=Math.atan2(vx,vz);me.mv=sp/5.6*1.25*Math.min(1,l);if(me.a.pose!='idle'&&!me.job){me.a.pose='idle';me.emT=0}}else me.mv=0;
+  let sp=D.spd*(me.slow>0?.6:1);me.slow-=dt;const l=Math.hypot(vx,vz);me.dv=l>.02?{x:vx/l,z:vz/l}:null;if(l>.02){me.x+=vx*sp*dt;me.z+=vz*sp*dt;collide(me);if(me.a.atk<=0||man)me.a.face=Math.atan2(vx,vz);me.mv=sp/5.6*1.25*Math.min(1,l);if(me.a.pose!='idle'&&!me.job){me.a.pose='idle';me.emT=0}}else me.mv=0;
   if(man&&keys[' ']&&me.acd<=0){const m=closest(D.range+1);m&&!safe&&basic(m)}}
 function autoStep(){if(P.hp<D.mhp*.42&&P.it.criollo)use('criollo');if(P.mp<D.mmp*.25&&P.it.mate)use('mate');const dr=drops.find(d=>dist(d,me)<9&&!(d.w)&&lineFree(me,d));if(dr&&!near(4).length){me.tgt=null;if(!me.path.length)me.path=[{x:dr.x,z:dr.z}];return}
   if(!me.tgt||me.tgt.st=='dead'){let b=null,bd=1e9;for(const m of mobs){if(m.st=='dead'||!m.a||(m.lv>P.lvl+6||m.M.boss&&!m.agg)&&!m.rd)continue;const d=dist(m,me);if(dist(m,me.home)<24&&d<bd){bd=d;b=m}}if(T&&(!b||bd>5)){const c=mobs.find(m=>m.rd&&m.M.obj&&m.st!='dead');if(c)b=c}me.tgt=b;if(!b&&!me.path.length&&dist(me,me.home)>3)me.path=findPath(me,me.home)}

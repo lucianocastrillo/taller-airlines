@@ -133,7 +133,8 @@ class Actor{
     A.body.rotation.x=0;const s=mv?Math.sin(t*5.2):0;
     if(A.moto){A.legL.rotation.set(-1,0,-.25);A.legR.rotation.set(-1,0,.25);A.legL.position.y=A.legR.position.y=1.05;A.torso.position.y=1;A.armL.rotation.x=-1.1;A.body.rotation.z=s*.05}
     else{A.legL.rotation.x=s*.75;A.legR.rotation.x=-s*.75;A.torso.position.y=.92+(mv?Math.abs(Math.cos(t*5.2))*.07:Math.sin(t*2.6)*.022);A.torso.rotation.set(mv?.1:.03,s*.12,mv?s*.05:Math.sin(t*1.3)*.03);A.armL.rotation.set(-s*.7,0,-.2);A.legL.rotation.z=-.06;A.legR.rotation.z=.06}
-    A.body.position.y=0;let ra=s*.6-.15,rz=.2,ry=0,by=0;
+    A.body.position.y=0;A.body.position.z=0;let ra=s*.6-.15,rz=.2,ry=0,by=0;
+    if(A.roll){const g=Math.sign(A.roll);A.roll=g*Math.max(0,Math.abs(A.roll)-dt/ROLL.t);const q=g*(1-Math.abs(A.roll))*6.283,c=.55;A.body.rotation.x=q;A.body.position.y=c-c*Math.cos(q);A.body.position.z=-c*Math.sin(q);ra=-2.4;rz=.4}
     if(A.look.w=='fusil'){ra=-1.2;A.hand.rotation.x=1.5}
     if(A.pose=='dance'){const q=t*5.6;A.torso.rotation.set(.06,Math.sin(q/2)*.35,Math.sin(q)*.14);A.armL.rotation.set(-1.3+Math.sin(q)*.5,0,-.5);ra=-1.4-Math.sin(q)*.6;rz=.5;A.legL.rotation.x=Math.sin(q)*.22;A.legR.rotation.x=-Math.sin(q)*.22;A.body.position.y=Math.abs(Math.sin(q))*.09}
     if(A.pose!=A.pp){A.pp=A.pose;A.prop(A.pose);if(A.pose!='sit'&&A.pose!='floor'&&!A.moto){A.legL.rotation.y=A.legR.rotation.y=0}}

@@ -119,6 +119,8 @@ const HIT={light:{stop:.045,push:.35,shake:.06},heavy:{from:1.5,stop:.065,push:.
 // Combo de tres golpes por arma: multiplicador de cada golpe. Cada fila suma 3, así el daño total es el de antes.
 // COMBO_WIN: segundos para volver a pegar después de que termina la espera del golpe; si no, el combo vuelve al primero.
 const COMBO={bate:[.8,.85,1.35],cadena:[.9,.9,1.2],tabla:[.85,.8,1.35],llave:[.85,.85,1.3],aerosol:[.9,.9,1.2],micro:[.9,.85,1.25]},COMBO_WIN=.45;
+// Rodada (Shift): distancia, duración e invulnerable (s), y espera hasta la próxima.
+const ROLL={d:4.2,t:.36,inv:.36,cd:1.4};
 const BARS=[
   {n:'La Barba',i:-5,j:3,c:'#b8743a',who:'El Barba',say:['Pasá, culiado, hay lugar','Acá adentro no entra ni Dios a molestar']},
   {n:'La Barba',i:-4,j:7,c:'#b8743a',who:'El primo del Barba',say:['La segunda sucursal, papá','Sentate donde quieras']},
