@@ -175,6 +175,13 @@ The journey "a player fights a gang member in the street and wins experience" fa
 - **A fast check per work order:** `npm run check:fast -- "<filter>"` runs the type check, the build, the La Docta journeys whose title matches the filter, and one short Taller Airlines journey as a smoke test ("a talent makes an avatar, visits the six areas..."). With the filter "rolls" it took about 30 s, also with two worktrees running it at once.
 - **The full check is only for publishing.** `npm run check` covers the same as before, and `npm run deploy` still runs it, so nothing is published without it. Later work orders run the fast check, and the full one only before a publish.
 
+## Batch 2: City buildings with attitude and neighbourhood variety
+
+- **Each neighbourhood has its own mix (`STY` in world.js):** chances and kinds of awnings, balconies (glass, iron with plants, laundry, plain rail), air conditioners, neon blade signs, murals, roof water tanks, cables and lit shop windows. Centro is busy and blue, Nueva Córdoba is glass and neon, Alberdi and San Vicente are low with laundry, murals and many cables. All signs and murals are original; there are no brands.
+- **Murals and neon blades are always built, at every quality,** because they carry the neighbourhood's look and cost one quad each. Everything else is a facade detail (`DET`): it is hidden at Baja and merged into the same per-sector meshes. Nothing new is solid, and nothing sticks out more than about 1 step, above head height. Shop windows replace a poster only where there is no paintable wall.
+- **Measured** with laDoctaFps.ts on a laptop: Alta 60 fps (1% low 60), Media 60, phone Baja 60, phone Media 60. The shot script gained five street corners, one per neighbourhood, so the shots show ordinary blocks.
+
+
 ## Stage 5: Cooperative raid mechanics with a solo version
 
 Three mechanics that need two players, each with a version one player can finish. The switches and the garrafa are floor data in `RAIDS` (`raid.js`): `sw` is two switch spots and `carry` is where the garrafa starts and where the pump is.
@@ -235,6 +242,11 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Levelling and saves are untouched.** Experience per floor and per kill follows the same formulas as every raid. Nothing new is saved. `P.raids` counts it like the others, and a save from before simply has no hospital pieces. The raid's index in presence (`i[6]`) is 3, appended after the other three.
 - **Spanish with Córdoba slang** for everything the player reads ("¿Sacó turno, corazón?", "¿Quién pidió traslado, culiado?", "Treinta años sin franco, mirá"), funny and never mean.
 - **Two journeys**: a solo player talks to Doña Coca in Alta Córdoba, enters, clears all five floors with the held switch and the solo garrafa, sees the three phases of La Jefa de Guardia, gets only hospital pieces and goes home with the raid counted; and two players in a band do the whole raid together, with both switches at once and the garrafa between them, and both go home with it counted. The existing journeys now also check the new boss's phases and the new set.
+- **The ultimate is skill index 10** (level 15, `k:'ult'`, 75 s cooldown), so `P.up` and `P.bar` keep pointing at the same skills. Wind-up, graffiti, sound, knockback and marks live in `skills.js` (`SKX`); `game.js` only calls it.
+- **Each skill is recognised by its ground graffiti** (`SHP[i]`) in its class colour. Baja drops the spray and most particles; shake only with `OPT.shake`.
+- **Combos**: `mk` leaves a 5 s mark (a zone marks whoever stands in it), `pay` cashes it once for +60–70%. Without the combo a skill hits as before, so levelling is not faster.
+- **Network**: the ultimate travels as a counter (`ul`) and raid marks as up to 6 `[id,mark]` pairs (`mk`) inside the presence already sent; no new messages.
+- **Left**: no journey with two players sharing marks inside a raid (the local combo and a friend seeing the ultimate are covered).
 
 ## Stage 5: New raid, El Estadio Olvidado in Alberdi
 
@@ -251,3 +263,15 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Grills:** five big gold teeth when calm, two rows of six when smiling or talking (talking means a speech bubble is up), and a glint at Media and Alta. Characters without grills show white teeth.
 - **Movement is only visual.** The walk swagger, an idle pose per class (`look.cls`, also sent to other players) and the hit recoil move the body mesh, never `x`/`z`, hitboxes or combat timings.
 - **The close-up frames itself.** It aims at the middle of the head, measured from the torso's bounding box so any hat counts, and pulls back enough to fit between the bars. Replaying it from Personaje gives no invulnerability and changes no saved progress.
+
+## Batch 2: Street dressing and a palette per neighbourhood
+
+- **Palette:** each neighbourhood has its own fronts (`TINT`) and sidewalk (`WALK`) in world.js: grey-blue Centro, terracotta Nueva Córdoba, sky-blue Alberdi, ochre Alta Córdoba, coral San Vicente, mint Cerro, pastel Güemes.
+- **Stalls (`STALL`, `stall()`):** kiosco, diarios, verdulería, choripán cart, flores and Güemes' artisans' table. There is one at most per building block, in the middle of the sidewalk facing +z, where nothing else is solid. It is a low solid of 2.2×.9, at least 1 step from the wall, so the strip along the wall, the pedestrians' ring and the street stay free. Stalls are kept away from doors and bus stops. The structure shows at every quality, so collisions never depend on quality; the goods are DET.
+- **Dressing (`dress()`, DET only):** puddles along the kerb, stickers on the corner lamp, and bin bags. Houses get puddles and stickers only, with no stalls. Everything is placed with `HSH`, so the city's `RND` sequence and layout do not change. Left for later: stalls on the house blocks of Alberdi and Alta Córdoba, which barely get any now.
+
+## Batch 2, part C: A closer, lower camera, with the old one as an option
+
+- **Default is about 15 % closer and seen from about 40° instead of 49°**: only the height changes (`.55` of the distance instead of `.76`). The zoom slider, rooms, the dark view and the ultimate's swing scale it as before.
+- **The old camera is "Cámara de antes, lejos y alta" in Opc.**, saved as `OPT.far` with the other options; the cut-out through walls follows the real camera distance in both.
+- **El Fisura Mayor pulls the new camera back 1.55 instead of 1.3** so he fits as well as with the old one; the old camera keeps 1.3. Neither shows his head when the player stands right in front of him.
