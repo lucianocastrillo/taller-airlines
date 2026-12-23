@@ -2097,3 +2097,77 @@ test('a car takes three passengers at most, and a passenger is put out safely wh
   expect(await run(beto, outFree(bx, bz))).toEqual([true, true, true, true, true])
   await beto.context().close()
 })
+
+// The radio from the car. The network is stubbed: a stand-in for the official YouTube API that puts an iframe of the size it is given where the game asks.
+const fakeYouTube = `window.YT={Player:function(id,o){const f=document.createElement('iframe');f.width=o.width;f.height=o.height;f.title='YouTube';document.getElementById(id).replaceWith(f);
+  Object.assign(this,{loadVideoById(v){window.ytPlayed=[...(window.ytPlayed||[]),v.videoId]},setVolume(v){window.ytVol=v},stopVideo(){window.ytStopped=1},getPlayerState:()=>1,getDuration:()=>300,getCurrentTime:()=>0,seekTo(){}});setTimeout(()=>o.events.onReady(),0)}};onYouTubeIframeAPIReady()`
+async function radioOn(page: Page) {
+  await page.route('https://www.youtube.com/iframe_api', (route) => route.fulfill({ contentType: 'text/javascript', body: fakeYouTube }))
+  await page.keyboard.press('r')
+  await page.getByLabel('Link de YouTube').fill('https://www.youtube.com/watch?v=abcdefghijk')
+  await page.getByRole('button', { name: 'Poner ahora' }).click()
+  await page.keyboard.press('Escape')
+  await until(page, `!ui.cur&&Radio.cur?.own&&ytPlayed.length==1`)
+}
+// The player is visible, at least 200 by 200, inside the screen and under none of the driving controls.
+async function playerClear(page: Page) {
+  const player = (await page.locator('#yt iframe').boundingBox())!
+  expect(player.width).toBeGreaterThanOrEqual(200)
+  expect(player.height).toBeGreaterThanOrEqual(200)
+  const view = page.viewportSize()!
+  expect([player.x >= 0, player.y >= 0, player.x + player.width <= view.width, player.y + player.height <= view.height]).toEqual([true, true, true, true])
+  for (const control of ['#joy', '#act', '#bot', '#mn']) {
+    const box = await page.locator(control).boundingBox()
+    if (!box || !(await page.locator(control).isVisible())) continue
+    const apart = box.x >= player.x + player.width || player.x >= box.x + box.width || box.y >= player.y + player.height || player.y >= box.y + box.height
+    expect(apart, `${control} covers the player`).toBe(true)
+  }
+  // Nothing of the game is drawn on top of it, not even the name of a place on arrival.
+  await run(page, `ui.banner('Centro','Niveles 1 a 6')`)
+  expect(await run(page, `{const f=document.querySelector('#yt iframe'),r=f.getBoundingClientRect();[.05,.5,.95].every(a=>[.05,.5,.95].every(b=>document.elementFromPoint(r.x+r.width*a,r.y+r.height*b)==f))}`)).toBe(true)
+}
+
+test('a player turns the radio on in the car with R, the official player stays visible beside the driving controls, and the music goes on getting out and in', async ({ page, browser, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, road)
+  await getIn(page, 'El Unito')
+  await radioOn(page)
+  await playerClear(page)
+  // It drives on with the keys and the song plays on, louder with the volume the game already uses.
+  await page.keyboard.down('ArrowUp')
+  await page.waitForTimeout(800)
+  await page.keyboard.up('ArrowUp')
+  expect(await run<number>(page, `me.x-road.x`)).toBeGreaterThan(1)
+  await until(page, `me.drive.v==0`, 5_000)
+  await getOut(page)
+  await getIn(page, 'El Unito')
+  expect(await run(page, `[ytPlayed.length,!!window.ytStopped,Radio.mine.c]`)).toEqual([1, false, 1])
+  await playerClear(page)
+
+  // On a phone, standing and sideways: the stick, the horn and the button to get out stay free and the player stays whole.
+  for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true })
+    const phone = await context.newPage()
+    await open(phone, service, problems)
+    await phone.route('https://www.youtube.com/iframe_api', (route) => route.fulfill({ contentType: 'text/javascript', body: fakeYouTube }))
+    await create(phone, 'Beto')
+    await run(phone, `${road};Radio.hear=0`)
+    await placeAt(phone, `(()=>{const[x,z]=Cars.spot();return free(x,z+2)})()`)
+    await phone.locator('#act').tap()
+    await until(phone, `!!me.drive`)
+    await phone.locator('#m-radio').tap()
+    await phone.getByLabel('Link de YouTube').fill('https://www.youtube.com/watch?v=abcdefghijk')
+    await phone.getByRole('button', { name: 'Poner ahora' }).tap()
+    await phone.locator('[data-a=close]').tap()
+    await until(phone, `!ui.cur&&Radio.cur?.own&&ytPlayed.length==1`)
+    await playerClear(phone)
+    await phone.locator('#sk [data-horn]').tap()
+    await until(phone, `me.hn==1`)
+    await expect(phone.locator('#act')).toHaveText('Bajarse del auto')
+    await phone.locator('#act').tap()
+    await until(phone, `!me.drive`)
+    expect(await run(phone, `[ytPlayed.length,!!window.ytStopped]`)).toEqual([1, false])
+    await context.close()
+  }
+})
