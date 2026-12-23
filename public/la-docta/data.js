@@ -46,14 +46,15 @@ const CLASSES={
 };
 const STATS={fue:'Fuerza',cal:'Calle',agu:'Aguante',flo:'Flow'};
 
+// shield: golpes de frente que aguanta el escudo antes de romperse. leap salta, charge carga en línea, cover se cubre.
 const MOBS={
   inspector:{n:'Inspector municipal',hp:.8,dm:.7,sp:2.6,r:1.9,say:['¡Papeles!','Multa para vos','¿Tenés habilitación?'],slow:1},
   guardia:{n:'Guardia de seguridad',hp:1.25,dm:.9,sp:2.2,r:2,say:['¡Circulando!','Acá no se puede estar','¡Refuerzos!'],call:1},
   urbano:{n:'Policía urbano',hp:1.1,dm:1,sp:3.1,r:2.1,say:['¡Alto ahí!','Contra la pared','¡Quieto!']},
   moto:{n:'Patrulla en moto',hp:1.1,dm:1.2,sp:4.4,r:2.6,say:['¡Pará la marcha!'],charge:1},
-  infante:{n:'Infantería',hp:1.7,dm:1.1,sp:2.3,r:2.2,say:['¡Avancen!','¡Formación!'],shield:1},
-  perro:{n:'Perro adiestrado',hp:.7,dm:1,sp:5,r:1.8,say:['¡Grrr!','¡Guau!']},
-  militar:{n:'Militar',hp:1.1,dm:1.15,sp:2.6,r:9,say:['¡Objetivo a la vista!','¡Cúbranme!'],shoot:1},
+  infante:{n:'Infantería',hp:1.7,dm:1.1,sp:2.3,r:2.2,say:['¡Avancen!','¡Formación!'],shield:6},
+  perro:{n:'Perro adiestrado',hp:.7,dm:1,sp:5,r:1.8,say:['¡Grrr!','¡Guau!'],leap:1},
+  militar:{n:'Militar',hp:1.1,dm:1.15,sp:2.6,r:9,say:['¡Objetivo a la vista!','¡Cúbranme!'],shoot:1,cover:1},
   rival:{n:'Rival de otra banda',hp:1.15,dm:1.1,sp:3.5,r:2.2,say:['Este barrio es nuestro','¿Qué mirás?','Te equivocaste de esquina'],band:1},
   // Bandas por origen. Cada una con su orgullo, su ropa y su forma de hablar
   cordobes:{n:'Cordobés de ley',hp:1.45,dm:1.3,sp:3.6,r:2.2,band:1,crown:1,say:['¿Qué hacé, culiado?','Acá mandamo nosotro, culiado','¡Uh, qué hacé vo acá, bigote!','Te vua dejar má chato que tapita de fernet','Setenta treinta, papá. Aprendé','Culiado, ¡te fuiste al pasto!','Sos má malo que fernet sin hielo','¡Eeeh, cara de verga, volvé!']},
@@ -72,7 +73,7 @@ const MOBS={
   mayor:{n:'El Fisura Mayor',boss:1,hp:9,dm:1.7,sp:2.7,r:4.2,lv:18,band:1,say:['¡TODA LA TURBINA ES MÍA!','¡NO ME DEJAN DORMIR!','¡CULIAAADOOO!']},
   consola:{n:'Consola de cámaras',obj:1,hp:1.7,dm:0,sp:0,r:0,say:['Bip']},
   entrenador:{n:'El Entrenador',boss:1,hp:7,dm:1.3,sp:3.4,r:3,lv:10,say:['¡Busquen!','¡Ataquen, mis perros!']},
-  muro:{n:'El Muro',boss:1,shield:1,hp:9,dm:1.5,sp:2.2,r:3.2,lv:10,say:['Nadie pasa','Por acá no']},
+  muro:{n:'El Muro',boss:1,shield:14,hp:9,dm:1.5,sp:2.2,r:3.2,lv:10,say:['Nadie pasa','Por acá no']},
   patron:{n:'El Patrón de la Torre',boss:1,hp:9,dm:1.6,sp:2.9,r:3.4,lv:12,say:['Esta torre la pagué yo','Abajo hay lugar para todos','¿Sabés quién soy?']},
   comisario:{n:'El Comisario',boss:1,hp:9,dm:1.5,sp:2.6,r:3.2,lv:8,say:['Esta ciudad es mía']},
   intendente:{n:'El Intendente Fantasma',boss:1,hp:11,dm:1.5,sp:2.8,r:3.2,lv:17,say:['Voten por mí o desaparezcan']},
@@ -121,6 +122,14 @@ const HIT={light:{stop:.045,push:.35,shake:.06},heavy:{from:1.5,stop:.065,push:.
 const COMBO={bate:[.8,.85,1.35],cadena:[.9,.9,1.2],tabla:[.85,.8,1.35],llave:[.85,.85,1.3],aerosol:[.9,.9,1.2],micro:[.9,.85,1.25]},COMBO_WIN=.45;
 // Rodada (Shift): distancia, duración e invulnerable (s), y espera hasta la próxima.
 const ROLL={d:4.2,t:.36,inv:.36,cd:1.4};
+// Aviso de cada ataque enemigo (s): marca roja en el piso y "!" arriba antes de que pegue. Una rodada a tiempo lo esquiva.
+const TELL={golpe:.5,tiro:.6,salto:.55,carga:.75};
+// Perro: salta desde hasta r hacia donde estabas, vuela t segundos y muerde a quien quede a menos de hit del aterrizaje.
+const LEAP={r:6.5,t:.4,hit:1.4};
+// Moto: carga en línea recta d unidades a sp por segundo y atropella a quien quede a menos de w.
+const CHARGE={d:13,sp:17,w:1.2};
+// Militar: después de cada tiro se cubre entre t[0] y t[1] segundos; cubierto recibe dm del daño.
+const COVER={t:[2,3.5],dm:.3};
 const BARS=[
   {n:'La Barba',i:-5,j:3,c:'#b8743a',who:'El Barba',say:['Pasá, culiado, hay lugar','Acá adentro no entra ni Dios a molestar']},
   {n:'La Barba',i:-4,j:7,c:'#b8743a',who:'El primo del Barba',say:['La segunda sucursal, papá','Sentate donde quieras']},

@@ -65,7 +65,7 @@ function towerHost(dt){const F=RD.floors[T.fl],s=T.st,live=mobs.filter(m=>m.rd&&
     const reach=M.r+(M.boss?.6:0);
     if(M.boss&&m.cd<=0&&Math.random()<.5){m.cd=m.hp<m.mhp*.4?1.9:2.8;m.wl=.9;m.ac++;m.tp='';if(F.roof||F.big){const ph=m.hp<m.mhp*.33?2:m.hp<m.mhp*.66?1:0;for(const p of pl)aoe(p.x-RX,p.z,3.4,1.15);if(ph)for(let i=0;i<4+ph*2;i++){const a=i/(4+ph*2)*6.283+s.t;aoe(m.x-RX+Math.cos(a)*(6+ph),m.z+Math.sin(a)*(6+ph),2.6,1.5)}}
         else if(m.k=='entrenador'){for(let i=1;i<4;i++)aoe(m.x-RX+Math.sin(m.f)*i*3.2,m.z+Math.cos(m.f)*i*3.2,2.2,.7+i*.22)}else for(const p of pl)aoe(p.x-RX,p.z,4.2,1.3)}
-    else if(bd<=reach&&(!M.shoot||lineFree(m,t))){if(m.cd<=0){m.cd=rnd(1.3,1.8);m.wl=.45;m.ac++;m.tp=t.id}}
+    else if(bd<=reach&&(!M.shoot||lineFree(m,t))){if(m.cd<=0){m.cd=rnd(1.3,1.8);m.wl=M.shoot?TELL.tiro:TELL.golpe;m.ac++;m.tp=t.id}}
     else{let g=t;if(!lineFree(m,t)){if((m.pt=(m.pt||0)-dt)<=0){m.pt=.7;m.pa=findPath(m,t)}while(m.pa?.length>1&&dist(m,m.pa[0])<.5)m.pa.shift();if(m.pa?.[0])g=m.pa[0]}let sp=M.sp*(m.slow>0?.45:1);if(M.charge&&bd>4&&bd<9)sp*=1.6;const d=dist(g,m)||1;let vx=(g.x-m.x)/d,vz=(g.z-m.z)/d;for(const q of live){if(q==m||q.st=='dead')continue;const a=m.x-q.x,b=m.z-q.z,e=a*a+b*b;if(e<2&&e>.001){vx+=a/e*.5;vz+=b/e*.5}}const l=Math.hypot(vx,vz)||1;m.x+=vx/l*sp*dt;m.z+=vz/l*sp*dt;collide(m,m.r);m.x=clamp(m.x,RX-RW+.6,RX+RW-.6);m.z=clamp(m.z,-RH+.6,RH-.6);m.mv=sp/3.2}}
 }
 function towerGuest(dt){const h=mates().filter(p=>p.s.m).sort((a,b)=>a.s.i[2]-b.s.i[2])[0];if(!h||h.s.i[1]!=T.fl)return;const st=h.s.st||[];T.st.txt=String(st[0]||'').slice(0,60);T.st.done=st[1]?1:0;const got=new Set();
@@ -80,7 +80,8 @@ function towerTick(dt){if(!T)return;const F=RD.floors[T.fl],host=isHost();
   // todos: animar, recibir golpes, zonas marcadas
   for(const m of mobs){if(!m.rd)continue;if(!m.a&&m.st!='dead'){m.a=new Actor(lookOf(m),keyOf(m));m.a.root.rotation.y=m.f;scene.add(m.a.root)}if(!m.a)continue;
     if(m.st=='dead'){m.dt-=dt;m.a.anim(dt,0);if(m.dt<.5)m.a.root.position.y=-(.5-m.dt)*2;if(m.dt<=0){m.a.dispose();m.a=null;m.gone=1}continue}
-    if(m.acS===undefined)m.acS=0;if(m.ac!=m.acS){m.acS=m.ac;m.a.as=2.6;m.a.atk=1;if(Math.random()<.12)say(m,pick(m.M.say),2);if(m.tp==Net.id){const M=m.M;setTimeout(()=>{if(!T||m.st=='dead'||me.dead)return;if(M.shoot)shoot(m,me,'#ffb52e',()=>hurtMe(m.dm*.8,m),15);else if(dist(m,me)<M.r+1.1+(M.boss?.6:0)){hurtMe(m.dm,m);if(M.slow)me.slow=1.5}},320)}}
+    if(m.acS===undefined)m.acS=0;if(m.ac!=m.acS){m.acS=m.ac;const M=m.M,w=M.shoot?TELL.tiro:TELL.golpe,R=M.r+1.1+(M.boss?.6:0);if(m.tp){m.tl=w;m.a.as=1/w;if(!M.shoot)ring(m.x,m.z,R,'#ff3a2a',w,1)}else m.a.as=2.6;m.a.atk=1;if(Math.random()<.12)say(m,pick(M.say),2);if(m.tp==Net.id){const p={x:me.x,z:me.z};if(M.shoot)ring(p.x,p.z,1.2,'#ff3a2a',w+dist(m,p)/15,1);setTimeout(()=>{if(!T||m.st=='dead'||me.dead)return;if(M.shoot)shoot(m,p,'#ffb52e',q=>{if(dist(q,me)<1.2)hurtMe(m.dm*.8,m)},15);else if(dist(m,me)<R){hurtMe(m.dm,m);if(M.slow)me.slow=1.5}},w*1000)}}
+    m.tl-=dt;
     m.a.stunC=m.stun>0;m.a.face=m.f;m.a.root.position.set(m.x,0,m.z);m.a.anim(dt,m.mv||0)}
   for(let i=mobs.length;i--;)if(mobs[i].gone&&mobs[i].rd)mobs.splice(i,1);
   for(const a of T.ao)if(a[0]>T.aoSeen){T.aoSeen=a[0];const x=RX+a[1]/10,z=a[2]/10,r=clamp(a[3]/10,.5,6),t=clamp(a[4]/100,.2,3),gas=a[5]==1,dm=(5+T.lv*2.1)*RD.diff[T.df].dm;ring(x,z,r,gas?'#b8e04a':'#ff3a2a',t,1);T.pend=T.pend||[];T.pend.push({x,z,r,t,gas,dm,fl:T.fl})}

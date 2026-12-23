@@ -118,7 +118,7 @@ class Actor{
     else{this.legL=add(g.legL,this.body,-.23*w,.97,0);this.legR=add(g.legR,this.body,.23*w,.97,0);this.torso=add(g.torso,this.body,0,.92,0);this.torso.children.forEach(m=>m.scale.x=w);
       this.armL=add(g.armL,this.torso,-.52*w,.76,0);this.armR=add(g.armR,this.torso,.52*w,.76,0);this.armR.rotation.order=this.armL.rotation.order='YXZ';
       this.hand=new THREE.Group();this.hand.position.set(0,-.66,.08);this.hand.rotation.x=1.35;this.armR.add(this.hand);if(look.w)this.setWeapon(look.w);
-      if(look.shield)add(weaponGeo('escudo'),this.armL,0,-.4,.1);if(look.moto){add(motoGeo(),this.body,0,0,0);this.moto=1}}
+      if(look.shield)this.shield=add(weaponGeo('escudo'),this.armL,0,-.4,.1);if(look.moto){add(motoGeo(),this.body,0,0,0);this.moto=1}}
     this.body.scale.setScalar(look.scale||1);this.t=Math.random()*9;this.atk=0;this.pose='idle';this.face=0;this.hurt=0;
     const sh=new THREE.Mesh(Actor.shG,Actor.shM);sh.rotation.x=-1.571;sh.position.y=.21;sh.scale.setScalar((look.scale||1)*(look.dog||look.moto?1.25:1));this.root.add(sh)}
   setWeapon(k,up=0){this.hand.clear();this.wm=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad});const g=weaponGeo(k);this.hand.add(new THREE.Mesh(g,this.wm),new THREE.Mesh(g,outMat));this.up=up;
@@ -135,6 +135,7 @@ class Actor{
     else{A.legL.rotation.x=s*.75;A.legR.rotation.x=-s*.75;A.torso.position.y=.92+(mv?Math.abs(Math.cos(t*5.2))*.07:Math.sin(t*2.6)*.022);A.torso.rotation.set(mv?.1:.03,s*.12,mv?s*.05:Math.sin(t*1.3)*.03);A.armL.rotation.set(-s*.7,0,-.2);A.legL.rotation.z=-.06;A.legR.rotation.z=.06}
     A.body.position.y=0;A.body.position.z=0;let ra=s*.6-.15,rz=.2,ry=0,by=0;
     if(A.roll){const g=Math.sign(A.roll);A.roll=g*Math.max(0,Math.abs(A.roll)-dt/ROLL.t);const q=g*(1-Math.abs(A.roll))*6.283,c=.55;A.body.rotation.x=q;A.body.position.y=c-c*Math.cos(q);A.body.position.z=-c*Math.sin(q);ra=-2.4;rz=.4}
+    if(A.duck){A.body.position.y=-.35;A.legL.rotation.x=-1;A.legR.rotation.x=1;A.torso.rotation.x=.3;ra=-1.2}
     if(A.look.w=='fusil'){ra=-1.2;A.hand.rotation.x=1.5}
     if(A.pose=='dance'){const q=t*5.6;A.torso.rotation.set(.06,Math.sin(q/2)*.35,Math.sin(q)*.14);A.armL.rotation.set(-1.3+Math.sin(q)*.5,0,-.5);ra=-1.4-Math.sin(q)*.6;rz=.5;A.legL.rotation.x=Math.sin(q)*.22;A.legR.rotation.x=-Math.sin(q)*.22;A.body.position.y=Math.abs(Math.sin(q))*.09}
     if(A.pose!=A.pp){A.pp=A.pose;A.prop(A.pose);if(A.pose!='sit'&&A.pose!='floor'&&!A.moto){A.legL.rotation.y=A.legR.rotation.y=0}}

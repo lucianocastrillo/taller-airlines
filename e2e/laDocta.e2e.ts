@@ -221,6 +221,110 @@ test('a player on a phone rolls with the button, and another player sees it', as
   await context.close()
 })
 
+// A quiet street spot with free lines from 6 units behind to 14 ahead toward +x, 5 rows wide toward -z, and the street empty, so one enemy at a time can be watched.
+const arena = `{for(const m of mobs)m.a?.dispose();mobs.length=0;P.heat=0;const q=(()=>{for(let r=4;r<160;r++)for(let a=0;a<r*8;a++){const x=Math.floor(2+Math.cos(a/r/8*6.283)*r)+.5,z=Math.floor(8+Math.sin(a/r/8*6.283)*r)+.5
+  if(!safeAt(x-6,z)&&!safeAt(x,z)&&!safeAt(x+14,z)&&[-5,-4,-3,-2,-1,0,1].every(k=>lineFree({x:x-6,z:z+k},{x:x+14,z:z+k})))return{x,z}}})();Object.assign(me,{x:q.x,z:q.z,path:[],tgt:null,inv:0,rcd:0});me.a.face=Math.PI/2;window.spot=q}`
+// One enemy of a kind at a distance toward +x, angry and ready to attack.
+const foe = (kind: string, away: number) =>
+  `{const m=mkMob('${kind}',1,spot.x+${away},spot.z,1);Object.assign(m,{x:spot.x+${away},z:spot.z,agg:1,cd:0});mobs.push(m);window.theFoe=m;window.told=0;window.cue=0;P.hp=D.mhp;window.h0=P.hp
+    const t=txt;window.txt=(s,...a)=>{if(s=='!')told++;t(s,...a)}}`
+
+// At Low quality on a phone, each kind of enemy shows a red mark on the ground and a "!" before it hurts
+// (at the edge of the screen when the enemy is off it, as a motorbike often is on a phone held upright).
+// Standing still, the attack lands; a roll on the phone button just before it lands takes no damage.
+test('every street enemy winds up visibly before it hits, and a roll in time avoids it', async ({ browser, service, problems }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const page = await context.newPage()
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `{OPT.q=0;resize()}`)
+  // When the roll must start, a little before the blow lands, and where the player faces: the roll goes backwards,
+  // away from the enemy, but out of the motorbike's lane, which is faster than a roll.
+  const kinds: [string, number, string, number][] = [
+    ['inspector', 1.5, `theFoe.wind&&theFoe.wind.t<.3`, Math.PI / 2],
+    ['perro', 4.5, `theFoe.jump&&theFoe.jump.t>.1`, Math.PI / 2],
+    ['moto', 8, `theFoe.ch&&dist(theFoe,me)<5`, 0],
+    ['militar', 7, `shots.length&&Math.hypot(shots[0].m.position.x-me.x,shots[0].m.position.z-me.z)<4`, Math.PI / 2],
+  ]
+  for (const [kind, away, late, facing] of kinds) {
+    for (const dodge of [false, true]) {
+      await run(page, arena)
+      await run(page, foe(kind, away))
+      await until(page, `theFoe.wind`, 5_000)
+      // The wind-up is on screen and nothing has landed yet.
+      expect(await run(page, `[rings.some(r=>r.fill),P.hp==h0]`), kind).toEqual([true, true])
+      await until(page, `told>0`, 2_000)
+      if (dodge) {
+        await page.waitForFunction(late, undefined, { timeout: 5_000, polling: 'raf' })
+        await run(page, `me.a.face=${facing}`)
+        await page.locator('#sk [data-roll]').tap()
+        await page.waitForTimeout(1_200)
+        expect(await run<boolean>(page, `P.hp<h0`), `${kind}, rolled`).toBe(false)
+      } else await until(page, `P.hp<h0`, 4_000)
+    }
+  }
+  await context.close()
+})
+
+// The dog flies through the air to where the player was, and the motorbike goes in a straight line.
+test('a dog leaps and a motorbike charges in a straight line', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `${arena};me.inv=99`)
+  await run(page, foe('perro', 4.5))
+  await until(page, `theFoe.wind`, 5_000)
+  const land = await run<{ x: number; z: number }>(page, `({x:theFoe.wind.x,z:theFoe.wind.z})`)
+  await page.waitForFunction(`theFoe.jump&&theFoe.y>1`, undefined, { timeout: 3_000, polling: 'raf' })
+  await page.waitForFunction(`!theFoe.jump`, undefined, { timeout: 3_000, polling: 'raf' })
+  expect(await run<number>(page, `Math.hypot(theFoe.x-(${land.x}),theFoe.z-(${land.z}))`)).toBeLessThan(1)
+
+  await run(page, arena + `;me.inv=99`)
+  await run(page, foe('moto', 8))
+  await until(page, `theFoe.wind`, 5_000)
+  const line = await run<{ x: number; z: number; dx: number; dz: number }>(page, `({x:theFoe.x,z:theFoe.z,dx:theFoe.wind.dx,dz:theFoe.wind.dz})`)
+  await page.waitForFunction(`theFoe.ch`, undefined, { timeout: 3_000, polling: 'raf' })
+  await page.waitForFunction(`!theFoe.ch`, undefined, { timeout: 3_000, polling: 'raf' })
+  const end = await run<{ x: number; z: number }>(page, `({x:theFoe.x,z:theFoe.z})`)
+  const along = (end.x - line.x) * line.dx + (end.z - line.z) * line.dz
+  const off = Math.abs((end.x - line.x) * line.dz - (end.z - line.z) * line.dx)
+  expect(along).toBeGreaterThan(8)
+  expect(off).toBeLessThan(0.3)
+})
+
+// A shield takes the number of front hits in data.js, breaks, and then the hits hurt.
+test('a riot shield breaks after its hits and then the enemy takes damage', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `${arena};me.inv=99;{const c=calc;window.calc=()=>{c();D.crit=0};calc()}`)
+  await run(page, foe('infante', 1.6))
+  await until(page, `theFoe.a`, 3_000)
+  const hits = await run<number>(page, `MOBS.infante.shield`)
+  expect(hits).toBeGreaterThan(1)
+  // Hits from the front, as the enemy faces the player.
+  const hit = `{const m=theFoe;m.hp=m.mhp=1e6;m.stun=0;m.f=face(m,me);hitMob(m,1);[m.mhp-m.hp,m.a.shield.visible]}`
+  for (let i = 1; i < hits; i++) expect(await run(page, hit), `hit ${i}`).toEqual([0, true])
+  const [broke, shown] = await run<[number, boolean]>(page, hit)
+  expect(broke).toBeGreaterThan(0)
+  expect(shown).toBe(false)
+  expect((await run<[number, boolean]>(page, hit))[0]).toBeGreaterThan(0)
+})
+
+// The soldier shoots, takes cover crouched (where hits do less), and comes out to shoot again.
+test('a soldier takes cover after shooting and comes out to shoot again', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  await run(page, `${arena};me.inv=99;{const c=calc;window.calc=()=>{c();D.crit=0};calc()}`)
+  await run(page, foe('militar', 7))
+  await until(page, `theFoe.wind?.at`, 5_000)
+  await until(page, `theFoe.a.duck`, 5_000)
+  const hit = `{const m=theFoe;m.hp=m.mhp=1e6;m.sh=0;hitMob(m,1,{area:1});m.mhp-m.hp}`
+  const covered = await run<number>(page, hit)
+  await until(page, `!theFoe.cov&&!theFoe.a.duck`, 6_000)
+  const open_ = await run<number>(page, hit)
+  expect(covered).toBeLessThan(open_ * 0.5)
+  await until(page, `theFoe.wind?.at`, 6_000)
+})
+
 test('a player opens the door of a house and walks in', async ({ page, service, problems }) => {
   await open(page, service, problems)
   await create(page, 'Ana')
