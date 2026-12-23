@@ -22,6 +22,7 @@ Abrir http://localhost:8000. Así funciona para un jugador. Three.js 0.160.0 y e
 | `net.js` | Jugadores conectados, banda, duelos y convidar |
 | `game.js` | Combate, movimiento, botín, borrachera y cámara |
 | `ui.js` | Ventanas y controles |
+| `fx.js` | Sombras, brillo, profundidad y lluvia, según la calidad |
 | `audio.js` | Música y efectos generados en vivo |
 
 ## Cómo agregar cosas
