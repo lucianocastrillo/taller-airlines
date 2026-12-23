@@ -89,15 +89,17 @@ function humanGeo(o,d=0){
     :[...bag([[taper(.17,.24,.6),hd,0,-.25],[Q.tor,dark(hd),0,-.52,0,.17,.17,.35,1.571],...sh,...f?[[Q.tor,dark(hd,.8),0,-.3,0,.2,.2,.25,1.5],[Q.tor,dark(hd,.8),0,-.4,.01,.22,.22,.22,1.65]]:[]],1.3),...hand(gc,-.65)]);
   return g}
 // Gestos: calma, bronca (al pegar), dolor (al cobrar o caído), risa (bailando, riendo, brindando) y guiño (solo cejas, en la subida de nivel)
-const faceCache={};function faceGeo(L,e,d){const lo=['none','top'].includes(L.hat)?0:-.1,k=[e,L.hairc,L.skin,L.grill,L.mask?1:0,L.shades?1:0,d,lo].join();if(faceCache[k])return faceCache[k];
-  const Q=d>1?SH:S,y=1.27,hc=L.hairc||'#241a1c',sk=L.skin||'#c98a62',m='#5a2426',P=[],b={calma:[.18,-.3],bronca:[.15,.5],dolor:[.21,-.6],risa:[.21,-.18],guiño:[.21,-.18]}[e];
-  // Cejas gruesas (con gorra, apretadas bajo la visera); los párpados dan el gesto: caídos con bronca, apretados con dolor, cachetes arriba al reír
-  for(const s of[-1,1])P.push([Q.box,hc,s*.145,y+b[0]+lo,lo?.37:.35,.29,.11,.1,0,s*.2,s*b[1]*(lo?.5:1)]);
-  if(!L.shades)for(const s of[-1,1]){if(e=='dolor')P.push([Q.sph,sk,s*.135,y+.12,.3,.145,.085,.08]);if(e=='bronca')P.push([Q.box,dark(sk,.9),s*.135,y+.15,.32,.27,.07,.1,0,0,s*.35]);if(e=='risa')P.push([Q.sph,sk,s*.135,y-.045,.31,.15,.07,.075])}
+const faceCache={};function faceGeo(L,e,d){const top={flat:.06,side:.06,peak:.06,bucket:.03,army:.02}[L.hat]??1,k=[e,L.hairc,L.skin,L.grill,L.mask?1:0,L.shades?1:0,d,top].join();if(faceCache[k])return faceCache[k];
+  const Q=d>1?SH:S,y=1.27,hc=L.hairc||'#241a1c',sk=L.skin||'#c98a62',m='#5a2426',P=[],b={calma:[.135,.24],bronca:[.15,.5],dolor:[.21,-.6],risa:[.21,.06],guiño:[.21,.12]}[e],c=e=='calma';
+  // Cejas gruesas con la punta de adentro baja (solo con dolor sube), delante de cualquier gorra; con visera o ala van justo debajo, que en el primer plano la cámara la ve de canto
+  // Los párpados dan el gesto: a media asta en calma, caídos con bronca, apretados con dolor, cachetes arriba al reír
+  for(const s of[-1,1])P.push([Q.box,hc,s*.145,y+Math.min(b[0],top),.37,.29,c?.065:.11,.1,0,s*.2,s*b[1]*(top<1&&!c?.5:1)]);
+  if(!L.shades)for(const s of[-1,1]){if(c)P.push([Q.box,dark(sk,.93),s*.13,y+.105,.335,.25,.075,.07,0,s*.2,s*.12]);if(e=='dolor')P.push([Q.sph,sk,s*.135,y+.12,.3,.145,.085,.08]);if(e=='bronca')P.push([Q.box,dark(sk,.9),s*.135,y+.15,.32,.27,.07,.1,0,0,s*.35]);if(e=='risa')P.push([Q.sph,sk,s*.135,y-.045,.31,.15,.07,.075])}
   if(!L.mask){
     // Grills: dientes grandes de oro con el borde de arriba más claro (en Media y Alta), y sin grills dientes blancos al reír
     const tc=L.grill||'#f4efe4',hl=L.grill&&d>0&&'#'+new THREE.Color(L.grill).lerp(new THREE.Color('#fff'),.6).getHexString(),tooth=(x,ty,z,rz=0)=>{P.push([Q.box,tc,x,ty,z,.046,.048,.03,0,0,rz]);if(hl)P.push([Q.box,hl,x,ty+.017,z+.017,.036,.012,.006,0,0,rz])};
-    if(e=='calma'){if(!L.grill)P.push([Q.box,m,.03,y-.2,.32,.19,.035,.04,0,0,.12]);else{P.push([Q.box,m,.03,y-.2,.32,.27,.075,.04,0,0,.12]);for(let u=-2;u<=2;u++)tooth(.03+u*.05,y-.194+u*.006,.348,.12)}}
+    // En calma, media sonrisa: la comisura derecha sube
+    if(c){if(!L.grill)P.push([Q.box,m,0,y-.205,.32,.17,.035,.04,0,0,.05],[Q.box,m,.105,y-.182,.32,.085,.035,.04,0,0,.62]);else{P.push([Q.box,m,.01,y-.2,.32,.27,.075,.04,0,0,.05],[Q.box,m,.155,y-.172,.32,.08,.035,.04,0,0,.7]);for(let u=-2;u<=2;u++)tooth(.01+u*.05,y-.197+u*.0025,.348,.05)}}
     if(e=='bronca')P.push([Q.box,m,.02,y-.2,.32,.23,.09,.035],[Q.box,L.grill||'#f4efe4',.02,y-.2,.33,.2,.06,.035],[Q.box,m,.02,y-.2,.349,.19,.01,.01]);
     if(e=='dolor')P.push([Q.sph,'#3a1218',.02,y-.22,.31,.07,.08,.05]);
     if(e=='risa'){P.push([Q.sph,'#3a1218',.02,y-.2,.31,.17,.1,.055]);for(let i=0;i<6;i++){const u=i-2.5;tooth(.02+u*.049,y-.17+u*u*.003,.355);if(L.grill)tooth(.02+u*.049,y-.222+u*u*.003,.352)}}}
@@ -170,7 +172,7 @@ const SWING={
   aerosol:[[[-1.5,.9,.2,.3],[-1.5,-.5,.2,-.3]],[[-1.5,-.5,.2,-.3],[-1.5,.9,.2,.3]],[[-2.6,0,.4,0],[-1.6,0,.1,0],{lx:.3,sh:1}]],
   micro:[[[-1.9,0,.2,.3],[-1.5,0,.2,-.1],{lx:.1}],[[-1.2,1.4,1.1,.6],[-1.2,-.4,.6,-.5]],[[-2.8,0,.3,0],[-1.6,0,.2,0],{lx:-.45,two:1}]]};
 // Andar con swagger según la clase: [inclinación del torso, rolido de hombros, rebote, cadera, brazo libre]. Sin clase (enemigos y vecinos), el de siempre con algo de cadera.
-const WALK={pesado:[.06,.2,.11,.07,.55],grafitero:[.14,.08,.06,.04,.9],mc:[-.1,.15,.09,.06,1],skater:[.1,.1,.13,.09,.7],_:[-.02,.1,.07,.03,.85]};
+const SWAG={pesado:[.06,.2,.11,.07,.55],grafitero:[.14,.08,.06,.04,.9],mc:[-.1,.15,.09,.06,1],skater:[.1,.1,.13,.09,.7],_:[-.02,.1,.07,.03,.85]};
 // Reacción al cobrar según el golpe, y cuánto dura: leve se cubre, pesado trastabilla, crítico sale despedido para atrás
 const REACT={light:['flinch',.3],heavy:['stagger',.55],crit:['lash',.8]};
 // Qué golpe es perder esta fracción de la vida máxima
@@ -215,7 +217,7 @@ class Actor{
     if(A.pose=='dead'){A.body.rotation.x=Math.max(-1.5,A.body.rotation.x-dt*6);A.body.position.y=.2;return}
     A.body.rotation.x=0;const s=mv?Math.sin(t*5.2):0;
     if(A.moto){A.legL.rotation.set(-1,0,-.25);A.legR.rotation.set(-1,0,.25);A.legL.position.y=A.legR.position.y=1.05;A.torso.position.y=1;A.armL.rotation.x=-1.1;A.body.rotation.z=s*.05}
-    else{const[lx,sr,bob,hip,sw]=WALK[A.look.cls]||WALK._;A.legL.rotation.x=s*.75;A.legR.rotation.x=-s*.75;A.torso.position.y=.92+(mv?Math.abs(Math.cos(t*5.2))*bob:Math.sin(t*2.6)*.022);A.torso.rotation.set(mv?lx:.03,s*(mv?.26:.12),mv?s*sr:Math.sin(t*1.3)*.03);A.armL.rotation.set(-s*sw,0,mv?-.38:-.2);A.body.rotation.z=-s*hip;A.legL.rotation.z=-.06;A.legR.rotation.z=.06}
+    else{const[lx,sr,bob,hip,sw]=SWAG[A.look.cls]||SWAG._;A.legL.rotation.x=s*.75;A.legR.rotation.x=-s*.75;A.torso.position.y=.92+(mv?Math.abs(Math.cos(t*5.2))*bob:Math.sin(t*2.6)*.022);A.torso.rotation.set(mv?lx:.03,s*(mv?.26:.12),mv?s*sr:Math.sin(t*1.3)*.03);A.armL.rotation.set(-s*sw,0,mv?-.38:-.2);A.body.rotation.z=-s*hip;A.legL.rotation.z=-.06;A.legR.rotation.z=.06}
     A.body.position.y=0;A.body.position.z=0;let ra=s*.75-.15,rz=mv?.38:.2,ry=0,by=0;
     if(A.roll){const g=Math.sign(A.roll);A.roll=g*Math.max(0,Math.abs(A.roll)-dt/ROLL.t);const q=g*(1-Math.abs(A.roll))*6.283,c=.55;A.body.rotation.x=q;A.body.position.y=c-c*Math.cos(q);A.body.position.z=-c*Math.sin(q);ra=-2.4;rz=.4}
     if(A.duck){A.body.position.y=-.35;A.legL.rotation.x=-1;A.legR.rotation.x=1;A.torso.rotation.x=.3;ra=-1.2}

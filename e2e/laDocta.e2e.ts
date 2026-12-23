@@ -1015,6 +1015,38 @@ test('enemies use the same detailed body and faces', async ({ page, service, pro
   expect(await run(page, `foe.a.ex`)).toMatch(/calma|bronca|dolor|risa/)
 })
 
+// Cocky, not worried: the brows' inner ends go down in the calm face (for the player and enemies), never up when laughing or
+// winking, and only up in pain. In the level-up close-up the brows show in front of every hat. Brows are the only part of
+// the face in the hair colour, so their tilt is the slope of those points: positive when the inner ends are lower.
+test('the calm face looks cocky, only pain raises the inner ends of the brows, and they show in front of every hat', async ({ page, service, problems }) => {
+  await open(page, service, problems)
+  await create(page, 'Ana')
+  const tilt = (geo: string) => `(g=>{const p=g.attributes.position,c=g.attributes.color,k=new THREE.Color('#7a2fd0');let n=0,sx=0,sy=0,sxy=0,sxx=0;
+    for(const s of[-1,1]){const v=[];for(let i=0;i<p.count;i++)if(Math.sign(p.getX(i))==s&&Math.abs(c.getX(i)-k.r)+Math.abs(c.getY(i)-k.g)+Math.abs(c.getZ(i)-k.b)<.01)v.push([Math.abs(p.getX(i)),p.getY(i)]);
+      const mx=v.reduce((a,q)=>a+q[0],0)/v.length,my=v.reduce((a,q)=>a+q[1],0)/v.length;sxy+=v.reduce((a,q)=>a+(q[0]-mx)*(q[1]-my),0);sxx+=v.reduce((a,q)=>a+(q[0]-mx)**2,0)}return sxy/sxx})(${geo})`
+  const slopes = await run<Record<string, number>>(page, `Object.fromEntries(['calma','guiño','risa','dolor','bronca'].map(e=>[e,${tilt(`faceGeo({...P.look,hairc:'#7a2fd0',hat:'beanie',shades:0},e,1)`)}]))`)
+  expect(slopes.calma).toBeGreaterThan(0.1)
+  expect(slopes['guiño']).toBeGreaterThanOrEqual(0)
+  expect(slopes.risa).toBeGreaterThanOrEqual(0)
+  expect(slopes.bronca).toBeGreaterThan(0)
+  expect(slopes.dolor).toBeLessThan(0)
+  // Calm also has eyelids and a half smile, with and without grills, and enemies draw the same calm face.
+  const lids = (grill: string) => `(g=>{const c=g.attributes.color,k=new THREE.Color(dark(P.look.skin,.93));let n=0;for(let i=0;i<c.count;i++)if(Math.abs(c.getX(i)-k.r)+Math.abs(c.getY(i)-k.g)+Math.abs(c.getZ(i)-k.b)<.01)n++;return n})(faceGeo({...P.look,shades:0,grill:${grill}},'calma',1))`
+  expect(await run<number>(page, lids("'#ffc93c'"))).toBeGreaterThan(0)
+  expect(await run<number>(page, lids('0'))).toBeGreaterThan(0)
+  await until(page, `mobs.some(m=>m.a?.fm)`)
+  expect(await run<number>(page, `(a=>{a.setFace('calma');return ${tilt(`faceGeo({...a.look,hairc:'#7a2fd0'},'calma',a.dq)`)}})(mobs.find(m=>m.a?.fm).a)`)).toBeGreaterThan(0.1)
+  // From the close-up camera, the first thing of the character a ray to each brow meets is the face, for every hat, winking and calm.
+  const hidden = await run<string[]>(page, `(async()=>{const frames=n=>new Promise(r=>{const f=()=>--n?requestAnimationFrame(f):r();requestAnimationFrame(f)}),bad=[],rc=new THREE.Raycaster();
+    for(const hat of['flat','back','side','beanie','bucket','none','peak','helmet','army','top']){Object.assign(P.look,{hat,hair:'short',shades:0,mask:0});rebuild();me.cq=P.lvl;me.cr=1;await frames(2);me.cine.t=1.85;await frames(3);
+      for(const e of['guiño','calma']){me.a.setFace(e);me.a.root.updateMatrixWorld(true);cam.updateMatrixWorld();const g=me.a.fm.geometry,p=g.attributes.position,c=g.attributes.color,k=new THREE.Color(P.look.hairc||'#241a1c');
+        for(const s of[-1,1]){const m=new THREE.Vector3();let n=0;for(let i=0;i<p.count;i++)if(Math.sign(p.getX(i))==s&&Math.abs(c.getX(i)-k.r)+Math.abs(c.getY(i)-k.g)+Math.abs(c.getZ(i)-k.b)<.01){m.add(new THREE.Vector3(p.getX(i),p.getY(i),p.getZ(i)));n++}
+          const w=me.a.fm.localToWorld(m.divideScalar(n));rc.set(cam.position,w.clone().sub(cam.position).normalize());rc.camera=cam;
+          const hit=rc.intersectObject(me.a.torso,true).find(h=>h.object===me.a.fm||h.object.geometry===me.a.g.torso);if(hit?.object!==me.a.fm)bad.push(hat+' '+e+' '+s)}}
+      cineEnd()}return bad})()`)
+  expect(hidden).toEqual([])
+})
+
 // The pose of an actor at one moment of its animation, standing (0) or walking (1), with no hit reaction going on.
 const pose = (actor: string, mv: number) => `(A=>{A.ouch=0;A.pose='idle';A.t=1.3;A.anim(0,${mv});return[A.torso.rotation.x,A.torso.rotation.y,A.torso.rotation.z,A.torso.position.y,A.armL.rotation.x,A.armL.rotation.z,
   A.armR.rotation.x,A.armR.rotation.z,A.legL.rotation.x,A.legL.rotation.z,A.legR.rotation.z,A.body.rotation.z,A.body.position.z].map(v=>v.toFixed(2)).join()})(${actor})`
@@ -1027,7 +1059,7 @@ test('each class has its own swagger and idle, a hit gets a reaction by its weig
   await create(page, 'Ana')
   await create(other, 'Beto')
   await until(other, `Net.list().some(a=>a.s?.n=='Ana'&&a.a)`)
-  await run(other, `window.ana=Net.list().find(a=>a.s.n=='Ana')`)
+  await run(other, `window.ana=Net.list().find(a=>a.s.n=='Ana');0`)
   const idle = new Set<string>(), walk = new Set<string>()
   for (const kind of ['pesado', 'grafitero', 'mc', 'skater']) {
     await run(page, `{P.cls='${kind}';rebuild()}`)
@@ -1036,7 +1068,7 @@ test('each class has its own swagger and idle, a hit gets a reaction by its weig
     idle.add(still)
     walk.add(moving)
     // Beto draws Ana with her class, standing and walking the same way.
-    await until(other, `ana.a?.look.cls=='${kind}'`)
+    await until(other, `ana.a?.look.cls=='${kind}'&&!ana.a.atk`)
     expect([await run(other, pose('ana.a', 0)), await run(other, pose('ana.a', 1))], kind).toEqual([still, moving])
   }
   expect([idle.size, walk.size]).toEqual([4, 4])

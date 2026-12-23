@@ -271,6 +271,8 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Movement is only visual.** The walk swagger, an idle pose per class (`look.cls`, also sent to other players) and the hit recoil move the body mesh, never `x`/`z`, hitboxes or combat timings.
 - **The close-up frames itself.** It aims at the middle of the head, measured from the torso's bounding box so any hat counts, and pulls back enough to fit between the bars. Replaying it from Personaje gives no invulnerability and changes no saved progress.
 
+- **Cocky, not worried (CARAS.md).** The calm face has brows with the inner ends down, eyelids and a half smile, with and without grills, for the player, enemies and street people. Laughing and winking keep the brows level or lower inside; only pain raises them. Under a visor or brim the brows sit just below it (a per-hat height in `faceGeo`), because the close-up camera sees the brim edge-on and it hides anything at its height.
+
 ### Level-up scene, replay button and smaller in-between effect
 
 - **In-between levels get a short cheer, not a second close-up.** For 1.2 s the character raises a fist and grins, the grills glint once (Media and Alta), and a column of gold sparks rises inside a second ring. The sparks number 8, 16 or 24 depending on quality, so Baja stays light. The nudge only happens with shake on, and it never interrupts an attack or the player's movement.
