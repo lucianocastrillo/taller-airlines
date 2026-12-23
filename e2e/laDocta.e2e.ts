@@ -21,7 +21,7 @@ const run = <T>(page: Page, code: string) => page.evaluate<T>(code)
 const until = (page: Page, code: string, timeout = 20_000) =>
   page.waitForFunction(code, undefined, { timeout, polling: 200 }).catch((error: Error) => Promise.reject(new Error(`Never true: ${code}\n${error.message}`)))
 
-async function open(page: Page, service: StandIn, problems: string[]) {
+async function open(page: Page, service: StandIn, problems: string[], path = 'la-docta/') {
   page.on('pageerror', (error) => problems.push(error.message))
   // Its fonts come from the internet; without them it draws with the fallback, and the journeys do not depend on the network.
   const site = new URL(test.info().project.use.baseURL!).origin
@@ -32,7 +32,7 @@ async function open(page: Page, service: StandIn, problems: string[]) {
     socket.onClose(() => connection.close())
     page.on('close', connection.close)
   })
-  await page.goto('la-docta/')
+  await page.goto(path)
   await until(page, `!document.querySelector('#load')&&document.querySelector('#menu button')`, 60_000)
 }
 
@@ -2379,4 +2379,121 @@ test('another player sees the paint, tint, stickers and low suspension of a tune
   await page.keyboard.up('ArrowUp')
   await until(other, `${car}?.key=='unito4,1,0,0,0'&&${paints(car, '#ff5a8a')}&&${paints(car, '#060609')}&&Net.list().find(a=>a.s.n=='Ana').a?.seated=='s'`)
   await context.close()
+})
+
+// Playing with friends. The invite link carries only the inviter's name; whoever opens it makes a character in one step and lands beside them, in their band.
+test('a friend opens the invite link, makes a character in one step, lands beside the inviter in the band, or in the plaza when nobody waits, and level 1 enemies near the plaza come alone or in twos', async ({ page, browser, service, problems }) => {
+  test.setTimeout(120_000)
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await open(page, service, problems)
+  await expect(page.locator('#menu').getByRole('button', { name: 'Invitar amigos' })).toBeVisible()
+  await create(page, 'Ana')
+  // In Gente and in Junta: it copies a link with her name and nothing else.
+  await page.keyboard.press('g')
+  await page.locator('#wb').getByRole('button', { name: 'Invitar amigos' }).click()
+  await expect(page.locator('#wb').getByRole('button', { name: '¡Link copiado!' })).toBeVisible()
+  const link = new URL(await page.evaluate(() => navigator.clipboard.readText()))
+  expect([...link.searchParams]).toEqual([['con', 'Ana']])
+  await page.keyboard.press('b')
+  await expect(page.locator('#wt')).toHaveText('Junta')
+  await expect(page.locator('#wb').getByRole('button', { name: 'Invitar amigos' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await placeAt(page, 'free(-60,40)')
+
+  // Beto opens it: one step (nickname, class, at random, go), next to Ana and in her band.
+  const beto = await (await browser.newContext()).newPage()
+  await open(beto, service, problems, 'la-docta/' + link.search)
+  await expect(beto.locator('#title p')).toHaveText('Ana te espera en La Docta')
+  await beto.getByRole('button', { name: 'Sumarme' }).click()
+  await beto.getByLabel('Apodo').fill('Beto')
+  await beto.getByRole('button', { name: /^Pesado/ }).click()
+  await beto.getByRole('button', { name: 'Al azar' }).click()
+  await beto.getByRole('button', { name: '¡Vamos!' }).click()
+  await expect(beto.locator('#nm')).toHaveText('Beto')
+  const [ax, az] = await run<number[]>(page, '[me.x,me.z]')
+  await until(beto, `Math.hypot(me.x-(${ax}),me.z-(${az}))<4`)
+  await until(beto, `Net.mates().some(a=>a.s.n=='Ana')`)
+  await until(page, `Net.mates().some(a=>a.s.n=='Beto')`)
+
+  // Around the plaza, a new player meets level 1 enemies alone or in twos, 12 steps or more from any other group, and they call nobody.
+  const plaza = await run<{ big: number; near: number; loose: number }>(beto, `(()=>{const G={};for(const m of mobs)if(m.calm)(G[m.calm]=G[m.calm]||[]).push(m);const g=groups.filter(o=>o[2]);
+    return {big:Object.values(G).filter(l=>l.length>2).length,near:g.filter(a=>groups.some(b=>b!=a&&Math.hypot(a[0]-b[0],a[1]-b[1])<12)).length,loose:mobs.filter(m=>m.lv==1&&!m.calm&&Math.hypot(m.hx,m.hz)<GENTLE-5).length}})()`)
+  expect(plaza).toEqual({ big: 0, near: 0, loose: 0 })
+  // Standing beside the two of a pair for five seconds is not the end of a new player.
+  await placeAt(beto, `(()=>{const m=mobs.filter(m=>m.calm&&m.st!='dead').sort((a,b)=>dist(a,me)-dist(b,me))[0];window.pair=m.calm;return free(m.x+1,m.z)})()`)
+  await run(beto, `mobs.filter(m=>m.calm==pair).forEach(m=>{m.agg=1;m.hp=m.mhp*.4})`)
+  await beto.waitForTimeout(5000)
+  expect(await run(beto, `[P.hp>0,!me.dead,mobs.filter(m=>m.agg&&m.calm!=pair&&m.st!='dead').length]`)).toEqual([true, true, 0])
+
+  // Caro opens a link of someone who is not online: she is told so and starts in Plaza San Martín.
+  const caro = await (await browser.newContext()).newPage()
+  await open(caro, service, problems, 'la-docta/?con=Zoe')
+  await expect(caro.locator('#title p')).toHaveText('Zoe te espera en La Docta')
+  await caro.getByRole('button', { name: 'Sumarme' }).click()
+  await caro.getByLabel('Apodo').fill('Caro')
+  await caro.getByRole('button', { name: '¡Vamos!' }).click()
+  await expect(caro.locator('#lg')).toContainText('Tu amigo no está conectado ahora', { timeout: 20_000 })
+  expect(await run(caro, `[zoneAt(me.x,me.z),Net.party]`)).toEqual(['plaza', ''])
+  for (const each of [beto, caro]) await each.context().close()
+})
+
+// The race: three friends at level 1, each with a borrowed car. Driving is checked elsewhere, so here they are put on each corner in turn.
+const lap = (page: Page) => run(page, `new Promise(r=>{const L=RCP(Race.R.k);let i=1;const f=()=>{if(i>5)return r();const[x,z]=L[i%5];me.x=x;me.z=z;i++;setTimeout(f,160)};f()})`)
+
+test('a car race of friends from level 1 goes from countdown to podium with positions and lap times, cars bump, the borrowed car goes away, and a racer who leaves blocks nobody', async ({ page, browser, service, problems }) => {
+  test.setTimeout(150_000)
+  const [beto, caro] = await Promise.all([1, 2].map(async () => (await browser.newContext()).newPage()))
+  for (const each of [page, beto, caro]) await open(each, service, problems)
+  await create(page, 'Ana')
+  await create(beto, 'Beto', 'Skater')
+  await create(caro, 'Caro')
+  await until(page, `Net.list().filter(a=>a.s?.n).length==2`)
+  const before = await run(page, `JSON.stringify([P.$,P.xp,P.lvl,P.it,P.inv.length,P.car||null,P.cp||null])`)
+
+  // Ana sets it up from Junta; Beto and Caro are asked and join.
+  await page.keyboard.press('b')
+  await page.locator('#wb').getByRole('button', { name: /^La Vuelta del Cacho/ }).click()
+  for (const each of [beto, caro]) {
+    await expect(each.locator('#ask')).toContainText('Ana arma una carrera en La Vuelta del Cacho', { timeout: 15_000 })
+    await each.locator('#ask [data-a=yes]').click()
+  }
+  await until(page, `Race.R.rl.length==3`)
+  const from = service.sent.length, start = Date.now()
+  await page.locator('#rh').getByRole('button', { name: '¡Largar!' }).click()
+
+  // A countdown, still, then everybody in a borrowed car on the grid, seen by the others.
+  for (const each of [page, beto, caro]) await until(each, `Race.R?.ph=='cd'&&me.drive?.rc&&!P.car`)
+  const still = await run<number[]>(page, '[me.x,me.z]')
+  await page.keyboard.down('ArrowUp')
+  await page.waitForTimeout(500)
+  await page.keyboard.up('ArrowUp')
+  expect(await run<number[]>(page, '[me.x,me.z]')).toEqual(still)
+  for (const each of [page, beto, caro]) await until(each, `Race.R.ph=='go'&&!!Cars.m&&Cars.o.size==2`)
+
+  // Bumping: Beto drives into Ana and bounces off.
+  await run(beto, `(()=>{const a=Net.list().find(a=>a.s.n=='Ana');me.x=a.x+1;me.z=a.z})()`)
+  await until(beto, `Race.R.bt>0&&Math.hypot(me.x-(${still[0]}),me.z-(${still[1]}))>2.4`)
+
+  // Caro leaves without a word; the race goes on for the two others.
+  await caro.context().close()
+  await lap(page)
+  await until(page, `$('#rh').textContent.includes('Puesto 1 de 2')&&$('#rh').textContent.includes('Vuelta 2 de 4')&&Race.R.lap.length==1`)
+  await until(beto, `$('#rh').textContent.includes('Puesto 2 de 2')`)
+  for (let i = 0; i < 3; i++) await lap(page)
+  await until(page, `Race.R.fin>0`)
+  for (let i = 0; i < 4; i++) await lap(beto)
+
+  // Podium for both, with the order and times, a dance, and the borrowed car is gone.
+  for (const each of [page, beto]) {
+    await until(each, `Race.R?.ph=='pod'&&!me.drive&&!Cars.m&&me.a.pose=='dance'`)
+    await expect(each.locator('#rh')).toContainText(/1º Ana \d:\d\d\.\d.*2º Beto \d:\d\d\.\d/)
+  }
+  const sent = service.sent.slice(from)
+  const copies = sent.length + sent.filter((text) => text.includes('"broadcast"')).length
+  expect(copies / ((Date.now() - start) / 1000)).toBeLessThan(100)
+  await until(page, `!Race.R&&$('#rh').hidden`, 15_000)
+  // Nothing is won or lost, and nothing of the race is in the save.
+  await run(page, 'save()')
+  expect(await run(page, `JSON.stringify([P.$,P.xp,P.lvl,P.it,P.inv.length,P.car||null,P.cp||null])`)).toBe(before)
+  await beto.context().close()
 })

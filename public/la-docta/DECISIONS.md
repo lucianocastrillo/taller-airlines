@@ -329,3 +329,9 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Walls**: the camera comes closer instead of entering a solid (room walls carry `h`, so it passes over them); the indoor cut-out lowers the walls on the camera's side; rooftop signs are double-sided and the arroyo got its missing walls. The minimap keeps north up and its arrow shows the view.
 - **Glasses**: under a visor or brim the lenses sit lower, the brim's outline is thinned (`thin` in `merge`) and the brows are not drawn, since they showed through the glass as black lines.
 - **Los Túneles with two players** already worked (switches on Tramo 2, the garrafa goes to the middle of both carriers on Tramo 3); only the live test changed, to step on the switches and carry the garrafa.
+
+## Play with friends: invite link, car race, gentler start
+- **Invite link** is `?con=<name>`, only a name: the friend makes a character in one step, is found by name in presence and joins through a new invite kind `l`; if nobody answers in 6 s they start in Plaza San Martín.
+- **Car race** (race.js) rides on presence only, with no new message: `ca` is the lobby `[id,circuit,started,t0,racers]`, `cj` the progress `[id,checkpoints,finish ms]`; the older lobby wins, like the raid host. Each car bumps itself away from the others.
+- **The borrowed car** is `me.drive.rc`: never `P.car`, never `P.cp`, gone at the podium or on leaving; the race gives nothing, so levelling stays the same.
+- **Gentle start**: level 1 enemies within 80 of the plaza come in ones or twos, 12 or more from any group, and are `calm` (no whistle, no group aggro). Other zones and levels did not change.
