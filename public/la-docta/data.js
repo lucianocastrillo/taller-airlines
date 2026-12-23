@@ -25,7 +25,8 @@ const ZONES={
   galpon:{n:'El Galpón',lv:[18,40],c:'#7a3f8a',mobs:['fisura']},
   tuneles:{n:'Los Túneles',lv:[6,40],c:'#7a3f8a',mobs:['sombra']},
   torre:{n:'La Torre Tomada',lv:[8,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['guardia']},
-  hospital:{n:'El Hospital Abandonado',lv:[14,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['enfermera']}
+  hospital:{n:'El Hospital Abandonado',lv:[14,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['enfermera']},
+  estadio:{n:'El Estadio Olvidado',lv:[16,40],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['conscripto']}
 };
 // Lugares conocidos: cartel en la calle, marca en el mapa y, los que no son barrio, un aviso al llegar (r). El orden es el de sus carteles.
 const LANDMARKS=[{n:'Catedral',x:-32,z:-5,r:14,sub:'Con el Cabildo y su recova al lado'},{n:'Paseo del Buen Pastor',x:0,z:96,r:13,sub:'Los chorros bailan toda la noche'},{n:'La Cañada',x:-96,z:0},{n:'Parque Sarmiento',x:112,z:112}];
@@ -37,33 +38,62 @@ function zoneAt(x,z){const i=Math.round(x/B),j=Math.round(z/B);
   if(i<=-4)return j>=2?'guemes':'alberdi'; if(i>=2&&j>=2)return'parque';
   if(i>=3)return'cuartel'; return j>=3?'nueva':'centro'}
 
-// Habilidades: las dos últimas se aprenden en los niveles 12 y 20. u: las dos mejoras para elegir; x cambia los números de la habilidad.
+// Habilidades: diez por clase. Las cinco primeras son las de siempre (niveles 1, 3, 6, 12 y 20) y las nuevas van al final
+// (4, 9, 17, 28 y 40) para que P.up y P.bar, que guardan índices, sigan valiendo. La 11 (k:'ult') es la definitiva, en el 15.
+// Combos: mk deja una marca en el enemigo (o en el piso, si es zona); pay le pega más al que tiene esa marca y la gasta.
+// u: las dos mejoras para elegir; x cambia los números de la habilidad.
 const CLASSES={
   pesado:{n:'Pesado',d:'Aguanta de todo y pega de cerca.',main:'fue',st:{fue:12,cal:6,agu:12,flo:5},range:2.2,w:'bate',
-    sk:[{n:'Empujón',lv:1,mp:8,cd:4,k:'cone',m:1.7,r:4,push:4,u:[{n:'Topetazo',d:'Empuja el doble de lejos.',x:{push:8}},{n:'Mareo',d:'Aturde 1,5 s.',x:{stun:1.5}}]},
-      {n:'Cadenazo',lv:3,mp:14,cd:6,k:'aoe',m:1.9,r:4.6,u:[{n:'Cadena larga',d:'Llega 40% más lejos.',x:{r:6.4}},{n:'Cadena pesada',d:'+35% de daño.',x:{m:2.6}}]},
+    sk:[{n:'Empujón',lv:1,mp:8,cd:4,k:'cone',m:1.7,r:4,push:4,mk:'mareo',u:[{n:'Topetazo',d:'Empuja el doble de lejos.',x:{push:8}},{n:'Mareo',d:'Aturde 1,5 s.',x:{stun:1.5}}]},
+      {n:'Cadenazo',lv:3,mp:14,cd:6,k:'aoe',m:1.9,r:4.6,pay:{mk:'agarre',m:1.6,push:4,n:'Cadenazo al abrazado'},u:[{n:'Cadena larga',d:'Llega 40% más lejos.',x:{r:6.4}},{n:'Cadena pesada',d:'+35% de daño.',x:{m:2.6}}]},
       {n:'Plantarse',lv:6,mp:18,cd:20,k:'buff',b:{n:'Plantado',def:.6,t:10},u:[{n:'Raíz',d:'Dura 16 s.',x:{b:{n:'Plantado',def:.6,t:16}}},{n:'Bronca',d:'Además +20% de daño.',x:{b:{n:'Plantado',def:.6,dmg:.2,t:10}}}]},
       {n:'Pisotón',lv:12,mp:20,cd:10,k:'aoe',m:2.2,r:5,stun:1.2,u:[{n:'Sismo',d:'Aturde 2,5 s.',x:{stun:2.5}},{n:'Asfalto roto',d:'+40% de daño.',x:{m:3.1}}]},
-      {n:'Topadora',lv:20,mp:26,cd:14,k:'dash',m:3.4,r:3.2,u:[{n:'Sin frenos',d:'Golpea en un radio de 5.',x:{r:5}},{n:'Aplanadora',d:'Espera 9 s en vez de 14.',x:{cd:9}}]}]},
+      {n:'Topadora',lv:20,mp:26,cd:14,k:'dash',m:3.4,r:3.2,u:[{n:'Sin frenos',d:'Golpea en un radio de 5.',x:{r:5}},{n:'Aplanadora',d:'Espera 9 s en vez de 14.',x:{cd:9}}]},
+      {n:'Cabezazo',lv:4,mp:10,cd:5,k:'hit',m:2.2,stun:.8,pay:{mk:'mareo',m:1.7,stun:1.6,n:'Cabezazo al mareado'},u:[{n:'Cabeza dura',d:'Aturde 1,6 s.',x:{stun:1.6}},{n:'Frente de fierro',d:'+40% de daño.',x:{m:3.1}}]},
+      {n:'Abrazo de oso',lv:9,mp:15,cd:9,k:'aoe',m:1.5,r:3,stun:1.4,mk:'agarre',u:[{n:'Apretón',d:'Aturde 2,4 s.',x:{stun:2.4}},{n:'Abrazo grande',d:'Agarra en un radio de 4,2.',x:{r:4.2}}]},
+      {n:'Mate cocido',lv:17,mp:18,cd:18,k:'heal',m:.3,u:[{n:'Con torta frita',d:'Cura 45% de la vida.',x:{m:.45}},{n:'Pava rápida',d:'Espera 11 s en vez de 18.',x:{cd:11}}]},
+      {n:'Avalancha',lv:28,mp:28,cd:13,k:'leap',m:4.2,r:5,stun:1,u:[{n:'Avalancha ancha',d:'Golpea en un radio de 6,6.',x:{r:6.6}},{n:'Avalancha bruta',d:'+35% de daño.',x:{m:5.7}}]},
+      {n:'Muralla de la Docta',lv:40,mp:34,cd:40,k:'buff',b:{n:'Muralla',def:.8,dmg:.3,t:12},u:[{n:'Muralla eterna',d:'Dura 20 s.',x:{b:{n:'Muralla',def:.8,dmg:.3,t:20}}},{n:'Muralla caliente',d:'+55% de daño en vez de 30%.',x:{b:{n:'Muralla',def:.8,dmg:.55,t:12}}}]},
+      {n:'Terremoto en la Cañada',lv:15,mp:40,cd:75,k:'ult',m:6.5,r:8,stun:2.5,u:[{n:'Réplica',d:'Llega a un radio de 11.',x:{r:11}},{n:'Temblor seguido',d:'Espera 60 s en vez de 75.',x:{cd:60}}]}]},
   grafitero:{n:'Grafitero',d:'Controla la zona con aerosol.',main:'flo',st:{fue:5,cal:9,agu:8,flo:13},range:7,w:'aerosol',
-    sk:[{n:'Tag explosivo',lv:1,mp:9,cd:3.5,k:'bomb',m:1.7,r:3.4,u:[{n:'Tag gordo',d:'Explota en un radio de 4,8.',x:{r:4.8}},{n:'Tag rápido',d:'Espera 2 s en vez de 3,5.',x:{cd:2}}]},
-      {n:'Nube de aerosol',lv:3,mp:15,cd:8,k:'zone',m:.6,r:4,t:5,u:[{n:'Nube espesa',d:'Dura 9 s.',x:{t:9}},{n:'Nube picante',d:'+50% de daño.',x:{m:.9}}]},
-      {n:'Charco resbaloso',lv:6,mp:16,cd:14,k:'zone',m:.35,r:5,t:7,slow:1,u:[{n:'Charco grande',d:'Radio 7.',x:{r:7}},{n:'Charco ácido',d:'Triple de daño.',x:{m:1.05}}]},
+    sk:[{n:'Tag explosivo',lv:1,mp:9,cd:3.5,k:'bomb',m:1.7,r:3.4,pay:{mk:'mojado',m:1.6,stun:1.2,n:'Charco que explota'},u:[{n:'Tag gordo',d:'Explota en un radio de 4,8.',x:{r:4.8}},{n:'Tag rápido',d:'Espera 2 s en vez de 3,5.',x:{cd:2}}]},
+      {n:'Nube de aerosol',lv:3,mp:15,cd:8,k:'zone',m:.6,r:4,t:5,mk:'pintado',u:[{n:'Nube espesa',d:'Dura 9 s.',x:{t:9}},{n:'Nube picante',d:'+50% de daño.',x:{m:.9}}]},
+      {n:'Charco resbaloso',lv:6,mp:16,cd:14,k:'zone',m:.35,r:5,t:7,slow:1,mk:'mojado',u:[{n:'Charco grande',d:'Radio 7.',x:{r:7}},{n:'Charco ácido',d:'Triple de daño.',x:{m:1.05}}]},
       {n:'Lluvia de latas',lv:12,mp:22,cd:9,k:'bomb',m:2.8,r:4.4,u:[{n:'Latas de más',d:'Explota en un radio de 6.',x:{r:6}},{n:'Pintura fresca',d:'Aturde 1,5 s.',x:{stun:1.5}}]},
-      {n:'Mural tóxico',lv:20,mp:28,cd:16,k:'zone',m:1,r:6,t:8,slow:1,u:[{n:'Mural eterno',d:'Dura 14 s.',x:{t:14}},{n:'Mural ardiente',d:'+60% de daño.',x:{m:1.6}}]}]},
+      {n:'Mural tóxico',lv:20,mp:28,cd:16,k:'zone',m:1,r:6,t:8,slow:1,u:[{n:'Mural eterno',d:'Dura 14 s.',x:{t:14}},{n:'Mural ardiente',d:'+60% de daño.',x:{m:1.6}}]},
+      {n:'Esténcil',lv:4,mp:11,cd:6,k:'bomb',m:1.3,r:2.6,stun:1,pay:{mk:'pintado',m:1.7,stun:2,n:'Esténcil sobre pintura'},u:[{n:'Esténcil grande',d:'Explota en un radio de 3,8.',x:{r:3.8}},{n:'Esténcil pegajoso',d:'Aturde 2 s.',x:{stun:2}}]},
+      {n:'Pintada y raje',lv:9,mp:12,cd:7,k:'dash',m:1.5,r:2.6,u:[{n:'Raje ancho',d:'Golpea en un radio de 3,8.',x:{r:3.8}},{n:'Raje rápido',d:'Espera 4 s en vez de 7.',x:{cd:4}}]},
+      {n:'Firma gigante',lv:17,mp:24,cd:14,k:'zone',m:1.1,r:5,t:6,u:[{n:'Firma que no se borra',d:'Dura 10 s.',x:{t:10}},{n:'Firma con brillo',d:'+60% de daño.',x:{m:1.75}}]},
+      {n:'Lata de humo',lv:28,mp:20,cd:24,k:'buff',b:{n:'Humo',def:.4,spd:.3,t:8},u:[{n:'Humo espeso',d:'Para 65% del daño en vez de 40%.',x:{b:{n:'Humo',def:.65,spd:.3,t:8}}},{n:'Humo largo',d:'Dura 14 s.',x:{b:{n:'Humo',def:.4,spd:.3,t:14}}}]},
+      {n:'Bombardeo de colores',lv:40,mp:34,cd:14,k:'bomb',m:4.6,r:6,stun:1,u:[{n:'Bombardeo total',d:'Explota en un radio de 8.',x:{r:8}},{n:'Colores que marean',d:'Aturde 2,2 s.',x:{stun:2.2}}]},
+      {n:'Mural del fin del mundo',lv:15,mp:40,cd:75,k:'ult',m:6,r:9,stun:1.5,u:[{n:'Mural gigante',d:'Llega a un radio de 12.',x:{r:12}},{n:'Pintura que no seca',d:'Aturde 3 s.',x:{stun:3}}]}]},
   mc:{n:'MC',d:'Cura, aturde y acelera.',main:'flo',st:{fue:6,cal:8,agu:9,flo:12},range:6,w:'micro',
-    sk:[{n:'Grito',lv:1,mp:10,cd:6,k:'aoe',m:1.2,r:5,stun:1.8,u:[{n:'Grito largo',d:'Aturde 3 s.',x:{stun:3}},{n:'Grito fuerte',d:'+60% de daño.',x:{m:1.9}}]},
+    sk:[{n:'Grito',lv:1,mp:10,cd:6,k:'aoe',m:1.2,r:5,stun:1.8,pay:{mk:'bardeado',m:1.7,stun:2.6,n:'Humillación pública'},u:[{n:'Grito largo',d:'Aturde 3 s.',x:{stun:3}},{n:'Grito fuerte',d:'+60% de daño.',x:{m:1.9}}]},
       {n:'Rima que cura',lv:3,mp:16,cd:11,k:'heal',m:.35,u:[{n:'Rima larga',d:'Cura 55% de la vida.',x:{m:.55}},{n:'Rima corta',d:'Espera 6 s en vez de 11.',x:{cd:6}}]},
       {n:'Beat',lv:6,mp:18,cd:20,k:'buff',b:{n:'Beat',spd:.25,as:.4,t:10},u:[{n:'Beat largo',d:'Dura 16 s.',x:{b:{n:'Beat',spd:.25,as:.4,t:16}}},{n:'Beat pesado',d:'Además +25% de daño.',x:{b:{n:'Beat',spd:.25,as:.4,dmg:.25,t:10}}}]},
-      {n:'Freestyle',lv:12,mp:20,cd:9,k:'aoe',m:2.4,r:6,u:[{n:'Doble tempo',d:'Espera 5 s en vez de 9.',x:{cd:5}},{n:'Rima que marea',d:'Aturde 1,5 s.',x:{stun:1.5}}]},
-      {n:'Hit del verano',lv:20,mp:28,cd:30,k:'buff',b:{n:'Hit del verano',dmg:.35,reg:.02,t:12},u:[{n:'Disco de oro',d:'+60% de daño en vez de 35%.',x:{b:{n:'Hit del verano',dmg:.6,reg:.02,t:12}}},{n:'Bis',d:'Dura 20 s.',x:{b:{n:'Hit del verano',dmg:.35,reg:.02,t:20}}}]}]},
+      {n:'Freestyle',lv:12,mp:20,cd:9,k:'aoe',m:2.4,r:6,pay:{mk:'bailando',m:1.6,n:'Remix'},u:[{n:'Doble tempo',d:'Espera 5 s en vez de 9.',x:{cd:5}},{n:'Rima que marea',d:'Aturde 1,5 s.',x:{stun:1.5}}]},
+      {n:'Hit del verano',lv:20,mp:28,cd:30,k:'buff',b:{n:'Hit del verano',dmg:.35,reg:.02,t:12},u:[{n:'Disco de oro',d:'+60% de daño en vez de 35%.',x:{b:{n:'Hit del verano',dmg:.6,reg:.02,t:12}}},{n:'Bis',d:'Dura 20 s.',x:{b:{n:'Hit del verano',dmg:.35,reg:.02,t:20}}}]},
+      {n:'Bardeo',lv:4,mp:10,cd:5,k:'cone',m:1.4,r:4.5,push:3,mk:'bardeado',u:[{n:'Bardeo pesado',d:'Empuja el doble de lejos.',x:{push:6}},{n:'Bardeo que marea',d:'Aturde 1,2 s.',x:{stun:1.2}}]},
+      {n:'Cuarteto',lv:9,mp:14,cd:7,k:'aoe',m:1.5,r:5.5,mk:'bailando',u:[{n:'Cuarteto largo',d:'Llega a un radio de 7.',x:{r:7}},{n:'Cuarteto pesado',d:'+50% de daño.',x:{m:2.25}}]},
+      {n:'Coro de la tribuna',lv:17,mp:22,cd:20,k:'heal',m:.45,u:[{n:'Tribuna llena',d:'Cura 65% de la vida.',x:{m:.65}},{n:'Tribuna rápida',d:'Espera 13 s en vez de 20.',x:{cd:13}}]},
+      {n:'Silencio, culiado',lv:28,mp:28,cd:16,k:'aoe',m:2,r:7,stun:2.2,u:[{n:'Silencio largo',d:'Aturde 3,4 s.',x:{stun:3.4}},{n:'Silencio que duele',d:'+50% de daño.',x:{m:3}}]},
+      {n:'Noche de cuarteto',lv:40,mp:36,cd:40,k:'buff',b:{n:'Noche de cuarteto',dmg:.5,spd:.3,as:.4,reg:.03,t:12},u:[{n:'Hasta que salga el sol',d:'Dura 20 s.',x:{b:{n:'Noche de cuarteto',dmg:.5,spd:.3,as:.4,reg:.03,t:20}}},{n:'Noche pesada',d:'+80% de daño en vez de 50%.',x:{b:{n:'Noche de cuarteto',dmg:.8,spd:.3,as:.4,reg:.03,t:12}}}]},
+      {n:'Recital en la Docta',lv:15,mp:40,cd:75,k:'ult',m:4.8,r:9,stun:2,hl:.4,u:[{n:'Bis del recital',d:'Cura 70% de la vida.',x:{hl:.7}},{n:'Gira corta',d:'Espera 60 s en vez de 75.',x:{cd:60}}]}]},
   skater:{n:'Skater',d:'Rápido y con golpes críticos.',main:'cal',st:{fue:8,cal:14,agu:8,flo:5},range:2.2,w:'tabla',
     sk:[{n:'Embestida',lv:1,mp:8,cd:4,k:'dash',m:1.6,r:2.4,u:[{n:'Embestida ancha',d:'Golpea en un radio de 3,6.',x:{r:3.6}},{n:'Embestida fuerte',d:'+50% de daño.',x:{m:2.4}}]},
-      {n:'Tablazo',lv:3,mp:11,cd:4.5,k:'hit',m:2.8,crit:.5,u:[{n:'Tablazo seguro',d:'Siempre es crítico.',x:{crit:1}},{n:'Tablazo rápido',d:'Espera 2,5 s en vez de 4,5.',x:{cd:2.5}}]},
-      {n:'Ollie',lv:6,mp:18,cd:9,k:'leap',m:2.3,r:4.6,u:[{n:'Ollie alto',d:'Aturde 1,5 s en vez de 0,6.',x:{stun:1.5}},{n:'Ollie ancho',d:'Golpea en un radio de 6,4.',x:{r:6.4}}]},
-      {n:'Kickflip',lv:12,mp:18,cd:7,k:'hit',m:4.2,crit:.4,u:[{n:'Kickflip doble',d:'+40% de daño.',x:{m:5.9}},{n:'Kickflip mareador',d:'Aturde 2 s.',x:{stun:2}}]},
-      {n:'Grind',lv:20,mp:24,cd:12,k:'dash',m:3.6,r:3.6,u:[{n:'Grind largo',d:'Golpea en un radio de 5.',x:{r:5}},{n:'Grind veloz',d:'Espera 7 s en vez de 12.',x:{cd:7}}]}]}
+      {n:'Tablazo',lv:3,mp:11,cd:4.5,k:'hit',m:2.8,crit:.5,pay:{mk:'volteado',m:1.7,stun:1,n:'Tablazo al caído'},u:[{n:'Tablazo seguro',d:'Siempre es crítico.',x:{crit:1}},{n:'Tablazo rápido',d:'Espera 2,5 s en vez de 4,5.',x:{cd:2.5}}]},
+      {n:'Ollie',lv:6,mp:18,cd:9,k:'leap',m:2.3,r:4.6,mk:'volteado',u:[{n:'Ollie alto',d:'Aturde 1,5 s en vez de 0,6.',x:{stun:1.5}},{n:'Ollie ancho',d:'Golpea en un radio de 6,4.',x:{r:6.4}}]},
+      {n:'Kickflip',lv:12,mp:18,cd:7,k:'hit',m:4.2,crit:.4,pay:{mk:'trabado',m:1.6,stun:1.5,n:'Kickflip al trabado'},u:[{n:'Kickflip doble',d:'+40% de daño.',x:{m:5.9}},{n:'Kickflip mareador',d:'Aturde 2 s.',x:{stun:2}}]},
+      {n:'Grind',lv:20,mp:24,cd:12,k:'dash',m:3.6,r:3.6,u:[{n:'Grind largo',d:'Golpea en un radio de 5.',x:{r:5}},{n:'Grind veloz',d:'Espera 7 s en vez de 12.',x:{cd:7}}]},
+      {n:'Manual',lv:4,mp:12,cd:16,k:'buff',b:{n:'Manual',spd:.35,as:.25,t:8},u:[{n:'Manual largo',d:'Dura 14 s.',x:{b:{n:'Manual',spd:.35,as:.25,t:14}}},{n:'Manual picante',d:'Además +20% de daño.',x:{b:{n:'Manual',spd:.35,as:.25,dmg:.2,t:8}}}]},
+      {n:'Slide',lv:9,mp:12,cd:6,k:'dash',m:1.9,r:2.8,stun:.8,mk:'trabado',u:[{n:'Slide ancho',d:'Golpea en un radio de 4.',x:{r:4}},{n:'Slide fuerte',d:'+40% de daño.',x:{m:2.7}}]},
+      {n:'Tail grab',lv:17,mp:20,cd:8,k:'hit',m:5,crit:.6,u:[{n:'Grab seguro',d:'Siempre es crítico.',x:{crit:1}},{n:'Grab pesado',d:'+30% de daño.',x:{m:6.5}}]},
+      {n:'Drop',lv:28,mp:26,cd:12,k:'leap',m:4.8,r:5.4,stun:1,u:[{n:'Drop alto',d:'Aturde 2 s.',x:{stun:2}},{n:'Drop ancho',d:'Golpea en un radio de 7.',x:{r:7}}]},
+      {n:'Línea perfecta',lv:40,mp:32,cd:12,k:'dash',m:6,r:4.4,u:[{n:'Línea larga',d:'Golpea en un radio de 6.',x:{r:6}},{n:'Línea veloz',d:'Espera 7 s en vez de 12.',x:{cd:7}}]},
+      {n:'Vuelta olímpica',lv:15,mp:40,cd:75,k:'ult',m:7,r:7,stun:1,b:{n:'Vuelta olímpica',spd:.4,as:.3,t:8},u:[{n:'Vuelta larga',d:'Llega a un radio de 10.',x:{r:10}},{n:'Vuelta al palo',d:'+30% de daño.',x:{m:9.1}}]}]}
 };
+// Marcas de los combos: cómo se lee encima del enemigo
+const MARKS={mareo:{n:'mareado',c:'#ffd23f'},agarre:{n:'abrazado',c:'#ff9a3c'},pintado:{n:'pintado',c:'#25e0c4'},mojado:{n:'mojado',c:'#7fc8ff'},bardeado:{n:'bardeado',c:'#ff3fa4'},bailando:{n:'bailando',c:'#8af58a'},volteado:{n:'volteado',c:'#ff5a8a'},trabado:{n:'trabado',c:'#a99bff'}};
 const STATS={fue:'Fuerza',cal:'Calle',agu:'Aguante',flo:'Flow'};
 
 // shield: golpes de frente que aguanta el escudo antes de romperse. leap salta, charge carga en línea, cover se cubre.
@@ -102,7 +132,12 @@ const MOBS={
   enfermera:{n:'Enfermera de guardia',hp:1,dm:1.05,sp:3.3,r:2.1,slow:1,say:['¿Sacó turno, corazón?','Sentate y esperá, que ya te llaman','No duele nada, mentira']},
   camillero:{n:'Camillero sin franco',hp:1.45,dm:1.2,sp:2.5,r:2.5,charge:1,say:['¡Abran paso que viene la camilla!','¿Quién pidió traslado, culiado?','Treinta años sin franco, mirá']},
   paciente:{n:'Paciente que se escapó',hp:.65,dm:.85,sp:4.6,r:1.8,say:['¡Me dieron el alta, culiado!','¡A la cama no vuelvo ni loco!','¿Y el suero? Ni idea, bigote']},
-  jefa:{n:'La Jefa de Guardia',boss:1,hp:10,dm:1.5,sp:2.9,r:3.3,lv:16,say:['¡Silencio, que esto es un hospital!','Acá la que manda soy yo, mi amor','¿Quién te firmó el alta a vos?']}
+  jefa:{n:'La Jefa de Guardia',boss:1,hp:10,dm:1.5,sp:2.9,r:3.3,lv:16,say:['¡Silencio, que esto es un hospital!','Acá la que manda soy yo, mi amor','¿Quién te firmó el alta a vos?']},
+  // El Estadio Olvidado (raid de Alberdi): la tropa de El Coronel se quedó con la cancha
+  conscripto:{n:'Conscripto del Coronel',hp:.7,dm:.85,sp:4.4,r:1.8,say:['¡Firme, culiado!','Yo vine por la colimba, no por esto','¿Y el franco cuándo, mi sargento?']},
+  tambor:{n:'Tamborero de la tropa',hp:1.5,dm:1.2,sp:2.5,r:2.5,charge:1,say:['¡Bum, bum, a formar!','Sin bombo no hay batalla, bigote','¡Abran cancha que entra la banda!']},
+  bengalero:{n:'Bengalero de la tribuna',hp:.95,dm:1.05,sp:2.7,r:9,shoot:1,say:['¡Ahí va la bengala!','Fuegos artificiales, papá','¡Cuidado que quema, culiado!']},
+  sargento:{n:'El Sargento Bombo',boss:1,hp:10,dm:1.55,sp:2.8,r:3.4,lv:18,say:['¡El Coronel me dejó a cargo de la cancha!','¡Cuerpo a tierra, culiados!','Acá el único que hace goles soy yo']}
 };
 
 // Fases de los jefes de raid: a 2/3 y 1/3 de la vida cambian de mecánica, no solo de vida. [nombre, qué hace, mecánica]
@@ -116,7 +151,8 @@ const FASES={
   pelada:[['¿Me acompañás?','Golpea donde estás parado','golpe'],['Aparecida','Desaparece y aparece al lado tuyo','salto'],['El llanto','Se viene abajo la cripta','lluvia']],
   mellizo:[['De a dos','Golpean donde estás parado','golpe'],['Hambre','Muerden en línea al frente','linea'],['Mi hermano','Se te tiran encima en línea recta','carga']],
   mayor:[['Pisotón','Hace temblar todo: alejate de él','anillo'],['Turbina','Larga gas verde donde estás','gas'],['¡CULIAAADOOO!','Cruza la nave a la carrera','carga']],
-  jefa:[['La ronda de las tres','Empuja la camilla en línea al frente','linea'],['Código azul','Llama a toda la guardia','jauria'],['Apagón','Se corta la luz y aparece al lado tuyo','salto']]};
+  jefa:[['La ronda de las tres','Empuja la camilla en línea al frente','linea'],['Código azul','Llama a toda la guardia','jauria'],['Apagón','Se corta la luz y aparece al lado tuyo','salto']],
+  sargento:[['¡Cuerpo a tierra!','Golpea el piso: alejate de él','anillo'],['¡Refuerzos de la tribuna!','Llama a los conscriptos','jauria'],['Lluvia de bengalas','Le llueven bengalas a toda la cancha','lluvia']]};
 
 const QUAL=[{n:'Común',c:'#e9dfcf',m:1},{n:'De marca',c:'#4fb4ff',m:1.3},{n:'Edición limitada',c:'#ffb52e',m:1.7},{n:'Legendario',c:'#ff5a8a',m:2.3}];
 const GEAR={
@@ -196,7 +232,9 @@ const SETS={
   galpon:{n:'La pilcha re fisura',c:'#c44a8c',b2:{as:.12},d2:'+12% de golpes por segundo',b4:{dmg:.15,spd:.06},d4:'+15% de daño y +6% de velocidad',
     p:{arma:['Micrófono','El micrófono re pasado'],gorra:['Gorro de lana','Gorro sin dormir'],buzo:['Buzo XXL','Buzo de abstinencia'],pant:['Pantalón ancho','Bermudón de los Mellizos'],zapas:['Zapatillas gordas','Zapas de tres noches'],cadena:['Cadena gruesa','Dije del Mayor']}},
   hospital:{n:'La pilcha de la guardia',c:'#3f9a55',b2:{mhp:.15},d2:'+15% de vida',b4:{def:.1,crit:.06},d4:'+10% de defensa y +6% de crítico',
-    p:{arma:['Tabla','La tabla de la camilla'],gorra:['Gorro de lana','Gorro de quirófano'],buzo:['Remera larga','Ambo de la guardia'],pant:['Jogging caído','Pantalón de ambo'],zapas:['Zapas de skate','Zuecos del turno noche'],cadena:['Dije de barrio','Credencial vencida']}}};
+    p:{arma:['Tabla','La tabla de la camilla'],gorra:['Gorro de lana','Gorro de quirófano'],buzo:['Remera larga','Ambo de la guardia'],pant:['Jogging caído','Pantalón de ambo'],zapas:['Zapas de skate','Zuecos del turno noche'],cadena:['Dije de barrio','Credencial vencida']}},
+  estadio:{n:'La pilcha del Sargento',c:'#e2742a',b2:{dmg:.1},d2:'+10% de daño',b4:{as:.1,def:.08},d4:'+10% de golpes por segundo y +8% de defensa',
+    p:{arma:['Bate','El bate del bombo'],gorra:['Gorra plana','Gorra de la tropa'],buzo:['Campera inflada','Campera de la popular'],pant:['Bermuda cargo','Cargo de la colimba'],zapas:['Botas de obra','Borcegos del Sargento'],cadena:['Medallón','Silbato del Sargento']}}};
 // Experiencia: bajas necesarias por nivel (16 + 14·nivel^1,3) por lo que da un enemigo de tu nivel
 const need=l=>Math.round((13+l*7.5)*(16+14*Math.pow(l,1.3))), MAXLV=40;
 
@@ -227,6 +265,7 @@ const NPCS=[
   {id:'raid',rk:'tuneles',n:'El Topo',job:'Bajada a Los Túneles',x:-13.5,z:3,look:{hood:'#5a4a3a',pants:'#3a3742',hat:'bucket',beard:1},say:['Abajo hay cosas más viejas que la ciudad','¿Oíste eso, culiado?']},
   {id:'raid',rk:'galpon',n:'El Tuerto Omar',job:'Portón del Galpón',x:238,z:67,look:{hood:'#8a8790',pants:'#7a5236',hat:'side',beard:1},say:['Adentro son enormes, no te miento','Se tomaron toda la turbina y mirá cómo quedaron']},
   {id:'raid',rk:'hospital',n:'Doña Coca',job:'Portón del hospital',x:-41.5,z:-138,look:{hood:'#3f9a55',pants:'#e8e2d6',hat:'none',hair:'bun',hairc:'#8a8790'},say:['Ahí adentro la guardia nunca cerró, mi amor','Treinta años cerrado y todavía suena el timbre, culiado','Andá con la banda, que la Jefa no te da ni un turno']},
+  {id:'raid',rk:'estadio',n:'El Utilero Ramón',job:'Boletería del estadio',x:-145,z:-26,look:{hood:'#e2742a',pants:'#2f6fc4',hat:'flat',cap:'#2f6fc4',beard:1},say:['La tropa de El Coronel se quedó con la cancha, culiado','Treinta años lavando camisetas y ahora ni me dejan entrar','Andá con la banda, que el Sargento no cobra ni un penal']},
   {id:'raid',rk:'torre',n:'La Llave',job:'Entrada a La Torre',x:45.5,z:131,look:{hood:'#2a2a32',pants:'#c8322f',hat:'beanie',shades:1},say:['Adentro son seis pisos. No vayas solo','La Torre no perdona']},
   {id:'taller',n:'El Chispa',job:'Taller clandestino',x:-139,z:89,look:{hood:'#3a3742',pants:'#2f6fc4',hat:'back'},say:['Traeme chapas, culiado, y lo hago brillar','Con +7 ya no te mira nadie igual']},
   {id:'cafe',n:'Nilda',job:'Café La Vereda',x:-117,z:89,look:{hood:'#22a39a',pants:'#3a3742',hat:'none',hair:'bun'},say:['Sentate, ¿qué te sirvo?','Acá se charla tranquilo']},

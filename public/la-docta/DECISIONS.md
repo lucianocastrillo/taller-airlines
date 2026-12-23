@@ -169,11 +169,18 @@ The journey "a player fights a gang member in the street and wins experience" fa
 - **The fix is in the journey, not in the game.** The journey is a one-on-one fight, so before it starts it moves the foe and its home to open street (not blocked, not a safe zone) with no living enemy within 15 steps, and puts the player 2 steps from it as before. The player still presses Space, walks up and trades hits. A pack that kills a new player near the plaza is how the game plays, so its balance was not changed.
 - **Result:** 20 runs in a row passed, each in about 27 s. Before the fix, passing runs took 27 to 60 s. No retry or skip was added.
 
+## Batch 2, part 0: Own test ports and a fast check
+
+- **Free ports per run.** `e2e/ports.ts` asks the system for three free ports (the build, the build with the switch off, and the live check) instead of the fixed 4174, 4175 and 4176, so two worktrees run journeys at the same time. The runner picks them once and puts them in `JOURNEY_PORTS`: Playwright's workers load the config again and would otherwise pick other ports than the servers use.
+- **A fast check per work order:** `npm run check:fast -- "<filter>"` runs the type check, the build, the La Docta journeys whose title matches the filter, and one short Taller Airlines journey as a smoke test ("a talent makes an avatar, visits the six areas..."). With the filter "rolls" it took about 30 s, also with two worktrees running it at once.
+- **The full check is only for publishing.** `npm run check` covers the same as before, and `npm run deploy` still runs it, so nothing is published without it. Later work orders run the fast check, and the full one only before a publish.
+
 ## Batch 2: City buildings with attitude and neighbourhood variety
 
 - **Each neighbourhood has its own mix (`STY` in world.js):** chances and kinds of awnings, balconies (glass, iron with plants, laundry, plain rail), air conditioners, neon blade signs, murals, roof water tanks, cables and lit shop windows. Centro is busy and blue, Nueva Córdoba is glass and neon, Alberdi and San Vicente are low with laundry, murals and many cables. All signs and murals are original; there are no brands.
 - **Murals and neon blades are always built, at every quality,** because they carry the neighbourhood's look and cost one quad each. Everything else is a facade detail (`DET`): it is hidden at Baja and merged into the same per-sector meshes. Nothing new is solid, and nothing sticks out more than about 1 step, above head height. Shop windows replace a poster only where there is no paintable wall.
 - **Measured** with laDoctaFps.ts on a laptop: Alta 60 fps (1% low 60), Media 60, phone Baja 60, phone Media 60. The shot script gained five street corners, one per neighbourhood, so the shots show ordinary blocks.
+
 
 ## Stage 5: Cooperative raid mechanics with a solo version
 
@@ -235,12 +242,19 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Levelling and saves are untouched.** Experience per floor and per kill follows the same formulas as every raid. Nothing new is saved. `P.raids` counts it like the others, and a save from before simply has no hospital pieces. The raid's index in presence (`i[6]`) is 3, appended after the other three.
 - **Spanish with Córdoba slang** for everything the player reads ("¿Sacó turno, corazón?", "¿Quién pidió traslado, culiado?", "Treinta años sin franco, mirá"), funny and never mean.
 - **Two journeys**: a solo player talks to Doña Coca in Alta Córdoba, enters, clears all five floors with the held switch and the solo garrafa, sees the three phases of La Jefa de Guardia, gets only hospital pieces and goes home with the raid counted; and two players in a band do the whole raid together, with both switches at once and the garrafa between them, and both go home with it counted. The existing journeys now also check the new boss's phases and the new set.
+- **The ultimate is skill index 10** (level 15, `k:'ult'`, 75 s cooldown), so `P.up` and `P.bar` keep pointing at the same skills. Wind-up, graffiti, sound, knockback and marks live in `skills.js` (`SKX`); `game.js` only calls it.
+- **Each skill is recognised by its ground graffiti** (`SHP[i]`) in its class colour. Baja drops the spray and most particles; shake only with `OPT.shake`.
+- **Combos**: `mk` leaves a 5 s mark (a zone marks whoever stands in it), `pay` cashes it once for +60–70%. Without the combo a skill hits as before, so levelling is not faster.
+- **Network**: the ultimate travels as a counter (`ul`) and raid marks as up to 6 `[id,mark]` pairs (`mk`) inside the presence already sent; no new messages.
+- **Left**: no journey with two players sharing marks inside a raid (the local combo and a friend seeing the ultimate are covered).
 
-## Batch 2, part 0: Own test ports and a fast check
+## Stage 5: New raid, El Estadio Olvidado in Alberdi
 
-- **Free ports per run.** `e2e/ports.ts` asks the system for three free ports (the build, the build with the switch off, and the live check) instead of the fixed 4174, 4175 and 4176, so two worktrees run journeys at the same time. The runner picks them once and puts them in `JOURNEY_PORTS`: Playwright's workers load the config again and would otherwise pick other ports than the servers use.
-- **A fast check per work order:** `npm run check:fast -- "<filter>"` runs the type check, the build, the La Docta journeys whose title matches the filter, and one short Taller Airlines journey as a smoke test ("a talent makes an avatar, visits the six areas..."). With the filter "rolls" it took about 30 s, also with two worktrees running it at once.
-- **The full check is only for publishing.** `npm run check` covers the same as before, and `npm run deploy` still runs it, so nothing is published without it. Later work orders run the fast check, and the full one only before a publish.
+- **Fictional stadium in Alberdi taken by El Coronel's troops.** `estadio` in `RAIDS`, set and enemies at the end of `MOBS`, boss in `FASES`, El Utilero Ramón (`id:'raid'`, `rk:'estadio'`) at `-145, -26` beside La cancha. Five floors reuse the hospital's layout and mechanics: waves, light towers (`sw`), garrafa (`carry`), flare smoke (`gas`), boss.
+- **El Sargento Bombo, not El Coronel**, is the boss, so El Coronel stays the street boss of "Zona liberada". His phases are `anillo`, `jauria` and `lluvia`. New enemies: Conscripto, Tamborero (`charge`) and Bengalero (`shoot`), plain toon bodies, so Baja costs the same.
+- **La pilcha del Sargento** (`#e2742a`): 2 pieces +10% damage, 4 pieces +10% hits per second and +8% defence. Level 16 and up, shared experience formulas, nothing new saved. Presence index `i[6]` is 4.
+- **Normal is 14 to 22 minutes.** In one run at level 16 with auto-fight and the mechanics solved at once, it took 13.8 min (floors 144, 128, 136, 173 and 245 s), so that is the low end.
+- **Pending:** the hospital's solo journey counts only the boss loot left on the floor and fails when the player picks it up first. The stadium's journey also counts what went into the backpack. The help text still says "Hay tres raids".
 
 ## Batch 2: Street dressing and a palette per neighbourhood
 

@@ -17,7 +17,7 @@ Abrir http://localhost:8000. Así funciona para un jugador. Three.js 0.160.0 y e
 | `data.js` | Zonas, clases, enemigos, objetos, recetas, misiones, bares y personajes. Todo el balance |
 | `world.js` | La ciudad: manzanas, casas, bares, puertas, choques y mapa |
 | `actors.js` | Personajes, gestos y escena de subida de nivel |
-| `raid.js` | Las cuatro raids, piso por piso |
+| `raid.js` | Las cinco raids, piso por piso |
 | `radio.js` | Parlante con YouTube: usa el reproductor oficial, siempre a la vista |
 | `net.js` | Jugadores conectados, banda, duelos y convidar |
 | `game.js` | Combate, movimiento, botín, borrachera y cámara |
