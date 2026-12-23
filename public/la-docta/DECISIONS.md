@@ -229,3 +229,9 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **La pilcha del Sargento** (`#e2742a`): 2 pieces +10% damage, 4 pieces +10% hits per second and +8% defence. Level 16 and up, shared experience formulas, nothing new saved. Presence index `i[6]` is 4.
 - **Normal is 14 to 22 minutes.** In one run at level 16 with auto-fight and the mechanics solved at once, it took 13.8 min (floors 144, 128, 136, 173 and 245 s), so that is the low end.
 - **Pending:** the hospital's solo journey counts only the boss loot left on the floor and fails when the player picks it up first. The stadium's journey also counts what went into the backpack. The help text still says "Hay tres raids".
+
+## Batch 2, part 0: Own test ports and a fast check
+
+- **Free ports per run.** `e2e/ports.ts` asks the system for three free ports (the build, the build with the switch off, and the live check) instead of the fixed 4174, 4175 and 4176, so two worktrees run journeys at the same time. The runner picks them once and puts them in `JOURNEY_PORTS`: Playwright's workers load the config again and would otherwise pick other ports than the servers use.
+- **A fast check per work order:** `npm run check:fast -- "<filter>"` runs the type check, the build, the La Docta journeys whose title matches the filter, and one short Taller Airlines journey as a smoke test ("a talent makes an avatar, visits the six areas..."). With the filter "rolls" it took about 30 s, also with two worktrees running it at once.
+- **The full check is only for publishing.** `npm run check` covers the same as before, and `npm run deploy` still runs it, so nothing is published without it. Later work orders run the fast check, and the full one only before a publish.
