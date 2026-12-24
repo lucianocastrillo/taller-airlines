@@ -40,7 +40,7 @@ const SKX={tex:{},decals:[],kb:[],slow:0,zoom:0,fired:{},combos:0,
   wind(i,s,go){const c=this.col(),w=s.k=='ult'?.3:['buff','heal'].includes(s.k)?0:.14;if(w){const o=ring(me.x,me.z,s.k=='ult'?5:2.4,c,w);o.inv=1;puff(me.x,1,me.z,c,OPT.q?8:3,1.2,1.5,w+.1);this.snd(i,s,1)}
     me.a.atk=1;if(!w)return go();setTimeout(()=>{if(mode=='play'&&!me.dead)go()},w*1000)},
   // Impacto: grafiti propio, escombros, chispas, temblor, enemigos revoleados y su sonido
-  hit(i,s,x,z,r,a){const q=OPT.q,c=this.col();this.fired[i]=(this.fired[i]||0)+1;this.decal(i,x,z,Math.max(1.6,r),a);PUM.skill(s,x,z,r,c);
+  hit(i,s,x,z,r,a){const q=OPT.q,c=this.col();me.kc=[(me.kc?.[0]||0)+1,i,+x.toFixed(1),+z.toFixed(1),+r.toFixed(1),+(a||0).toFixed(2)];this.fired[i]=(this.fired[i]||0)+1;this.decal(i,x,z,Math.max(1.6,r),a);PUM.skill(s,x,z,r,c);
     puff(x,.3,z,['#6b5a4e','#9a8a7a','#3a2f2a',c],q?22:8,4.5,3.4,.75);puff(x,1,z,[c,'#fff3dc'],q?16:6,6,2,.35);if(q>1)puff(x,.2,z,'#cfc3b4',10,2,.6,1.1);
     if(OPT.shake)me.shake=Math.min(.5,me.shake+.1+.025*Math.min(6,s.m||1));this.snd(i,s);
     if(!['buff','heal'].includes(s.k))for(const m of near(r+.5,{x,z}))this.throw(m,x,z,s.push?1.6:1)},
