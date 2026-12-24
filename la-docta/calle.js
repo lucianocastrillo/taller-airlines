@@ -16,7 +16,7 @@ const Calle={rec:new Map(),sid:new Map(),ba:[],bn:0,boss:null,
   // Lo que mandan los demás, una vez por cuadro. hot: hay pelea compartida cerca, se manda más seguido
   read(){this.rec.clear();this.hot=0;if(T)return;for(const a of Net.list()){if(a.s.i||!a.s.sm||a.s.vs!=VER)continue;for(const r of a.s.sm){const o=this.rec.get(r[0]);if(!o||a.id<o.o)this.rec.set(r[0],{o:a.id,a,r})}}
     for(const a of Net.list())if(a.s.sd&&a.sdS!==a.s.sd){a.sdS=a.s.sd;for(const[o,id,v,st]of a.s.sd){if(o!=Net.id)continue;const m=this.sid.get(id);if(!m||m.st=='dead'||m.gu)continue;const sn=m.sn||(m.sn={}),q=sn[a.id]||[0,0],n=v<q[0]?v:v-q[0],s=st<q[1]?st:st-q[1];sn[a.id]=[v,st];
-      if(n>0){const w=n/1e4*m.mhp/(m.jb?this.crowd(m):1);m.hp-=Math.min(w,m.mhp*.5);this.other(m,n/1e4*m.mhp);m.agg=1;m.lh=a.id;m.lt=time;(m.pt2=m.pt2||{})[a.id]=time;if(m.a){m.a.hit(blow(w/m.mhp));puff(m.x,1.2,m.z,'#ff9a5a',4,2.6,1.5,.35)}if(m.hp<=0){this.fall(m);continue}}if(s>0)m.stun=Math.max(m.stun,m.M.boss?s*.03:s*.1)}}
+      if(n>0){const w=n/1e4*m.mhp/(m.M.boss?this.crowd(m):1);m.hp-=Jefe.take(m,Math.min(w,m.mhp*.5));this.other(m,n/1e4*m.mhp);m.agg=1;m.lh=a.id;m.lt=time;(m.pt2=m.pt2||{})[a.id]=time;if(m.a){m.a.hit(blow(w/m.mhp));puff(m.x,1.2,m.z,'#ff9a5a',4,2.6,1.5,.35)}if(m.hp<=0){this.fall(m);continue}}if(s>0)m.stun=Math.max(m.stun,m.M.boss?s*.03:s*.1)}}
     if(this.boss&&!this.boss.done&&!this.rec.has(9000))for(const a of Net.list())if(a.s.jk==this.boss.slot)this.bossGone()},
   // Con más gente el jefe aguanta más
   crowd(m){let n=1;for(const k in m.pt2||{})if(time-m.pt2[k]<14)n++;return 1+.55*(n-1)},
@@ -28,7 +28,7 @@ const Calle={rec:new Map(),sid:new Map(),ba:[],bn:0,boss:null,
     if(o&&!(m.own&&Net.id<o.o)){this.follow(m,o,dt);return 1}
     if(o&&m.own){const h=o.r[4]/1000*m.mhp;if(h>0&&h<m.hp)m.hp=h}
     if(m.gu){m.gu='';m.gd=m.gs=0;m.cd=.8;m.wl=0;m.y=0}m.own=1;
-    if(m.jb)return this.bossStep(m,dt);if(m.bq||m.M.hin)return Quil.step(m,dt);
+    if(m.jb||m.M.boss)return this.bossStep(m,dt);if(m.bq||m.M.hin)return Quil.step(m,dt);
     if(m.wind&&!m.w0){m.ac=(m.ac||0)+1;m.tp=''}m.w0=!!m.wind;if((m.agg||m.hp<m.mhp)&&this.peers().some(a=>dist(a,m)<30))this.hot=1;
     if(m.wind||m.jump||m.ch||m.stun>0||m.cov)return 0;const t=this.target(m);if(!t){return 0}this.chase(m,t,dt);return 1},
   target(m){const L=this.peers();if(!L.length)return null;const ok=a=>!safeAt(a.x,a.z)&&!a.s.cr,h=m.lh&&time-m.lt<9&&L.find(a=>a.id==m.lh);if(h&&ok(h)&&dist(h,m)<24)return h;if(m.lh&&time-m.lt>=9)m.lh='';if(m.M.pas&&!m.agg)return null;
@@ -39,7 +39,7 @@ const Calle={rec:new Map(),sid:new Map(),ba:[],bn:0,boss:null,
     this.pose(m,dt,mv)},
   pose(m,dt,mv){m.a.face=m.f;m.a.root.position.set(m.x,m.y||0,m.z);m.a.anim(dt,mv)},
   // Uno que maneja otro: va a donde dice, muestra sus golpes y me pega si me eligió
-  follow(m,o,dt){const[,x,z,f,hp,ac,tp]=o.r;m.stun-=dt;m.slow-=dt;m.cd-=dt;m.a.stunC=m.stun>0;
+  follow(m,o,dt){const[,x,z,f,hp,ac,tp]=o.r;m.sgF=o.r[10]|0;m.stun-=dt;m.slow-=dt;m.cd-=dt;m.a.stunC=m.stun>0;
     if(m.gu!=o.o){m.gu=o.o;m.gd=m.gs=m.gr=0;m.hr=null;m.own=0;m.wind=m.jump=m.ch=m.cov=null;m.y=0;m.acS=ac;if(hp>0&&Math.hypot(x/10-m.x,z/10-m.z)>6){m.x=x/10;m.z=z/10}}
     this.kind(m,o.r);if(hp<=0){const a=o.a;m.shr=1;m.nx=!(m.gd>0)&&!(Net.party&&a.s.p==Net.party);killMob(m);return}
     if(m.lr!==o.r){const e=time-(m.lrt||0);if(m.lr&&e>.05&&e<1&&m.lr[1]!==undefined){m.vx=clamp((x-m.lr[1])/10/e,-9,9);m.vz=clamp((z-m.lr[2])/10/e,-9,9)}else m.vx=m.vz=0;m.lr=o.r;m.lrt=time}if(m.agg||m.hp<m.mhp)this.hot=1;const el=Math.min(.35,time-m.lrt),X=x/10+(m.vx||0)*el,Z=z/10+(m.vz||0)*el,l=Math.hypot(X-m.x,Z-m.z),k=l>7?1:Math.min(1,dt*10);m.x+=(X-m.x)*k;m.z+=(Z-m.z)*k;m.f=f/10;{const h=hp/1000*m.mhp;if(m.hr!=null&&h<m.hr-1){const mine=(m.gd||0)-(m.gr||0),w=(m.hr-h)*(m.jb?1:1)-mine;if(w>m.mhp*.004)this.other(m,w);m.gr=Math.max(m.gr||0,Math.min(m.gd||0,(m.gr||0)+(m.hr-h)))}m.hr=h}m.hp=Math.max(1,hp/1000*m.mhp-Math.max(0,(m.gd||0)-(m.gr||0))*(m.jb?.5:1));m.agg=tp?1:m.agg&&m.hp<m.mhp?1:0;
@@ -57,7 +57,7 @@ const Calle={rec:new Map(),sid:new Map(),ba:[],bn:0,boss:null,
   other(m,w){if(!(w>=1)||!m.a)return;num(m.x+rnd(-.4,.4),2.1+(m.M.boss?1.4:0),m.z,Math.round(w),'#8fd8ff',w>m.mhp*.15);PUM.burst(m.x,1.3*(m.a.look.scale||1),m.z,m.jb?2.2:1.4,'#8fd8ff',.16);PUM.sparks(m.x,1.3,m.z,['#8fd8ff','#fff'],6,8);PUM.pop(m.a,.12)},
   // Lo que digo yo: los que manejo cerca de alguien, y lo que les pegué a los de otros
   sm(){if(T||mode!='play')return null;const L=Net.list().filter(a=>!a.s.i&&dist(a.s,me)<75);if(!L.length)return null;const o=[];for(const m of mobs){if(!m.sid||m.gu||!m.own||!m.a&&m.st!='dead')continue;if(m.st=='dead'&&!(m.rt>0))continue;const d=Math.min(...L.map(a=>dist(a.s,m)));if(d<44)o.push([d-(m.agg?20:0)-(m.jb?99:0),m])}
-    o.sort((a,b)=>a[0]-b[0]);return o.slice(0,16).map(([,m])=>{const r=[m.sid,Math.round(m.x*10),Math.round(m.z*10),Math.round(m.f*10),m.st=='dead'?0:Math.max(1,Math.ceil(m.hp/m.mhp*1000)),(m.ac||0)%1e6];r.push(m.tp&&m.wl>0||m.lh?m.tp||m.lh:'',MK.indexOf(m.k),m.s,m.lv);return r})},
+    o.sort((a,b)=>a[0]-b[0]);return o.slice(0,16).map(([,m])=>{const r=[m.sid,Math.round(m.x*10),Math.round(m.z*10),Math.round(m.f*10),m.st=='dead'?0:Math.max(1,Math.ceil(m.hp/m.mhp*1000)),(m.ac||0)%1e6];r.push(m.tp&&m.wl>0||m.lh?m.tp||m.lh:'',MK.indexOf(m.k),m.s,m.lv);if(m.M.boss)r.push(Jefe.pct(m));return r})},
   sd(){if(T||mode!='play')return null;const o=[];for(const m of mobs)if(m.gu&&m.gd>0&&m.st!='dead')o.push([m.gu,m.sid,Math.round(m.gd/m.mhp*1e4),Math.round((m.gs||0)*10)]);return o.length?o.slice(-8):null},
   // Cada veinte minutos aparece un jefe en la ciudad, para todos en el mismo lugar. Tiene el nivel de cada uno.
   bossTick(dt){const s=Date.now()/1000,slot=Math.floor(s/JEFE.every),t=s-slot*JEFE.every;let b=this.boss;
@@ -68,16 +68,16 @@ const Calle={rec:new Map(),sid:new Map(),ba:[],bn:0,boss:null,
   bossOff(){const b=this.boss;if(!b)return;const i=mobs.indexOf(b.m);if(i>=0)mobs.splice(i,1);b.m.a?.dispose();b.m.a=null;if(me.tgt==b.m)me.tgt=null;this.sid.delete(9000);this.boss=null;this.ba=[]},
   aoe(x,z,r,t){this.ba.push([++this.bn,Math.round(x*10),Math.round(z*10),Math.round(r*10),Math.round(t*100)]);if(this.ba.length>14)this.ba.shift();this.fall1(x,z,r,t)},
   // Una zona marcada: avisa en el piso y al rato pega al que quedó adentro
-  fall1(x,z,r,t){if(Math.hypot(x-me.x,z-me.z)>55)return;ring(x,z,r,'#ff3a2a',t,1);setTimeout(()=>{if(mode!='play'||T)return;ring(x,z,r,'#ffb52e',.35);puff(x,.4,z,['#ff4a3a','#ffb52e','#6b5a4e'],[6,14,22][OPT.q],4.5,3.4,.7);PUM.burst(x,.8,z,Math.min(4,r*1.2),'#ff7a3c',.2);const m=this.boss?.m;if(OPT.shake)me.shake=Math.min(.35,me.shake+.12*Math.max(0,1-Math.hypot(x-me.x,z-me.z)/20));if(m&&m.st!='dead'&&Math.hypot(x-me.x,z-me.z)<r)hurtMe(m.dm*1.35,m)},t*1000)},
-  bossStep(m,dt){m.cd-=dt;m.stun-=dt;m.slow-=dt;m.a.stunC=m.stun>0;const P0=[...(me.dead||me.safe?[]:[{x:me.x,z:me.z,id:Net.id}]),...this.peers().filter(a=>!safeAt(a.x,a.z)).map(a=>({x:a.x,z:a.z,id:a.id}))].filter(p=>dist(p,m)<26&&Math.hypot(p.x-m.hx,p.z-m.hz)<34);let mv=0;
-    if(m.stun>0||!P0.length){if(!P0.length){const l=Math.hypot(m.hx-m.x,m.hz-m.z);if(l>1){m.f=Math.atan2(m.hx-m.x,m.hz-m.z);m.x+=(m.hx-m.x)/l*m.M.sp*dt;m.z+=(m.hz-m.z)/l*m.M.sp*dt;mv=.8}if(m.agg&&(m.away=(m.away||0)+dt)>25){m.agg=0;m.hp=m.mhp}}this.pose(m,dt,mv);return 1}
+  fall1(x,z,r,t){if(Math.hypot(x-me.x,z-me.z)>55)return;ring(x,z,r,'#ff3a2a',t,1);setTimeout(()=>{if(mode!='play'||T)return;ring(x,z,r,'#ffb52e',.35);puff(x,.4,z,['#ff4a3a','#ffb52e','#6b5a4e'],[6,14,22][OPT.q],4.5,3.4,.7);PUM.burst(x,.8,z,Math.min(4,r*1.2),'#ff7a3c',.2);const m=Jefe.near(x,z);if(OPT.shake)me.shake=Math.min(.35,me.shake+.12*Math.max(0,1-Math.hypot(x-me.x,z-me.z)/20));if(m&&m.st!='dead'&&Math.hypot(x-me.x,z-me.z)<r)hurtMe(m.dm*1.5,m)},t*1000)},
+  bossStep(m,dt){Jefe.step(m,dt);m.cd-=dt;m.stun-=dt;m.slow-=dt;m.a.stunC=m.stun>0;const P0=[...(me.dead||me.safe?[]:[{x:me.x,z:me.z,id:Net.id}]),...this.peers().filter(a=>!safeAt(a.x,a.z)).map(a=>({x:a.x,z:a.z,id:a.id}))].filter(p=>dist(p,m)<(m.jb||m.agg?26:10)&&Math.hypot(p.x-m.hx,p.z-m.hz)<34);let mv=0;
+    if(m.stun>0||!P0.length){if(!P0.length){const l=Math.hypot(m.hx-m.x,m.hz-m.z);if(l>1){m.f=Math.atan2(m.hx-m.x,m.hz-m.z);m.x+=(m.hx-m.x)/l*m.M.sp*dt;m.z+=(m.hz-m.z)/l*m.M.sp*dt;mv=.8}if(m.agg&&(m.away=(m.away||0)+dt)>25){m.agg=0;m.hp=m.mhp;m.sg=m.sgN=0}}this.pose(m,dt,mv);return 1}
     m.away=0;m.agg=1;const t=P0.reduce((a,p)=>dist(p,m)<dist(a,m)?p:a),d=dist(t,m),ph=m.hp<m.mhp*.34?2:m.hp<m.mhp*.67?1:0;m.f=face(m,t);if(ph>(m.ph||0)){m.ph=ph;say(m,pick(m.M.say),2.5);AU.fx('boom');ring(m.x,m.z,8,'#ffd23f',.7);m.wl=1;m.cd=1}
-    if(m.dash){const g=m.dash,e=Math.hypot(g.x-m.x,g.z-m.z);g.t-=dt;const k=Math.min(1,24*dt/(e||1));if(g.t<=.35){m.x+=(g.x-m.x)*k;m.z+=(g.z-m.z)*k;m.y=Math.sin(Math.max(0,g.t)/.35*3.14)*4}if(g.t<=0){m.dash=null;m.y=0;collide(m,.8)}}
+    if(m.dash){const g=m.dash,e=Math.hypot(g.x-m.x,g.z-m.z);g.t-=dt;const k=Math.min(1,24*dt/(e||1));if(g.t<=.35){m.x+=(g.x-m.x)*k;m.z+=(g.z-m.z)*k;m.y=g.q?0:Math.sin(Math.max(0,g.t)/.35*3.14)*4}if(g.t<=0){m.dash=null;m.y=0;collide(m,.8);if(g.q)m.cd=Math.min(m.cd,.15)}}
     else if(m.wl>0)m.wl-=dt;
-    else if(m.cd<=0){m.cd=[3,2.4,1.9][ph];m.wl=.9;m.ac=(m.ac||0)+1;m.a.as=1.2;m.a.atk=1;const p=pick(P0),k=Math.random();if(d<6&&k<.4)this.aoe(m.x,m.z,5.2,1.1);else if(k<.65){this.aoe(p.x,p.z,3.4,1.2);m.dash={x:p.x,z:p.z,t:1.2};m.wl=1.3}else if(k<.85)for(let i=1;i<5;i++)this.aoe(m.x+Math.sin(m.f)*i*3,m.z+Math.cos(m.f)*i*3,2.1,.7+i*.2);else for(const q of P0){this.aoe(q.x,q.z,2.6,1.1);if(ph)this.aoe(q.x+rnd(-4,4),q.z+rnd(-4,4),2.2,1.4)}if(Math.random()<.25)say(m,pick(m.M.say),2.2)}
-    else if(d>m.M.r*.8){const s=m.M.sp*(m.slow>0?.6:1)*(1+ph*.15);m.x+=(t.x-m.x)/d*s*dt;m.z+=(t.z-m.z)/d*s*dt;collide(m,.8);mv=s/4}
+    else if(m.cd<=0){m.cd=[1.9,1.5,1.15][ph]/Jefe.rage(m);m.wl=.65;m.ac=(m.ac||0)+1;m.a.as=1.5;m.a.atk=1;const p=pick(P0),k=Math.random();if(d<6&&k<.4)this.aoe(m.x,m.z,5.2,1.1);else if(k<.65){this.aoe(p.x,p.z,3.4,1.2);m.dash={x:p.x,z:p.z,t:1.2};m.wl=1.3}else if(k<.85)for(let i=1;i<5;i++)this.aoe(m.x+Math.sin(m.f)*i*3,m.z+Math.cos(m.f)*i*3,2.1,.7+i*.2);else for(const q of P0){this.aoe(q.x,q.z,2.6,1.1);if(ph)this.aoe(q.x+rnd(-4,4),q.z+rnd(-4,4),2.2,1.4)}if(Math.random()<.25)say(m,pick(m.M.say),2.2)}
+    else if(Jefe.dash(m,t,ph,dt)){mv=2}else if(d<=m.M.r*.8){const s=m.M.sp*.75,q=m.sd2||(m.sd2=pick([-1,1]));if(Math.random()<dt*.6)m.sd2*=-1;m.x+=Math.cos(m.f)*q*s*dt;m.z-=Math.sin(m.f)*q*s*dt;collide(m,.8);mv=.8}else if(d>m.M.r*.8){const s=m.M.sp*(m.slow>0?.6:1)*Jefe.sp(m,ph);m.x+=(t.x-m.x)/d*s*dt;m.z+=(t.z-m.z)/d*s*dt;collide(m,.8);mv=s/4}
     this.pose(m,dt,mv);return 1},
   tick(dt){this.bossTick(dt);
     // golpes del jefe que maneja otro
-    const m=this.boss?.m;if(m&&m.gu){const a=Net.av.get(m.gu),L=a?.s.ba;if(L&&a.baS!==L){const f=a.baN===undefined;a.baS=L;for(const[n,x,z,r,t]of L)if(n>(a.baN||0)){a.baN=n;if(!f)this.fall1(x/10,z/10,r/10,Math.max(.35,t/100-.15))}}}}};
+    for(const a of Net.list()){const L=a.s.ba;if(L&&a.baS!==L&&a.s.vs==VER){const f=a.baN===undefined;a.baS=L;for(const[n,x,z,r,t]of L)if(n>(a.baN||0)){a.baN=n;if(!f)this.fall1(x/10,z/10,r/10,Math.max(.35,t/100-.15))}}}}};
 {const f=mobLook;mobLook=k=>k=='sorpresa'?{hood:'#6a2f9a',pants:'#2b2631',shoe:'#e8e2d6',cap:'#c8322f',hat:'back',skin:'#b98a5a',hair:'short',beard:1,grill:'#ffc93c',pend:'medallon',top:'remera',w:'bate',wide:1.35,scale:3}:f(k)}

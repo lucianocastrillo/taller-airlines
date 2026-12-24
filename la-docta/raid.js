@@ -85,13 +85,14 @@ function towerHost(dt){const F=RD.floors[T.fl],s=T.st,live=mobs.filter(m=>m.rd&&
     if(F.sw||F.carry){coop(F,s,pl,dt);if(s.done&&!s.ok){s.done=0;s.txt=F.sw?pl.length>1?'Pisen los dos botones a la vez':'Pisá un botón y corré al otro: aguanta 10 s':pl.length>1?'Lleven la garrafa entre dos hasta la bomba':'Llevá la garrafa hasta la bomba'}}
     if(s.done){s.txt='Limpio. Andá a la puerta del fondo';for(const m of live)m.hp=0}}
   // golpes que mandan los demás
-  for(const p of mates()){const d=p.s.d||{},sn=T.seen[p.id]=T.seen[p.id]||{};for(const m of live){const v=+d[m.id]||0,o=sn[m.id]||0;if(v>o){sn[m.id]=v;m.hp-=Math.min(v-o,m.mhp*.4);if(m.a)m.a.hit(blow((v-o)/m.mhp));m.agg=1;if(m.hp<=0&&m.st!='dead')killMob(m)}}}
-  for(const m of live){if(m.st=='dead')continue;const M=m.M;m.cd-=dt;m.stun-=dt;m.slow-=dt;m.mv=0;if(M.obj||!pl.length||m.stun>0)continue;let t=pl[0],bd=1e9;for(const p of pl){const d=dist(p,m);if(d<bd){bd=d;t=p}}m.f=face(m,t);if(m.wl>0){m.wl-=dt;continue}
+  for(const p of mates()){const d=p.s.d||{},sn=T.seen[p.id]=T.seen[p.id]||{};for(const m of live){const v=+d[m.id]||0,o=sn[m.id]||0;if(v>o){sn[m.id]=v;m.hp-=Jefe.take(m,Math.min(v-o,m.mhp*.4));if(m.a)m.a.hit(blow((v-o)/m.mhp));m.agg=1;if(m.hp<=0&&m.st!='dead')killMob(m)}}}
+  for(const m of live){if(m.st=='dead')continue;const M=m.M;m.cd-=dt;m.stun-=dt;m.slow-=dt;m.mv=0;if(M.boss)Jefe.step(m,dt);if(M.obj||!pl.length||m.stun>0)continue;let t=pl[0],bd=1e9;for(const p of pl){const d=dist(p,m);if(d<bd){bd=d;t=p}}m.f=face(m,t);if(m.wl>0){m.wl-=dt;continue}
     if(m.dash){const g=m.dash,d=dist(g,m),k=g.j?1:Math.min(1,26*dt/(d||1));m.x+=(g.x-m.x)*k;m.z+=(g.z-m.z)*k;collide(m,m.r);m.x=clamp(m.x,RX-RW+.6,RX+RW-.6);m.z=clamp(m.z,-RH+.6,RH-.6);m.mv=g.j?0:3;if(g.j||d<.3||(g.t-=dt)<=0)m.dash=null;continue}
     const reach=M.r+(M.boss?.6:0);
-    if(M.boss&&m.cd<=0&&Math.random()<.5){m.cd=s.ph>1?1.9:2.8;m.wl=.9;m.ac++;m.tp='';bossAct(m,FASES[m.k]?.[Math.max(0,s.ph)]?.[2],pl,F,live)}
+    if(M.boss&&m.cd<=0&&Math.random()<.5){m.cd=(s.ph>1?1.6:2.3)/Jefe.rage(m);m.wl=.75;m.ac++;m.tp='';bossAct(m,FASES[m.k]?.[Math.max(0,s.ph)]?.[2],pl,F,live)}
     else if(bd<=reach&&(!M.shoot||lineFree(m,t))){if(m.cd<=0){m.cd=rnd(1.3,1.8);m.wl=M.shoot?TELL.tiro:TELL.golpe;m.ac++;m.tp=t.id}}
-    else{let g=t;if(!lineFree(m,t)){if((m.pt=(m.pt||0)-dt)<=0){m.pt=.7;m.pa=findPath(m,t)}while(m.pa?.length>1&&dist(m,m.pa[0])<.5)m.pa.shift();if(m.pa?.[0])g=m.pa[0]}let sp=M.sp*(m.slow>0?.45:1);if(M.charge&&bd>4&&bd<9)sp*=1.6;const d=dist(g,m)||1;let vx=(g.x-m.x)/d,vz=(g.z-m.z)/d;for(const q of live){if(q==m||q.st=='dead')continue;const a=m.x-q.x,b=m.z-q.z,e=a*a+b*b;if(e<2&&e>.001){vx+=a/e*.5;vz+=b/e*.5}}const l=Math.hypot(vx,vz)||1;m.x+=vx/l*sp*dt;m.z+=vz/l*sp*dt;collide(m,m.r);m.x=clamp(m.x,RX-RW+.6,RX+RW-.6);m.z=clamp(m.z,-RH+.6,RH-.6);m.mv=sp/3.2}}
+    else if(M.boss&&!M.huge&&Jefe.dash(m,t,Math.max(0,s.ph),dt,(X,Z)=>[clamp(X,RX-RW+1,RX+RW-1),clamp(Z,-RH+1,RH-1)])){}
+    else{let g=t;if(!lineFree(m,t)){if((m.pt=(m.pt||0)-dt)<=0){m.pt=.7;m.pa=findPath(m,t)}while(m.pa?.length>1&&dist(m,m.pa[0])<.5)m.pa.shift();if(m.pa?.[0])g=m.pa[0]}let sp=M.sp*(m.slow>0?.45:1)*(M.boss?Jefe.sp(m,s.ph):1);if(M.charge&&bd>4&&bd<9)sp*=1.6;const d=dist(g,m)||1;let vx=(g.x-m.x)/d,vz=(g.z-m.z)/d;for(const q of live){if(q==m||q.st=='dead')continue;const a=m.x-q.x,b=m.z-q.z,e=a*a+b*b;if(e<2&&e>.001){vx+=a/e*.5;vz+=b/e*.5}}const l=Math.hypot(vx,vz)||1;m.x+=vx/l*sp*dt;m.z+=vz/l*sp*dt;collide(m,m.r);m.x=clamp(m.x,RX-RW+.6,RX+RW-.6);m.z=clamp(m.z,-RH+.6,RH-.6);m.mv=sp/3.2}}
 }
 // Lo que hace un jefe en su fase (FASES en data.js). Todo lo que pega pasa por aoe, así los demás lo ven igual.
 function bossAct(m,k,pl,F,live){const X=m.x-RX,p=pick(pl);
@@ -105,7 +106,7 @@ function bossAct(m,k,pl,F,live){const X=m.x-RX,p=pick(pl);
   else for(const q of pl)aoe(q.x-RX,q.z,4.2,1.3)}
 function towerGuest(dt){const h=mates().filter(p=>p.s.m).sort((a,b)=>a.s.i[2]-b.s.i[2])[0];if(!h||h.s.i[1]!=T.fl)return;const st=h.s.st||[];T.st.txt=String(st[0]||'').slice(0,60);T.st.done=st[1]?1:0;T.st.ph=Number.isFinite(st[2])?clamp(st[2],-1,2):-1;T.st.mc=Array.isArray(st[3])?st[3].slice(0,6).map(v=>+v||0):null;const got=new Set();
   for(const r of(Array.isArray(h.s.m)?h.s.m:[]).slice(0,30)){const[id,ki,x,z,f,hp,mhp,ac,tp]=r,k=MK[ki];if(!k||![id,x,z,f,hp,mhp].every(Number.isFinite))continue;got.add(id);let m=mobs.find(q=>q.rd&&q.id==id);if(!m){if(hp<=0)continue;m=mkMob(k,T.lv,RX+x/10,z/10,0);m.rd=1;m.id=id;m.s=id;m.x=RX+x/10;m.z=z/10;m.ac=m.acS=ac;m.dm*=RD.diff[T.df].dm;mobs.push(m)}
-    if(m.st=='dead')continue;const nx=RX+x/10,nz=z/10,l=Math.hypot(nx-m.x,nz-m.z);m.mv=l>.12?m.M.sp/3.2:0;const q=Math.min(1,dt*9);m.x+=(nx-m.x)*q;m.z+=(nz-m.z)*q;m.f=f/10;m.mhp=mhp;m.hp=Math.min(m.hp,hp)<=0&&hp>0?1:hp;m.ac=ac;m.tp=tp===undefined?'':(h.s.pl||[])[tp]||'';m.nid=1;T.nid=Math.max(T.nid,id+1);if(hp<=0)killMob(m)}
+    if(m.st=='dead')continue;const nx=RX+x/10,nz=z/10,l=Math.hypot(nx-m.x,nz-m.z);m.mv=l>.12?m.M.sp/3.2:0;const q=Math.min(1,dt*9);m.x+=(nx-m.x)*q;m.z+=(nz-m.z)*q;m.f=f/10;m.mhp=mhp;m.hp=Math.min(m.hp,hp)<=0&&hp>0?1:hp;m.ac=ac;m.tp=tp===undefined?'':(h.s.pl||[])[tp]||'';m.sgF=r[9]|0;m.nid=1;T.nid=Math.max(T.nid,id+1);if(hp<=0)killMob(m)}
   for(const m of mobs)if(m.rd&&m.st!='dead'&&!got.has(m.id))killMob(m);
   for(const a of(Array.isArray(h.s.ao)?h.s.ao:[]))if(Array.isArray(a)&&a[0]>T.aoN){T.aoN=a[0];T.ao.push(a.map(Number));if(T.ao.length>24)T.ao.shift()}}
 const MK=Object.keys(MOBS);

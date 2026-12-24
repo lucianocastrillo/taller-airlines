@@ -394,3 +394,10 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Fulbito brusco**: `fk` avisa barrida y traba. Dentro de la cancha, rodar barre y la tecla del fatality traba.
 - **Canchas y barras** (canchas.js): Belgrano en Alberdi, Instituto en Alta Córdoba y Talleres en Barrio Jardín, solo con nombre y colores, sin escudos. En las tres se juega al fulbito (`CANS`; `CAN` es la más cercana). `P.hin` es el cuadro; la barra propia no es blanco ni ataca, las otras buscan al hincha rival y al que no es de nadie lo dejan tranquilo. Usan la pelea de Quil.
 - **Foto de la banda** (foto.js): poses reales en vivo; `pz` lleva la pose, dónde se para la fila y el número de disparo. La foto se arma en cada equipo.
+
+## Poderes por ronda, ruedas, jefes y dados
+
+- `olas.js`: el aguante ofrece tres cartas en cada oleada impar desde la 3, y las raids al limpiar cada piso. Los poderes viven en `Olas.h` y en `buffs` con `ol`; se borran al salir. No se mandan por la red: cada uno aplica los suyos y a los demás les llega el daño, como siempre.
+- `ruedas.js`: multiplican la velocidad a pie entre 1,22 y 1,45. Si te pegan, por dos segundos volvés a la velocidad normal. Viajan `ru` (en qué andás), `rt` (trucos) y `rs` (a quién te subiste en el skate enorme).
+- `jefes.js`: el escudo lo lleva el que maneja al jefe y viaja como último número de su fila. Los jefes de la calle usan siempre `Calle.bossStep`.
+- `dados.js`: el resultado se sortea antes de tirar y cada dado termina con esa cara para arriba. Se paga cuando frenan.

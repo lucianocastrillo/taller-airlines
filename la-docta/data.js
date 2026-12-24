@@ -1,6 +1,6 @@
 // Datos y reglas del juego. Todo lo que se balancea vive acá.
 // VER sube con cada publicación, junto con el ?v= de index.html: quien tiene otra versión no comparte enemigos y se le avisa que recargue.
-const VER=23;
+const VER=24;
 const B=32; // tamaño de una manzana con su calle
 // Tamaño de la ciudad en manzanas. Para agrandarla: ampliar estos límites y sumar la zona en zoneAt y ZONES.
 const MAP={i0:-8,i1:8,j0:-7,j1:10};
@@ -129,9 +129,9 @@ const MOBS={
   entrenador:{n:'El Entrenador',boss:1,hp:7,dm:1.3,sp:3.4,r:3,lv:10,say:['¡Busquen!','¡Ataquen, mis perros!']},
   muro:{n:'El Muro',boss:1,shield:14,hp:9,dm:1.5,sp:2.2,r:3.2,lv:10,say:['Nadie pasa','Por acá no']},
   patron:{n:'El Patrón de la Torre',boss:1,hp:9,dm:1.6,sp:2.9,r:3.4,lv:12,say:['Esta torre la pagué yo','Abajo hay lugar para todos','¿Sabés quién soy?']},
-  comisario:{n:'El Comisario',boss:1,hp:9,dm:1.5,sp:2.6,r:3.2,lv:8,say:['Esta ciudad es mía']},
-  intendente:{n:'El Intendente Fantasma',boss:1,hp:11,dm:1.5,sp:2.8,r:3.2,lv:17,say:['Voten por mí o desaparezcan']},
-  coronel:{n:'El Coronel',boss:1,hp:13,dm:1.6,sp:2.7,r:3.4,lv:28,say:['¡Cuerpo a tierra!']},
+  comisario:{n:'El Comisario',boss:1,hp:9,dm:1.6,sp:3,r:3.2,lv:8,say:['Esta ciudad es mía']},
+  intendente:{n:'El Intendente Fantasma',boss:1,hp:11,dm:1.65,sp:3.3,r:3.2,lv:17,say:['Voten por mí o desaparezcan']},
+  coronel:{n:'El Coronel',boss:1,hp:13,dm:1.75,sp:3.1,r:3.4,lv:28,say:['¡Cuerpo a tierra!']},
   // El Hospital Abandonado (raid de Alta Córdoba): el personal que nunca terminó el turno
   enfermera:{n:'Enfermera de guardia',hp:1,dm:1.05,sp:3.3,r:2.1,slow:1,say:['¿Sacó turno, corazón?','Sentate y esperá, que ya te llaman','No duele nada, mentira']},
   camillero:{n:'Camillero sin franco',hp:1.45,dm:1.2,sp:2.5,r:2.5,charge:1,say:['¡Abran paso que viene la camilla!','¿Quién pidió traslado, culiado?','Treinta años sin franco, mirá']},
@@ -276,6 +276,7 @@ const QUESTS=[
 ];
 
 const NPCS=[
+  {id:'ruedas',n:'Rueda Loca',job:'Bicis, skates y rollers',x:-137,z:77,look:{hood:'#25d0b5',pants:'#e8b92f',hat:'side',cap:'#ff5a8a',hair:'rasta'},say:['Sobre ruedas todo es bajada','Esa BMX saltó la Cañada, te lo juro','¿Viste el skate gigante? Lo hice con una puerta']},
   {id:'armero',n:'El Cabo',job:'Fierros y explosivos',x:-151,z:77,look:{hood:'#4a5430',pants:'#2b2631',hat:'beanie',shades:1,beard:1},say:['Vos no me viste','Todo lo que ves acá se cayó de un camión','Con esto no se jode, culiado']},
   {id:'kiosco',n:'El Rulo',job:'Kiosco La Cañada',x:-86.4,z:-1.7,look:{hood:'#e8b92f',pants:'#2f6fc4',hat:'bucket'},say:['La birra está fría, culiado','Sentate acá nomá, mirá el arroyo']},
   {id:'fita',n:'La Fita',job:'Misiones',x:5,z:7,look:{hood:'#e8b92f',pants:'#3a3742',hat:'none',hair:'rasta'},say:['¿Buscás laburo, culiado?','El Centro está hasta las manos de inspectores']},
