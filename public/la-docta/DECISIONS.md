@@ -372,3 +372,15 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Fuegos** (fuegos.js): `fw` es el último tiro. En Navidad y Año Nuevo salen solos, según la fecha de cada equipo.
 - **Guerra de barrios** (barrios.js): sin servidor; cada pared guarda banda y hora, gana lo más nuevo y se cuenta de a cuatro por mensaje (`gw`). El 15% de experiencia ahora es para la banda dueña.
 - **Freestyle** (freestyle.js): las flechas salen del número de la invitación, así los dos tienen las mismas. **Bromas y disfraces** (disfraz.js): `ef` lo que te hicieron, `dz` el disfraz. **Ranking**: `rk`, guardado en cada equipo.
+
+## Interiores, truco, karaoke, laburos, mascotas y versiones
+
+- **Versiones**: `VER` (data.js) sube en cada publicación junto con el `?v=` de index.html. Con versiones distintas el reparto de enemigos y la lista de gestos no coinciden: no se comparten enemigos ni gestos y se avisa que recarguen.
+- **Reparto por manzana** (`Calle.cell`): cada manzana tiene su azar y su rango de `sid`; cambiar una no corre a las demás. En `sm` viajan también tipo, variante y nivel, y manda el que lo maneja.
+- **Interiores** (interiores.js): aguantadero por nombre de banda y dos edificios con ascensor. Se arma uno por vez lejos de la ciudad; `hs` dice dónde está cada uno y `hm` junta las mejoras de la banda. Las fotos quedan en el equipo.
+- **Truco** (truco.js reglas, mesa.js pantalla): a 15, sin flor. Los dos reparten con el número de la invitación y mandan sus últimas jugadas en `tc`. Plata del juego.
+- **Karaoke** (karaoke.js): temas y letras propias; `ko` lleva tema, segundo, puntaje y altura, y cada equipo hace la voz.
+- **Laburos** (laburos.js): `lb`; cada uno manda lo suyo y todos suman. **Levantar en la calle** (revivir.js): mismo `rv` que en las raids, 25 segundos.
+- **Mascotas** (bichos.js): `P.dog.t` es el tipo, `P.pets` guarda las otras; `dg` lleva el tipo tercero.
+- **Barrios nuevos**: dos filas al sur (Villa El Libertador y Barrio Jardín). Sus paredes van al final de `W.walls`, porque la guerra de barrios usa el orden.
+- **Vecinas** (vecinas.js): Romina, Jésica, Kiara, Tobi y La Mili son gente trans del Centro, con oficio y charla. No son enemigos ni un chiste: mantenerlo así.

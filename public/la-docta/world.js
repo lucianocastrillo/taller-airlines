@@ -209,12 +209,12 @@ const nameSign=(i,x,y,z,f,w=5,h=1.25)=>{const v=1-(i+1)/4,uv=[[0,v],[1,v],[1,v+.
 const wall=(x,z,ax)=>W.walls.push({x,z,ax,zone:zoneAt(x+(ax=='x'?2:0),z+(ax=='z'?2:0)),id:'w'+Math.round(x)+'_'+Math.round(z)});
 
 // Paleta de cada barrio: colores de frente (TINT) y de vereda (WALK), bien distintos entre barrios para que se sepa dónde se está.
-const TINT={centro:['#d8dce6','#c0c8d8','#e6e2da','#aab4c8','#cfd3dc'],nueva:['#e8866a','#d0644e','#f4e2d0','#e0a080'],guemes:['#ffd27a','#8fd8c8','#ff9d86','#c9e08a','#e8b8dc'],alberdi:['#7cb8ec','#f4f4ee','#a8d4f4','#5c9ce0'],cuartel:['#c9cfae','#b4b89c','#dcd6bc'],obs:['#e8c9a0','#d8a27a','#f2e2c0','#b8c8a0'],altalb:['#8aa8e8','#e8e0d0','#b0c8f0','#7090d0'],alta:['#f0c050','#e8a040','#f4d890','#d88a30'],vicente:['#e86a58','#f4a888','#d04c44','#f4c8a0'],cerro:['#ffffff','#d0f0dc','#b8e8d0','#eef8f0'],uni:['#fff','#ffe8c8','#e8e0d8']};
-const WALK={centro:'#b8bcc8',nueva:'#e0b0a0',guemes:'#e6b894',alberdi:'#a8c8e0',cuartel:'#c0c0a0',obs:'#e0c8a0',altalb:'#b0c0e8',alta:'#e8cc78',vicente:'#e09a88',cerro:'#c8e8d0',uni:'#e8dcc8'};
+const TINT={centro:['#d8dce6','#c0c8d8','#e6e2da','#aab4c8','#cfd3dc'],nueva:['#e8866a','#d0644e','#f4e2d0','#e0a080'],guemes:['#ffd27a','#8fd8c8','#ff9d86','#c9e08a','#e8b8dc'],alberdi:['#7cb8ec','#f4f4ee','#a8d4f4','#5c9ce0'],cuartel:['#c9cfae','#b4b89c','#dcd6bc'],obs:['#e8c9a0','#d8a27a','#f2e2c0','#b8c8a0'],altalb:['#8aa8e8','#e8e0d0','#b0c8f0','#7090d0'],alta:['#f0c050','#e8a040','#f4d890','#d88a30'],vicente:['#e86a58','#f4a888','#d04c44','#f4c8a0'],cerro:['#ffffff','#d0f0dc','#b8e8d0','#eef8f0'],uni:['#fff','#ffe8c8','#e8e0d8'],libertador:['#e89a5a','#f0d0a0','#7ab8a8','#d87a4a','#e8e0c8'],jardin:['#f4f0e0','#c8e0b0','#f0b8a0','#a8c8b8']};
+const WALK={centro:'#b8bcc8',nueva:'#e0b0a0',guemes:'#e6b894',alberdi:'#a8c8e0',cuartel:'#c0c0a0',obs:'#e0c8a0',altalb:'#b0c0e8',alta:'#e8cc78',vicente:'#e09a88',cerro:'#c8e8d0',uni:'#e8dcc8',libertador:'#d8a878',jardin:'#c0dcb0'};
 // Puestos de vereda por barrio: probabilidad por manzana, tipos y colores.
 const STALL={centro:[.5,['diarios','kiosco','flores'],['#2f6fc4','#c8322f']],nueva:[.45,['kiosco','flores','kiosco'],['#17131c','#c8609a']],guemes:[.8,['feria','feria','choripan','flores'],['#6b3fa0','#25a08e','#ff7ab0']],
   alberdi:[.6,['choripan','fruta','kiosco'],['#2f6fc4','#e8e2d6']],altalb:[.5,['fruta','choripan'],['#2f6fc4']],alta:[.6,['fruta','kiosco','diarios'],['#d8562c','#e8b92f']],obs:[.4,['fruta','kiosco'],['#d8562c']],
-  vicente:[.65,['fruta','choripan','kiosco'],['#c8322f','#e8b92f']],cerro:[.3,['flores','diarios'],['#25a08e']],uni:[.3,['diarios','kiosco'],['#2f6fc4']]};
+  vicente:[.65,['fruta','choripan','kiosco'],['#c8322f','#e8b92f']],libertador:[.7,['feria','choripan','fruta'],['#d8562c','#e8b92f']],jardin:[.35,['flores','kiosco'],['#25a08e']],cerro:[.3,['flores','diarios'],['#25a08e']],uni:[.3,['diarios','kiosco'],['#2f6fc4']]};
 // Carácter de cada barrio en sus fachadas: la probabilidad de cada detalle y de qué tipo o color.
 // bal: tipo de balcón; ne y mu: los neones y murales que le tocan (índices de sus atlas); tk: tanques de agua; vc: luz de las vidrieras.
 const STY={
@@ -226,8 +226,8 @@ const STY={
   vicente:{awn:.45,aw:['#2f6fc4','#e8b92f','#c8322f'],bal:'ropa',balP:.6,ac:.75,neon:.35,ne:[7,6,3],mur:.7,mu:[4,2,3,6],tank:.95,tk:['negro'],cab:1,vit:.3,vc:['#d89040']},
   cuartel:{awn:.15,aw:['#5d6a60'],bal:'baranda',balP:.3,ac:.4,neon:.1,ne:[0],mur:.1,mu:[5],tank:.6,tk:['hormigon'],cab:.3,vit:.15,vc:['#c8b080']},
   cerro:{awn:.6,aw:['#25a08e','#e8e2d6'],bal:'vidrio',balP:.6,ac:.35,neon:.15,ne:[4],mur:.15,mu:[5,1],tank:.3,tk:['celeste'],cab:.15,vit:.7,vc:['#d8c090']}};
-STY.altalb=STY.alberdi;STY.obs=STY.alta;STY.uni=STY.cerro;
-const LOWZ=['guemes','alberdi','obs','altalb','vicente','cerro'],CASA=['cuartel','alta',...LOWZ];
+STY.libertador=STY.vicente;STY.jardin=STY.cerro;STY.altalb=STY.alberdi;STY.obs=STY.alta;STY.uni=STY.cerro;
+const LOWZ=['libertador','jardin','guemes','alberdi','obs','altalb','vicente','cerro'],CASA=['cuartel','alta',...LOWZ];
 function buildings(cx,cz,zone){
   const tall=zone=='nueva',low=LOWZ.includes(zone),mats=tall?['brick','modern','brick']:zone=='uni'?['piedra']:CASA.includes(zone)?['casa','colonial']:['centro','deco','colonial'];
   for(const a of[-1,1])for(const b of[-1,1]){
@@ -355,6 +355,10 @@ function buildWorld(scene){
     for(const[a,b]of[[-5,-5],[5,-5],[-5,5],[5,5]])cube(x+a,27.55,z+b,.3,3,.3,'#2e2438');cube(x,27.55,z,5,2.4,5,'#4a3a58');geo('glow',G.sph,x,31,z,'#ff3b30',.7,.7,.7);
     cube(x+9.1,.15,z+3,.4,3.2,3.4,'#ff5a8a','glow');cube(x+9.3,.15,z+3,.3,2.8,2.6,'#17131c');for(const q of[-1.6,7.6])lamp(x+11,z+q,'#ff6a9a');
     for(let i=0;i<4;i++){cube(x+11,.15,z-9+i*1.5,.5,1,1.2,i%2?'#e8b92f':'#17131c')}solid(x+10.7,z-9.8,x+11.3,z-3.7,1);solid(x-9,z-9,x+9,z+9)};
+  // Villa El Libertador: la feria del domingo, zona segura
+  NB['-3,9']=()=>{const x=-96,z=288;flat('walk',x-12,z-12,x+12,z+12,.16,3,'#e0c090');W.safe.push([x-13,z-13,x+13,z+13]);for(let i=0;i<3;i++)for(const q of[-6,5]){const a=x-7+i*7;for(const k of[-1.5,1.5])cube(a+k,.16,z+q,.1,2.4,.1,'#5a3a2a');cube(a,2.5,z+q,3.6,.14,2.4,['#c8322f','#ffd23f','#2f6fc4','#25a08e','#ff7ab0','#d8562c'][i*2+(q>0?1:0)]);cube(a,.16,z+q,3,.85,1.2,'#8a5a36');for(let k=0;k<5;k++)geo('flat',G.sph,a-1.1+k*.55,1.15,z+q,pick2(['#ff7a3c','#c8322f','#8fc84a','#ffd23f']),.2,.2,.2);solid(a-1.5,z+q-.6,a+1.5,z+q+.6,1)}bench(x-4,z);bench(x+4,z);tree(x-10,z,.9);tree(x+10,z,.9);for(const[a,b]of[[-11,-11],[11,-11],[-11,11],[11,11]])lamp(x+a,z+b);for(let i=0;i<=16;i++)geo('glow',G.sph,x-11+i*1.375,4.6-Math.sin(i/16*3.14)*.9,z,pick2(['#ffcf7a','#ff7ab0','#7fd8ff']),.12,.12,.12)};
+  // Barrio Jardín: plaza con rampas de skate y fuente, zona segura
+  NB['3,9']=()=>{const x=96,z=288;flat('walk',x-12,z-12,x+12,z+12,.16,3,'#d8e0c8');W.safe.push([x-13,z-13,x+13,z+13]);for(const a of[-1,1])flat('grass',x+Math.min(a*7,a*11.5),z-11,x+Math.max(a*7,a*11.5),z+11,.2,6);for(const[a,b,w]of[[-3,-7,5],[3.5,4,4]]){for(let k=0;k<4;k++)cube(x+a,.16,z+b-k*.45,w,.3+k*.28,.45,'#a8b0b8');cube(x+a,.16,z+b-2.4,w,1.45,1.6,'#8a929c');solid(x+a-w/2,z+b-3.2,x+a+w/2,z+b+.2,1)}cube(x-1,.16,z+8,4.5,.5,.5,'#c8322f');solid(x-3.3,z+7.7,x+1.3,z+8.3,1);for(const[a,b]of[[-9.5,-8],[-9.5,0],[-9.5,8],[9.5,-8],[9.5,0],[9.5,8]])tree(x+a,z+b,1,pick2(['#a86fc0','#6f9445','#8f62b4']));bench(x-5.8,z+2,1);bench(x+5.8,z-2,1);for(const[a,b]of[[-6,-11],[6,-11],[-6,11],[6,11]])lamp(x+a,z+b)};
   NB['7,2']=()=>{const x=224,z=64;flat('road',x-12,z-12,x+12,z+12,.12,8,'#a8a098');box('casa',x-10,z-10,x+8,z+9,.15,6.5,40,40,'#8a8478','#5a5a4a');for(let q=0;q<6;q++)cube(x-8.5+q*3,6.5,z-.5,1.4,1.1,18.4,q%2?'#7a7468':'#6a6458');cube(x+8.05,.15,z+3,.3,4.2,4.6,'#c8f542','glow');cube(x+8.2,.15,z+3,.25,3.8,3.8,'#17131c');for(let i=0;i<5;i++)geo('flat',G.cyl,x+10.6,.65,z-9+i*1.5,['#c8322f','#5d6a60','#e8b92f'][i%3],.55,1.1,.55);solid(x+10,z-9.7,x+11.2,z-2.3,1);solid(x-10,z-10,x+8,z+9);lamp(x+10.8,z+7.5,'#c8f542');lamp(x+10.8,z-.8,'#c8f542')};
   NB['-7,-5']=()=>{const x=-224,z=-160;flat('grass',x-12,z-12,x+12,z+12,.16,6);for(let k=0;k<26;k++){const a=k/26*6.283;for(let q=0;q<4;q++)cube(x+Math.cos(a)*(9+q*.9),.15,z+Math.sin(a)*(8+q*.9),2.2,.8+q*.9,1.6,q%2?'#e8e2d6':'#4f9a86')}for(const[a,b]of[[-11,-11],[11,-11],[-11,11],[11,11]])lamp(x+a,z+b,'#e6f4ff',9);solid(x-12,z-12,x+12,z+12)};
   for(let j=MAP.j0;j<=MAP.j1;j++)for(let i=MAP.i0;i<=MAP.i1;i++){
@@ -399,7 +403,7 @@ function buildWorld(scene){
   for(const[f,w,p,S,c]of W.spots){const[x,z]=onFace(f,w,p,0),[vx,vz]=onFace(f,w,c,0);
     if(HSH(c,w,24)<S.vit&&!W.walls.some(a=>Math.hypot(a.x-vx,a.z-vz)<4)){DET=1;vitrine(f,w,c,hpick(S.vc,w,c,25),hpick(S.aw,c,w,26));DET=0;continue}
     if(HSH(w,p,11)>.6||W.walls.some(a=>Math.hypot(a.x-x,a.z-z)<3.4))continue;poster(f,w,p,0);if(HSH(p,w,12)<.5)poster(f,w,p+.45,1)}
-  reseed(4242);
+  reseed(4242);W.newW=W.walls.filter(w=>w.z>272);W.walls=W.walls.filter(w=>w.z<=272);
   // Alberdi: rejas y veredas ya están; murales extra
   wall(-150+.06,32+5,'x');
   // Parque Sarmiento: lago, islas, escalinata, faro
@@ -430,7 +434,7 @@ function buildWorld(scene){
   for(const[,x,z]of STOPS){cube(x,.1,z,.18,3,.18,'#2b2631');cube(x,2.6,z,1.1,1,.14,'#ffb52e','glow');cube(x+1.4,.1,z,2.2,.5,.6,'#2f6fc4');solid(x+.3,z-.3,x+2.5,z+.3,1)}
   bus(208.6,20,1);bus(-20,-144.4,0);bus(-90,208.6,0);bus(16.6,-22,1);bus(-60,17.8,0);bus(20,144.8,0);
 
-  flush(scene);
+  W.walls.push(...W.newW);flush(scene);
   // puertas y vidrios sueltos, para abrir y romper
   {const dm=W.doorM=new THREE.InstancedMesh(new THREE.BoxGeometry(1.7,2.5,.12).translate(.85,1.4,0),new THREE.MeshLambertMaterial(),W.doors.length),gm=W.glassM=new THREE.InstancedMesh(new THREE.BoxGeometry(1.7,1.2,.08),new THREE.MeshLambertMaterial({transparent:true,opacity:.6,emissive:0x332a1a}),W.glass.length);dm.frustumCulled=gm.frustumCulled=false;W.doors.forEach(d=>{setDoor(d);dm.setColorAt(d.i,tmpC.set(d.col))});W.glass.forEach(g=>{setGlass(g);gm.setColorAt(g.i,tmpC.set(g.lit?'#ffd890':'#6a8ab0'))});scene.add(dm,gm)}
   // halos de los faroles
@@ -456,7 +460,7 @@ const D4=new THREE.Matrix4();
 function setDoor(d){const x=d.hz?d.x-.85:d.x,z=d.hz?d.z:d.z+.85,a=(d.hz?0:1.571)-(d.open?1.45:0);D4.compose(new THREE.Vector3(x,0,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,a,0)),new THREE.Vector3(1,1,1));W.doorM.setMatrixAt(d.i,D4);W.doorM.instanceMatrix.needsUpdate=true;d.so.off=d.open;if(W.city)gridDoor(d)}
 function setGlass(g){D4.compose(new THREE.Vector3(g.x,g.broke?-9:1.75,g.z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,g.hz?0:1.571,0)),new THREE.Vector3(1,1,1));W.glassM.setMatrixAt(g.i,D4);W.glassM.instanceMatrix.needsUpdate=true}
 function gridDoor(d){const C=W.city,a=Math.floor(d.x-C.gx),b=Math.floor(d.z-C.gz);for(let i=-1;i<2;i++){const q=(b+(d.hz?i:0))*C.gw+a+(d.hz?0:i);C.grid[q]=d.open?0:1}}
-const safeAt=(x,z)=>x>600?0:ZONES[zoneAt(x,z)].safe||W.safe.some(s=>x>s[0]&&x<s[2]&&z>s[1]&&z<s[3])?1:0;
+const safeAt=(x,z)=>x>600?In.r?1:0:ZONES[zoneAt(x,z)].safe||W.safe.some(s=>x>s[0]&&x<s[2]&&z>s[1]&&z<s[3])?1:0;
 const roomAt=(x,z)=>W.rooms.find(r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1);
 const useMap=o=>Object.assign(W,o);
 function blocked(x,z){const a=Math.floor(x-W.gx),b=Math.floor(z-W.gz);return a<0||b<0||a>=W.gw||b>=W.gh||W.grid[b*W.gw+a]}

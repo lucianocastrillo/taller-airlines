@@ -35,7 +35,7 @@ const RD={get floors(){return RAIDS[T.rk].fl},diff:[{n:'Normal',hp:1.4,dm:.95,lo
 const RK=Object.keys(RAIDS);
 let T=null; // estado de la raid en curso
 
-function towerStart(id,lv,df,fl,t0,rk='torre'){if(T||me.dead)return;if(me.drive||me.ride)return log('Bajate del auto para entrar.');if(Net.duel)duelEnd(0);me.ret={x:me.x,z:me.z};T={rk,id,lv,df,fl:-1,t0:t0||Date.now(),nid:1,seen:{},dmg:{},deaths:0,aoN:0,ao:[],aoSeen:0,g:null,tm:0,xpT:0};me.auto=0;me.tgt=null;me.path=[];P.heat=0;ui.close();towerFloor(fl||0);log('Entraste a '+RAIDS[rk].n+'. Dificultad '+RD.diff[df].n.toLowerCase()+'.','q')}
+function towerStart(id,lv,df,fl,t0,rk='torre'){if(T||me.dead)return;if(me.drive||me.ride)return log('Bajate del auto para entrar.');if(Net.duel)duelEnd(0);if(In.r)In.exit();me.ret={x:me.x,z:me.z};T={rk,id,lv,df,fl:-1,t0:t0||Date.now(),nid:1,seen:{},dmg:{},deaths:0,aoN:0,ao:[],aoSeen:0,g:null,tm:0,xpT:0};me.auto=0;me.tgt=null;me.path=[];P.heat=0;ui.close();towerFloor(fl||0);log('Entraste a '+RAIDS[rk].n+'. Dificultad '+RD.diff[df].n.toLowerCase()+'.','q')}
 function towerFloor(k){const F=RD.floors[k];T.fl=k;clearRaidMobs();if(T.g){scene.remove(T.g);T.g.traverse(o=>o.geometry?.dispose())}T.g=new THREE.Group();scene.add(T.g);W.lamps0=W.lamps;W.lamps=[];const keep=W.solids;W.solids=[];reseed(900+k);
   const x0=RX-RW,x1=RX+RW,z0=-RH,z1=RH,c=F.c,dk=dark(c,.55);
   flat(F.roof?'road':'walk',x0,z0,x1,z1,.15,F.roof?8:4,c);

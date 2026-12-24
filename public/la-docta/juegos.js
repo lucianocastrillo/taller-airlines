@@ -15,7 +15,7 @@ Object.defineProperty(RAIDS,'aguante',{value:{n:'Aguante en la plaza',min:1,lv0:
 RK.push('aguante');Object.defineProperty(ZONES,'aguante',{value:{n:'Aguante en la plaza',lv:[1,60],c:'#5fae6d',mobs:['rata']}});
 const Juego={G:null,asked:{},mk:null,
   lobbies(){return Net.list().filter(a=>a.s.jg&&!a.s.jg[2])},
-  can(){return mode=='play'&&!T&&!Net.duel&&!me.dead&&!me.ride&&!this.G&&!Race.R},
+  can(){return mode=='play'&&!T&&!In.r&&!Net.duel&&!me.dead&&!me.ride&&!this.G&&!Race.R},
   rec(){try{return JSON.parse(localStorage.getItem('docta.aguante'))||null}catch(e){return null}},
   open(k){if(!this.can())return;const o=this.lobbies()[0];if(o)return this.join(o);this.G={id:rid(),host:1,k,ph:'lobby',t0:Date.now(),rl:[Net.id],ex:0,a:0,b:0,w:[]};ui.close();AU.fx('ok');log(`Armaste ${JG[k].n}. Esperá que se sumen y arrancá.`,'q')},
   join(a){if(!this.can()||!a.s.jg)return;this.asked[a.s.jg[0]]=1;this.G={id:a.s.jg[0],host:0,hid:a.id,k:a.s.jg[1],ph:'lobby',rl:[],ex:0,a:0,b:0,w:[]};ui.close();AU.fx('ok');log(`Te sumaste a ${JG[this.G.k].n} de ${a.s.n}.`,'q')},
