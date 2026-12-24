@@ -2,7 +2,7 @@
 const Radio={mine:null,cur:null,pl:null,ready:0,vol:.7,hear:1,meshes:new Map(),recent:[],off:'',R:34,g:0,
   ok:()=>!window.claude?.use,
   parse(u){u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})(?![\w-])/)||u.match(/^([\w-]{11})$/);return m?m[1]:null},
-  space:()=>T?T.id+'.'+T.fl:'',
+  space:()=>T?T.id+'.'+T.fl:In.hs()||'',
   play(id,add){if(!this.ok())return;const m=this.mine;if(add&&m){if(m.q.length>19)return log('La lista está llena.');m.q.push(id);log('Tema sumado a la lista.','y')}else{this.mine={id,t0:Date.now(),c:m?m.c:1,x:m?.x||0,z:m?.z||0,sp:m?.sp||'',q:m?m.q:[]};this.off='';log('Prendiste el parlante.','q');emit('radio')}this.recent=[id,...this.recent.filter(x=>x!=id)].slice(0,8);this.keep();this.tk=0},
   next(){const m=this.mine;if(!m)return;if(m.q.length){m.id=m.q.shift();m.t0=Date.now()}else this.stop();if(ui.cur=='radio')ui.draw()},
   stop(){this.mine=null;this.tk=0},

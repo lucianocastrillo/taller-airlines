@@ -65,7 +65,7 @@ function rideOut(){const a=Net.av.get(me.ride.id),f=a?.s.cr?.[1]??me.a.face,q=ou
 function stepRide(){const a=Net.av.get(me.ride.id);if(!a?.s.cr||!a.s.pa?.includes(Net.id))return rideOut();me.x=a.x;me.z=a.z;me.path=[];me.tgt=null;me.mv=0}
 function honk(){if(!me.drive)return;me.hn=(me.hn||0)+1;AU.fx('horn');say(me,'¡Piii!',1.2)}
 // T: si el auto quedó trabado, lo pone en el lugar libre más cerca; si no estás adentro, te lo traen al lado. Así nunca se pierde.
-function carTow(){const d=me.drive;if(!P.car&&!d?.rc||T||me.dead)return;const q=carSpot(me.x,me.z,d?d.f:me.a.face,d?d.k:P.car);if(d){me.x=q[0];me.z=q[1];d.f=q[2];d.v=d.vx=d.vz=0}if(!d?.rc)P.cp=q;AU.fx('ok');log(d?'Auto destrabado.':'Te trajeron el auto.')}
+function carTow(){const d=me.drive;if(!P.car&&!d?.rc||T||In.r||me.dead)return;const q=carSpot(me.x,me.z,d?d.f:me.a.face,d?d.k:P.car);if(d){me.x=q[0];me.z=q[1];d.f=q[2];d.v=d.vx=d.vz=0}if(!d?.rc)P.cp=q;AU.fx('ok');log(d?'Auto destrabado.':'Te trajeron el auto.')}
 // Flechas o WASD: adelante y atrás aceleran y frenan, los costados doblan, más rápido cuanto más rápido vas.
 // En el teléfono la palanca apunta adonde ir según lo que se ve, como al caminar (el ángulo de cuando se empujó, que la cámara gira detrás del auto); muy para atrás es marcha atrás.
 // El auto patina hasta que el agarre lo lleva hacia la trompa. Contra una pared se desliza, y si no puede, rebota.

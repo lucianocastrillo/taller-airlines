@@ -13,7 +13,7 @@ const rtime=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
 const Race={R:null,asked:{},mk:null,
   // Carreras abiertas que se ven (de otro, esperando corredores)
   lobbies(){return Net.list().filter(a=>a.s.rz&&!a.s.rz[2])},
-  can(){return mode=='play'&&!T&&!Net.duel&&!me.dead&&!me.ride&&!this.R&&!Juego.G},
+  can(){return mode=='play'&&!T&&!In.r&&!Net.duel&&!me.dead&&!me.ride&&!this.R&&!Juego.G},
   open(k){if(!this.can())return;const o=this.lobbies()[0];if(o)return this.join(o);if(me.drive)carOut();this.R={id:rid(),host:1,k,ph:'lobby',t0:Date.now(),rl:[Net.id],pr:0,fin:0};ui.close();AU.fx('ok');log(`Armaste una carrera en ${CIRC[k].n}. Esperá que se sumen y largá.`,'q')},
   join(a){if(!this.can()||!a.s.rz)return;if(me.drive)carOut();this.asked[a.s.rz[0]]=1;this.R={id:a.s.rz[0],host:0,hid:a.id,k:a.s.rz[1],ph:'lobby',rl:[],pr:0,fin:0};ui.close();AU.fx('ok');log(`Te anotaste en la carrera de ${a.s.n}. ¡Que no te pasen el trapo!`,'q')},
   // Salir en cualquier momento: devuelve el auto prestado y te deja a un costado, libre.

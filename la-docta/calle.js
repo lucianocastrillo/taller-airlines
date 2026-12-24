@@ -7,10 +7,14 @@ MK.push('sorpresa');
 const JEFE={every:1200,dur:720,at:[[-80,16],[80,48],[-48,112],[112,-16],[16,-48],[-112,80],[48,112],[-16,80]]};
 const Calle={rec:new Map(),sid:new Map(),ba:[],bn:0,boss:null,
   // Siempre la misma ciudad para todos: el azar del reparto sale de un número fijo
-  spawn(f){const r=Math.random,g=Evento.rnd(20261223);Math.random=g;try{f()}finally{Math.random=r}mobs.forEach((m,i)=>{m.sid=i+1;this.sid.set(m.sid,m)})},
+  // y de cada manzana, no de lo que salió antes: cambiar una esquina no corre a las demás. El número (sid) es manzana por 24 más el orden.
+  cell(n,f){Math.random=Evento.rnd(20261223+n*7919);const k=mobs.length;f();for(let i=k;i<mobs.length;i++)mobs[i].sid=n*24+i-k+1},
+  spawn(f){const r=Math.random;try{f()}finally{Math.random=r}for(const m of mobs)this.sid.set(m.sid,m)},
+  // Si me llega que es otro tipo de enemigo, cambia: el que vale es el del que lo maneja
+  kind(m,r){const k=MK[r[7]];if(!k||!MOBS[k]||m.jb||k==m.k&&r[8]==m.s&&r[9]==m.lv)return;const n=mkMob(k,r[9],m.hx,m.hz);Object.assign(m,{k,M:n.M,lv:n.lv,mhp:n.mhp,dm:n.dm,sh:n.sh,r:n.r,s:r[8],hr:null});if(m.a){m.a.dispose();m.a=new Actor(lookOf(m),keyOf(m));scene.add(m.a.root);m.a.face=m.a.root.rotation.y=m.f}},
   peers(){return Net.list().filter(a=>!a.s.i&&a.a&&a.s.h>0)},
   // Lo que mandan los demás, una vez por cuadro
-  read(){this.rec.clear();if(T)return;for(const a of Net.list()){if(a.s.i||!a.s.sm)continue;for(const r of a.s.sm){const o=this.rec.get(r[0]);if(!o||a.id<o.o)this.rec.set(r[0],{o:a.id,a,r})}}
+  read(){this.rec.clear();if(T)return;for(const a of Net.list()){if(a.s.i||!a.s.sm||a.s.vs!=VER)continue;for(const r of a.s.sm){const o=this.rec.get(r[0]);if(!o||a.id<o.o)this.rec.set(r[0],{o:a.id,a,r})}}
     for(const a of Net.list())if(a.s.sd&&a.sdS!==a.s.sd){a.sdS=a.s.sd;for(const[o,id,v,st]of a.s.sd){if(o!=Net.id)continue;const m=this.sid.get(id);if(!m||m.st=='dead'||m.gu)continue;const sn=m.sn||(m.sn={}),q=sn[a.id]||[0,0],n=v<q[0]?v:v-q[0],s=st<q[1]?st:st-q[1];sn[a.id]=[v,st];
       if(n>0){const w=n/1e4*m.mhp/(m.jb?this.crowd(m):1);m.hp-=Math.min(w,m.mhp*.5);this.other(m,n/1e4*m.mhp);m.agg=1;m.lh=a.id;m.lt=time;(m.pt2=m.pt2||{})[a.id]=time;if(m.a){m.a.hit(blow(w/m.mhp));puff(m.x,1.2,m.z,'#ff9a5a',4,2.6,1.5,.35)}if(m.hp<=0){this.fall(m);continue}}if(s>0)m.stun=Math.max(m.stun,m.M.boss?s*.03:s*.1)}}
     if(this.boss&&!this.boss.done&&!this.rec.has(9000))for(const a of Net.list())if(a.s.jk==this.boss.slot)this.bossGone()},
@@ -37,7 +41,7 @@ const Calle={rec:new Map(),sid:new Map(),ba:[],bn:0,boss:null,
   // Uno que maneja otro: va a donde dice, muestra sus golpes y me pega si me eligió
   follow(m,o,dt){const[,x,z,f,hp,ac,tp]=o.r;m.stun-=dt;m.slow-=dt;m.cd-=dt;m.a.stunC=m.stun>0;
     if(m.gu!=o.o){m.gu=o.o;m.gd=m.gs=m.gr=0;m.hr=null;m.own=0;m.wind=m.jump=m.ch=m.cov=null;m.y=0;m.acS=ac;if(hp>0&&Math.hypot(x/10-m.x,z/10-m.z)>6){m.x=x/10;m.z=z/10}}
-    if(hp<=0){const a=o.a;m.shr=1;m.nx=!(m.gd>0)&&!(Net.party&&a.s.p==Net.party);killMob(m);return}
+    this.kind(m,o.r);if(hp<=0){const a=o.a;m.shr=1;m.nx=!(m.gd>0)&&!(Net.party&&a.s.p==Net.party);killMob(m);return}
     const X=x/10,Z=z/10,l=Math.hypot(X-m.x,Z-m.z),k=Math.min(1,dt*7);m.x+=(X-m.x)*k;m.z+=(Z-m.z)*k;m.f=f/10;{const h=hp/1000*m.mhp;if(m.hr!=null&&h<m.hr-1){const mine=(m.gd||0)-(m.gr||0),w=(m.hr-h)*(m.jb?1:1)-mine;if(w>m.mhp*.004)this.other(m,w);m.gr=Math.max(m.gr||0,Math.min(m.gd||0,(m.gr||0)+(m.hr-h)))}m.hr=h}m.hp=Math.max(1,hp/1000*m.mhp-Math.max(0,(m.gd||0)-(m.gr||0))*(m.jb?.5:1));m.agg=tp?1:m.agg&&m.hp<m.mhp?1:0;
     if(ac!=m.acS){m.acS=ac;const M=m.M,w=M.shoot?TELL.tiro:TELL.golpe;m.a.as=1/w;m.a.atk=1;if(!M.shoot)ring(m.x,m.z,M.r+1,'#ff3a2a',w,1);if(tp==Net.id&&!m.jb){const p={x:me.x,z:me.z};if(M.shoot)ring(p.x,p.z,1.2,'#ff3a2a',w+dist(m,p)/15,1);setTimeout(()=>{if(m.st=='dead'||me.dead||T)return;if(M.shoot)shoot(m,p,'#ffb52e',q=>{if(Math.hypot(q.x-me.x,q.z-me.z)<1.2)hurtMe(m.dm*.8,m)},15);else if(dist(m,me)<M.r+1){hurtMe(m.dm,m);if(M.slow)me.slow=1.5}},w*1000)}}
     this.pose(m,dt,l>.12?m.M.sp/3.2:0)},
@@ -53,7 +57,7 @@ const Calle={rec:new Map(),sid:new Map(),ba:[],bn:0,boss:null,
   other(m,w){if(!(w>=1)||!m.a)return;num(m.x+rnd(-.4,.4),2.1+(m.M.boss?1.4:0),m.z,Math.round(w),'#8fd8ff',w>m.mhp*.15);PUM.burst(m.x,1.3*(m.a.look.scale||1),m.z,m.jb?2.2:1.4,'#8fd8ff',.16);PUM.sparks(m.x,1.3,m.z,['#8fd8ff','#fff'],6,8);PUM.pop(m.a,.12)},
   // Lo que digo yo: los que manejo cerca de alguien, y lo que les pegué a los de otros
   sm(){if(T||mode!='play')return null;const L=Net.list().filter(a=>!a.s.i&&dist(a.s,me)<75);if(!L.length)return null;const o=[];for(const m of mobs){if(!m.sid||m.gu||!m.own||!m.a&&m.st!='dead')continue;if(m.st=='dead'&&!(m.rt>0))continue;const d=Math.min(...L.map(a=>dist(a.s,m)));if(d<44)o.push([d-(m.agg?20:0)-(m.jb?99:0),m])}
-    o.sort((a,b)=>a[0]-b[0]);return o.slice(0,16).map(([,m])=>{const r=[m.sid,Math.round(m.x*10),Math.round(m.z*10),Math.round(m.f*10),m.st=='dead'?0:Math.max(1,Math.ceil(m.hp/m.mhp*1000)),(m.ac||0)%1e6];if(m.tp&&m.wl>0||m.lh)r.push(m.tp||m.lh);return r})},
+    o.sort((a,b)=>a[0]-b[0]);return o.slice(0,16).map(([,m])=>{const r=[m.sid,Math.round(m.x*10),Math.round(m.z*10),Math.round(m.f*10),m.st=='dead'?0:Math.max(1,Math.ceil(m.hp/m.mhp*1000)),(m.ac||0)%1e6];r.push(m.tp&&m.wl>0||m.lh?m.tp||m.lh:'',MK.indexOf(m.k),m.s,m.lv);return r})},
   sd(){if(T||mode!='play')return null;const o=[];for(const m of mobs)if(m.gu&&m.gd>0&&m.st!='dead')o.push([m.gu,m.sid,Math.round(m.gd/m.mhp*1e4),Math.round((m.gs||0)*10)]);return o.length?o.slice(-8):null},
   // Cada veinte minutos aparece un jefe en la ciudad, para todos en el mismo lugar. Tiene el nivel de cada uno.
   bossTick(dt){const s=Date.now()/1000,slot=Math.floor(s/JEFE.every),t=s-slot*JEFE.every;let b=this.boss;

@@ -1,11 +1,11 @@
 // Marcar en el mapa: tocás un punto y te guía por las calles con flechas en el piso, un rayo de luz en el destino y la distancia.
 // La marca se guarda con el personaje y tu banda la ve en su mapa.
 const Guia={p:[],t:0,
-  set(x,z,n){const q=free(clamp(x,W.city.gx+2,W.city.gx+W.city.gw-3),clamp(z,W.city.gz+2,W.city.gz+W.city.gh-3));P.gm={x:+q.x.toFixed(1),z:+q.z.toFixed(1),n:n||ZONES[zoneAt(q.x,q.z)]?.n||'Tu marca'};this.p=[];this.t=0;AU.fx('ok');log('Marcaste '+P.gm.n+'. Seguí las flechas.','q');if(!T)this.route()},
+  set(x,z,n){const q=free(clamp(x,W.city.gx+2,W.city.gx+W.city.gw-3),clamp(z,W.city.gz+2,W.city.gz+W.city.gh-3));P.gm={x:+q.x.toFixed(1),z:+q.z.toFixed(1),n:n||ZONES[zoneAt(q.x,q.z)]?.n||'Tu marca'};this.p=[];this.t=0;AU.fx('ok');log('Marcaste '+P.gm.n+'. Seguí las flechas.','q');if(!T&&!In.r)this.route()},
   clear(m){P.gm=null;this.p=[];if(m)log(m)},
   // Ruta entera por la calle; se rehace si te desviás
-  route(){const g=P.gm;if(!g||T)return;this.p=[{x:me.x,z:me.z},...findPath(me,g,160000)];if(this.p.length<2)this.p.push({x:g.x,z:g.z});this.t=1},
-  walk(){const g=P.gm;if(!g||T||me.drive||me.ride||me.dead)return;this.route();standUp();me.auto=0;me.tgt=null;me.goal=null;me.path=this.p.slice(1).map(q=>({x:q.x,z:q.z}));ui.close()},
+  route(){const g=P.gm;if(!g||T||In.r)return;this.p=[{x:me.x,z:me.z},...findPath(me,g,160000)];if(this.p.length<2)this.p.push({x:g.x,z:g.z});this.t=1},
+  walk(){const g=P.gm;if(!g||T||In.r||me.drive||me.ride||me.dead)return;this.route();standUp();me.auto=0;me.tgt=null;me.goal=null;me.path=this.p.slice(1).map(q=>({x:q.x,z:q.z}));ui.close()},
   // Lo que falta desde donde estoy: saca los tramos que ya pasé y dice a cuánto estoy de la ruta
   trim(){const L=this.p;let bi=0,bd=1e9,bx=0,bz=0;for(let i=0;i<Math.min(L.length-1,6);i++){const a=L[i],b=L[i+1],dx=b.x-a.x,dz=b.z-a.z,k=clamp(((me.x-a.x)*dx+(me.z-a.z)*dz)/(dx*dx+dz*dz||1),0,1),x=a.x+dx*k,z=a.z+dz*k,d=Math.hypot(x-me.x,z-me.z);if(d<bd-.01){bd=d;bi=i;bx=x;bz=z}}if(bi)L.splice(0,bi);if(L[0]){L[0]={x:bx,z:bz}}return bd},
   left(){let s=0;for(let i=1;i<this.p.length;i++)s+=Math.hypot(this.p[i].x-this.p[i-1].x,this.p[i].z-this.p[i-1].z);return s},
