@@ -1,6 +1,6 @@
 // Datos y reglas del juego. Todo lo que se balancea vive acá.
 // VER sube con cada publicación, junto con el ?v= de index.html: quien tiene otra versión no comparte enemigos y se le avisa que recargue.
-const VER=26;
+const VER=27;
 const B=32; // tamaño de una manzana con su calle
 // Tamaño de la ciudad en manzanas. Para agrandarla: ampliar estos límites y sumar la zona en zoneAt y ZONES.
 const MAP={i0:-8,i1:8,j0:-7,j1:10};
@@ -141,7 +141,10 @@ const MOBS={
   conscripto:{n:'Conscripto del Coronel',hp:.7,dm:.85,sp:4.4,r:1.8,say:['¡Firme, culiado!','Yo vine por la colimba, no por esto','¿Y el franco cuándo, mi sargento?']},
   tambor:{n:'Tamborero de la tropa',hp:1.5,dm:1.2,sp:2.5,r:2.5,charge:1,say:['¡Bum, bum, a formar!','Sin bombo no hay batalla, bigote','¡Abran cancha que entra la banda!']},
   bengalero:{n:'Bengalero de la tribuna',hp:.95,dm:1.05,sp:2.7,r:9,shoot:1,say:['¡Ahí va la bengala!','Fuegos artificiales, papá','¡Cuidado que quema, culiado!']},
-  sargento:{n:'El Sargento Bombo',boss:1,hp:10,dm:1.55,sp:2.8,r:3.4,lv:18,say:['¡El Coronel me dejó a cargo de la cancha!','¡Cuerpo a tierra, culiados!','Acá el único que hace goles soy yo']}
+  sargento:{n:'El Sargento Bombo',boss:1,hp:10,dm:1.55,sp:2.8,r:3.4,lv:18,say:['¡El Coronel me dejó a cargo de la cancha!','¡Cuerpo a tierra, culiados!','Acá el único que hace goles soy yo']},
+  zombi:{n:'Zombi del after',hp:.85,dm:1,sp:4.3,r:1.9,band:1,say:['Otro temaaa...','¿Queda hieeelo?','Cereeebro y cocaaa','No me quiero iiir','¿Qué día eees?','Convidaaá...']},
+  zombon:{n:'Patovica zombi',hp:2.4,dm:1.45,sp:3.5,r:2.7,band:1,slow:1,say:['Vos no entraaás','¿Estás en liiista?','Grrraaa']},
+  djcresta:{n:'DJ Cresta',boss:1,hp:8.5,dm:1.5,sp:3.4,r:3,lv:9,band:1,say:['¡El after no se termina nunca, culiado!','Hace tres días que no parpadeo','¡Subí el bajo, subí el bajooo!','¿Vos cerrás o abrís?','De acá no se va nadie']}
 };
 
 // Fases de los jefes de raid: a 2/3 y 1/3 de la vida cambian de mecánica, no solo de vida. [nombre, qué hace, mecánica]
@@ -156,6 +159,7 @@ const FASES={
   mellizo:[['De a dos','Golpean donde estás parado','golpe'],['Hambre','Muerden en línea al frente','linea'],['Mi hermano','Se te tiran encima en línea recta','carga']],
   mayor:[['Pisotón','Hace temblar todo: alejate de él','anillo'],['Turbina','Larga gas verde donde estás','gas'],['¡CULIAAADOOO!','Cruza la nave a la carrera','carga']],
   jefa:[['La ronda de las tres','Empuja la camilla en línea al frente','linea'],['Código azul','Llama a toda la guardia','jauria'],['Apagón','Se corta la luz y aparece al lado tuyo','salto']],
+  djcresta:[['Bajo asesino','Hace temblar el piso alrededor: alejate','anillo'],['¡Suban todos!','Llama a más zombis','jauria'],['Drop final','Se te tira encima de un salto','salto']],
   sargento:[['¡Cuerpo a tierra!','Golpea el piso: alejate de él','anillo'],['¡Refuerzos de la tribuna!','Llama a los conscriptos','jauria'],['Lluvia de bengalas','Le llueven bengalas a toda la cancha','lluvia']]};
 
 const QUAL=[{n:'Común',c:'#e9dfcf',m:1},{n:'De marca',c:'#4fb4ff',m:1.3},{n:'Edición limitada',c:'#ffb52e',m:1.7},{n:'Legendario',c:'#ff5a8a',m:2.3}];
@@ -220,7 +224,7 @@ const BARS=[
   {n:'Lúpulo Negro',i:-2,j:4,c:'#5a7a3a',who:'La Colo',say:['Tenemos doce canillas y ninguna es agua','¿Rubia, roja o negra?']},
   {n:'La Valquiria',i:1,j:3,c:'#5a4a8a',who:'Sigrid de Unquillo',say:['¡Salud, guerrero!','El que rompe un vaso, lava todos']},
   {n:'El Jangada',i:1,j:-1,c:'#2f7a8a',who:'El Jangada',say:['Lo mejor del Centro, culiado','Hoy toca una banda']},
-  {n:'Club Diamante',i:-1,j:-4,c:'#8a2f6a',club:1,who:'La Diamante',say:['Cruzaste el río, ahora bailá','La pista está al fondo']}];
+  {n:'Alma de Diamante',i:-1,j:-4,c:'#8a2f6a',club:1,who:'La Diamante',say:['Cruzaste el río, ahora bailá','La pista está al fondo']}];
 // Autos usados: cada uno se compra desde su nivel y queda para siempre (P.cars). El que usás es P.car.
 // Manejo (dr): v velocidad tope, a aceleración, t giro (rad/s), g agarre (cuánto sigue la trompa en vez de patinar),
 // arm daño que recibís adentro. sz: medio largo y medio ancho para los choques.
@@ -251,6 +255,8 @@ const SETS={
     p:{arma:['Micrófono','El micrófono re pasado'],gorra:['Gorro de lana','Gorro sin dormir'],buzo:['Buzo XXL','Buzo de abstinencia'],pant:['Pantalón ancho','Bermudón de los Mellizos'],zapas:['Zapatillas gordas','Zapas de tres noches'],cadena:['Cadena gruesa','Dije del Mayor']}},
   hospital:{n:'La pilcha de la guardia',c:'#3f9a55',b2:{mhp:.15},d2:'+15% de vida',b4:{def:.1,crit:.06},d4:'+10% de defensa y +6% de crítico',
     p:{arma:['Tabla','La tabla de la camilla'],gorra:['Gorro de lana','Gorro de quirófano'],buzo:['Remera larga','Ambo de la guardia'],pant:['Jogging caído','Pantalón de ambo'],zapas:['Zapas de skate','Zuecos del turno noche'],cadena:['Dije de barrio','Credencial vencida']}},
+  after:{n:'La pilcha del After',c:'#3fd07a',b2:{as:.08},d2:'+8% de golpes por segundo',b4:{spd:.08,crit:.06},d4:'+8% de velocidad y +6% de crítico',
+    p:{arma:['Micrófono','El micrófono de DJ Cresta'],gorra:['Gorro de lana','Gorro de las 9 AM'],buzo:['Remera larga','Remera transpirada'],pant:['Bermuda cargo','Bermuda del after'],zapas:['Zapas de skate','Zapas pegajosas'],cadena:['Dije de barrio','Pulsera del Space']}},
   estadio:{n:'La pilcha del Sargento',c:'#e2742a',b2:{dmg:.1},d2:'+10% de daño',b4:{as:.1,def:.08},d4:'+10% de golpes por segundo y +8% de defensa',
     p:{arma:['Bate','El bate del bombo'],gorra:['Gorra plana','Gorra de la tropa'],buzo:['Campera inflada','Campera de la popular'],pant:['Bermuda cargo','Cargo de la colimba'],zapas:['Botas de obra','Borcegos del Sargento'],cadena:['Medallón','Silbato del Sargento']}}};
 // Experiencia: bajas necesarias por nivel (12 + 9·nivel^1,25) por lo que da un enemigo de tu nivel
