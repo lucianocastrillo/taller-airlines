@@ -31,7 +31,7 @@ const RAIDS={torre:{n:'La Torre Tomada',min:8,lv0:1,t:'15 a 25',d:'Seis pisos, t
   {n:'Los vestuarios',d:'Resistí 75 segundos y llevá la garrafa al termotanque',c:'#8a7a6a',k:5,carry:[[-16,10],[0,-9]],hold:75,flow:['conscripto','bengalero','tambor','conscripto'],every:6,cap:8,start:['tambor','conscripto','conscripto'],props:[[-13,0,1.8,1.8],[-5,-5,1.8,1.8],[5,-5,1.8,1.8],[13,0,1.8,1.8],[-5,6,1.8,1.8],[5,6,1.8,1.8]]},
   {n:'La platea',d:'Que no te agarre el humo de las bengalas. Tres oleadas',c:'#7a6a90',k:2,waves:[['bengalero','bengalero','tambor','tambor'],['conscripto','conscripto','conscripto','conscripto','tambor','militar'],['tambor','tambor','tambor','bengalero','bengalero']],gas:6,props:[[-12,-6,4,1.4],[-4,-6,4,1.4],[4,-6,4,1.4],[12,-6,4,1.4],[-12,6,4,1.4],[12,6,4,1.4]]},
   {n:'La cancha: El Sargento Bombo',d:'Vencé a El Sargento Bombo en el círculo central',c:'#4f8a4c',k:4,waves:[['conscripto','conscripto','tambor','tambor']],boss:'sargento',adds:'conscripto',props:[[-15,-9,3,3],[15,-9,3,3],[-15,9,3,3],[15,9,3,3]]}]}};
-const RD={get floors(){return RAIDS[T.rk].fl},diff:[{n:'Normal',hp:1.7,dm:1.15,loot:0},{n:'Pesada',hp:2.8,dm:1.6,loot:1}]};
+const RD={get floors(){return RAIDS[T.rk].fl},diff:[{n:'Normal',hp:1.4,dm:.95,loot:0},{n:'Pesada',hp:2.4,dm:1.4,loot:1}]};
 const RK=Object.keys(RAIDS);
 let T=null; // estado de la raid en curso
 
@@ -71,7 +71,7 @@ function towerExit(msg){if(!T)return;me.hold=0;me.up=0;clearRaidMobs();scene.rem
 const mates=()=>T?Net.list().filter(p=>p.s.i&&p.s.i[0]==T.id):[];
 const isHost=()=>!mates().some(p=>p.s.i[2]<T.t0||p.s.i[2]==T.t0&&p.id<Net.id);
 const lives=()=>4+2*mates().length, used=()=>T.deaths+mates().reduce((a,p)=>a+(p.s.i[3]|0),0);
-function rmob(k,x,z){const n=1+mates().length,df=RD.diff[T.df],m=mkMob(k,T.lv+(MOBS[k].boss?1:0),RX+x,z,0);m.rd=1;m.id=T.nid++;m.s=m.id;m.mhp=m.hp=Math.round(m.hp*df.hp*(1+.7*(n-1)));m.dm*=df.dm;m.ac=0;m.tp='';mobs.push(m);puff(m.x,.8,m.z,'#d58aff',10,2,3);return m}
+function rmob(k,x,z){const n=1+mates().length,df=RD.diff[T.df],m=mkMob(k,T.lv+(MOBS[k].boss?1:0),RX+x,z,0);m.rd=1;m.id=T.nid++;m.s=m.id;m.mhp=m.hp=Math.round(m.hp*df.hp*(1+.6*(n-1)));m.dm*=df.dm;m.ac=0;m.tp='';mobs.push(m);puff(m.x,.8,m.z,'#d58aff',10,2,3);return m}
 const edge=()=>{const s=Math.random()*3|0;return s==0?[rnd(-17,17),12.5]:s==1?[-18.5,rnd(-9,11)]:[18.5,rnd(-9,11)]};
 function aoe(x,z,r,t,ty=0){T.ao.push([++T.aoN,Math.round(x*10),Math.round(z*10),Math.round(r*10),Math.round(t*100),ty]);if(T.ao.length>24)T.ao.shift()}
 

@@ -341,3 +341,18 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - Estallido de historieta en cada golpe, estela del arma por paso del combo, chispas, siluetas al rodar o embestir y empujón de cámara. Solo se ve: no cambia daño ni tiempos.
 - Todo sale de grupos con tope. En Baja van menos y sin siluetas; el empujón de cámara respeta la opción de temblor.
 - Los personajes pierden las manchas de colores del aerosol; quedan el contorno grueso y la sombra dura.
+
+## More to do with friends: tag, cops and robbers, plaza holdout, band photo
+- **Games** (juegos.js) copy the race lobby on presence only: `jg` `[id,game,started,t0,players,extra]` and `jj` `[id,mark,when,walls]`; each player marks themselves (tagged, caught, freed) and works out the end from what they see.
+- **Patrol car** is a borrowed car with `rc:2`: never `P.car` or `P.cp`, gone when getting out or at the end. The play area is a 40 circle on Plaza San Martín.
+- **Plaza holdout** runs on the raid engine as a hidden raid `aguante` (not listed with the raids) dressed as the plaza: shared enemies and lives, no loot, no exp; `calc` evens everybody to the band's average level with base stats and common gear.
+- **Records and photos stay on the device**: `localStorage['docta.aguante']` and a PNG download; nothing is uploaded or saved in the character.
+- **Race lobby key is `rz`, not `ca`**: `ca` was already the raid garrafa carry, and the later key in the presence literal hid it, so a friend never helped lift. Presence keys must stay unique in `Net.tick` and `clean()`.
+
+## Parlante, eventos y personajes
+
+- El parlante baja rápido con la distancia, atrás y detrás de paredes, y sigue al jugador sin saltos (radio.js `heard`). YouTube solo deja cambiar el volumen.
+- Eventos en la calle (eventos.js) cada 3,5 minutos, calculados con el reloj y la zona: los amigos que andan cerca ven el mismo sin mandar mensajes.
+- Raids más parejas: vida x1,4 y daño x0,95 en Normal; x2,4 y x1,4 en Pesada.
+- El contorno de los personajes se manda para atrás en profundidad: marca el borde y no asoma como rayas entre las piezas.
+- **Marcar en el mapa** (guia.js): la marca es `P.gm`, la ruta sale de `findPath` con más alcance y la banda la ve en `gp` de la presencia.
