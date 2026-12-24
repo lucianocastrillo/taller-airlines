@@ -364,3 +364,4 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Jefe suelto** cada 20 minutos, 12 minutos, mismo lugar para todos y del nivel de cada uno. Sus golpes van en `ba` y el que cayó en `jk`.
 - **Perro** (`P.dog`, `dg`): se mueve en cada pantalla sin mandar nada. **Ronda** (`rn`, `rj`): el que la arma lleva las sillas y el turno.
 - **Carrera**: flechas en el piso, flechas grandes en la esquina, cartel con la curva y aviso de contramano; la cámara mira más adelante.
+- **Gestos entre amigos** (gestos.js): `ge` lo que hago, `gr` lo que contesto, `gx` la escena. Abrazo, beso, baile, caballito y chamuyo se aceptan; patada y calzón chino van sin pedir y se apagan en la misma ventana. No sacan vida ni cosas. El **chori dudoso** puede intoxicar; se cura con agua o mate y nunca mata.
