@@ -39,7 +39,7 @@ const LIFE={N:{car:[6,14,20],ped:[10,24,36],dog:[3,7,10]},lm:null,
     const M4=new THREE.Matrix4(),L4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),P3=new THREE.Vector3(),S1=new THREE.Vector3(1,1,1);
     for(const k of['car','ped','dog']){const n=this.N[k][q],A=this.A[k];
       for(const m of k=='car'?[this.car]:k=='ped'?[this.torso,this.head,this.legs]:[this.dog,this.paws]){m.count=m==this.legs?n*2:m==this.paws?n*4:n;if(m.o)m.o.count=m.count}this.lights.count=this.car.count;
-      for(let i=0;i<n;i++){const a=A[i];if(!a.ring||Math.max(Math.abs(a.ring.i-ci),Math.abs(a.ring.j-cj))>3)this.place(a,ci,cj,a.ring?2:0,3);
+      for(let i=0;i<n;i++){const a=A[i];if(a.hide>0){a.hide-=dt;M4.makeScale(0,0,0);this.set(k,i,M4,0);continue}if(!a.ring||Math.max(Math.abs(a.ring.i-ci),Math.abs(a.ring.j-cj))>3)this.place(a,ci,cj,a.ring?2:0,3);
         if(!a.ring){M4.makeScale(0,0,0);this.set(k,i,M4,0);continue}
         const g=a.ring;let[x,z,hx,hz]=this.at(g.r,g.c,a.t);x+=g.i*B;z+=g.j*B;hx*=a.dir;hz*=a.dir;let go=1;a.turn-=dt;
         for(const p of who){const dx=p.x-x,dz=p.z-z,ah=dx*hx+dz*hz,la=Math.abs(dx*hz-dz*hx);
