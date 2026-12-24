@@ -401,3 +401,9 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - `ruedas.js`: multiplican la velocidad a pie entre 1,22 y 1,45. Si te pegan, por dos segundos volvés a la velocidad normal. Viajan `ru` (en qué andás), `rt` (trucos) y `rs` (a quién te subiste en el skate enorme).
 - `jefes.js`: el escudo lo lleva el que maneja al jefe y viaja como último número de su fila. Los jefes de la calle usan siempre `Calle.bossStep`.
 - `dados.js`: el resultado se sortea antes de tirar y cada dado termina con esa cara para arriba. Se paga cuando frenan.
+
+## Trucos, robos y sangre
+
+- `ruedas.js`: `rt` lleva cuenta * 20 + 10 si es de rampa + el truco (5 es baranda). La pista está en RAM y RAI, en un hueco libre del parque.
+- `robos.js`: `ro` avisa un robo en la calle y `rb` el asalto en curso. Durante el asalto, desde que suena la alarma, la zona segura no protege (`Robo.hot`). La plata se cobra al escapar.
+- `sangre.js`: solo con armas de fuego y explosiones, sobre enemigos y gente sin nombre. Los vecinos con nombre y los perros quedan afuera. `m.gk` recuerda con qué le pegaron y `go` avisa los civiles caídos. Se apaga con `OPT.gore`.
