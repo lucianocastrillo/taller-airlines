@@ -277,6 +277,8 @@ function house(x0,z0,door,zone){const x1=x0+9,z1=z0+9,col=pick2(TINT[zone]||TINT
   if(lit)geo('glow',G.sph,x0+4.5,2.9,z0+4.5,'#ffe0a0',.18,.12,.18);flatUV('pool',x0+.4,z0+.4,x1-.4,z1-.4,.2,lit?'#ffc880':'#5a5a80');
   const S=STY[zone]||STY.centro;if(HSH(x0,z0,22)<S.tank){DET=1;tank(x0+5.5,3.6,z0+5.5,hpick(S.tk,x0,z0,23));DET=0}}
 function houses(cx,cz,zone){house(cx-10,cz-10,'s',zone);house(cx+1,cz-10,'e',zone);house(cx-10,cz+1,'s',zone);house(cx+1,cz+1,RND()<.5?'s':'e',zone);lamp(cx+11.3,cz+11.3);lamp(cx+11.3,cz-.4);tree(cx-11.2,cz+.2,.6)}
+// Galpón del club Alma de Diamante: de afuera es chapa, luces y cola; adentro se entra por la puerta (lugares.js)
+function galponC(x,z){flat('walk',x-12,z-12,x+12,z+12,.15,3,'#8a80a8');W.safe.push([x-13,z-13,x+13,z+13]);box('flat',x-11,z-11,x+11,z+10.4,.1,6,1,1,'#3a3450','#2a2438');solid(x-11,z-11,x+11,z+10.4);for(let i=0;i<22;i++)cube(x-10.5+i,.2,z+10.45,.12,5.6,.08,'#4a4468');for(let i=0;i<6;i++)cube(x-9+i*3.6,6,z-1,1.4,.7,9,'#4a4468');for(const y of[1,5.6])cube(x,y,z+10.5,21.6,.12,.06,y>3?'#7fd8ff':'#ff3fa4','glow');for(const a of[-8.5,8.5]){cube(x+a,.15,z+11.2,.12,1,1.4,'#c9ccd6');geo('glow',G.sph,x+a,6.4,z+10.2,'#ff3fa4',.3,.3,.3)}lamp(x+11.3,z+11.3,'#7fd8ff');lamp(x-11.3,z+11.3,'#ff5ab0')}
 function bar(b){const cx=b.i*B,cz=b.j*B,x0=cx-11,z0=cz-11,x1=cx+5,z1=cz+3;flat('walk',cx-12,cz-12,cx+12,cz+12,.15,3,'#e0b088');W.safe.push([cx-13,cz-13,cx+13,cz+13]);
   room(x0,z0,x1,z1,{k:b.club?'club':'bar',n:b.n,col:b.c,open:1,lit:1,floor:b.club?'#4a3a5a':'#a8744a',roof:'#4a3a42',door:'#3a2418',gaps:[{s:'s',c:cx-2.5,t:'d'},{s:'e',c:cz-4.5,t:'d'},{s:'s',c:cx-7.5,t:'w'},{s:'s',c:cx+2.5,t:'w'},{s:'e',c:cz+.5,t:'w'}]});
   cube(cx-4,.17,cz-8.2,9,1.05,.9,'#5a3422');cube(cx-4,1.22,cz-8.2,9.3,.1,1.2,'#8a5a36');solid(cx-8.6,cz-8.7,cx+.6,cz-7.6,1);cube(cx-4,.17,cz-10.3,9,2.7,.5,'#3a2418');for(let q=0;q<22;q++)cube(cx-8.2+q%11*.82,1.1+(q>10?.8:0),cz-9.98,.2,.5,.2,pick2(['#ffc24a','#8fe07a','#ff7a5a','#7ac8ff','#fff0c0']),'glow');
@@ -379,7 +381,7 @@ function buildWorld(scene){
     if(zo=='uni'&&(i+j)%2){flat('grass',x-16,z-16,x+16,z+16,.02,6);flat('walk',x-16,z-2,x+16,z+2,.05,3,'#c8a888');flat('walk',x-2,z-16,x+2,z+16,.055,3,'#c8a888');for(let q=0;q<6;q++){const a=(RND()<.5?-1:1)*(5+RND()*8),b=(RND()<.5?-1:1)*(5+RND()*8);tree(x+a,z+b,.9+RND()*.5)}lamp(x+3,z+3);lamp(x-9,z-3);bench(x+7,z+3.2);continue}
     flat('road',x-16,z-16,x+16,z+16,0);
     const k=i+','+j,br=BARS.find(b=>b.i==i&&b.j==j);
-    if(NB[k])NB[k]();else if(br)bar(br);else if((LOWZ.includes(zo)||zo=='alta')&&zo!='guemes'&&RND()<.42){flat('walk',x-12,z-12,x+12,z+12,.15,3,WALK[zo]);houses(x,z,zo);(W.hou||(W.hou=[])).push([x,z])}else{flat('walk',x-12,z-12,x+12,z+12,.15,3,WALK[zo]);buildings(x,z,zo);(W.bld||(W.bld=new Set)).add(k);lamp(x+11.3,z+11.3);if(RND()<.7)lamp(x+11.3,z-6);if(RND()<.6)lamp(x-6,z+11.3);
+    if(NB[k])NB[k]();else if(br?.club)galponC(x,z);else if(br)bar(br);else if((LOWZ.includes(zo)||zo=='alta')&&zo!='guemes'&&RND()<.42){flat('walk',x-12,z-12,x+12,z+12,.15,3,WALK[zo]);houses(x,z,zo);(W.hou||(W.hou=[])).push([x,z])}else{flat('walk',x-12,z-12,x+12,z+12,.15,3,WALK[zo]);buildings(x,z,zo);(W.bld||(W.bld=new Set)).add(k);lamp(x+11.3,z+11.3);if(RND()<.7)lamp(x+11.3,z-6);if(RND()<.6)lamp(x-6,z+11.3);
       if(RND()<.8)wall(x+10.06,z+(RND()<.5?-5:5),'x');if(RND()<.7)wall(x+(RND()<.5?-5:5),z+10.06,'z');
       if(RND()<.45)tree(x+11,z+2,.7);
       if(RND()<.6)cube(x+11,.15,z+6+RND()*2,.8,1,.8,pick2(['#3f7a55','#4a4653'])) }

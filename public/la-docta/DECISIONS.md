@@ -407,3 +407,10 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - `ruedas.js`: `rt` lleva cuenta * 20 + 10 si es de rampa + el truco (5 es baranda). La pista está en RAM y RAI, en un hueco libre del parque.
 - `robos.js`: `ro` avisa un robo en la calle y `rb` el asalto en curso. Durante el asalto, desde que suena la alarma, la zona segura no protege (`Robo.hot`). La plata se cobra al escapar.
 - `sangre.js`: solo con armas de fuego y explosiones, sobre enemigos y gente sin nombre. Los vecinos con nombre y los perros quedan afuera. `m.gk` recuerda con qué le pegaron y `go` avisa los civiles caídos. Se apaga con `OPT.gore`.
+
+## El Pelado, Alma de Diamante y After del Space
+
+- `lugares.js`: LUG son interiores de un solo ambiente (`In.r.k=='l'`). El After es una raid (`RAIDS.after`), para que los zombis y DJ Cresta sean los mismos para toda la banda; se entra por el ascensor del Edificio Space (`EDI[2].up`).
+- `Luces` baja la luz general y mueve haces y focos. Sin estrobo.
+- `timba.js`: POK (póker) y BIL (pool) son motores sin pantallas. La ruleta saca el número de la hora, así todos ven la misma bola. El pool con un amigo manda solo el último tiro (`pb`) y cada uno hace la cuenta con sumas, productos y raíces, que dan igual en cualquier navegador. El póker es contra tres de la casa.
+- Nivel: `need` bajó a 12 + 9·nivel^1,25.

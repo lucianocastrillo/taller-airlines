@@ -70,13 +70,13 @@ function humanGeo(o,d=0){
   const h0=T.length,y=1.27;T.push([Q.sph,sk,0,y,0,.35,.36,.34],[Q.sph,sk,0,y-.17,.05,.27,.19,.28],[Q.sph,sk,-.35,y-.02,0,.07,.1,.06],[Q.sph,sk,.35,y-.02,0,.07,.1,.06],[Q.sph,dark(sk,.9),0,y-.05,.36,.075,.07,.09]);
   if(L.mask)T.push([Q.sph,L.mask,0,y-.15,.08,.31,.2,.3]);
   if(L.shades){const ly=y+lensY(L),lh=ly==y+.07?.16:.13;T.push([Q.box,'#0e0b12',-.14,ly,.33,.27,lh,.08,0,-.25,0,1,1],[Q.box,'#0e0b12',.14,ly,.33,.27,lh,.08,0,.25,0,1,1])}
-  else for(const s of[-1,1])T.push([Q.sph,'#fff',s*.135,y+.06,.28,.135,.13,.075],[Q.sph,'#17131c',s*.12,y+.04,.345,.062,.075,.025],[Q.sph,'#fff',s*.12+.022,y+.07,.368,.018,.02,.008]);
+  else for(const s of[-1,1])T.push(...(L.oj?[[Q.sph,'#5a3a5a',s*.137,y+.02,.27,.16,.165,.07]]:[]),[Q.sph,L.oj?'#f4e08a':'#fff',s*.135,y+.06,.28,.135,.13,.075],[Q.sph,'#17131c',s*.12,y+.04,.345,.062,.075,.025],[Q.sph,'#fff',s*.12+.022,y+.07,.368,.018,.02,.008]);
   if(L.beard)T.push([Q.sph,L.hairc,0,y-.29,.2,.17,.12,.13]);if(L.must)T.push([Q.box,L.hairc,0,y-.135,.35,.26,.06,.06]);
   const hc=L.hairc,cp=L.cap,h=L.hat,tn=L.shades?[0,0,0,1,.8]:[],tr=L.shades?[0,0,1,.8]:[];
   if(L.hair=='afro')T.push([Q.sph,hc,0,y+.2,-.1,.48,.4,.42]);
   if(L.hair=='rasta'||L.hair=='long')for(let i=0;i<9;i++){const a=2.1+i*.26;T.push([Q.cap,hc,Math.cos(a)*.3,y-.16,-Math.abs(Math.sin(a))*.25-.05,.065,.17,.065,.1,0,Math.cos(a)*.2])}
   if(L.hair=='bun')T.push([Q.dome,hc,0,y+.03,-.04,.38,.36,.38,-.25],[Q.sph,hc,0,y+.42,-.12,.17,.17,.17]);
-  if(L.hair=='mohawk')for(let i=0;i<5;i++)T.push([Q.sph,hc,0,y+.32-Math.abs(i-1.5)*.05,.22-i*.13,.06,.17,.1]);
+  if(L.cresta)for(let i=0;i<7;i++)T.push([Q.sph,i%2?'#3fff6a':'#1fc84a',0,y+.46-Math.abs(i-2.6)*.055,.3-i*.13,.07,.36-Math.abs(i-3)*.03,.1,-.35+i*.17]);else if(L.hair=='mohawk')for(let i=0;i<5;i++)T.push([Q.sph,hc,0,y+.32-Math.abs(i-1.5)*.05,.22-i*.13,.06,.17,.1]);
   if(L.hair!='bald'&&L.hair!='mohawk'&&L.hair!='afro')T.push([Q.dome,hc,0,y+.02,-.03,.365,.36,.365,-.3]);
   if(h=='flat'||h=='back'||h=='side'){const a=h=='flat'?0:h=='back'?3.14:.9,q=new THREE.Vector3(0,0,.42).applyAxisAngle(new THREE.Vector3(0,1,0),a);T.push([Q.dome,cp,0,y+.12,0,.39,.32,.39],[Q.cyl,dark(cp),0,y+.13,0,.4,.05,.4,...tn],[Q.sph,dark(cp,.85),q.x,y+.12,q.z,.27,.035,.27,...tn],[Q.sph,L.shoe,0,y+.44,0,.05,.03,.05])}
   if(h=='beanie')T.push([Q.dome,cp,0,y+.09,-.02,.4,.42,.4],[Q.tor,dark(cp),0,y+.12,-.02,.36,.36,.42,1.571,...tr]);
@@ -166,6 +166,8 @@ const bandLook=(k,s)=>{const sk=['#e8b890','#c98a62','#a5673f','#8a5a3c'][s%4],p
   mayor:{...B0,skin:'#9ac06a',hood:'#4a3a5a',pants:'#3a3742',hat:'none',hair:'long',hairc:'#e8e2d6',beard:1,grill:'#c8f542',chain:'#c8f542',scale:5,wide:1.45,w:'llave'},
   sombra:{skin:'#b8c8e8',hood:'#5a6a98',pants:'#4a5a88',shoe:'#6a7aa8',cap:'#4a5a88',hat:'beanie',hair:'bald',chain:0,ghost:1,w:'palo'},
   pelada:{skin:'#f0f0ff',hood:'#e8ecff',pants:'#d8dcf8',shoe:'#c8ccf0',hat:'none',hair:'bald',chain:0,ghost:1,scale:1.9,w:'cadena'},
+  zombi:After.look(s),zombon:{...After.look(s),scale:1.6,wide:1.35},
+  djcresta:{...B0,skin:'#b8c08a',hood:'#17131c',pants:'#2b2631',print:'#3fff6a',hat:'none',hair:'mohawk',hairc:'#1fc84a',cresta:1,oj:1,chain:'#3fff6a',pend:'medallon',shoe:'#e8e2d6',beard:0,scale:1.85,wide:1.1,w:'micro'},
   capataz:{...B0,hood:'#6a5a3a',pants:'#4a4030',hat:'helmet',cap:'#e8b92f',beard:1,chain:0,scale:1.75,wide:1.25,w:'llave'}}[k]};
 const geoCache={};
 // Combo de cada arma: por golpe, pose de carga y pose al final del golpe [brazo arriba, barrido, apertura, giro del torso] y extras:
