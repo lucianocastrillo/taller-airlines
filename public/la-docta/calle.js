@@ -28,7 +28,7 @@ const Calle={rec:new Map(),sid:new Map(),ba:[],bn:0,boss:null,
     if(o&&!(m.own&&Net.id<o.o)){this.follow(m,o,dt);return 1}
     if(o&&m.own){const h=o.r[4]/1000*m.mhp;if(h>0&&h<m.hp)m.hp=h}
     if(m.gu){m.gu='';m.gd=m.gs=0;m.cd=.8;m.wl=0;m.y=0}m.own=1;
-    if(m.jb)return this.bossStep(m,dt);if(m.bq)return Quil.step(m,dt);
+    if(m.jb)return this.bossStep(m,dt);if(m.bq||m.M.hin)return Quil.step(m,dt);
     if(m.wind&&!m.w0){m.ac=(m.ac||0)+1;m.tp=''}m.w0=!!m.wind;if((m.agg||m.hp<m.mhp)&&this.peers().some(a=>dist(a,m)<30))this.hot=1;
     if(m.wind||m.jump||m.ch||m.stun>0||m.cov)return 0;const t=this.target(m);if(!t){return 0}this.chase(m,t,dt);return 1},
   target(m){const L=this.peers();if(!L.length)return null;const ok=a=>!safeAt(a.x,a.z)&&!a.s.cr,h=m.lh&&time-m.lt<9&&L.find(a=>a.id==m.lh);if(h&&ok(h)&&dist(h,m)<24)return h;if(m.lh&&time-m.lt>=9)m.lh='';if(m.M.pas&&!m.agg)return null;

@@ -392,3 +392,5 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Autos**: solo explotan los que circulan (LIFE), que son adorno de cada equipo; la explosión se ve en los demás. Los estacionados y el propio no se rompen.
 - **Batalla campal**: evento con 14 enemigos en dos bandos (`bq`) y `sid` desde 10000, compartidos. Los uniformados de los eventos aparecen cuando llegás.
 - **Fulbito brusco**: `fk` avisa barrida y traba. Dentro de la cancha, rodar barre y la tecla del fatality traba.
+- **Canchas y barras** (canchas.js): Belgrano en Alberdi, Instituto en Alta Córdoba y Talleres en Barrio Jardín, solo con nombre y colores, sin escudos. En las tres se juega al fulbito (`CANS`; `CAN` es la más cercana). `P.hin` es el cuadro; la barra propia no es blanco ni ataca, las otras buscan al hincha rival y al que no es de nadie lo dejan tranquilo. Usan la pelea de Quil.
+- **Foto de la banda** (foto.js): poses reales en vivo; `pz` lleva la pose, dónde se para la fila y el número de disparo. La foto se arma en cada equipo.
