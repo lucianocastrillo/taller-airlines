@@ -365,3 +365,10 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Perro** (`P.dog`, `dg`): se mueve en cada pantalla sin mandar nada. **Ronda** (`rn`, `rj`): el que la arma lleva las sillas y el turno.
 - **Carrera**: flechas en el piso, flechas grandes en la esquina, cartel con la curva y aviso de contramano; la cámara mira más adelante.
 - **Gestos entre amigos** (gestos.js): `ge` lo que hago, `gr` lo que contesto, `gx` la escena. Abrazo, beso, baile, caballito y chamuyo se aceptan; patada y calzón chino van sin pedir y se apagan en la misma ventana. No sacan vida ni cosas. El **chori dudoso** puede intoxicar; se cura con agua o mate y nunca mata.
+
+## Fulbito, fuegos, bromas, disfraces, barrios y freestyle
+
+- **Fulbito** (pelota.js): la cancha está en el Parque Sarmiento y es zona segura. La pelota la manda en `fu` el último que la tocó; los demás la siguen calculando.
+- **Fuegos** (fuegos.js): `fw` es el último tiro. En Navidad y Año Nuevo salen solos, según la fecha de cada equipo.
+- **Guerra de barrios** (barrios.js): sin servidor; cada pared guarda banda y hora, gana lo más nuevo y se cuenta de a cuatro por mensaje (`gw`). El 15% de experiencia ahora es para la banda dueña.
+- **Freestyle** (freestyle.js): las flechas salen del número de la invitación, así los dos tienen las mismas. **Bromas y disfraces** (disfraz.js): `ef` lo que te hicieron, `dz` el disfraz. **Ranking**: `rk`, guardado en cada equipo.
