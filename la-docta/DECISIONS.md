@@ -388,3 +388,7 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Fatalities** (fatal.js): solo a la gente sin nombre de LIFE, nunca a los vecinos con nombre. De dibujo animado y sin sangre. `ft` lleva cuál, dónde y la semilla de la ropa, para que todos vean lo mismo.
 - **Pasar y cambiar cosas** (trueque.js): `gv` son los últimos seis pases numerados. El intercambio (`tq`) numera cada oferta y se cierra cuando los dos aceptaron la versión actual del otro; aceptar traba lo propio, y si uno sale justo cuando el otro cerró, se cumple igual.
 - **Pelea en vivo**: con enemigos compartidos peleando cerca se manda cada 0,16 s (`Calle.hot`) y el que mira adelanta la posición con la velocidad que traía.
+- **Armas** (armas.js): `P.ar` guarda fierros, nivel, especial de la clase y bronca. Pegan según `D.dmg`. `ax` son los últimos ocho tiros o explosiones, solo para verlos: el daño a enemigos ajenos va por `sd` como siempre.
+- **Autos**: solo explotan los que circulan (LIFE), que son adorno de cada equipo; la explosión se ve en los demás. Los estacionados y el propio no se rompen.
+- **Batalla campal**: evento con 14 enemigos en dos bandos (`bq`) y `sid` desde 10000, compartidos. Los uniformados de los eventos aparecen cuando llegás.
+- **Fulbito brusco**: `fk` avisa barrida y traba. Dentro de la cancha, rodar barre y la tecla del fatality traba.

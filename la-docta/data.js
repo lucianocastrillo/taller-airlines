@@ -1,6 +1,6 @@
 // Datos y reglas del juego. Todo lo que se balancea vive acá.
 // VER sube con cada publicación, junto con el ?v= de index.html: quien tiene otra versión no comparte enemigos y se le avisa que recargue.
-const VER=21;
+const VER=22;
 const B=32; // tamaño de una manzana con su calle
 // Tamaño de la ciudad en manzanas. Para agrandarla: ampliar estos límites y sumar la zona en zoneAt y ZONES.
 const MAP={i0:-8,i1:8,j0:-7,j1:10};
@@ -276,6 +276,7 @@ const QUESTS=[
 ];
 
 const NPCS=[
+  {id:'armero',n:'El Cabo',job:'Fierros y explosivos',x:-151,z:77,look:{hood:'#4a5430',pants:'#2b2631',hat:'beanie',shades:1,beard:1},say:['Vos no me viste','Todo lo que ves acá se cayó de un camión','Con esto no se jode, culiado']},
   {id:'kiosco',n:'El Rulo',job:'Kiosco La Cañada',x:-86.4,z:-1.7,look:{hood:'#e8b92f',pants:'#2f6fc4',hat:'bucket'},say:['La birra está fría, culiado','Sentate acá nomá, mirá el arroyo']},
   {id:'fita',n:'La Fita',job:'Misiones',x:5,z:7,look:{hood:'#e8b92f',pants:'#3a3742',hat:'none',hair:'rasta'},say:['¿Buscás laburo, culiado?','El Centro está hasta las manos de inspectores']},
   {id:'tito',n:'Tito',job:'Kiosco',x:-8,z:8,look:{hood:'#c8322f',pants:'#7a5236',hat:'beanie'},say:['Hay criollitos calentitos','Barato, barato']},
