@@ -154,7 +154,7 @@ function mobLook(k){const U={uni:1};return{
 const rivalLook=s=>({skin:['#8a5a3c','#c98a62','#e8b890'][s%3],hood:['#2a2a32','#5a2a6a','#1f4a44','#6a1f2a'][s%4],pants:['#8a8790','#c9b48a','#2a2a32'][s%3],mask:s%2?'#c8322f':0,hat:['back','beanie','bucket','side'][s%4],cap:['#c8322f','#17131c'][s%2],chain:'#c9ccd6',w:['bate','cadena','llave','tabla'][s%4],hair:'short'});
 
 const bandLook=(k,s)=>{const sk=['#e8b890','#c98a62','#a5673f','#8a5a3c'][s%4],p=(a,i=1)=>a[(s/i|0)%a.length],B0={skin:sk,hair:'short',w:p(['bate','cadena','llave','tabla'],2)};return{
-  rival:rivalLook(s),
+  rival:rivalLook(s),...(/^b(bel|tal|ins)$/.test(k)?{[k]:barraLook(MOBS[k].hin,s)}:{}),
   cordobes:{...B0,hood:p(['#17131c','#7a1f28','#2b1a1a']),pants:p(['#2f6fc4','#8a8790','#2a2a32'],3),hat:p(['back','side','flat']),cap:p(['#c8322f','#17131c']),chain:'#ffc93c',print:'#ffd23f',grill:'#ffc93c',shades:s%2},
   sanjuanino:{...B0,hood:p(['#6a2a4a','#e8e2d6','#3f7a55']),pants:p(['#7a5236','#c9b48a'],3),hat:'bucket',cap:p(['#c9b48a','#7a5236']),beard:s%2,chain:0,shoe:'#7a5236'},
   jujeno:{...B0,hood:p(['#d8392f','#e8772a','#3f9a55','#c44a8c']),print:'#ffd23f',pants:p(['#2a2a32','#2f6fc4'],3),hat:'beanie',cap:p(['#e8b92f','#d8392f','#25a08e'],2),chain:'#c9ccd6',bag:s%2?'#e8772a':0},

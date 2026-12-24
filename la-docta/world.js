@@ -325,9 +325,8 @@ function buildWorld(scene){
     cube(x+7,.15,z,3.6,12,6,'#c99a78');geo('glow',G.tor,x+8.9,8,z,'#ff8a5c',1.5,1.5,1.5,0,1.571);geo('glow',G.sph,x+8.85,8,z,'#ffc36a',.1,1.2,1.2);cube(x+8.85,.15,z,.2,4,2.6,'#2e1c1c');solid(x-9,z-7,x+9,z+7);lamp(x+11,z-9);lamp(x+11,z+9)};
   NB['-1,2']=()=>{ // Palacio de la esquina
     const x=-32,z=64;flat('walk',x-12,z-12,x+12,z+12,.15,3);box('shop',x-9,z-9,x+9,z+9,.15,3.55,10,3.4,'#ffe9c9',null);box('centro',x-9,z-9,x+9,z+9,3.55,10,10,12,'#ffdfb0','#7a6a72');for(const[a,b]of[[-7,-7],[7,-7],[-7,7],[7,7]]){box('piedra',x+a-2,z+b-2,x+a+2,z+b+2,10,12,10,12,'#ffe2b8');geo('flat',G.dome,x+a,12,z+b,'#6d8a84',2,2.2,2)}solid(x-9,z-9,x+9,z+9);lamp(x+11,z);lamp(x,z+11);wall(x+9.06,z+4,'x')};
-  NB['-5,-1']=()=>{ // La cancha
-    const x=-160,z=-32;flat('grass',x-12,z-12,x+12,z+12,.16,6);for(const s of[0,1,2,3])for(const[a,b,w,d]of[[0,-9-s*.8,20,.8],[0,9+s*.8,20,.8],[-9-s*.8,0,.8,18]])cube(x+a,.15,z+b,w,.7+s*.7,d,s%2?'#e8e2d6':'#3b8fc4');for(const[a,b]of[[-11,-11],[-11,11],[11,-11],[11,11]])lamp(x+a,z+b,'#e6f4ff',9);
-    cube(x-6.5,.2,z,.15,2,4,'#f4f4f4');cube(x+7.5,.2,z,.15,2,4,'#f4f4f4');solid(x-12,z-12,x+10,z-8.4);solid(x-12,z+8.4,x+10,z+12);solid(x-12,z-12,x-8.4,z+12)};
+  NB['-5,-1']=()=>estadio(1);
+  NB['-2,-6']=()=>estadio(3);NB['5,9']=()=>estadio(2);
   NB['-4,3']=()=>{ // Paseo de Güemes: la juntada
     const x=-128,z=96;flat('walk',x-16,z-16,x+16,z+16,.16,3,'#e6b894');
     const loc=[[x+6,z-14,x+15,z-9,12,'#ffcf7a'],[x+6,z+9.5,x+15,z+14.5,13,'#b98cff'],[x-15,z+9.5,x-6,z+14.5,14,'#8fc2ff'],[x-15,z-14,x-6,z-9,15,'#ffb06a']];
