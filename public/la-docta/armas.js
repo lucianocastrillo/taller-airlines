@@ -5,13 +5,13 @@ const ASP={pesado:{n:'El Contenedor',d:'Tirás un contenedor que arrolla todo y 
 Object.assign(ITEMS,{granada:{n:'Granada',d:'Explota y pega en área. Revienta autos.',p:45}});ICC.granada='#6b8a4a';IC.granada='<path d="M12 9h9v4h-9z"/><path d="M17 12a9 9 0 1 0 .1 0z"/><path d="M21 9q6 0 6 7" fill="none" stroke="currentColor" stroke-width="3"/>';
 IC.fierro='<path d="M3 10h26v7H18l-2 4h-4l-2 9H4l3-13H3z"/>';IC.aspera='<path d="M17 2l4 9 10-3-6 8 6 8-10-2-4 10-4-10-10 2 6-8-6-8 10 3z"/>';
 const Armas={cd:0,am:{},rl:0,ax:null,n:0,j:[],w:[],nc:0,ar(){return P.ar||(P.ar={own:{},sel:'',asp:1,br:0})},
-  mult(k){const a=this.ar(),l=a.own[k]||1;return ARM[k].m*(1+.13*(l-1))*(FAVA[P.cls]==k?1.25:1)},
+  mult(k){const a=this.ar(),l=Olas.loan?.k==k?Olas.loan.l:a.own[k]||1;return ARM[k].m*(1+.13*(l-1))*(FAVA[P.cls]==k?1.25:1)},
   ok(){return mode=='play'&&!me.dead&&!me.drive&&!me.ride&&!me.cine&&!me.seat&&!me.a.seated&&!In.r&&!Race.R&&!Juego.G&&!Free.S&&!Kara.S&&!Gesto.S&&!me.job&&!Fat.mine()&&!me.dash},
   safe(){if(me.safe&&!duelFoe()){if(time-(this.sm||0)>2){this.sm=time;log('Acá no se pelea, es zona segura.')}return 1}return 0},
   send(k,x,z,X,Z,r=0){this.ax=[...(this.ax||[]),[Date.now()%1e9*10+this.n++%10,k,...[x,z,X,Z].map(v=>+v.toFixed(1)),r]].slice(-8)},
   // A quién: el marcado si está a tiro, si no el más cerca para donde miro, y si no un auto
   aim(r){const f=me.a.face,sc=m=>{const d=dist(m,me);return d>r+(m.r||0)||!lineFree(me,m)?1e9:d+(1-Math.cos(face(me,m)-f))*5};let b=me.tgt&&me.tgt.st!='dead'&&me.tgt.a&&sc(me.tgt)<1e8?me.tgt:null;if(!b){let bs=1e8;for(const m of foes()){if(m.st=='dead'||!m.a)continue;const s=sc(m);if(s<bs){bs=s;b=m}}}if(b)return{m:b,x:b.x,z:b.z};let c=null,bs=1e8;for(const a of Autos.near(r)){const s=sc(a);if(s<bs&&Math.cos(face(me,a)-f)>.3){bs=s;c=a}}return c?{c,x:c.x,z:c.z}:{x:me.x+Math.sin(f)*r*.8,z:me.z+Math.cos(f)*r*.8}},
-  sel(){const a=this.ar();if(!a.own[a.sel])a.sel=AK.find(k=>a.own[k])||'';return a.sel},
+  sel(){if(Olas.loan)return Olas.loan.k;const a=this.ar();if(!a.own[a.sel])a.sel=AK.find(k=>a.own[k])||'';return a.sel},
   next(){const a=this.ar(),L=AK.filter(k=>a.own[k]);if(!L.length)return log('No tenés fierros. Los vende El Cabo, en Güemes.');a.sel=L[(L.indexOf(this.sel())+1)%L.length];this.rl=0;AU.fx('click');log('Ahora: '+ARM[a.sel].n+'.')},
   reload(){const k=this.sel();if(!k||this.rl>0)return;this.rl=ARM[k].rl;AU.fx('click')},
   fire(){if(!this.ok()||this.cd>0||this.rl>0)return;const k=this.sel();if(!k){if(time-(this.nm||0)>2){this.nm=time;log('No tenés fierros. Los vende El Cabo, en Güemes.')}return}if(this.safe())return;const A=ARM[k];if((this.am[k]??=A.mag)<=0)return this.reload();this.am[k]--;this.cd=A.cd;const t=this.aim(A.r),f=Math.atan2(t.x-me.x,t.z-me.z),mu=this.mult(k);me.a.face=f;me.path=[];me.last=0;me.a.gu=.7;me.a.gk=A.k;this.send(A.k,me.x,me.z,t.x,t.z);addHeat(.012);this.show(me,A.k,me.x,me.z,t.x,t.z);if(this.am[k]<=0)this.reload();
