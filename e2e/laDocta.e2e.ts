@@ -1413,6 +1413,7 @@ test('two players press both switches together to open the lift, and carry the g
   await placeAt(other, `free(RX-16,9.2)`)
   await expect(other.locator('#act')).toHaveText('Agarrar la garrafa')
   await other.keyboard.press('e')
+  await until(page, `Net.list().find(a=>a.s.n=='Beto')?.s.ca===1`)
   await until(page, `T.st.mc[5]==1`)
   await until(other, `T.st.mc[5]==1`)
   await carryTo([page, other], 0, -9)
@@ -2460,6 +2461,8 @@ test('a car race of friends from level 1 goes from countdown to podium with posi
     await each.locator('#ask [data-a=yes]').click()
   }
   await until(page, `Race.R.rl.length==3`)
+  const rid = await run(page, `Race.R.id`)
+  await until(beto, `(s=>s.rz?.[0]=='${rid}'&&s.rz[4].length==3&&s.ca===0)(Net.list().find(a=>a.s.n=='Ana').s)`)
   const from = service.sent.length, start = Date.now()
   await page.locator('#rh').getByRole('button', { name: '¡Largar!' }).click()
 
@@ -2498,4 +2501,100 @@ test('a car race of friends from level 1 goes from countdown to podium with posi
   await run(page, 'save()')
   expect(await run(page, `JSON.stringify([P.$,P.xp,P.lvl,P.it,P.inv.length,P.car||null,P.cp||null])`)).toBe(before)
   await beto.context().close()
+})
+
+test('two friends play tag and cops and robbers from Junta, then take a band photo that downloads to the device', async ({ page, browser, service, problems }) => {
+  test.setTimeout(150_000)
+  const beto = await (await browser.newContext({ acceptDownloads: true })).newPage()
+  for (const each of [page, beto]) await open(each, service, problems)
+  await create(page, 'Ana')
+  await create(beto, 'Beto')
+  await until(page, `Net.list().filter(a=>a.s?.n).length==1`)
+  const before = await run(page, `JSON.stringify([P.$,P.lvl,P.it,P.inv.length,P.car||null,P.cp||null])`)
+  const join = async (name: RegExp, asked: string, ready = async () => {}) => {
+    await page.keyboard.press('b')
+    await page.locator('#wb .li').filter({ hasText: name }).getByRole('button', { name: 'Armar' }).click()
+    await expect(beto.locator('#ask')).toContainText(asked, { timeout: 15_000 })
+    await beto.locator('#ask [data-a=yes]').click()
+    await until(page, `Juego.G.rl.length==2`)
+    await ready()
+    await page.locator('#rh').getByRole('button', { name: '¡Arrancar!' }).click()
+  }
+
+  // La mancha: one of the two glows and is 'it'; touching the other one ends it, and the last one free wins.
+  await join(/^La mancha/, 'Ana arma La mancha')
+  for (const each of [page, beto]) await until(each, `Juego.G?.ph=='go'&&Math.hypot(me.x,me.z)<JA.r&&!!Juego.mk`)
+  const it = (await run<number>(page, 'Juego.G.a')) ? page : beto, free = it == page ? beto : page
+  await expect(free.locator('#rh')).toContainText('Libres: 1 de 2')
+  // Stands next to 'it' until tagged: the other one's position may still be gliding in.
+  await until(free, `(()=>{const a=Net.list()[0];if(Juego.G.ph=='go'){me.x=a.x+.6;me.z=a.z}return Juego.G.ph=='end'})()`)
+  await expect(free.locator('#rh')).toContainText(it == page ? 'Ganó Ana' : 'Ganó Beto')
+  for (const each of [page, beto]) await until(each, `!Juego.G&&$('#rh').hidden&&!Juego.mk`, 15_000)
+
+  // Poliladrón: Ana is the cop in a borrowed patrol car, Beto paints a wall in the zone; caught, the cop wins and the car goes away.
+  await join(/^Poliladrón/, 'Ana arma Poliladrón')
+  await until(page, `Juego.G?.cop&&me.drive?.rc==2&&!P.car`)
+  await until(beto, `Juego.G?.ph=='go'&&!Juego.G.cop&&!me.drive&&Net.list()[0].s.cr`)
+  await run(beto, `Juego.painted(W.walls.find(w=>Math.hypot(w.x-JA.x,w.z-JA.z)<JA.r))`)
+  await expect(page.locator('#rh')).toContainText('Paredes: 1 de 3')
+  await run(page, `(()=>{const a=Net.list()[0];me.x=a.x+2;me.z=a.z})()`)
+  await until(beto, `Juego.G.a==1`)
+  for (const each of [page, beto]) await until(each, `Juego.G?.ph=='end'&&!me.drive&&$('#rh').textContent.includes('Ganó la cana')`)
+  for (const each of [page, beto]) await until(each, `!Juego.G`, 15_000)
+
+  // Band photo: Beto picks a sticker, the countdown runs, and the picture with the date is saved on the device.
+  await join(/^Foto de la banda/, 'Ana arma Foto de la banda', () => beto.locator('#rh').getByRole('button', { name: /^Calco/ }).click())
+  const shot = await beto.waitForEvent('download')
+  expect(shot.suggestedFilename()).toMatch(/^la-docta-banda-\d{4}-\d\d-\d\d\.png$/)
+  expect(await run<number>(beto, `Juego.shot.length`)).toBeGreaterThan(1000)
+  for (const each of [page, beto]) await until(each, `!Juego.G`)
+
+  // Nothing is won or lost, and none of the games is in the save.
+  await run(page, 'save()')
+  expect(await run(page, `JSON.stringify([P.$,P.lvl,P.it,P.inv.length,P.car||null,P.cp||null])`)).toBe(before)
+  await beto.context().close()
+})
+
+test('plaza holdout evens a level 1 and a level 20 player, gets harder each wave, keeps going when one leaves and keeps the band record', async ({ page, browser, service, problems }) => {
+  test.setTimeout(120_000)
+  const beto = await (await browser.newContext()).newPage()
+  for (const each of [page, beto]) await open(each, service, problems)
+  await create(page, 'Ana')
+  await create(beto, 'Beto')
+  await run(beto, `P.lvl=20;calc();P.hp=D.mhp`)
+  await until(page, `Net.list()[0]?.s.lv==20`)
+  const before = await run(page, `JSON.stringify([P.$,P.xp,P.lvl,P.it,P.inv.length])`)
+  await page.keyboard.press('b')
+  await page.locator('#wb .li').filter({ hasText: /^Aguante en la plaza/ }).getByRole('button', { name: 'Armar' }).click()
+  await expect(beto.locator('#ask')).toContainText('Ana arma Aguante en la plaza', { timeout: 15_000 })
+  await beto.locator('#ask [data-a=yes]').click()
+  await until(page, `Juego.G.rl.length==2`)
+  await page.locator('#rh').getByRole('button', { name: '¡Arrancar!' }).click()
+
+  // Both in the same holdout at the same level, with the same strength.
+  for (const each of [page, beto]) await until(each, `T?.rk=='aguante'&&T.lv==11&&$('#rh').textContent.includes('Oleada 1 de')`)
+  expect(await run(page, `[D.mhp,Math.round(D.dmg)]`)).toEqual(await run(beto, `[D.mhp,Math.round(D.dmg)]`))
+  const host = (await run<boolean>(page, 'T.host')) ? page : beto, other = host == page ? beto : page
+  const clear = `mobs.filter(m=>m.rd&&m.st!='dead').forEach(m=>{m.hp=0;killMob(m)})`
+  const size = async () => run<number>(host, `mobs.filter(m=>m.rd&&m.st!='dead').length`)
+  await until(host, `mobs.some(m=>m.rd&&m.st!='dead')`)
+  const first = await size()
+  for (const n of [2, 3, 4]) {
+    await run(host, clear)
+    await until(host, `$('#rh').textContent.includes('Oleada ${n} de')&&mobs.some(m=>m.rd&&m.st!='dead')`)
+  }
+  expect(await size()).toBeGreaterThan(first)
+  await until(other, `Juego.G.wv==4`)
+
+  // The host leaves; the other one takes over and the waves go on from there.
+  await host.context().close()
+  await until(other, `T.host&&mobs.some(m=>m.rd&&m.st!='dead')`)
+  await run(other, clear)
+  await until(other, `$('#rh').textContent.includes('Oleada 5 de')`)
+  await other.locator('#rh').getByRole('button', { name: 'Salir' }).click()
+  await until(other, `!T&&!Juego.G&&JSON.parse(localStorage.getItem('docta.aguante')).w==5&&P.lvl==(${other == beto ? 20 : 1})`)
+  await other.keyboard.press('b')
+  await expect(other.locator('#wb')).toContainText('Récord de aguante: oleada 5')
+  if (other == page) expect(await run(page, `JSON.stringify([P.$,P.xp,P.lvl,P.it,P.inv.length])`)).toBe(before)
+  else await beto.context().close()
 })
