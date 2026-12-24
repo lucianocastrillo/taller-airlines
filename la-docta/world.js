@@ -466,9 +466,9 @@ function collide(p,r=.42){for(let it=0;it<2;it++)for(const da of[-1,1])for(const
   p.x=clamp(p.x,W.gx+1,W.gx+W.gw-1);p.z=clamp(p.z,W.gz+1,W.gz+W.gh-1)}
 function free(x,z){for(let r=0;r<14;r++)for(let k=0;k<Math.max(1,r*6);k++){const a=k/(r*6||1)*6.283,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(!blocked(X,Z))return{x:X,z:Z}}return{x,z}}
 function lineFree(a,b){const d=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(d*2);for(let i=1;i<=n;i++)if(blocked(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;return true}
-function findPath(a,b){b=free(b.x,b.z);if(lineFree(a,b))return[b];
+function findPath(a,b,lim=9000){b=free(b.x,b.z);if(lineFree(a,b))return[b];
   const w=W.gw,id=(x,z)=>Math.floor(z-W.gz)*w+Math.floor(x-W.gx),s0=free(a.x,a.z),S=id(s0.x,s0.z),T=id(b.x,b.z),tx=T%w,tz=T/w|0,g=new Map([[S,0]]),from=new Map(),h=[[0,S]];
   const push=e=>{h.push(e);let i=h.length-1;while(i){const p=i-1>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}},pop=()=>{const r=h[0],l=h.pop();if(h.length){h[0]=l;let i=0;for(;;){let c=2*i+1;if(c>=h.length)break;if(c+1<h.length&&h[c+1][0]<h[c][0])c++;if(h[c][0]>=h[i][0])break;[h[c],h[i]]=[h[i],h[c]];i=c}}return r};
-  let n=0;while(h.length&&n++<9000){const c=pop()[1];if(c==T){const P=[];let q=c;while(q!=S){P.push({x:q%w+.5+W.gx,z:(q/w|0)+.5+W.gz});q=from.get(q)}P.reverse();const O=[];let k=a;for(let i=0;i<P.length;){let m=i;for(let e=Math.min(P.length-1,i+24);e>i;e--)if(lineFree(k,P[e])){m=e;break}O.push(k=P[m]);i=m+1}return O}
+  let n=0;while(h.length&&n++<lim){const c=pop()[1];if(c==T){const P=[];let q=c;while(q!=S){P.push({x:q%w+.5+W.gx,z:(q/w|0)+.5+W.gz});q=from.get(q)}P.reverse();const O=[];let k=a;for(let i=0;i<P.length;){let m=i;for(let e=Math.min(P.length-1,i+24);e>i;e--)if(lineFree(k,P[e])){m=e;break}O.push(k=P[m]);i=m+1}return O}
     const cx=c%w,cz=c/w|0;for(let dx=-1;dx<2;dx++)for(let dz=-1;dz<2;dz++){if(!dx&&!dz)continue;const X=cx+dx,Z=cz+dz;if(X<0||Z<0||X>=w||Z>=W.gh)continue;const q=Z*w+X;if(W.grid[q]||(dx&&dz&&(W.grid[cz*w+X]||W.grid[Z*w+cx])))continue;const G2=g.get(c)+(dx&&dz?1.414:1);if(G2<(g.get(q)??1e9)){g.set(q,G2);from.set(q,c);push([G2+Math.hypot(X-tx,Z-tz),q])}}}
   return[]}

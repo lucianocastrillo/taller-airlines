@@ -2,7 +2,9 @@
 const AU={mus:.5,sfx:.7,on:0,
   start(){if(this.on)return;try{const A=this.c=new(window.AudioContext||window.webkitAudioContext)();this.on=1;this.mg=A.createGain();this.sg=A.createGain();const cp=A.createDynamicsCompressor();this.mg.connect(cp);this.sg.connect(cp);cp.connect(A.destination);this.vol();
     const n=this.nb=A.createBuffer(1,A.sampleRate,A.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.step=0;this.next=A.currentTime+.1;setInterval(()=>this.tick(),60)}catch(e){}},
-  vol(){if(this.au)this.au.volume=this.mus;if(this.on){this.mg.gain.value=this.mus*.5;this.sg.gain.value=this.sfx*.6}},
+  vol(){if(this.au)this.au.volume=this.mus;if(this.on){this.mg.gain.cancelScheduledValues(0);this.mg.gain.value=this.mus*.5;this.sg.gain.value=this.sfx*.6}},
+  // La música del juego vuelve de a poco cuando se deja de oír un parlante
+  back(){if(!this.on)return;const g=this.mg.gain,t=this.c.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(this.mus*.5,t+2.5)},
   o(f,t,d,v,type='sine',f2,out){const A=this.c,o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out||this.sg);o.start(t);o.stop(t+d+.02)},
   n(t,d,v,f,q=1,type='bandpass',out){const A=this.c,s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=this.nb;s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(g).connect(out||this.sg);s.start(t,Math.random()*.5);s.stop(t+d+.02)},
   // Zonas y su música: calle (rap rock oscuro), barrio (cumbia), boliche y raid (lo más pesado)

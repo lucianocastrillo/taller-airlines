@@ -56,7 +56,7 @@ function carIn(){standUp();const[x,z,f]=Cars.spot(),k=P.car,q=carFits(x,z,f,k)?[
 // Al bajar, a un costado, atrás o adelante, en un lugar libre que se alcanza sin pasar paredes; si no hay, donde estaba el auto, que siempre está libre.
 // Los que viajan se bajan igual, cuando el que maneja se baja (pa vacío) o se va.
 function outSpot(o,f){for(const r of[1.6,2.3,3.1,4])for(const a of[1.571,-1.571,3.142,0,.785,-.785,2.356,-2.356]){const p={x:o.x+Math.sin(f+a)*r,z:o.z+Math.cos(f+a)*r};if(!blocked(p.x,p.z)&&!roomAt(p.x,p.z)&&lineFree(o,p))return p}return free(o.x,o.z)}
-function carOut(){if(me.drive.rc)return Race.quit();const d=me.drive,q=outSpot({x:me.x,z:me.z},d.f);me.drive=null;me.pa=null;P.cp=[me.x,me.z,d.f];me.x=q.x;me.z=q.z;me.a.face=d.f;standUp();AU.fx('click');ui.dirty=1}
+function carOut(){if(me.drive.rc)return me.drive.rc>1?Juego.car():Race.quit();const d=me.drive,q=outSpot({x:me.x,z:me.z},d.f);me.drive=null;me.pa=null;P.cp=[me.x,me.z,d.f];me.x=q.x;me.z=q.z;me.a.face=d.f;standUp();AU.fx('click');ui.dirty=1}
 
 // Viajar en el auto de otro: E al lado pide subir; a los de tu banda los sube solo, a los demás el que maneja los acepta (Net.seat).
 // Arriba no manejás: vas donde va el auto. E te baja en un lugar libre, y te bajás solo si el que maneja se baja, se desconecta o ya no te lleva.
