@@ -1,6 +1,6 @@
 // Datos y reglas del juego. Todo lo que se balancea vive acá.
 // VER sube con cada publicación, junto con el ?v= de index.html: quien tiene otra versión no comparte enemigos y se le avisa que recargue.
-const VER=25;
+const VER=26;
 const B=32; // tamaño de una manzana con su calle
 // Tamaño de la ciudad en manzanas. Para agrandarla: ampliar estos límites y sumar la zona en zoneAt y ZONES.
 const MAP={i0:-8,i1:8,j0:-7,j1:10};
@@ -253,8 +253,8 @@ const SETS={
     p:{arma:['Tabla','La tabla de la camilla'],gorra:['Gorro de lana','Gorro de quirófano'],buzo:['Remera larga','Ambo de la guardia'],pant:['Jogging caído','Pantalón de ambo'],zapas:['Zapas de skate','Zuecos del turno noche'],cadena:['Dije de barrio','Credencial vencida']}},
   estadio:{n:'La pilcha del Sargento',c:'#e2742a',b2:{dmg:.1},d2:'+10% de daño',b4:{as:.1,def:.08},d4:'+10% de golpes por segundo y +8% de defensa',
     p:{arma:['Bate','El bate del bombo'],gorra:['Gorra plana','Gorra de la tropa'],buzo:['Campera inflada','Campera de la popular'],pant:['Bermuda cargo','Cargo de la colimba'],zapas:['Botas de obra','Borcegos del Sargento'],cadena:['Medallón','Silbato del Sargento']}}};
-// Experiencia: bajas necesarias por nivel (16 + 14·nivel^1,3) por lo que da un enemigo de tu nivel
-const need=l=>Math.round((13+l*7.5)*(16+14*Math.pow(l,1.3))), MAXLV=60;
+// Experiencia: bajas necesarias por nivel (12 + 9·nivel^1,25) por lo que da un enemigo de tu nivel
+const need=l=>Math.round((13+l*7.5)*(12+9*Math.pow(l,1.25))), MAXLV=60;
 
 const QUESTS=[
   {t:'Primeros papeles',d:'Bajá 5 inspectores en el Centro',k:'kill:inspector',n:5,r:{xp:240,$:60,criollo:3}},
