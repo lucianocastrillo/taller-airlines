@@ -39,12 +39,12 @@ const LIFE={N:{car:[6,14,20],ped:[10,24,36],dog:[3,7,10]},lm:null,
     const M4=new THREE.Matrix4(),L4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),P3=new THREE.Vector3(),S1=new THREE.Vector3(1,1,1);
     for(const k of['car','ped','dog']){const n=this.N[k][q],A=this.A[k];
       for(const m of k=='car'?[this.car]:k=='ped'?[this.torso,this.head,this.legs]:[this.dog,this.paws]){m.count=m==this.legs?n*2:m==this.paws?n*4:n;if(m.o)m.o.count=m.count}this.lights.count=this.car.count;
-      for(let i=0;i<n;i++){const a=A[i];if(a.hide>0){a.hide-=dt;M4.makeScale(0,0,0);this.set(k,i,M4,0);continue}if(!a.ring||Math.max(Math.abs(a.ring.i-ci),Math.abs(a.ring.j-cj))>3)this.place(a,ci,cj,a.ring?2:0,3);
+      for(let i=0;i<n;i++){const a=A[i];if(a.hp<100&&k=='car')a.stop=1;if(a.hide>0){a.stop=0;a.hide-=dt;M4.makeScale(0,0,0);this.set(k,i,M4,0);continue}if(!a.ring||Math.max(Math.abs(a.ring.i-ci),Math.abs(a.ring.j-cj))>3)this.place(a,ci,cj,a.ring?2:0,3);
         if(!a.ring){M4.makeScale(0,0,0);this.set(k,i,M4,0);continue}
         const g=a.ring;let[x,z,hx,hz]=this.at(g.r,g.c,a.t);x+=g.i*B;z+=g.j*B;hx*=a.dir;hz*=a.dir;let go=1;a.turn-=dt;
         for(const p of who){const dx=p.x-x,dz=p.z-z,ah=dx*hx+dz*hz,la=Math.abs(dx*hz-dz*hx);
           if(k=='car'){if(ah>-2.4&&ah<5&&la<1.7)go=0}else if(ah>0&&ah<(k=='dog'?1.6:1.2)&&la<.7&&a.turn<=0){a.dir*=-1;a.turn=1;hx=-hx;hz=-hz}}
-        if(k=='car')for(const o of A)if(o!=a&&o.ring==g&&o.i<n){const P=this.at(g.r,g.c,0)[4];if(((o.t-a.t)%P+P)%P<6.5)go=0}
+        if(a.stop)go=0;if(k=='car')for(const o of A)if(o!=a&&o.ring==g&&o.i<n){const P=this.at(g.r,g.c,0)[4];if(((o.t-a.t)%P+P)%P<6.5)go=0}
         if(k=='dog'){if(a.wait>0){a.wait-=dt;go=0}else if(Math.random()<dt*.12)a.wait=rnd(1.5,4)}
         const v=a.v*go;a.t+=v*a.dir*dt;a.ph+=v*dt*(k=='dog'?5:4.2);a.go=go;a.x=x;a.z=z;a.hx=hx;a.hz=hz;
         Q.setFromAxisAngle(Y,Math.atan2(hx,hz));M4.compose(P3.set(x,k=='ped'&&go?Math.abs(Math.sin(a.ph))*.05:0,z),Q,S1);this.set(k,i,M4,go?Math.sin(a.ph):0,L4)}
