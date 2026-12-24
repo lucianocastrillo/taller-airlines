@@ -1,6 +1,6 @@
 // Datos y reglas del juego. Todo lo que se balancea vive acá.
 // VER sube con cada publicación, junto con el ?v= de index.html: quien tiene otra versión no comparte enemigos y se le avisa que recargue.
-const VER=20;
+const VER=21;
 const B=32; // tamaño de una manzana con su calle
 // Tamaño de la ciudad en manzanas. Para agrandarla: ampliar estos límites y sumar la zona en zoneAt y ZONES.
 const MAP={i0:-8,i1:8,j0:-7,j1:10};

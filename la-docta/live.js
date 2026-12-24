@@ -8,7 +8,7 @@
   const open=()=>{
     const states=new Map(),fP=[],fC=[],meter=new Map();let mine={},joined=false,ch,fails=0,since=0,roster=new Set(),dirty=false;
     // Plan gratis: 100 mensajes por segundo contando cada copia. Con más gente cada uno manda más espaciado
-    const every=raid=>{const n=roster.size||1;return Math.max(raid?.2:.3,n*n/75)};
+    const every=raid=>{const n=roster.size||1;return Math.max(raid?.16:.3,n*n/75)};
     const wait=()=>{if(performance.now()-since>10000)fails=0;return Math.min(60000,1000*2**fails++)};
     const client=new RealtimeClient(CFG.url,{params:{apikey:CFG.key},reconnectAfterMs:wait,vsn:'1.0.0',decode(t,cb){try{cb(JSON.parse(t))}catch(e){}}});
     const snap=()=>[{peer:id,sameTab:true,isMe:true,kind:'viewer',presence:mine},...[...states].filter(([k])=>roster.has(k)).map(([peer,presence])=>({peer,sameTab:false,isMe:false,kind:'viewer',presence}))];

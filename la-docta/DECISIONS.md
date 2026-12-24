@@ -384,3 +384,7 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - **Mascotas** (bichos.js): `P.dog.t` es el tipo, `P.pets` guarda las otras; `dg` lleva el tipo tercero.
 - **Barrios nuevos**: dos filas al sur (Villa El Libertador y Barrio Jardín). Sus paredes van al final de `W.walls`, porque la guerra de barrios usa el orden.
 - **Vecinas** (vecinas.js): Romina, Jésica, Kiara, Tobi y La Mili son gente trans del Centro, con oficio y charla. No son enemigos ni un chiste: mantenerlo así.
+- **Teclas** (teclas.js, se carga primero): traduce la tecla apretada a la de fábrica de esa acción antes que los demás oyentes. El resto del código sigue usando las de fábrica; para mostrarlas, `Teclas.lab`. Se guarda en el equipo.
+- **Fatalities** (fatal.js): solo a la gente sin nombre de LIFE, nunca a los vecinos con nombre. De dibujo animado y sin sangre. `ft` lleva cuál, dónde y la semilla de la ropa, para que todos vean lo mismo.
+- **Pasar y cambiar cosas** (trueque.js): `gv` son los últimos seis pases numerados. El intercambio (`tq`) numera cada oferta y se cierra cuando los dos aceptaron la versión actual del otro; aceptar traba lo propio, y si uno sale justo cuando el otro cerró, se cumple igual.
+- **Pelea en vivo**: con enemigos compartidos peleando cerca se manda cada 0,16 s (`Calle.hot`) y el que mira adelanta la posición con la velocidad que traía.

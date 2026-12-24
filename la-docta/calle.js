@@ -13,8 +13,8 @@ const Calle={rec:new Map(),sid:new Map(),ba:[],bn:0,boss:null,
   // Si me llega que es otro tipo de enemigo, cambia: el que vale es el del que lo maneja
   kind(m,r){const k=MK[r[7]];if(!k||!MOBS[k]||m.jb||k==m.k&&r[8]==m.s&&r[9]==m.lv)return;const n=mkMob(k,r[9],m.hx,m.hz);Object.assign(m,{k,M:n.M,lv:n.lv,mhp:n.mhp,dm:n.dm,sh:n.sh,r:n.r,s:r[8],hr:null});if(m.a){m.a.dispose();m.a=new Actor(lookOf(m),keyOf(m));scene.add(m.a.root);m.a.face=m.a.root.rotation.y=m.f}},
   peers(){return Net.list().filter(a=>!a.s.i&&a.a&&a.s.h>0)},
-  // Lo que mandan los demás, una vez por cuadro
-  read(){this.rec.clear();if(T)return;for(const a of Net.list()){if(a.s.i||!a.s.sm||a.s.vs!=VER)continue;for(const r of a.s.sm){const o=this.rec.get(r[0]);if(!o||a.id<o.o)this.rec.set(r[0],{o:a.id,a,r})}}
+  // Lo que mandan los demás, una vez por cuadro. hot: hay pelea compartida cerca, se manda más seguido
+  read(){this.rec.clear();this.hot=0;if(T)return;for(const a of Net.list()){if(a.s.i||!a.s.sm||a.s.vs!=VER)continue;for(const r of a.s.sm){const o=this.rec.get(r[0]);if(!o||a.id<o.o)this.rec.set(r[0],{o:a.id,a,r})}}
     for(const a of Net.list())if(a.s.sd&&a.sdS!==a.s.sd){a.sdS=a.s.sd;for(const[o,id,v,st]of a.s.sd){if(o!=Net.id)continue;const m=this.sid.get(id);if(!m||m.st=='dead'||m.gu)continue;const sn=m.sn||(m.sn={}),q=sn[a.id]||[0,0],n=v<q[0]?v:v-q[0],s=st<q[1]?st:st-q[1];sn[a.id]=[v,st];
       if(n>0){const w=n/1e4*m.mhp/(m.jb?this.crowd(m):1);m.hp-=Math.min(w,m.mhp*.5);this.other(m,n/1e4*m.mhp);m.agg=1;m.lh=a.id;m.lt=time;(m.pt2=m.pt2||{})[a.id]=time;if(m.a){m.a.hit(blow(w/m.mhp));puff(m.x,1.2,m.z,'#ff9a5a',4,2.6,1.5,.35)}if(m.hp<=0){this.fall(m);continue}}if(s>0)m.stun=Math.max(m.stun,m.M.boss?s*.03:s*.1)}}
     if(this.boss&&!this.boss.done&&!this.rec.has(9000))for(const a of Net.list())if(a.s.jk==this.boss.slot)this.bossGone()},
@@ -29,7 +29,7 @@ const Calle={rec:new Map(),sid:new Map(),ba:[],bn:0,boss:null,
     if(o&&m.own){const h=o.r[4]/1000*m.mhp;if(h>0&&h<m.hp)m.hp=h}
     if(m.gu){m.gu='';m.gd=m.gs=0;m.cd=.8;m.wl=0;m.y=0}m.own=1;
     if(m.jb)return this.bossStep(m,dt);
-    if(m.wind&&!m.w0){m.ac=(m.ac||0)+1;m.tp=''}m.w0=!!m.wind;
+    if(m.wind&&!m.w0){m.ac=(m.ac||0)+1;m.tp=''}m.w0=!!m.wind;if((m.agg||m.hp<m.mhp)&&this.peers().some(a=>dist(a,m)<30))this.hot=1;
     if(m.wind||m.jump||m.ch||m.stun>0||m.cov)return 0;const t=this.target(m);if(!t){return 0}this.chase(m,t,dt);return 1},
   target(m){const L=this.peers();if(!L.length)return null;const ok=a=>!safeAt(a.x,a.z)&&!a.s.cr,h=m.lh&&time-m.lt<9&&L.find(a=>a.id==m.lh);if(h&&ok(h)&&dist(h,m)<24)return h;if(m.lh&&time-m.lt>=9)m.lh='';if(m.M.pas&&!m.agg)return null;
     const d0=me.dead||me.safe?1e9:dist(m,me);let b=null,bd=Math.min(6.5,d0-1.2);for(const a of L){const d=dist(a,m);if(d<bd&&a.s.lv<m.lv+9&&ok(a)){bd=d;b=a}}return b},
@@ -42,7 +42,7 @@ const Calle={rec:new Map(),sid:new Map(),ba:[],bn:0,boss:null,
   follow(m,o,dt){const[,x,z,f,hp,ac,tp]=o.r;m.stun-=dt;m.slow-=dt;m.cd-=dt;m.a.stunC=m.stun>0;
     if(m.gu!=o.o){m.gu=o.o;m.gd=m.gs=m.gr=0;m.hr=null;m.own=0;m.wind=m.jump=m.ch=m.cov=null;m.y=0;m.acS=ac;if(hp>0&&Math.hypot(x/10-m.x,z/10-m.z)>6){m.x=x/10;m.z=z/10}}
     this.kind(m,o.r);if(hp<=0){const a=o.a;m.shr=1;m.nx=!(m.gd>0)&&!(Net.party&&a.s.p==Net.party);killMob(m);return}
-    const X=x/10,Z=z/10,l=Math.hypot(X-m.x,Z-m.z),k=Math.min(1,dt*7);m.x+=(X-m.x)*k;m.z+=(Z-m.z)*k;m.f=f/10;{const h=hp/1000*m.mhp;if(m.hr!=null&&h<m.hr-1){const mine=(m.gd||0)-(m.gr||0),w=(m.hr-h)*(m.jb?1:1)-mine;if(w>m.mhp*.004)this.other(m,w);m.gr=Math.max(m.gr||0,Math.min(m.gd||0,(m.gr||0)+(m.hr-h)))}m.hr=h}m.hp=Math.max(1,hp/1000*m.mhp-Math.max(0,(m.gd||0)-(m.gr||0))*(m.jb?.5:1));m.agg=tp?1:m.agg&&m.hp<m.mhp?1:0;
+    if(m.lr!==o.r){const e=time-(m.lrt||0);if(m.lr&&e>.05&&e<1&&m.lr[1]!==undefined){m.vx=clamp((x-m.lr[1])/10/e,-9,9);m.vz=clamp((z-m.lr[2])/10/e,-9,9)}else m.vx=m.vz=0;m.lr=o.r;m.lrt=time}if(m.agg||m.hp<m.mhp)this.hot=1;const el=Math.min(.35,time-m.lrt),X=x/10+(m.vx||0)*el,Z=z/10+(m.vz||0)*el,l=Math.hypot(X-m.x,Z-m.z),k=l>7?1:Math.min(1,dt*10);m.x+=(X-m.x)*k;m.z+=(Z-m.z)*k;m.f=f/10;{const h=hp/1000*m.mhp;if(m.hr!=null&&h<m.hr-1){const mine=(m.gd||0)-(m.gr||0),w=(m.hr-h)*(m.jb?1:1)-mine;if(w>m.mhp*.004)this.other(m,w);m.gr=Math.max(m.gr||0,Math.min(m.gd||0,(m.gr||0)+(m.hr-h)))}m.hr=h}m.hp=Math.max(1,hp/1000*m.mhp-Math.max(0,(m.gd||0)-(m.gr||0))*(m.jb?.5:1));m.agg=tp?1:m.agg&&m.hp<m.mhp?1:0;
     if(ac!=m.acS){m.acS=ac;const M=m.M,w=M.shoot?TELL.tiro:TELL.golpe;m.a.as=1/w;m.a.atk=1;if(!M.shoot)ring(m.x,m.z,M.r+1,'#ff3a2a',w,1);if(tp==Net.id&&!m.jb){const p={x:me.x,z:me.z};if(M.shoot)ring(p.x,p.z,1.2,'#ff3a2a',w+dist(m,p)/15,1);setTimeout(()=>{if(m.st=='dead'||me.dead||T)return;if(M.shoot)shoot(m,p,'#ffb52e',q=>{if(Math.hypot(q.x-me.x,q.z-me.z)<1.2)hurtMe(m.dm*.8,m)},15);else if(dist(m,me)<M.r+1){hurtMe(m.dm,m);if(M.slow)me.slow=1.5}},w*1000)}}
     this.pose(m,dt,l>.12?m.M.sp/3.2:0)},
   // El golpe de un amigo: la estela de su arma, o el tiro si pega de lejos
