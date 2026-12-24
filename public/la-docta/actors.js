@@ -110,8 +110,8 @@ const faceCache={};function faceGeo(L,e,d){const top={flat:.06,side:.06,peak:.06
     if(e=='dolor')P.push([Q.sph,'#3a1218',.02,y-.22,.31,.07,.08,.05]);
     if(e=='risa'){P.push([Q.sph,'#3a1218',.02,y-.2,.31,.17,.1,.055]);for(let i=0;i<6;i++){const u=i-2.5;tooth(.02+u*.049,y-.17+u*u*.003,.355);if(L.grill)tooth(.02+u*.049,y-.222+u*u*.003,.352)}}}
   const g=merge(grow(P,HK,0,HY,HZ));g.userData.keep=1;return faceCache[k]=g}
-function dogGeo(){const b='#4a3426',k='#1d1618',g={};const leg=()=>merge([[taper(.09,.06,.5),b,0,-.24],[S.sph,k,0,-.5,.05,.09,.06,.13]]);g.legL=g.legR=g.armL=g.armR=leg();
-  g.torso=merge([[S.sph,b,0,.1,-.1,.27,.28,.62],[S.sph,k,0,.22,-.1,.25,.2,.55],[S.sph,b,0,.16,.3,.27,.3,.28],[S.cyl,b,0,.38,.5,.15,.4,.17,.7],[S.sph,b,0,.58,.68,.22,.21,.24],[S.sph,k,0,.52,.93,.12,.11,.19],[S.cone||taper(0,.08,.22),k,-.13,.82,.62],[taper(0,.08,.22),k,.13,.82,.62],[S.sph,'#ffb52e',-.1,.63,.86,.04,.04,.03],[S.sph,'#ffb52e',.1,.63,.86,.04,.04,.03],[S.cap,b,0,.32,-.82,.05,.2,.05,-.8],[S.box,'#c8322f',0,.38,.42,.38,.1,.36,.7],[S.box,'#f4efe4',0,.44,.98,.12,.05,.05]]);return g}
+function dogGeo(q){const[b,k,cl]=q||['#4a3426','#1d1618','#c8322f'],g={};const leg=()=>merge([[taper(.09,.06,.5),b,0,-.24],[S.sph,k,0,-.5,.05,.09,.06,.13]]);g.legL=g.legR=g.armL=g.armR=leg();
+  g.torso=merge([[S.sph,b,0,.1,-.1,.27,.28,.62],[S.sph,k,0,.22,-.1,.25,.2,.55],[S.sph,b,0,.16,.3,.27,.3,.28],[S.cyl,b,0,.38,.5,.15,.4,.17,.7],[S.sph,b,0,.58,.68,.22,.21,.24],[S.sph,k,0,.52,.93,.12,.11,.19],[S.cone||taper(0,.08,.22),k,-.13,.82,.62],[taper(0,.08,.22),k,.13,.82,.62],[S.sph,'#ffb52e',-.1,.63,.86,.04,.04,.03],[S.sph,'#ffb52e',.1,.63,.86,.04,.04,.03],[S.cap,b,0,.32,-.82,.05,.2,.05,-.8],[S.box,cl,0,.38,.42,.38,.1,.36,.7],[S.box,'#f4efe4',0,.44,.98,.12,.05,.05]]);return g}
 const motoGeo=()=>merge([[S.tor,'#17131c',0,.34,.75,.3,.3,.42,0,1.571],[S.tor,'#17131c',0,.34,-.7,.3,.3,.42,0,1.571],[S.box,'#2f6fc4',0,.62,.05,.36,.34,.9],[S.box,'#17131c',0,.82,-.35,.38,.14,.75],[S.box,'#e8e2d6',0,.75,.62,.42,.42,.2,-.3],[S.cyl,'#c9ccd6',0,1.02,.5,.04,.9,.04,0,0,1.571],[S.sph,'#ffe6ad',0,.78,.78,.12,.12,.08],[S.cyl,'#8a8790',.24,.36,-.35,.08,.8,.08,1.571],[S.box,'#2f6fff',-.14,1.05,-.72,.14,.12,.12],[S.box,'#ff3a3a',.14,1.05,-.72,.14,.12,.12]]);
 
 const WGEO={};function weaponGeo(k){if(WGEO[k])return WGEO[k];const m={
@@ -200,7 +200,7 @@ class Actor{
     this.body.scale.setScalar(look.scale||1);this.t=Math.random()*9;this.atk=0;this.pose='idle';this.face=0;this.hurt=0;
     const sh=new THREE.Mesh(Actor.shG,Actor.shM);sh.rotation.x=-1.571;sh.position.y=.21;sh.scale.setScalar((look.scale||1)*(look.dog||look.moto?1.25:1));this.root.add(sh)}
   geo(q){const L=this.look,k=this.key&&this.key+'|'+q;if(k&&geoCache[k])return geoCache[k];
-    const g=L.obj?{torso:merge([[S.box,'#2e2438',0,.6,0,1.5,1.2,.9],[S.box,'#8fe0ff',0,1.5,.1,1.3,.7,.12,-.2],[S.box,'#ff5a8a',-.4,1.24,.38,.2,.06,.1],[S.box,'#ffd23f',0,1.24,.38,.2,.06,.1],[S.box,'#25d0b5',.4,1.24,.38,.2,.06,.1],[S.cyl,'#c9ccd6',.6,2,0,.03,.8,.03]])}:L.dog?dogGeo():humanGeo(L,q);if(k)geoCache[k]=g;return g}
+    const g=L.obj?{torso:merge([[S.box,'#2e2438',0,.6,0,1.5,1.2,.9],[S.box,'#8fe0ff',0,1.5,.1,1.3,.7,.12,-.2],[S.box,'#ff5a8a',-.4,1.24,.38,.2,.06,.1],[S.box,'#ffd23f',0,1.24,.38,.2,.06,.1],[S.box,'#25d0b5',.4,1.24,.38,.2,.06,.1],[S.cyl,'#c9ccd6',.6,2,0,.03,.8,.03]])}:L.dog?dogGeo(L.dc):humanGeo(L,q);if(k)geoCache[k]=g;return g}
   // Cambió la calidad: el mismo personaje con más o menos detalle
   detail(){const q=this.dq=OPT.q;if(!this.fm)return;const o=this.g,g=this.g=this.geo(q);for(const[p,k]of this.parts)for(const m of p.children)if(m.geometry===o[k])m.geometry=g[k];
     if(this.own)for(const k in o)o[k].dispose();this.fm.geometry=faceGeo(this.look,this.ex,q)}

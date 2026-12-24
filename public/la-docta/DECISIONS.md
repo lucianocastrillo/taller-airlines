@@ -356,3 +356,11 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - Raids más parejas: vida x1,4 y daño x0,95 en Normal; x2,4 y x1,4 en Pesada.
 - El contorno de los personajes se manda para atrás en profundidad: marca el borde y no asoma como rayas entre las piezas.
 - **Marcar en el mapa** (guia.js): la marca es `P.gm`, la ruta sale de `findPath` con más alcance y la banda la ve en `gp` de la presencia.
+
+## La calle compartida, jefe suelto, perro y ronda
+
+- **Enemigos compartidos** (calle.js): el reparto sale de un azar fijo, así todos tienen los mismos (`sid`). A cada uno lo maneja un solo jugador y lo manda en `sm`; los demás lo siguen y mandan lo que le pegaron en `sd`, en partes de la vida total. Si se va, lo sigue otro con la vida que tenía.
+- **Se ven los golpes de los demás**: estela o tiro por cada ataque, dibujo y estallido por habilidad (`kc`) y el daño ajeno en celeste.
+- **Jefe suelto** cada 20 minutos, 12 minutos, mismo lugar para todos y del nivel de cada uno. Sus golpes van en `ba` y el que cayó en `jk`.
+- **Perro** (`P.dog`, `dg`): se mueve en cada pantalla sin mandar nada. **Ronda** (`rn`, `rj`): el que la arma lleva las sillas y el turno.
+- **Carrera**: flechas en el piso, flechas grandes en la esquina, cartel con la curva y aviso de contramano; la cámara mira más adelante.
