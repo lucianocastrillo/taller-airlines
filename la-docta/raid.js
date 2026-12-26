@@ -90,7 +90,7 @@ function towerHost(dt){const F=RD.floors[T.fl],s=T.st,live=mobs.filter(m=>m.rd&&
     if(m.dash){const g=m.dash,d=dist(g,m),k=g.j?1:Math.min(1,26*dt/(d||1));m.x+=(g.x-m.x)*k;m.z+=(g.z-m.z)*k;collide(m,m.r);m.x=clamp(m.x,RX-RW+.6,RX+RW-.6);m.z=clamp(m.z,-RH+.6,RH-.6);m.mv=g.j?0:3;if(g.j||d<.3||(g.t-=dt)<=0)m.dash=null;continue}
     const reach=M.r+(M.boss?.6:0);
     if(M.boss&&m.cd<=0&&Math.random()<.5){m.cd=(s.ph>1?1.6:2.3)/Jefe.rage(m);m.wl=.75;m.ac++;m.tp='';bossAct(m,FASES[m.k]?.[Math.max(0,s.ph)]?.[2],pl,F,live)}
-    else if(bd<=reach&&(!M.shoot||lineFree(m,t))){if(m.cd<=0){m.cd=rnd(1.3,1.8);m.wl=M.shoot?TELL.tiro:TELL.golpe;m.ac++;m.tp=t.id}}
+    else if(bd<=reach&&(!M.shoot||lineFree(m,t))){if(m.cd<=0){m.cd=rnd(1.3,1.8);m.wl=M.shoot?TELL.tiro:TELL.golpe;m.ac++;m.tp=t.id}else m.mv=Pelea.rodear(m,t,dt,reach)}
     else if(M.boss&&!M.huge&&Jefe.dash(m,t,Math.max(0,s.ph),dt,(X,Z)=>[clamp(X,RX-RW+1,RX+RW-1),clamp(Z,-RH+1,RH-1)])){}
     else{let g=t;if(!lineFree(m,t)){if((m.pt=(m.pt||0)-dt)<=0){m.pt=.7;m.pa=findPath(m,t)}while(m.pa?.length>1&&dist(m,m.pa[0])<.5)m.pa.shift();if(m.pa?.[0])g=m.pa[0]}let sp=M.sp*(m.slow>0?.45:1)*(M.boss?Jefe.sp(m,s.ph):1);if(M.charge&&bd>4&&bd<9)sp*=1.6;const d=dist(g,m)||1;let vx=(g.x-m.x)/d,vz=(g.z-m.z)/d;for(const q of live){if(q==m||q.st=='dead')continue;const a=m.x-q.x,b=m.z-q.z,e=a*a+b*b;if(e<2&&e>.001){vx+=a/e*.5;vz+=b/e*.5}}const l=Math.hypot(vx,vz)||1;m.x+=vx/l*sp*dt;m.z+=vz/l*sp*dt;collide(m,m.r);m.x=clamp(m.x,RX-RW+.6,RX+RW-.6);m.z=clamp(m.z,-RH+.6,RH-.6);m.mv=sp/3.2}}
 }
