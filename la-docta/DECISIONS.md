@@ -419,3 +419,11 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 
 - `pelea.js`: poses puestas encima de `anim()` (MOV). El golpe propio pega a la mitad de la animación y el del enemigo justo al terminar el aviso (TELL), así lo que se ve coincide con el daño. `rodear` mueve a los enemigos mientras esperan; `justo` premia rodar en el momento del golpe. No se manda nada nuevo por la red.
 - `primera.js`: `OPT.fp` es la preferencia y `Primera.on` si se está viendo así ahora (manejando, en fotos o caído vuelve a la cámara normal). Los brazos son una copia de los del personaje pegada a la cámara. En primera persona los enemigos guardan un poco más de distancia para que no tapen la pantalla.
+
+## Esqueleto y movimiento (rig.js)
+
+- Cada persona es un `SkinnedMesh` con 15 huesos. Los huesos son los mismos grupos de antes (`legL`, `torso`, `armR`...) más rodillas, tobillos, pecho, cabeza, codos y muñecas, así el resto del juego sigue posando igual. Lo que se cuelga va en `A.cx` (pecho), `A.hd` (cabeza) o la muñeca, no en `A.torso`.
+- `anim()` y los que posan después escriben la intención. `Rig.all` corre una vez por cuadro, justo antes de dibujar, y arma el movimiento: paso atado a la distancia recorrida, pies con cinemática inversa, inclinación por aceleración y resortes en cada articulación. Si alguien tocó las piernas después de `anim()`, respeta esa pose y dobla la rodilla sola.
+- `pose='dead'` es un muñeco de trapo (`Rig.trapo`): puntos con masa y largos fijos, empujado por el último golpe (`A.lim`). Es local, no se manda por la red.
+- Para copiar un personaje o una parte se usa `Rig.clone` y después `Rig.drop`; `clone(true)` solo dejaría la copia atada al original.
+- Las proporciones cambiaron (piernas y brazos más largos, cabeza, manos y zapatillas más chicas) con la misma altura total: `HIP`, `HK` y `RY`.
