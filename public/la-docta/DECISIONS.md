@@ -414,3 +414,8 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - `Luces` baja la luz general y mueve haces y focos. Sin estrobo.
 - `timba.js`: POK (póker) y BIL (pool) son motores sin pantallas. La ruleta saca el número de la hora, así todos ven la misma bola. El pool con un amigo manda solo el último tiro (`pb`) y cada uno hace la cuenta con sumas, productos y raíces, que dan igual en cualquier navegador. El póker es contra tres de la casa.
 - Nivel: `need` bajó a 12 + 9·nivel^1,25.
+
+## Pelea con peso y primera persona
+
+- `pelea.js`: poses puestas encima de `anim()` (MOV). El golpe propio pega a la mitad de la animación y el del enemigo justo al terminar el aviso (TELL), así lo que se ve coincide con el daño. `rodear` mueve a los enemigos mientras esperan; `justo` premia rodar en el momento del golpe. No se manda nada nuevo por la red.
+- `primera.js`: `OPT.fp` es la preferencia y `Primera.on` si se está viendo así ahora (manejando, en fotos o caído vuelve a la cámara normal). Los brazos son una copia de los del personaje pegada a la cámara. En primera persona los enemigos guardan un poco más de distancia para que no tapen la pantalla.

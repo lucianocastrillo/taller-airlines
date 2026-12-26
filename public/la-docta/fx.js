@@ -37,7 +37,7 @@ void main(){vec4 c=texture2D(tC,vU);
     for(const m of W.det)m.visible=q>0;const w=this.wet&&q>0;M.color.setScalar(w?.72:1);M.specular.set(w?0xc08a60:0x5a4a42);M.shininess=w?90:55},
   render(){if(!this.post)this.init();if(this.q!=OPT.q)this.apply();const q=this.q,out=mode=='play'&&(T||me.room);if(this.wet&&q&&mode=='play'&&!this.said){this.said=1;log('Está garuando finito, culiado. El asfalto está como jabón.','y')}
     // la luna sigue a lo que mira la cámara, así la sombra cubre la pantalla con un mapa chico
-    cam.getWorldDirection(V);const k=-cam.position.y/V.y,fx=cam.position.x+V.x*k,fz=cam.position.z+V.z*k;moon.target.position.set(fx,0,fz);moon.position.set(fx+16,36,fz+28);
+    cam.getWorldDirection(V);const k=Primera.on?12:-cam.position.y/V.y,fx=cam.position.x+V.x*k,fz=cam.position.z+V.z*k;moon.target.position.set(fx,0,fz);moon.position.set(fx+16,36,fz+28);
     this.rain.visible=this.puddles.visible=this.wet&&q>0&&!out;this.rain.material.uniforms.uT.value=time;this.rain.material.uniforms.uC.value.set(fx,0,fz);
     if(!q){R.render(scene,cam);return}
     const P0=this.post,sz=R.getDrawingBufferSize(new THREE.Vector2()),w=sz.x,h=sz.y;
