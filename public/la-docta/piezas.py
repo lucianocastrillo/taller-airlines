@@ -305,14 +305,22 @@ for s in(-1,1):
         for b in(-.045,.045): bola((a,s*.33+b,.199),(.009,.009,.004),'#d9d4c4',ink=0,u=6,v=4)
     caja((0,s*.12,.1595),(.2,.03,.004),'@deck2',bev=0,ink=0)
 pieza('rueda',JUE); tubo([(-.038,0,0),(-.03,0,0),(.03,0,0),(.038,0,0)],[.045,.062,.062,.045],'@wh',n=12,steps=1,ink=.006); [caja((0,.03*math.cos(a),.03*math.sin(a)),(.08,.016,.016),'#c8562c',bev=0,ink=0) for a in(0,2.1,4.2)]
+exec(open(HERE+'/mascotas.py',encoding='utf8').read())
 # ---- salida ----
-OUT.pop('_',None); J={'_ox':OX} if 0 else {}; B=bytearray(); tv=ti=0
-for n,L in OUT.items():
-    J[n]=[]
-    for q in L:
-        P=np.clip(np.round(np.array(q['P'])*12000),-32767,32767).astype('<i2'); N=np.clip(np.round(np.array(q['N'])*127),-127,127).astype('i1'); I=np.array(q['I']).astype('<u2'); nv,ni=len(P),len(I)
-        while len(B)%2: B.append(0)
-        J[n].append([q['c'],round(q['t'],2),q['r'],len(B),nv,ni]); B+=P.tobytes()+I.tobytes()+N.tobytes(); tv+=nv; ti+=ni//3
+OUT.pop('_',None); MASC={n:OUT.pop(n) for n in list(OUT) if n[:2]=='pm'}; J={}; B=bytearray(); tv=ti=0
+def arma(OUT,J,B):
+  global tv,ti
+  for n,L in OUT.items():
+      J[n]=[]
+      for q in L:
+          P=np.clip(np.round(np.array(q['P'])*12000),-32767,32767).astype('<i2'); N=np.clip(np.round(np.array(q['N'])*127),-127,127).astype('i1'); I=np.array(q['I']).astype('<u2'); nv,ni=len(P),len(I)
+          while len(B)%2: B.append(0)
+          J[n].append([q['c'],round(q['t'],2),q['r'],len(B),nv,ni]); B+=P.tobytes()+I.tobytes()+N.tobytes(); tv+=nv; ti+=ni//3
+arma(OUT,J,B)
 k=(len(B)//2)//3*3; H='// Piezas de los personajes, modeladas en Blender (piezas.py). No editar a mano: se vuelve a exportar.\n'
 b1=base64.b64encode(bytes(B[:k])).decode(); b2=base64.b64encode(bytes(B[k:])).decode(); OUTF=sys.argv[-1]
 open(OUTF,'w').write(H+'// Cada pieza: [color o ranura, sin contorno, rígida, dónde empieza, vértices, índices]. Posición int16/12000, índices uint16, normal int8.\nconst MODI='+json.dumps(J,separators=(',',':'))+',OJOX='+json.dumps(OX)+';\nlet MODB="'+b1+'";\n'); open(OUTF.replace('modelos','modelos2'),'w').write(H+'MODB+="'+b2+'";\n'); s=b1+b2; print('piezas',len(J),'vert',tv,'tri',ti,'KB',len(s)//1024)
+J3={}; B3=bytearray(); t0=ti; arma(MASC,J3,B3); open(OUTF.replace('modelos','modelos3'),'w').write(H.replace('personajes','bichos (mascotas.py)')+'const MODM='+json.dumps(J3,separators=(',',':'))+',MASP='+json.dumps(PIV,separators=(',',':'))+',MODMB="'+base64.b64encode(bytes(B3)).decode()+'";\n'); print('bichos',ti-t0,'KB',len(B3)*4//3//1024)
+T={}
+for n,L in MASC.items(): q=n[2:].split('_')[0]; T[q]=T.get(q,0)+sum(len(x['I'])//3 for x in L)*(2 if n.split('_')[1][0] in 'apw' else 1)
+print(T)
