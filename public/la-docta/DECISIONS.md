@@ -547,3 +547,13 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `Fr.una(n,cerca)` elige qué dice cada uno: lo suyo, algo sobre vos (pelo, ropa, ruedas, vida, búsqueda), el barrio, la hora o el clima. También habla la gente de la vereda.
 - Enemigos nuevos: punk, metalero, rolinga y trapero (pinta en `bandLook`). Los de las juntadas (`ju`) son vecinos: no pelean.
 
+
+## Cámara VHS (vhs.js)
+- `Vhs.saca/guarda/pon(modo)`. La cámara se acomoda al final de todo (envuelve `Foto.cam`) y el efecto corre después de `FX.render`: copia la pantalla a una textura, la pasa por un sombreado y la vuelve a dibujar. Sin cámara en la mano no cuesta nada.
+- Se graba un lienzo aparte de 960x720 con `MediaRecorder` (mp4 si el navegador puede, si no webm) y el sonido de `AU.mg` y `AU.sg`. Cintas en IndexedDB `docta.vhs`, máximo 14 de tres minutos. No salen del equipo.
+- Red: `vh` (0 nada, 1 cámara en la mano, 2 grabando).
+
+## Tatuajes del cuerpo (tinta.js) y placard
+- Un solo lienzo con doce dibujos. `pintura()` lo envuelve en la piel según `pt.w`: 20 a 31 brazo, +40 lado derecho, +100 pierna, 220 cuello. Pinta: `tbi tbd tpi tpd tcu tco`.
+- `Pil.mig(p)` corre una vez por personaje: lentes, gorra, pañuelo y demás pasan de la pinta (`P.look`) al placard. Desde ahí `P.look` guarda solo cuerpo, cara, pelo y tatuajes.
+- Gestos: la cara de base es seria. `habla` es para hablar; `risa` solo al festejar, bailar o brindar.

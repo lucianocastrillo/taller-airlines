@@ -201,7 +201,7 @@ for hn,h in HE.items():
     pe=hn=='menuda'
     if pe:
         for s in(-1,1): tubo([p.pt(s*(a-.26),zo+.2,.004),p.pt(s*a,zo+.29,.012),p.pt(s*(a+.27),zo+.21,.012),p.pt(s*(a+.42),zo+.26,.022)],[.003,.0055,.0055,.002],INK,n=5,steps=2,ink=0)
-    for e,(lid,inc,by,bi,bo) in dict(calma=(.5,.07,.33,-.025,.02),bronca=(.5,.34,.25,-.09,.06),dolor=(.8,-.2,.34,.1,-.05),risa=(.46,-.1,.44,.02,0),guiño=(.5,0,.42,.02,.02)).items():
+    for e,(lid,inc,by,bi,bo) in dict(calma=(.57,.24,.27,-.075,.06),habla=(.52,.3,.27,-.085,.07),bronca=(.5,.36,.24,-.1,.07),dolor=(.8,-.2,.34,.1,-.05),risa=(.56,.2,.31,-.06,.07),guiño=(.55,.1,.36,-.03,.05)).items():
         pieza(f'g_{e}_{hn}',CABZ)
         for s in(-1,1):
             l=1 if e=='guiño' and s>0 else lid; q0=p.pt(s*a,zo,-.006); n=(p.pt(s*a,zo,.1)-q0).normalized(); q=n.to_track_quat('-Y','Z').to_matrix(); lf=lambda v,l=l:V((v.x,v.y,max(v.z,1-2*l+.12*v.x*v.x))); bola(q0,(r*1.13,r*.78,r*.99),'@parp',lf,rot=q@Matrix.Rotation(inc*s,3,'Y'),ink=.004,u=10,v=7)
@@ -219,8 +219,11 @@ for hn,h in HE.items():
                     u=(-1+2*(i+.5)/nt)*.8; hh=h*(1-u*u)**.5; z0,z1=zb+cu*u*u+y0*hh,zb+cu*u*u+y1*hh; dx=w*.8/nt*.92; Z=[p.pt(w*u-dx,z0,.009),p.pt(w*u+dx,z0,.009),p.pt(w*u+dx,z1,.009),p.pt(w*u-dx,z1,.009)]; obj(Z,[(0,1,2,3)],'@grill',ink=0,smooth=False,sheet=.001)
         if e in('calma','guiño'):
             if pe: tubo([p.pt(-w*.8,zb,.0),p.pt(0,zb-.02,.009),p.pt(w*.8,zb+.03,.0)],[.003,.012,.003],'@labio',n=8,steps=3,ink=.003)
-            li([(-w,zb+.01),(-w*.4,zb-.01),(w*.25,zb-.01),(w*.8,zb+.03),(w*1.05,zb+.1)]); li([(-w*.35,zb-.15),(0,zb-.17),(w*.35,zb-.15)],.003)
+            li([(-w*1.02,zb-.1),(-w*.62,zb-.015),(0,zb+.012),(w*.55,zb-.005),(w*.9,zb-.05),(w*1.08,zb-.13)],.0054); li([(-w*.4,zb-.17),(0,zb-.145),(w*.4,zb-.17)],.0034)
             pieza('diente_'+hn,CABZ); [obj([p.pt(.04+i*.075,zb-.055,.009),p.pt(.1+i*.075,zb-.055,.009),p.pt(.1+i*.075,zb+.0,.009),p.pt(.04+i*.075,zb+.0,.009)],[(0,1,2,3)],'@grill',ink=.002,smooth=False,sheet=.001) for i in range(2)]
+        if e in('calma','habla','bronca','risa'): [li([(s*.055,by-.03),(s*.07,by+.05),(s*.05,by+.12)],.003) for s in(-1,1)]
+        if e in('calma','habla') and not pe: [li([(s*w*1.3,zb+.24),(s*w*1.5,zb+.08),(s*w*1.45,zb-.1)],.0032) for s in(-1,1)]
+        if e=='habla': abierta(w*.92,.115,-.09,(.05,.85),(-.85,-.35))
         if e=='bronca': abierta(w*1.05,.12,-.12,(.02,.85),(-.8,-.08))
         if e=='dolor': abierta(w*.7,.15,-.1,(.45,.85),None)
         if e=='risa': abierta(w*1.35,.17,.2,(.1,.88),None); [li([(s*w*1.45,zb+.33),(s*w*1.6,zb+.2),(s*w*1.55,zb+.05)],.0035) for s in(-1,1)]
