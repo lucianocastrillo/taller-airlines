@@ -485,3 +485,18 @@ Los que caen usan el muñeco de trapo de `rig.js`; `Fis.down` decide cuándo y `
 
 ## Tomas de cine (cine.js)
 Duran entre uno y dos segundos, no frenan el juego y se cortan con cualquier tecla. La cámara normal se calcula igual y la toma se mezcla encima, así volver no salta.
+
+## Picadas (picadas.js)
+El rival usa `Vial` y se acomoda a la velocidad de tu auto, así la carrera es pareja con cualquier mejora. El fantasma se guarda en este navegador (`docta.fant`); por la red van solo los tiempos (`pt`) y dónde está el rival (`pi`).
+
+## Esquinas (esquinas.js)
+Quién manda sale de las paredes de `barrios.js`. Las bandas de la ciudad arrancan con paredes de fecha 1 para que cualquier pintada les gane. Las oleadas se generan con el número de barrio y de oleada, así los de la banda pelean contra los mismos.
+
+## Golpes (golpe.js)
+Cada jugador lleva su golpe y se combina con los de la banda por presencia (`gb`): la bóveda va por el que más avanzó y las bolsas se unen en una máscara. El blindado se mueve por el reloj.
+
+## Negocios (negocio.js)
+`P.neg` guarda la última cobranza y hasta cuándo hay mercadería; la caja se calcula al mirar, sin nada corriendo. Junta hasta doce horas.
+
+## Cámara
+A pie, si hay una pared pegada atrás, la cámara sube y mira desde arriba en vez de acercarse a la nuca (`camUp` en game.js).
