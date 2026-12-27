@@ -464,3 +464,6 @@ Las figuritas salen de `MOBS`, `NPCS` y `CAPS`, así lo que se agregue entra sol
 
 ## Autos y calle (manejo.js)
 Las carrocerías salen de un perfil lateral extruido (`CHP`), sin marcas ni modelos reales. La chapa lee un cubo de reflejos que se actualiza de a una cara. La calle mojada lee la escena dibujada al revés, a media resolución, solo en calidad Alta y con lluvia o de noche; si el juego va lento 5 segundos se apaga sola. El desenfoque compara la cámara con la del cuadro anterior y deja nítido el auto. No suma luces, para no recompilar materiales.
+
+## Voz con distancia (voz.js)
+Audio directo entre navegadores con WebRTC. Supabase solo lleva la oferta y la respuesta de cada par (`sig` en live.js), con las rutas ya juntadas para gastar dos mensajes por conexión. Arranca apagada en cada visita y antes de prenderla se avisa que te escucha cualquiera que esté cerca y que las compus se ven la IP. Silenciar corta la conexión en los dos sentidos. Usa STUN público y no hay TURN: en redes cerradas algunos pares no conectan (`LIVE_CFG.ice` permite sumar uno).
