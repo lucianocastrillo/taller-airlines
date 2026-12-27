@@ -467,3 +467,6 @@ Las carrocerías salen de un perfil lateral extruido (`CHP`), sin marcas ni mode
 
 ## Voz con distancia (voz.js)
 Audio directo entre navegadores con WebRTC. Supabase solo lleva la oferta y la respuesta de cada par (`sig` en live.js), con las rutas ya juntadas para gastar dos mensajes por conexión. Arranca apagada en cada visita y antes de prenderla se avisa que te escucha cualquiera que esté cerca y que las compus se ven la IP. Silenciar corta la conexión en los dos sentidos. Usa STUN público y no hay TURN: en redes cerradas algunos pares no conectan (`LIVE_CFG.ice` permite sumar uno).
+
+## Más Córdoba (cordoba.js)
+Bodegones y shopping son lugares con puerta (`LUG` con `own:1`): se apoyan en la cara de un edificio que ya existe, así no cambian las paredes pintadas ni las manzanas. La carta deja una sola mejora por vez. Las tiendas sortean con la fecha y el nivel. El trolebús sale del reloj, igual para todos, y no manda nada por la red. El Arco y el reloj cucú se dibujan al armar la ciudad.

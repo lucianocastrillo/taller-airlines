@@ -435,7 +435,7 @@ function buildWorld(scene){
   for(const[,x,z]of STOPS){cube(x,.1,z,.18,3,.18,'#2b2631');cube(x,2.6,z,1.1,1,.14,'#ffb52e','glow');cube(x+1.4,.1,z,2.2,.5,.6,'#2f6fc4');solid(x+.3,z-.3,x+2.5,z+.3,1)}
   bus(208.6,20,1);bus(-20,-144.4,0);bus(-90,208.6,0);bus(16.6,-22,1);bus(-60,17.8,0);bus(20,144.8,0);
 
-  W.walls.push(...W.newW);Mundo.hitos();flush(scene);
+  W.walls.push(...W.newW);Mundo.hitos();Cba.hitos();flush(scene);
   // puertas y vidrios sueltos, para abrir y romper
   {const dm=W.doorM=new THREE.InstancedMesh(new THREE.BoxGeometry(1.7,2.5,.12).translate(.85,1.4,0),new THREE.MeshLambertMaterial(),W.doors.length),gm=W.glassM=new THREE.InstancedMesh(new THREE.BoxGeometry(1.7,1.2,.08),new THREE.MeshLambertMaterial({transparent:true,opacity:.6,emissive:0x332a1a}),W.glass.length);dm.frustumCulled=gm.frustumCulled=false;W.doors.forEach(d=>{setDoor(d);dm.setColorAt(d.i,tmpC.set(d.col))});W.glass.forEach(g=>{setGlass(g);gm.setColorAt(g.i,tmpC.set(g.lit?'#ffd890':'#6a8ab0'))});scene.add(dm,gm)}
   // halos de los faroles
