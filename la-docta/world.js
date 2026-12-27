@@ -59,12 +59,13 @@ function makeMats(){
   {const m=Manejo.mat(),c=cutout(new THREE.MeshPhongMaterial({vertexColors:true,shininess:90,specular:0x6a6a70})),f=c.onBeforeCompile,h=m.onBeforeCompile;c.onBeforeCompile=s=>{f(s);h(s)};M.chapa=c}
   M.leaf=cutout(new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));
   M.glow=new THREE.MeshBasicMaterial({vertexColors:true});
-  const as=cv(256,256,(g,w,h)=>{g.fillStyle='#4a4653';g.fillRect(0,0,w,h);noise(g,w,h,5000,.09);g.strokeStyle='rgba(20,16,26,.5)';for(let i=0;i<5;i++){g.beginPath();let x=RND()*w,y=RND()*h;g.moveTo(x,y);for(let k=0;k<6;k++)g.lineTo(x+=RND()*40-20,y+=RND()*40-20);g.stroke()}});
+  const fino=(g,w,h,C,n,a,b)=>{if(REAL)for(let i=0;i<n;i++){g.fillStyle=C[Math.random()*C.length|0];g.fillRect(Math.random()*w,Math.random()*h,a,b)}},K2=REAL?2:1;
+  const as=cv(256*K2,256*K2,(g,w,h)=>{g.scale(K2,K2);w/=K2;h/=K2;g.fillStyle='#4a4653';g.fillRect(0,0,w,h);noise(g,w,h,5000,.09);g.strokeStyle='rgba(20,16,26,.5)';for(let i=0;i<5;i++){g.beginPath();let x=RND()*w,y=RND()*h;g.moveTo(x,y);for(let k=0;k<6;k++)g.lineTo(x+=RND()*40-20,y+=RND()*40-20);g.stroke()}fino(g,w,h,['rgba(255,245,230,.16)','rgba(10,8,14,.22)','rgba(150,140,150,.18)'],26000,.5,.5)});
   M.road=new THREE.MeshPhongMaterial({map:tex(as),vertexColors:true,shininess:55,specular:0x5a4a42});
   const ve=cv(128,128,(g,w,h)=>{g.fillStyle='#8f8583';g.fillRect(0,0,w,h);g.strokeStyle='rgba(40,30,40,.42)';g.lineWidth=2;for(let i=0;i<4;i++)for(let k=0;k<4;k++){g.fillStyle=`rgba(${RND()>.5?'255,240,220':'20,10,20'},${RND()*.12})`;g.fillRect(i*32,k*32,32,32);g.strokeRect(i*32,k*32,32,32)}noise(g,w,h,700,.08)});
   M.walk=new THREE.MeshLambertMaterial({map:tex(ve),vertexColors:true});
   M.roof=cutout(new THREE.MeshLambertMaterial({map:tex(ve),vertexColors:true}));
-  const gr=cv(256,256,(g,w,h)=>{g.fillStyle='#3f6b3d';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){g.fillStyle=pick2(['#4d7d46','#335a35','#5b8a4c','#2f5232']);g.fillRect(RND()*w,RND()*h,2,4)}});
+  const gr=cv(256*K2,256*K2,(g,w,h)=>{g.scale(K2,K2);w/=K2;h/=K2;g.fillStyle='#3f6b3d';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){g.fillStyle=pick2(['#4d7d46','#335a35','#5b8a4c','#2f5232']);g.fillRect(RND()*w,RND()*h,2,4)}fino(g,w,h,['#4a7440','#3a5c36','#587f45','#2f4f2e','#6a8a4c','#7a8a50'],42000,.5,2.4)});
   M.grass=new THREE.MeshLambertMaterial({map:tex(gr),vertexColors:true});
   const wa=cv(256,256,(g,w,h)=>{g.fillStyle='#24566a';g.fillRect(0,0,w,h);for(let i=0;i<150;i++){g.strokeStyle=`rgba(160,225,235,${RND()*.3})`;g.beginPath();const x=RND()*w,y=RND()*h;g.moveTo(x,y);g.quadraticCurveTo(x+14,y-5,x+28,y);g.stroke()}});
   M.water=new THREE.MeshPhongMaterial({map:tex(wa),shininess:90,specular:0xffb060,emissive:0x0c2a36});W.water=M.water.map;

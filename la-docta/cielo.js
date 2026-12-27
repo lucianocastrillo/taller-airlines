@@ -39,7 +39,7 @@ void main(){vec3 d=normalize(vD);float y=d.y,az=atan(d.x,d.z);vec3 c=mix(uHor,uT
   tick(dt){if(!this.dome){if(!FX.sky)return;this.init();this.night()}const o=mode=='play'&&!T&&!In.r&&!me.cine;if(!o){if(this.out)this.night();return}
     const w=CLIM[this.w()],q=this.out?Math.min(1,dt/14):1;this.out=1;this.nb+=(w[1]-this.nb)*q;this.r+=(w[2]-this.r)*q;this.fo+=(w[3]-this.fo)*q;const h=this.h(),p=this.pal(h),u=this.u,nb=this.nb,day=1-p.n(9);u.uT.value=time;
     p.c(1,u.uTop.value);p.c(2,u.uHor.value);const fg=p.c(3,scene.fog.color),gr=this.B.set('#8a90a0').multiplyScalar(.12+.88*day);u.uTop.value.lerp(gr,nb*.72);u.uHor.value.lerp(gr,nb*.6);fg.lerp(gr,nb*.55);scene.background.copy(fg);
-    p.c(4,FX.sky.color);p.c(5,FX.sky.groundColor);p.c(7,moon.color);p.c(7,u.uSc.value);const lo=OPT.q?0:1;FX.sky.intensity=p.n(6)*(1+day*.85)+lo*.4;moon.intensity=p.n(8)*(1+day*.35)*(1-.66*nb*day-.3*nb*(1-day))*(lo?.68:1);
+    p.c(4,FX.sky.color);p.c(5,FX.sky.groundColor);p.c(7,moon.color);p.c(7,u.uSc.value);const lo=OPT.q?0:1,rl=REAL&&!lo?1:0;FX.sky.intensity=(p.n(6)*(1+day*.85)+lo*.4)*(1-.2*rl);moon.intensity=p.n(8)*(1+day*.35)*(1+.28*rl)*(1-.66*nb*day-.3*nb*(1-day))*(lo?.68:1);
     const kl=clamp(p.n(9)+nb*.45*day,0,1);this.k=kl;this.lamps(kl);warm.intensity=60*(.12+.88*kl)*(Primera.on?.35:1);u.uN.value=1-day;u.uC.value=nb;u.uF.value=this.fo;this.sun(h);
     // la sombra sigue al sol: FX.render le suma esto a lo que mira la cámara
     const s=u.uSun.value,y=Math.max(.5,s.y);this.dir=[s.x*34/y*.62,34,Math.max(12,s.z*34)];

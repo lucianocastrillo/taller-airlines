@@ -1,24 +1,38 @@
 // Personajes: cuerpos caricaturescos hechos con formas simples, unidos por miembro.
-const toonGrad=(()=>{const t=new THREE.DataTexture(new Uint8Array([90,90,90,255,170,170,170,255,255,255,255,255]),3,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
-const outMat=new THREE.MeshBasicMaterial({color:0x140d16,side:THREE.BackSide});
+// Estilo realista (lo normal) o de dibujito, en Opciones: sin contorno de tinta, luz que cae de a poco, cuerpos con otras proporciones.
+// Se lee al arrancar porque cambia la forma de los cuerpos; al cambiarlo se recarga la página.
+const REAL=(()=>{try{return JSON.parse(localStorage['docta.opt']||'{}').real!==0}catch(e){return true}})();
+// Rampa de luz: con la realista, la sombra entra suave, como en una piel o una tela de verdad
+const lightRamp=(lo,hi)=>{const d=new Uint8Array(64*4);for(let i=0;i<64;i++){const x=i/63*2-1,k=Math.max(0,Math.min(1,(x+.22)/1.22)),e=Math.pow(k,1.15);for(let q=0;q<3;q++)d[i*4+q]=lo[q]+(hi[q]-lo[q])*e;d[i*4+3]=255}const t=new THREE.DataTexture(d,64,1);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t};
+const toonGrad=REAL?lightRamp([10,9,14],[255,255,255]):(()=>{const t=new THREE.DataTexture(new Uint8Array([90,90,90,255,170,170,170,255,255,255,255,255]),3,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const outMat=new THREE.MeshBasicMaterial({color:0x140d16,side:THREE.BackSide,visible:!REAL});
 // El contorno se manda un poco para atrás en profundidad: marca el borde de afuera y no asoma como rayas donde se cruzan las piezas
 const inkBack=(s,k)=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=projectionMatrix*vec4(mvPosition.xyz-normalize(-mvPosition.xyz)*'+k+',1.);gl_Position.z=q.z/q.w*gl_Position.w;}')};
 outMat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*.034;');inkBack(s,'.12')};
 // Estilo graffiti de los personajes: contorno de tinta grueso e irregular, sombra dura de dos tonos y un grano apenas visible.
-const inkGrad=(()=>{const t=new THREE.DataTexture(new Uint8Array([72,52,118,255,255,250,240,255]),2,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
-const inkMat=new THREE.MeshBasicMaterial({color:0x140d16,side:THREE.BackSide});
+const inkGrad=REAL?lightRamp([14,9,12],[255,251,244]):(()=>{const t=new THREE.DataTexture(new Uint8Array([72,52,118,255,255,250,240,255]),2,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const inkMat=new THREE.MeshBasicMaterial({color:0x140d16,side:THREE.BackSide,visible:!REAL});
 // thin (0 a 1, por pieza en merge) afina el contorno: las viseras y alas sobre los anteojos no tapan los vidrios con tinta,
 // y los vidrios no tienen: el de abajo salía por la cara como una raya negra
 inkMat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float thin;').replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*(1.-thin)*(.058+.012*sin(dot(position,vec3(23.,17.,29.)))+.006*sin(dot(position,vec3(-61.,43.,7.))));');inkBack(s,'.34')};
 const spray=m=>{m.onBeforeCompile=s=>{const v='#include <common>\nvarying vec3 vSp;';s.vertexShader=s.vertexShader.replace('#include <common>',v).replace('#include <begin_vertex>','#include <begin_vertex>\nvSp=position;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>',v).replace('#include <dithering_fragment>','#include <dithering_fragment>\nfloat sp=fract(sin(dot(floor(vSp*48.),vec3(12.9898,78.233,37.719)))*43758.5453);gl_FragColor.rgb*=1.-.05*step(.8,sp);')};m.customProgramCacheKey=()=>'spray';return m};
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',v);
+  // Tela y piel: trama fina, pliegues suaves, borde que agarra la luz del cielo y sombra entre las partes de abajo
+  if(REAL)s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+float h3(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5453);}
+float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{vec3 q=vSp*vec3(9.,5.5,9.);float e=.35,a=n3(q),fd=clamp(1.-length(fwidth(vSp))*9.,0.,1.);normal=normalize(normal+(vec3(n3(q+vec3(e,0.,0.)),n3(q+vec3(0.,e,0.)),n3(q+vec3(0.,0.,e)))-a)*.34*fd);}`)
+   .replace('#include <opaque_fragment>',`{vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(dot(vd,normal),0.,1.),3.2),fd=clamp(1.-length(fwidth(vSp))*22.,0.,1.);float tr=(fract((vSp.x+vSp.y)*46.)-.5)*(fract((vSp.y-vSp.x)*46.)-.5);outgoingLight*=1.+tr*.22*fd-.05*n3(vSp*23.);{float l=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=mix(vec3(l),outgoingLight,.86)*.9;}outgoingLight+=diffuseColor.rgb*fr*.3*(.35+.65*clamp(normal.y,0.,1.));}
+#include <opaque_fragment>`);
+  else s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nfloat sp=fract(sin(dot(floor(vSp*48.),vec3(12.9898,78.233,37.719)))*43758.5453);gl_FragColor.rgb*=1.-.05*step(.8,sp);')};m.customProgramCacheKey=()=>'spray';return m};
 // Cabeza, manos y zapatillas más grandes que el cuerpo: grow agranda piezas alrededor de un punto; la cabeza crece desde el cuello.
 // bag ensancha la ropa en x y z alrededor del eje del miembro (merge lo aplica después de rotar, así sirve con piezas giradas)
-const HK=1.2,HIP=1.2,HY=1.06,HZ=.02,hp=(x,y,z)=>[x*HK,HY+(y-HY)*HK,HZ+(z-HZ)*HK];
+const HK=REAL?.88:1.2,HIP=1.2,HY=1.06,HZ=.02,hp=(x,y,z)=>[x*HK,HY+(y-HY)*HK,HZ+(z-HZ)*HK];
 // Anteojos con gorra: los vidrios bajan hasta quedar enteros debajo del borde de adelante de cada gorra (altura sobre el centro de la cabeza)
 const lensY=L=>{const e={flat:.085,side:.085,peak:.1,back:.105,bucket:.055,beanie:.036,army:.04}[L.hat];return e?e-.077:.07};
 const grow=(parts,k,cx,cy,cz)=>parts.map(([g,c,x=0,y=0,z=0,sx=1,sy=1,sz=1,...r])=>[g,c,cx+(x-cx)*k,cy+(y-cy)*k,cz+(z-cz)*k,sx*k,sy*k,sz*k,...r]);
-const bag=(parts,k)=>parts.map(([g,c,x=0,y=0,z=0,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0,b=1])=>[g,c,x,y,z,sx,sy,sz,rx,ry,rz,b*k]);
+const bag=(parts,k)=>parts.map(([g,c,x=0,y=0,z=0,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0,b=1])=>[g,c,x,y,z,sx,sy,sz,rx,ry,rz,b*k*(REAL?.79:1)]);
 const S={sph:new THREE.SphereGeometry(1,14,10),cyl:new THREE.CylinderGeometry(1,1,1,12),box:new THREE.BoxGeometry(1,1,1),dome:new THREE.SphereGeometry(1,14,7,0,6.284,0,1.6),tor:new THREE.TorusGeometry(1,.2,7,16),cap:new THREE.CapsuleGeometry(1,1,4,12)};
 const taper=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,12);
 function merge(parts,np){const P=[],N=[],C=[],I=[],J=[],m=new THREE.Matrix4(),e=new THREE.Euler(),q=new THREE.Quaternion(),v=new THREE.Vector3(),n3=new THREE.Matrix3(),c=new THREE.Color();
@@ -31,13 +45,15 @@ const dark=(c,k=.72)=>'#'+new THREE.Color(c).multiplyScalar(k).getHexString();
 // en la ropa ancha. Alta (2): además todo más redondo. Lo que se pone en cada casillero cambia la forma, no solo el color.
 const SH={sph:new THREE.SphereGeometry(1,22,16),cyl:new THREE.CylinderGeometry(1,1,1,20),box:S.box,dome:new THREE.SphereGeometry(1,22,10,0,6.284,0,1.6),tor:new THREE.TorusGeometry(1,.2,10,24),cap:new THREE.CapsuleGeometry(1,1,6,16)};
 // El frente del personaje mira a +z
+// En realista los pliegues de la ropa son finos y los ojos, la nariz y las cejas, más chicos
+const SR=q=>({...q,tor:new THREE.TorusGeometry(1,.085,8,q==SH?24:16)}),S2=REAL?SR(S):S,SH2=REAL?SR(SH):SH,cara=(P,k=.7)=>REAL?P.map(([g,c,x=0,y=0,z=0,sx=1,sy=1,sz=1,...r])=>y>1.2&&Math.abs(x)>.03?[g,c,Math.sign(x)*.125+(x-Math.sign(x)*.135)*k,1.325+(y-1.33)*k,z+.012,sx*k,sy*k,sz*.9,...r]:[g,c,x*.85,y,z,sx*.82,sy*.8,sz,...r]):P;
 function humanGeo(o,d=0){
   const L={skin:'#c98a62',hood:'#c8322f',pants:'#2f6fc4',shoe:'#e8e2d6',cap:'#3a3742',hat:'flat',hair:'short',hairc:'#241a1c',uni:0,...o},sk=L.skin,hd=L.hood,pt=L.pants,g={},
-    Q=d>1?SH:S,taper=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,d>1?20:12,h>.3?d?7:5:1),cam=L.top=='camiseta',top=cam?'remera':L.top||'buzo',lg=L.legs||'ancho',ft=L.feet||'gordas',f=d>0;
+    Q=d>1?SH2:S2,taper=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,d>1?20:12,h>.3?d?7:5:1),cam=L.top=='camiseta',top=cam?'remera':L.top||'buzo',lg=L.legs||'ancho',ft=L.feet||'gordas',f=d>0;
   // mano: en Baja un puño con pulgar; con detalle, palma, cuatro dedos cerrados y pulgar
   const hand0=(c,y,k=1)=>f?[[Q.sph,c,0,y+.01,0,.15*k,.15*k,.15*k],...[0,1,2,3].map(i=>[Q.cap,c,(-.075+i*.05)*k,y-.05*k,.1*k,.034*k,.05*k,.034*k,.45]),[Q.cap,c,.11*k,y+.05*k,.08*k,.035*k,.05*k,.035*k,.3,0,-.55]]
     :k<1?[[S.sph,c,0,-.62,.02,.14,.15,.14]]:[[S.sph,c,0,y,.03,.18,.17,.18],[S.sph,c,.09,y+.05,.14,.06,.09,.07]];
-  const hand=(c,y,k)=>grow(hand0(c,y,k),1.3,0,y,0),shoe=s=>grow(shoe0(s),1.22,0,-.93,.1);
+  const hand=(c,y,k)=>grow(hand0(c,y,k),REAL?.94:1.3,0,y,0),shoe=s=>grow(shoe0(s),REAL?.92:1.22,0,-.93,.1);
   const shoe0=s=>[...L.fq?[[Q.box,L.fq,s*(ft=='botas'?.22:ft=='skate'?.2:.24),-.86,.12,.04,.06,.3]]:[],...ft=='botas'?[[Q.cyl,L.shoe,0,-.72,.02,.21,.28,.21],[Q.sph,L.shoe,0,-.84,.13,.23,.15,.36],[Q.cyl,'#2b2631',0,-.93,.13,.24,.08,.37],...[0,1,2].map(i=>[Q.box,'#17131c',0,-.64-i*.07,.21,.14,.025,.03])]
     :ft=='skate'?[[Q.sph,L.shoe,0,-.85,.15,.21,.12,.38],[Q.cyl,'#f4efe4',0,-.93,.15,.222,.07,.39],[Q.box,dark(L.shoe),0,-.745,.27,.15,.03,.14,.32]]
     :[[Q.sph,L.shoe,0,-.82,.15,.25,.17,.42],[Q.cyl,'#f4efe4',0,-.925,.15,.262,.09,.43],...[0,1,2].map(i=>[Q.box,L.lace||'#c8322f',0,-.668-i*.018,.2+i*.085,.17-i*.015,.028,.035,.25+i*.12])]];
@@ -68,10 +84,10 @@ function humanGeo(o,d=0){
     if(L.bag)T.push([Q.box,L.bag,0,.42,-.45-cz,.5,.62,.26],[Q.box,dark(L.bag),0,.3,-.6-cz,.36,.28,.1])}
   T.push(...bag(T.splice(0),L.uni?1.04:1.09),[Q.cyl,dark(sk,.85),0,.96,0,.13,.2,.13]);
   // cabeza grande; cejas y boca van aparte, en faceGeo, para cambiar el gesto
-  const h0=T.length,y=1.27;T.push([Q.sph,sk,0,y,0,.35,.36,.34],[Q.sph,sk,0,y-.17,.05,.27,.19,.28],[Q.sph,sk,-.35,y-.02,0,.07,.1,.06],[Q.sph,sk,.35,y-.02,0,.07,.1,.06],[Q.sph,dark(sk,.9),0,y-.05,.36,.075,.07,.09]);
+  const h0=T.length,y=1.27;T.push([Q.sph,sk,0,y,0,.35,.36,.34],[Q.sph,sk,0,y-.17,.05,.27,.19,.28],[Q.sph,sk,-.35,y-.02,0,.07,.1,.06],[Q.sph,sk,.35,y-.02,0,.07,.1,.06],REAL?[Q.sph,dark(sk,.95),0,y-.035,.345,.05,.085,.085]:[Q.sph,dark(sk,.9),0,y-.05,.36,.075,.07,.09]);
   if(L.mask)T.push([Q.sph,L.mask,0,y-.15,.08,.31,.2,.3]);
   if(L.shades){const ly=y+lensY(L),lh=ly==y+.07?.16:.13;T.push([Q.box,'#0e0b12',-.14,ly,.33,.27,lh,.08,0,-.25,0,1,1],[Q.box,'#0e0b12',.14,ly,.33,.27,lh,.08,0,.25,0,1,1])}
-  else for(const s of[-1,1])T.push(...(L.oj?[[Q.sph,'#5a3a5a',s*.137,y+.02,.27,.16,.165,.07]]:[]),[Q.sph,L.oj?'#f4e08a':'#fff',s*.135,y+.06,.28,.135,.13,.075],[Q.sph,'#17131c',s*.12,y+.04,.345,.062,.075,.025],[Q.sph,'#fff',s*.12+.022,y+.07,.368,.018,.02,.008]);
+  else for(const s of[-1,1])T.push(...cara([...(L.oj?[[Q.sph,'#5a3a5a',s*.137,y+.02,.27,.16,.165,.07]]:[]),[Q.sph,L.oj?'#f4e08a':'#fff',s*.135,y+.06,.28,.135,.13,.075],[Q.sph,'#17131c',s*.12,y+.04,.345,.062,.075,.025],[Q.sph,'#fff',s*.12+.022,y+.07,.368,.018,.02,.008]]));
   if(L.beard)T.push([Q.sph,L.hairc,0,y-.29,.2,.17,.12,.13]);if(L.must)T.push([Q.box,L.hairc,0,y-.135,.35,.26,.06,.06]);
   const hc=L.hairc,cp=L.cap,h=L.hat,tn=L.shades?[0,0,0,1,.8]:[],tr=L.shades?[0,0,1,.8]:[];
   if(L.hair=='afro')T.push([Q.sph,hc,0,y+.2,-.1,.48,.4,.42]);
@@ -115,7 +131,7 @@ const faceCache={};function faceGeo(L,e,d){const top={flat:.06,side:.06,peak:.06
     if(e=='bronca')P.push([Q.box,m,.02,y-.2,.32,.23,.09,.035],[Q.box,L.grill||'#f4efe4',.02,y-.2,.33,.2,.06,.035],[Q.box,m,.02,y-.2,.349,.19,.01,.01]);
     if(e=='dolor')P.push([Q.sph,'#3a1218',.02,y-.22,.31,.07,.08,.05]);
     if(e=='risa'){P.push([Q.sph,'#3a1218',.02,y-.2,.31,.17,.1,.055]);for(let i=0;i<6;i++){const u=i-2.5;tooth(.02+u*.049,y-.17+u*u*.003,.355);if(L.grill)tooth(.02+u*.049,y-.222+u*u*.003,.352)}}}
-  const g=merge(grow(P,HK,0,HY,HZ));g.userData.keep=1;return faceCache[k]=g}
+  const g=merge(grow(cara(P),HK,0,HY,HZ));g.userData.keep=1;return faceCache[k]=g}
 function dogGeo(q){const[b,k,cl]=q||['#4a3426','#1d1618','#c8322f'],g={};const leg=()=>merge([[taper(.09,.06,.5),b,0,-.24],[S.sph,k,0,-.5,.05,.09,.06,.13]]);g.legL=g.legR=g.armL=g.armR=leg();
   g.torso=merge([[S.sph,b,0,.1,-.1,.27,.28,.62],[S.sph,k,0,.22,-.1,.25,.2,.55],[S.sph,b,0,.16,.3,.27,.3,.28],[S.cyl,b,0,.38,.5,.15,.4,.17,.7],[S.sph,b,0,.58,.68,.22,.21,.24],[S.sph,k,0,.52,.93,.12,.11,.19],[S.cone||taper(0,.08,.22),k,-.13,.82,.62],[taper(0,.08,.22),k,.13,.82,.62],[S.sph,'#ffb52e',-.1,.63,.86,.04,.04,.03],[S.sph,'#ffb52e',.1,.63,.86,.04,.04,.03],[S.cap,b,0,.32,-.82,.05,.2,.05,-.8],[S.box,cl,0,.38,.42,.38,.1,.36,.7],[S.box,'#f4efe4',0,.44,.98,.12,.05,.05]]);return g}
 const motoGeo=()=>merge([[S.tor,'#17131c',0,.34,.75,.3,.3,.42,0,1.571],[S.tor,'#17131c',0,.34,-.7,.3,.3,.42,0,1.571],[S.box,'#2f6fc4',0,.62,.05,.36,.34,.9],[S.box,'#17131c',0,.82,-.35,.38,.14,.75],[S.box,'#e8e2d6',0,.75,.62,.42,.42,.2,-.3],[S.cyl,'#c9ccd6',0,1.02,.5,.04,.9,.04,0,0,1.571],[S.sph,'#ffe6ad',0,.78,.78,.12,.12,.08],[S.cyl,'#8a8790',.24,.36,-.35,.08,.8,.08,1.571],[S.box,'#2f6fff',-.14,1.05,-.72,.14,.12,.12],[S.box,'#ff3a3a',.14,1.05,-.72,.14,.12,.12]]);
@@ -209,7 +225,7 @@ class Actor{
     const g=this.g=this.geo(this.dq=OPT.q);this.own=!key;this.parts=[];
     this.mat=spray(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:inkGrad,transparent:!!look.ghost,opacity:look.ghost?.75:1}));
     const add=(geo,par,x,y,z,k)=>{const p=new THREE.Group();if(k)this.parts.push([p,k]);p.position.set(x,y,z);p.add(Object.assign(new THREE.Mesh(geo,this.mat),{castShadow:true}));if(!look.ghost)p.add(new THREE.Mesh(geo,inkMat));par.add(p);return p};
-    const w=this.w=look.wide||(look.uni||look.obj||look.dog?1:1.1);
+    const w=this.w=(look.wide||(look.uni||look.obj||look.dog?1:REAL?.98:1.1))*(REAL&&!look.obj&&!look.dog?.93:1);
     if(look.obj)this.torso=add(g.torso,this.body,0,.15,0);
     else if(look.dog){this.torso=add(g.torso,this.body,0,.55,0);this.rg={};Rig.live.add(this);this.legL=add(g.legL,this.body,-.15,.52,-.4);this.legR=add(g.legR,this.body,.15,.52,-.4);this.armL=add(g.armL,this.body,-.15,.52,.3);this.armR=add(g.armR,this.body,.15,.52,.3)}
     else{Rig.build(this,g,w);

@@ -4,7 +4,7 @@
 // el paso avanza con la distancia recorrida (no patina), el peso se inclina al arrancar, frenar y doblar, y cada articulación llega con resorte.
 // Si alguien tocó las piernas después de anim(), se respeta esa pose y la rodilla se dobla sola. Al caer, el cuerpo es un muñeco de trapo con física.
 const RB=['legL','kneeL','footL','legR','kneeR','footR','torso','chest','head','armL','elbL','wriL','armR','elbR','wriR'],RY={knee:.56,ank:1.05,chest:.3,neck:.98,elb:.35,wri:.69},LL=[RY.knee,RY.ank-RY.knee],AL=[RY.elb,RY.wri-RY.elb];
-const inkSk=new THREE.MeshBasicMaterial({color:0x140d16,side:THREE.BackSide});inkSk.onBeforeCompile=inkMat.onBeforeCompile;inkSk.customProgramCacheKey=()=>'inkSk';
+const inkSk=new THREE.MeshBasicMaterial({color:0x140d16,side:THREE.BackSide,visible:!REAL});inkSk.onBeforeCompile=inkMat.onBeforeCompile;inkSk.customProgramCacheKey=()=>'inkSk';
 const depSk=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
 const LGT=RY.ank;const smo=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k,wrp=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const Rig={live:new Set(),v:Array.from({length:12},()=>new THREE.Vector3()),m:[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4()],q:Array.from({length:6},()=>new THREE.Quaternion()),e:new THREE.Euler(),
