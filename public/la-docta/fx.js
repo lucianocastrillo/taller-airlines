@@ -21,8 +21,8 @@ void main(){vec4 c=texture2D(tC,vU);
     // lluvia: rayitas que caen en el shader, envueltas alrededor de la cámara; la CPU no mueve nada
     const N=1400,p=[],e=[];for(let i=0;i<N;i++){const x=Math.random()*60,y=Math.random()*24,z=Math.random()*60;p.push(x,y,z,x,y,z);e.push(0,1)}
     const rg=new T3.BufferGeometry();rg.setAttribute('position',new T3.Float32BufferAttribute(p,3));rg.setAttribute('e',new T3.Float32BufferAttribute(e,1));
-    this.rain=new T3.LineSegments(rg,new T3.ShaderMaterial({uniforms:{uT:{value:0},uC:{value:new T3.Vector3()}},transparent:true,depthWrite:false,
-      vertexShader:'attribute float e;uniform float uT;uniform vec3 uC;void main(){vec3 p=position;p.y=mod(p.y-uT*22.,24.);p.x=uC.x+mod(p.x-uC.x,60.)-30.+e*.35;p.z=uC.z+mod(p.z-uC.z,60.)-30.+e*.35;p.y-=e*1.1;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
+    this.rain=new T3.LineSegments(rg,new T3.ShaderMaterial({uniforms:{uT:{value:0},uC:{value:new T3.Vector3()},uN:{value:0}},transparent:true,depthWrite:false,
+      vertexShader:'attribute float e;uniform float uT;uniform vec3 uC;uniform float uN;void main(){vec3 p=position;p.y=mod(p.y-uT*22.,24.);p.x=uC.x+mod(p.x-uC.x,60.)-30.+e*.35;p.z=uC.z+mod(p.z-uC.z,60.)-30.+e*.35;p.y-=e*1.1;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);if(distance(p.xz,cameraPosition.xz)<uN)gl_Position=vec4(2.,2.,2.,1.);}',
       fragmentShader:'void main(){gl_FragColor=vec4(.72,.86,1.,.42);}'}));this.rain.frustumCulled=false;scene.add(this.rain);
     // asfalto mojado: el reflejo de cada farol, una franja cortada hacia la cámara, como en una historieta
     const st=tex(cv(32,128,g=>{for(let y=0;y<128;y+=6){const k=Math.exp(-(((y-84)/34)**2)),w=(4+12*k)*(.7+Math.random()*.5);g.fillStyle=`rgba(255,255,255,${.25+.75*k})`;g.fillRect(16-w,y,w*2,4)}}),0);
@@ -39,7 +39,7 @@ void main(){vec4 c=texture2D(tC,vU);
   render(){if(!this.post)this.init();if(this.q!=OPT.q)this.apply();const q=this.q,out=mode=='play'&&(T||me.room);if(this.wet&&q&&!out&&mode=='play'&&!this.said){this.said=1;log('Está garuando finito, culiado. El asfalto está como jabón.','y')}
     // la luna sigue a lo que mira la cámara, así la sombra cubre la pantalla con un mapa chico
     cam.getWorldDirection(V);const k=Primera.on?12:-cam.position.y/V.y,fx=cam.position.x+V.x*k,fz=cam.position.z+V.z*k;moon.target.position.set(fx,0,fz);const sd=Cielo.out&&Cielo.dir||[16,36,28];moon.position.set(fx+sd[0],sd[1],fz+sd[2]);
-    this.rain.visible=this.puddles.visible=this.wet&&q>0&&!out&&!In.r;this.puddles.material.opacity=clamp(Cielo.r*1.6,0,1)*Cielo.k;if(!this.puddles.material.opacity)this.puddles.visible=false;this.rain.material.uniforms.uT.value=time;this.rain.material.uniforms.uC.value.set(fx,0,fz);
+    this.rain.visible=this.puddles.visible=this.wet&&q>0&&!out&&!In.r;this.puddles.material.opacity=clamp(Cielo.r*1.6,0,1)*Cielo.k;if(!this.puddles.material.opacity)this.puddles.visible=false;this.rain.material.uniforms.uT.value=time;this.rain.material.uniforms.uN.value=Manejo.inn()?2.6:0;this.rain.material.uniforms.uC.value.set(fx,0,fz);
     Manejo.env();Manejo.mirror();if(!q){R.render(scene,cam);return}
     const P0=this.post,sz=R.getDrawingBufferSize(new THREE.Vector2()),w=sz.x,h=sz.y;
     if(this.rt.width!=w||this.rt.height!=h){this.rt.setSize(w,h);this.ra.setSize(w>>2,h>>2);this.rb.setSize(w>>2,h>>2)}

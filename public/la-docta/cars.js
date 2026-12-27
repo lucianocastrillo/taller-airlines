@@ -52,7 +52,7 @@ function carFits(x,z,f,k){const[L,w]=CARS[k].sz,s=Math.sin(f),c=Math.cos(f);for(
 // El lugar más cerca de (x,z) donde entra y puede moverse un poco para adelante y para atrás.
 function carSpot(x,z,f,k){const ok=(X,Z,F)=>[0,1.5,-1.5].every(e=>carFits(X+Math.sin(F)*e,Z+Math.cos(F)*e,F,k));
   for(let r=0;r<30;r++)for(let i=0,n=Math.max(1,r*8);i<n;i++){const a=i/n*6.283,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;for(const F of[f,f+1.571])if(ok(X,Z,F))return[X,Z,wrap(F)]}return[x,z,f]}
-function carIn(){standUp();const[x,z,f]=Cars.spot(),k=P.car,q=carFits(x,z,f,k)?[x,z,f]:carSpot(x,z,f,k);me.auto=0;me.path=[];me.tgt=null;me.goal=null;me.x=q[0];me.z=q[1];P.cp=q;me.drive={k,f:q[2],v:0,vx:0,vz:0};me.pa=[];me.a.seated='s';me.a.sh=.5;AU.fx('click');ui.dirty=1}
+function carIn(){if(OPT.fp)OPT.cc=1;else if(OPT.cv!=2){OPT.cc=OPT.cc==2?3:OPT.cc==1?2:0;OPT.cv=2}standUp();const[x,z,f]=Cars.spot(),k=P.car,q=carFits(x,z,f,k)?[x,z,f]:carSpot(x,z,f,k);me.auto=0;me.path=[];me.tgt=null;me.goal=null;me.x=q[0];me.z=q[1];P.cp=q;me.drive={k,f:q[2],v:0,vx:0,vz:0};me.pa=[];me.a.seated='s';me.a.sh=.5;AU.fx('click');ui.dirty=1}
 // Al bajar, a un costado, atrás o adelante, en un lugar libre que se alcanza sin pasar paredes; si no hay, donde estaba el auto, que siempre está libre.
 // Los que viajan se bajan igual, cuando el que maneja se baja (pa vacío) o se va.
 function outSpot(o,f){for(const r of[1.6,2.3,3.1,4])for(const a of[1.571,-1.571,3.142,0,.785,-.785,2.356,-2.356]){const p={x:o.x+Math.sin(f+a)*r,z:o.z+Math.cos(f+a)*r};if(!blocked(p.x,p.z)&&!roomAt(p.x,p.z)&&lineFree(o,p))return p}return free(o.x,o.z)}
@@ -60,7 +60,7 @@ function carOut(){if(me.drive.rc)return me.drive.rc>1?Juego.car():Race.quit();co
 
 // Viajar en el auto de otro: E al lado pide subir; a los de tu banda los sube solo, a los demás el que maneja los acepta (Net.seat).
 // Arriba no manejás: vas donde va el auto. E te baja en un lugar libre, y te bajás solo si el que maneja se baja, se desconecta o ya no te lleva.
-function rideIn(a){standUp();me.auto=0;me.path=[];me.tgt=null;me.goal=null;me.ride={id:a.id,x:+me.x.toFixed(1),z:+me.z.toFixed(1)};me.x=a.x;me.z=a.z;me.a.seated='s';me.a.sh=.5;AU.fx('click');log('Te subiste al auto de '+a.s.n+'.','q');ui.dirty=1}
+function rideIn(a){if(OPT.fp)OPT.cc=1;standUp();me.auto=0;me.path=[];me.tgt=null;me.goal=null;me.ride={id:a.id,x:+me.x.toFixed(1),z:+me.z.toFixed(1)};me.x=a.x;me.z=a.z;me.a.seated='s';me.a.sh=.5;AU.fx('click');log('Te subiste al auto de '+a.s.n+'.','q');ui.dirty=1}
 function rideOut(){const a=Net.av.get(me.ride.id),f=a?.s.cr?.[1]??me.a.face,q=outSpot({x:me.x,z:me.z},f);me.ride=null;Net.out=null;me.x=q.x;me.z=q.z;me.a.face=f;standUp();AU.fx('click');ui.dirty=1}
 function stepRide(){const a=Net.av.get(me.ride.id);if(!a?.s.cr||!a.s.pa?.includes(Net.id))return rideOut();me.x=a.x;me.z=a.z;me.path=[];me.tgt=null;me.mv=0}
 function honk(){if(!me.drive)return;me.hn=(me.hn||0)+1;AU.fx('horn');say(me,'¡Piii!',1.2)}

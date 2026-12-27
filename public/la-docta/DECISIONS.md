@@ -470,3 +470,6 @@ Audio directo entre navegadores con WebRTC. Supabase solo lleva la oferta y la r
 
 ## Más Córdoba (cordoba.js)
 Bodegones y shopping son lugares con puerta (`LUG` con `own:1`): se apoyan en la cara de un edificio que ya existe, así no cambian las paredes pintadas ni las manzanas. La carta deja una sola mejora por vez. Las tiendas sortean con la fecha y el nivel. El trolebús sale del reloj, igual para todos, y no manda nada por la red. El Arco y el reloj cucú se dibujan al armar la ciudad.
+
+## Primera persona en el auto (cabina.js)
+La cabina se arma con el perfil del mismo auto y se cuelga de su carrocería, así se inclina con ella. El espejo dibuja la escena desde la cola cada dos cuadros, salvo en Baja. El orden de cámaras cambió: `OPT.cv=2` marca que ya se tradujo la elección vieja.
