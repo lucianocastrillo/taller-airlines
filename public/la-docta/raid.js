@@ -126,7 +126,7 @@ function towerTick(dt){if(!T)return;const F=RD.floors[T.fl],host=isHost();
   for(const m of mobs){if(!m.rd)continue;if(!m.a&&m.st!='dead'){m.a=new Actor(lookOf(m),keyOf(m));m.a.root.rotation.y=m.f;scene.add(m.a.root)}if(!m.a)continue;
     if(m.st=='dead'){m.dt-=dt;m.a.anim(dt,0);if(m.dt<.5)m.a.root.position.y=-(.5-m.dt)*2;if(m.dt<=0){m.a.dispose();m.a=null;m.gone=1}continue}
     if(m.acS===undefined)m.acS=0;if(m.ac!=m.acS){m.acS=m.ac;const M=m.M,w=M.shoot?TELL.tiro:TELL.golpe,R=M.r+1.1+(M.boss?.6:0);if(m.tp){m.tl=w;m.a.as=1/w;if(!M.shoot)ring(m.x,m.z,R,'#ff3a2a',w,1)}else m.a.as=2.6;m.a.atk=1;if(Math.random()<.12)say(m,pick(M.say),2);if(m.tp==Net.id){const p={x:me.x,z:me.z};if(M.shoot)ring(p.x,p.z,1.2,'#ff3a2a',w+dist(m,p)/15,1);setTimeout(()=>{if(!T||m.st=='dead'||me.dead)return;if(M.shoot)shoot(m,p,'#ffb52e',q=>{if(dist(q,me)<1.2)hurtMe(m.dm*.8,m)},15);else if(dist(m,me)<R){hurtMe(m.dm,m);if(M.slow)me.slow=1.5}},w*1000)}}
-    if(m.M.huge&&m.mv>0&&(m.stp=(m.stp||0)-dt)<=0){m.stp=.5;const d=dist(m,me);if(OPT.shake&&d<24)me.shake=Math.min(.35,me.shake+.16*(1-d/24));if(OPT.q)puff(m.x,.3,m.z,'#b8a888',OPT.q*8,3,.8,.7)}
+    if(m.M.huge&&m.mv>0&&(m.stp=(m.stp||0)-dt)<=0){m.stp=.5;const d=dist(m,me);if(OPT.shake&&d<24)me.shake=Math.min(.35,me.shake+.04*(1-d/24));if(OPT.q)puff(m.x,.3,m.z,'#b8a888',OPT.q*8,3,.8,.7)}
     m.tl-=dt;
     m.a.stunC=m.stun>0;m.a.face=m.f;m.a.root.position.set(m.x,0,m.z);m.a.anim(dt,m.mv||0)}
   for(let i=mobs.length;i--;)if(mobs[i].gone&&mobs[i].rd)mobs.splice(i,1);

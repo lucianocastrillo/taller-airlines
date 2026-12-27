@@ -36,7 +36,7 @@ const PUM={bs:[],arcs:[],gh:[],pops:[],n:0,si:0,kick:0,gt:0,
     if(s.k=='aoe'||s.k=='ult')this.arc(me,r*1.05,col,1,1,1,.05,.34);this.punch(s.k=='ult'?1.6:.8)},
   punch(k){if(OPT.shake)this.kick=Math.min(1.6,Math.max(this.kick,k))},
   // El que cobra se aplasta y vuelve
-  pop(a,k){if(!a||a.look.obj)return;const o=this.pops.find(p=>p.a==a);if(o){o.t=.18;o.k=Math.max(o.k,k)}else this.pops.push({a,k,t:.18})},
+  pop(a,k){if(!a||a.look.obj)return;k*=(a.look.scale||1)>1.3?.25:.6;const o=this.pops.find(p=>p.a==a);if(o){o.t=.18;o.k=Math.max(o.k,k)}else this.pops.push({a,k,t:.18})},
   ghost(col){const g=Rig.clone(me.a.root),M=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.4,depthWrite:false});g.traverse(o=>{if(o.isSprite||o.isMesh&&(o.material.side!=THREE.FrontSide||o.material.map||o.material.isMeshBasicMaterial))o.visible=false;else if(o.isMesh){o.material=M;o.castShadow=false}});scene.add(g);this.gh.push({g,M,t:.26})},
   step(dt){if(!this.sm)this.init();
     if((me.dash||me.roll||me.a.spin>0)&&OPT.q&&!me.room){this.gt-=dt;if(this.gt<=0&&this.gh.length<6){this.gt=.045;this.ghost(SKX.col())}}else this.gt=0;
@@ -48,4 +48,4 @@ const PUM={bs:[],arcs:[],gh:[],pops:[],n:0,si:0,kick:0,gt:0,
     for(let i=this.pops.length;i--;){const o=this.pops[i],s=o.a.look.scale||1;o.t-=dt;if(o.t<=0){o.a.body.scale.setScalar(s);this.pops.splice(i,1);continue}const w=Math.sin(o.t/.18*Math.PI)*o.k;o.a.body.scale.set(s*(1+w),s*(1-w*.8),s*(1+w))}
     this.kick=Math.max(0,this.kick-dt*6)},
   // Después de ubicar la cámara: se acerca un toque con los golpes fuertes
-  cam(){if(this.kick>0)cam.translateZ(-this.kick*this.kick*1.1)}};
+  cam(){if(this.kick>0)cam.translateZ(-this.kick*this.kick*1.1*shk())}};
