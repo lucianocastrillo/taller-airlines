@@ -500,3 +500,15 @@ Cada jugador lleva su golpe y se combina con los de la banda por presencia (`gb`
 
 ## Cámara
 A pie, si hay una pared pegada atrás, la cámara sube y mira desde arriba en vez de acercarse a la nuca (`camUp` en game.js).
+
+## Rampas (rampas.js)
+Veinte lugares fijos en `RMP`, elegidos con el mapa actual: media cuadra libre, lejos de los circuitos de picadas y de las esquinas. Si cambia el mapa hay que volver a elegirlos. No son paredes: la altura sale de `Ram.h(x,z)` y se aplica al dibujar, así `carFits` y el resto no cambian. En el aire `Ram.fly` reemplaza a `stepCar`. `sj` lleva altura y giro a los demás.
+
+## La libreta (libreta.js)
+Los objetivos leen lo que ya se guarda (`P.rk`, `P.neg`, `P.rmp`...), sin contadores nuevos, así lo hecho antes vale. `P.lib` solo guarda lo cobrado.
+
+## Depósito (deposito.js)
+`docta.dep` es de la compu, no del personaje: por eso cada pase guarda depósito y personaje juntos. No viaja entre dispositivos.
+
+## Temblor de cámara
+Todo pasa por `shk()` (0, 0,28 o 1). Es una onda, no un salto al azar por cuadro, y los pasos de los jefes enormes casi no la mueven.
