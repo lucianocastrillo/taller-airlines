@@ -533,3 +533,17 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 
 ## Ruedas con pies y manos clavados
 `A.pies` y `A.manos` (en el espacio de A.lift) dicen dónde va cada pie y cada mano; `Rig.pisa` y `Rig.agarra` doblan piernas y brazos hasta ahí. `Ruedas.skate` maneja el skate; `Ruedas.agarra`, rollers, BMX y changuito.
+
+## Pilchas, peluquerías, tatuajes y ferias (pilchas.js)
+- La ropa de vestir (`P.rop` lo que hay, `P.ves` lo puesto, `P.vq` 1 = mostrar el equipo) va aparte del equipo: no cambia números. `dressed()` la aplica arriba del equipo; el disfraz tapa todo.
+- Diez locales con puerta propia agregados al final de `LUG` (`own:1`, los abre cordoba.js): tres `pelu`, cuatro `ropa`, dos `feria` y un `tatu`. No cambiar el orden: `Pil.sh` sale del índice (LP0+3 y LP0+7).
+- Lo que se prueba queda en `Pil.pv` y se descarta al cerrar la ventana. Se paga por campo cambiado.
+- La feria usa una semilla por día: la misma ropa para todos. El regateo y lo vendido se guardan en `P.fam`.
+- `Vis` dibuja a tu personaje en vivo adentro de las ventanas: lo pinta en una esquina de la pantalla antes que el juego y lo copia a `#pvc`.
+- Telas (`tp`, `lp`, lista `PATS`), dos colores de pelo (`hc2`, `hm`), marcas (`mk`), piercings (`px`) y rasgos (`ojo`, `cej`, `ore`, `la`) viajan por la red: están en `LK` y `LKS` de net.js. Las telas se dibujan en el sombreado (`pintura`), no son imágenes.
+- `modelos.js` y `modelos2.js` son un solo archivo partido en dos porque la subida por la web no deja pasar 3,8 MB juntos.
+
+## Frases y bandas de música (frases.js)
+- `Fr.una(n,cerca)` elige qué dice cada uno: lo suyo, algo sobre vos (pelo, ropa, ruedas, vida, búsqueda), el barrio, la hora o el clima. También habla la gente de la vereda.
+- Enemigos nuevos: punk, metalero, rolinga y trapero (pinta en `bandLook`). Los de las juntadas (`ju`) son vecinos: no pelean.
+

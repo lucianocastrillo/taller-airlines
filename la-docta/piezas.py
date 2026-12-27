@@ -1,3 +1,4 @@
+import os as _os; HERE=_os.path.dirname(_os.path.abspath(__file__))
 # Exporta a modelos.js las piezas de los personajes. Se modela parado en metros de Blender (z arriba, frente en -y) y se pasa al espacio de cada hueso del juego.
 import sys,base64,json,struct; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from gente import *
@@ -192,21 +193,20 @@ for hn,h in HE.items():
     p=Q(); pieza('h_'+hn,CABZ)
     _B=sys.modules['gente'].bola; sys.modules['gente'].bola=lambda *a,**k:_B(*a,**{**k,'u':18,'v':14}); p.cabeza(C,SZ,fren=.1,nuca=.1,**h); sys.modules['gente'].bola=_B
     if hn in('larga','cuadrada'): p.arruga([(.62,-.2),(.6,-.35),(.5,-.48)],[(-.62,-.2),(-.6,-.35),(-.5,-.48)])
-    p.orejas(-.02,.042)
     for nn,f in(('gancho',lambda:p.nariz(.088,.022,z=0,cai=.05,punta=1.15)),('papa',lambda:p.nariz(.05,.031,z=-.05,punta=1.3)),('chica',lambda:p.nariz(.034,.018,z=-.09,punta=1.2)),('larga',lambda:p.nariz(.07,.026,z=-.02,cai=.13,punta=1.3))): pieza(f'n_{nn}_{hn}',CABZ); f()
     a,r=OJ[hn]; zo=.09
     pieza('o_'+hn,CABZ)
     for s in(-1,1):
-        q0=p.pt(s*a,zo,-.006); n=(p.pt(s*a,zo,.1)-q0).normalized(); q=n.to_track_quat('-Y','Z').to_matrix(); bola(q0-n*.006+V((0,0,-r*.3)),(r*1.4,r*.5,r*1.26),'@skin*.66' if hn!='menuda' else '@skin*.85',rot=q,ink=0,u=9,v=6); bola(q0,(r,r*.62,r*.88),'@ojo',rot=q,ink=.0035,u=10,v=7); bola(q0+n*r*.5+q@V((0,0,-r*.06)),(r*.36,r*.2,r*.38),INK,rot=q,ink=0,u=10,v=6)
+        q0=p.pt(s*a,zo,-.006); n=(p.pt(s*a,zo,.1)-q0).normalized(); q=n.to_track_quat('-Y','Z').to_matrix(); bola(q0-n*.006+V((0,0,-r*.3)),(r*1.4,r*.5,r*1.26),'@oje' if hn!='menuda' else '@oje2',rot=q,ink=0,u=9,v=6); bola(q0,(r,r*.62,r*.88),'@ojo',rot=q,ink=.0035,u=10,v=7); bola(q0+n*r*.47+q@V((0,0,-r*.06)),(r*.5,r*.2,r*.52),'@iris',rot=q,ink=0,u=10,v=6); bola(q0+n*r*.545+q@V((0,0,-r*.06)),(r*.31,r*.16,r*.33),INK,rot=q,ink=0,u=8,v=5)
     pe=hn=='menuda'
     if pe:
         for s in(-1,1): tubo([p.pt(s*(a-.26),zo+.2,.004),p.pt(s*a,zo+.29,.012),p.pt(s*(a+.27),zo+.21,.012),p.pt(s*(a+.42),zo+.26,.022)],[.003,.0055,.0055,.002],INK,n=5,steps=2,ink=0)
     for e,(lid,inc,by,bi,bo) in dict(calma=(.5,.07,.33,-.025,.02),bronca=(.5,.34,.25,-.09,.06),dolor=(.8,-.2,.34,.1,-.05),risa=(.46,-.1,.44,.02,0),guiño=(.5,0,.42,.02,.02)).items():
         pieza(f'g_{e}_{hn}',CABZ)
         for s in(-1,1):
-            l=1 if e=='guiño' and s>0 else lid; q0=p.pt(s*a,zo,-.006); n=(p.pt(s*a,zo,.1)-q0).normalized(); q=n.to_track_quat('-Y','Z').to_matrix(); lf=lambda v,l=l:V((v.x,v.y,max(v.z,1-2*l+.12*v.x*v.x))); bola(q0,(r*1.13,r*.78,r*.99),'@skin*.86',lf,rot=q@Matrix.Rotation(inc*s,3,'Y'),ink=.004,u=10,v=7)
-            if e in('risa','dolor'): bola(q0,(r*1.1,r*.74,r*.97),'@skin*.9',lambda v:V((v.x,v.y,min(v.z,-.42))),rot=q,ink=.003,u=9,v=6)
-            W0=.0075 if pe else .0125; L=[p.pt(s*.17,by+bi,.008),p.pt(s*(a+.02),by+.06,.012),p.pt(s*.72,by+bo-.03,.008)]; tubo(L,[(W0,W0*.8),(W0*1.1,W0*.9),(.002,.002)],'@hairc',n=6,steps=2,ink=.003)
+            l=1 if e=='guiño' and s>0 else lid; q0=p.pt(s*a,zo,-.006); n=(p.pt(s*a,zo,.1)-q0).normalized(); q=n.to_track_quat('-Y','Z').to_matrix(); lf=lambda v,l=l:V((v.x,v.y,max(v.z,1-2*l+.12*v.x*v.x))); bola(q0,(r*1.13,r*.78,r*.99),'@parp',lf,rot=q@Matrix.Rotation(inc*s,3,'Y'),ink=.004,u=10,v=7)
+            if e in('risa','dolor'): bola(q0,(r*1.1,r*.74,r*.97),'@parp2',lambda v:V((v.x,v.y,min(v.z,-.42))),rot=q,ink=.003,u=9,v=6)
+            W0=.0075 if pe else .0125; L=[p.pt(s*.17,by+bi,.008),p.pt(s*(a+.02),by+.06,.012),p.pt(s*.72,by+bo-.03,.008)]; tubo(L,[(W0,W0*.8),(W0*1.1,W0*.9),(.002,.002)],'@ceja',n=6,steps=2,ink=.003)
         zb=-.56 if hn!='redonda' else -.6; w=.3 if not pe else .24; li=lambda pts,r=.0048,c=INK:linea([p.pt(x,z,.004) for x,z in pts],r,c)
         def abierta(w,h,cu,arr,aba):
             m=9; R=[]; 
@@ -245,7 +245,6 @@ for s in(-1,1):
     obj([t for r in R for t in r],[(j*6+i,j*6+i+1,(j+1)*6+i+1,(j+1)*6+i) for j in range(3) for i in range(5)],'#141014',ink=.006,sheet=.006); tubo([p.pt(s*.72,.2,.02),p.pt(s*1.1,.16,.014),p.pt(s*1.6,.1,.01)],[.005]*3,'#141014',n=5,steps=2,ink=.003)
     linea([p.pt(s*.2,.2,.04),p.pt(s*.32,.0,.04)],.0035,'#b8b4c4')
 tubo([p.pt(-.12,.2,.034),p.pt(0,.22,.036),p.pt(.12,.2,.034)],[.005]*3,'#141014',n=5,steps=2,ink=.003)
-# ---- pelo ----
 def gorro(borde,off,c='@hairc',nx=22,nz=6,ink=.009,wr=.1):
     R=[]
     for j in range(nz+1):
@@ -254,46 +253,15 @@ def gorro(borde,off,c='@hairc',nx=22,nz=6,ink=.009,wr=.1):
             a=2*math.pi*i/nx; A=a if a<=math.pi else a-2*math.pi; z=mix(.995,borde(abs(A)),t**.8); o=(-.008 if j==nz else off*(1-.45*t)*(1+wr*noise.noise(V((math.sin(a)*3,math.cos(a)*3,t*3))))); r.append(p.pt(A,z,o)+V((0,0,off*.5*(1-t))))
         R.append(r)
     v,f=rings(R[::-1],cap0=False,cap1=True); obj(v,f,c,ink=ink)
-CORTE=lambda a:.6-.32*ss(.75,1.05,a)-.5*ss(1.15,1.35,a)+.35*ss(1.5,1.75,a)-.75*ss(2.0,2.7,a)
-random.seed(3)
-pieza('pelo_short',CABZ); gorro(CORTE,.02)
-for i in range(7): a=-.8+i*.27; b0=p.pt(a,.74,.012); mechon([b0,p.pt(a+.08,.66,.03),p.pt(a+.18,.5+.05*(i%2),.018)],.019,'@hairc',ink=.006)
-pieza('pelo_rapado',CABZ); gorro(CORTE,.005,'@hairc',ink=.004)
-pieza('pelo_long',CABZ); gorro(CORTE,.02)
-for i in range(13):
-    a=1.45+i*.282; b0=p.pt(a,.2,.012); r=random.random(); mechon([b0,b0+V((math.sin(a)*.012,.012,-.09)),b0+V((math.sin(a)*.026,.02+.01*r,-.18-.04*r)),b0+V((math.sin(a)*.04,.03,-.24-.05*r))],.024,'@hairc',ink=.007)
-for i in range(6): a=-.75+i*.3; b0=p.pt(a,.8,.012); mechon([b0,p.pt(a+.1,.64,.028),p.pt(a+.22,.44+.05*(i%2),.018)],.019,'@hairc',ink=.006)
-pieza('pelo_rasta',CABZ); gorro(CORTE,.02)
-for i in range(15):
-    a=1.3+i*.262; b0=p.pt(a,.35-.3*(i%2),.014); L=.2+.06*random.random(); tubo([b0,b0+V((math.sin(a)*.03,-math.cos(a)*.02,-L*.35)),b0+V((math.sin(a)*.035,-math.cos(a)*.025+.01,-L*.7)),b0+V((math.sin(a)*.03,.02,-L))],[.013,.015,.014,.008],'@hairc',n=6,steps=2,ink=.006)
-pieza('pelo_afro',CABZ); c0=p.c+V((0,.03,.075)); bola(c0,(.165,.15,.14),'@hairc',lambda q:q*(1+.12*noise.noise(q*3.2)),ink=.012,u=22,v=15)
-for i in range(30):
-    u=random.uniform(-.45,1); a=random.uniform(0,6.283); s=math.sqrt(1-u*u); d=V((s*math.sin(a),-s*math.cos(a),u))
-    if d.y<-.3 and d.z<.35: continue
-    bola(c0+V((d.x*.16,d.y*.145,d.z*.135)),(random.uniform(.034,.05),)*3,'@hairc',ink=.009,u=9,v=7)
-pieza('pelo_rulos',CABZ); gorro(CORTE,.02)
-for i in range(34):
-    u=random.uniform(-.15,1); a=random.uniform(0,6.283)
-    if abs((a+math.pi)%(2*math.pi)-math.pi)<1.1 and u<.62: u=random.uniform(.62,.95)
-    bola(p.pt(a,u*.97,.018),(random.uniform(.022,.033),)*3,'@hairc',ink=.007,u=9,v=7)
-pieza('pelo_patillas',CABZ)
-for i in range(22):
-    a=1.45+i*.166; bola(p.pt(a,random.uniform(-.25,.12),.02),(random.uniform(.026,.038),)*3,'@hairc',ink=.007,u=9,v=7)
-pieza('pelo_bun',CABZ); gorro(CORTE,.016); bola(p.c+V((0,.06,.16)),(.052,.05,.046),'@hairc',lambda q:q*(1+.1*math.sin(q.z*9+q.x*4)),ink=.01,u=10,v=7); tubo([p.c+V((0,.045,.118)),p.c+V((0,.05,.13))],[.03,.03],'@cinta',n=10,steps=1,ink=.005); [mechon([p.pt(s*1.15,.35,.01),p.pt(s*1.2,.0,.022),p.pt(s*1.12,-.4,.02)],.011,'@hairc',ink=.005) for s in(-1,1)]
-pieza('pelo_mohawk',CABZ); gorro(CORTE,.004,'@hairc',ink=.004)
-for i in range(9): t=i/8; b0=p.pt(0,.62+.38*min(1,t*2),.0) if t<.5 else p.pt(math.pi,1-.9*(t-.5)*2*.8,.0); d=V((0,-.5+t*1.1,1)).normalized(); mechon([b0,b0+d*.06,b0+(d+V((0,.35,0))).normalized()*.125*(1-.5*abs(t-.35))],.026,'@hairc',th=.45,ink=.008)
-pieza('pelo_trenzas',CABZ); gorro(CORTE,.018)
-for s in(-1,1):
-    for i in range(6): bola(p.pt(s*1.75,-.15,.03)+V((s*.008*i,.0,-.042*i)),(.027-.0022*i,.025-.002*i,.029),'@hairc' if i<5 else '@cinta',ink=.007,u=10,v=8)
-pieza('pelo_colita',CABZ); gorro(CORTE,.016); b0=p.pt(math.pi,.55,.01); bola(b0,(.024,.024,.024),'@cinta',ink=.005,u=10,v=7); [mechon([b0,b0+V((dx,.07,.012)),b0+V((dx*1.6,.1,-.08)),b0+V((dx*1.2,.09,-.2-abs(dx)))],.028,'@hairc',th=.7,ink=.008) for dx in(-.018,.0,.018)]
-pieza('pelo_cresta',CABZ); 
-for i in range(7): b0=p.pt(0,.6+.38*min(1,i/3),.0) if i<4 else p.pt(math.pi,1-(i-3)*.24,.0); mechon([b0,b0+V((0,.01*i,.1)),b0+V((0,.02*i,.24-abs(i-3)*.02))],.03,'#3fcf6a' if i%2 else '#1fa84a',th=.4,ink=.009)
+p=Q(); CUR[0]='_'; p.cabeza(C,SZ,fren=.1,nuca=.1,**HE['larga'])
 # ---- gorras ----
 def aro(z,off,h,c,ink=.007,n=24):
     R=[]
     for zz,o in((z-h,off-.01),(z-h,off),(z+h,off),(z+h,off-.01)): R.append([p.pt(2*math.pi*i/n,zz,o) for i in range(n)])
     v,f=rings(R,cap0=False,cap1=False); obj(v,f,c,ink=ink)
 def copa(borde,off,c,ink=.01,inf=None): gorro(borde,off,c,ink=ink,wr=.03 if not inf else inf)
+exec(open(HERE+'/pelo.py').read()); exec(open(HERE+'/calle.py').read())
+p=Q(); CUR[0]='_'; p.cabeza(C,SZ,fren=.1,nuca=.1,**HE['larga'])
 pieza('gorra_flat',CABZ); copa(lambda a:.4,.022,'@cap'); aro(.42,.026,.05,'@cap*.75'); v0=p.pt(0,.42,.018)
 R=[]
 for j,(yy,w,dz) in enumerate(((.03,.088,.004),(-.01,.09,.004),(-.05,.082,-.004),(-.085,.06,-.014),(-.105,.03,-.021))): R.append([v0+V((w*u,yy+.02*u*u,dz-.022*u*u)) for u in[-1+2*i/8 for i in range(9)]])
@@ -335,12 +303,13 @@ for s in(-1,1):
     caja((0,s*.12,.1595),(.2,.03,.004),'@deck2',bev=0,ink=0)
 pieza('rueda',JUE); tubo([(-.038,0,0),(-.03,0,0),(.03,0,0),(.038,0,0)],[.045,.062,.062,.045],'@wh',n=12,steps=1,ink=.006); [caja((0,.03*math.cos(a),.03*math.sin(a)),(.08,.016,.016),'#c8562c',bev=0,ink=0) for a in(0,2.1,4.2)]
 # ---- salida ----
-OUT.pop('_',None); J={}; B=bytearray(); tv=ti=0
+OUT.pop('_',None); J={'_ox':OX} if 0 else {}; B=bytearray(); tv=ti=0
 for n,L in OUT.items():
     J[n]=[]
     for q in L:
         P=np.clip(np.round(np.array(q['P'])*12000),-32767,32767).astype('<i2'); N=np.clip(np.round(np.array(q['N'])*127),-127,127).astype('i1'); I=np.array(q['I']).astype('<u2'); nv,ni=len(P),len(I)
         while len(B)%2: B.append(0)
         J[n].append([q['c'],round(q['t'],2),q['r'],len(B),nv,ni]); B+=P.tobytes()+I.tobytes()+N.tobytes(); tv+=nv; ti+=ni//3
-s='// Piezas de los personajes, modeladas en Blender (piezas.py). No editar a mano: se vuelve a exportar.\n// Cada pieza: [color o ranura, sin contorno, rígida, dónde empieza, vértices, índices]. Posición int16/12000, índices uint16, normal int8.\nconst MODI='+json.dumps(J,separators=(',',':'))+';\nconst MODB="'+base64.b64encode(bytes(B)).decode()+'";\n'
-open(sys.argv[-1],'w').write(s); print('piezas',len(J),'vert',tv,'tri',ti,'KB',len(s)//1024)
+k=(len(B)//2)//3*3; H='// Piezas de los personajes, modeladas en Blender (piezas.py). No editar a mano: se vuelve a exportar.\n'
+b1=base64.b64encode(bytes(B[:k])).decode(); b2=base64.b64encode(bytes(B[k:])).decode(); OUTF=sys.argv[-1]
+open(OUTF,'w').write(H+'// Cada pieza: [color o ranura, sin contorno, rígida, dónde empieza, vértices, índices]. Posición int16/12000, índices uint16, normal int8.\nconst MODI='+json.dumps(J,separators=(',',':'))+',OJOX='+json.dumps(OX)+';\nlet MODB="'+b1+'";\n'); open(OUTF.replace('modelos','modelos2'),'w').write(H+'MODB+="'+b2+'";\n'); s=b1+b2; print('piezas',len(J),'vert',tv,'tri',ti,'KB',len(s)//1024)
