@@ -2,7 +2,7 @@
 // Cada uno elige un rol y lo suyo cuenta doble. No hay servidor: cada uno manda lo que hizo (lb) y todos suman lo de todos.
 const LAB=[['La vuelta de la Tota','La Tota quiere su cuadra de vuelta: limpia, pintada y con los paquetes entregados.'],['Noche de afiches','Hay que tapar todo el barrio antes de que amanezca, y los de uniforme no quieren.'],['El encargo del Chispa','Tres cajas, tres direcciones y nadie hace preguntas.']],LROL=[['Músculo','Lo que bajás cuenta doble'],['Pintor','Lo que pintás cuenta doble'],['Cadete','Lo que entregás cuenta doble']];
 const Lab={L:null,cd:0,
-  zones(lv){return Object.keys(ZONES).filter(z=>ZONES[z].lv&&!['costanera','parque','galpon','tuneles','torre','hospital','estadio'].includes(z)&&ZONES[z].lv[0]<=Math.max(1,lv)&&W.walls.filter(w=>w.zone==z).length>3)},
+  zones(lv){return Object.keys(ZONES).filter(z=>ZONES[z].lv&&!['costanera','parque','galpon','tuneles','torre','hospital','estadio','shopping','after'].includes(z)&&ZONES[z].lv[0]<=Math.max(1,lv)&&W.walls.filter(w=>w.zone==z).length>3)},
   // Los puntos de entrega salen del número del laburo: son iguales para todos
   pts(z,s){const r=TR.rng(s),C=[];for(let j=MAP.j0;j<MAP.j1;j++)for(let i=MAP.i0;i<MAP.i1;i++)if(zoneAt(i*B,j*B)==z)C.push([i*B+16,j*B+(r()<.5?0:6)]);const o=[];while(o.length<3&&C.length){const c=C.splice(r()*C.length|0,1)[0];o.push(free(c[0],c[1]))}while(o.length<3)o.push(o[0]||{x:0,z:0});return o},
   can(){return mode=='play'&&!this.L&&!T&&!me.dead&&!Race.R&&!Juego.G},

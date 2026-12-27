@@ -440,3 +440,15 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - Cambia colores e intensidades, no la cantidad de luces: así no se recompilan los materiales.
 - `Ciu` agrega detalle con `HSH`, nunca con `RND`, para no mover el resto de la ciudad, y no agrega choques. Va en `W.det`, que en Baja no se dibuja.
 - `pinta.js` es un estilo por encima del de `index.html`.
+
+## Rarezas (rareza.js)
+Cada pieza de marca para arriba lleva extras en `g.af` y las legendarias un poder en `g.lp`. Las piezas viejas los reciben al cargar (`Rar.old`). `Rar.clean` valida lo que llega por trueque. El Chispa cambia los extras en el Taller.
+
+## Tu casa (hogar.js)
+Una sola casa por jugador, guardada en `P.mc`. La distribución viaja por presencia en `mh` y se valida en `clean`. Las visitas entran solo mientras el dueño está adentro.
+
+## Historias de barrio (historia.js)
+`CAPS` describe cada historia en pasos: diálogo (`h`), bajas (`k`), visita (`v`) y pelea (`a`). El avance es de cada jugador y las peleas no se comparten. Cada final deja una ventaja permanente que suma `Hist.sum`.
+
+## Camino San Carlos y El Shopping Vacío (shopping.js)
+El mapa creció dos filas hacia el sur (`j1:12`). Las filas nuevas van al final para que los identificadores de los enemigos existentes no cambien.

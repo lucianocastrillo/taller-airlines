@@ -33,7 +33,7 @@ const SH={sph:new THREE.SphereGeometry(1,22,16),cyl:new THREE.CylinderGeometry(1
 // El frente del personaje mira a +z
 function humanGeo(o,d=0){
   const L={skin:'#c98a62',hood:'#c8322f',pants:'#2f6fc4',shoe:'#e8e2d6',cap:'#3a3742',hat:'flat',hair:'short',hairc:'#241a1c',uni:0,...o},sk=L.skin,hd=L.hood,pt=L.pants,g={},
-    Q=d>1?SH:S,taper=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,d>1?20:12,h>.3?d?7:5:1),top=L.top||'buzo',lg=L.legs||'ancho',ft=L.feet||'gordas',f=d>0;
+    Q=d>1?SH:S,taper=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,d>1?20:12,h>.3?d?7:5:1),cam=L.top=='camiseta',top=cam?'remera':L.top||'buzo',lg=L.legs||'ancho',ft=L.feet||'gordas',f=d>0;
   // mano: en Baja un puño con pulgar; con detalle, palma, cuatro dedos cerrados y pulgar
   const hand0=(c,y,k=1)=>f?[[Q.sph,c,0,y+.01,0,.15*k,.15*k,.15*k],...[0,1,2,3].map(i=>[Q.cap,c,(-.075+i*.05)*k,y-.05*k,.1*k,.034*k,.05*k,.034*k,.45]),[Q.cap,c,.11*k,y+.05*k,.08*k,.035*k,.05*k,.035*k,.3,0,-.55]]
     :k<1?[[S.sph,c,0,-.62,.02,.14,.15,.14]]:[[S.sph,c,0,y,.03,.18,.17,.18],[S.sph,c,.09,y+.05,.14,.06,.09,.07]];
@@ -58,6 +58,7 @@ function humanGeo(o,d=0){
     else{T.push([taper(.4,.47,.86),hd,0,.36,0,1,1,.88],[Q.sph,hd,0,.76,0,.47,.24,.36],[Q.tor,dark(hd),0,-.05,0,.43,.39,.5,1.571],[Q.box,dark(hd,.82),0,.2,.34,.46,.24,.1],[Q.tor,dark(hd,.85),0,.86,-.12,.29,.24,.6,1.3],[Q.sph,dark(hd,.8),0,.74,-.32,.28,.26,.17]);
       if(f)T.push([Q.tor,dark(hd,.8),0,.06,0,.43,.36,.3,1.571],...[-1,1].flatMap(s=>[[Q.box,dark(hd,.8),s*.27,.4,.3,.025,.28,.03,0,s*.5,s*.45],[Q.cyl,'#f4efe4',s*.09,.66,.35,.02,.2,.02],[Q.sph,L.tq||'#f4efe4',s*.09,.55,.35,.03,.04,.03]]))}
     if(L.print)T.push(...[0,.785,1.571,2.356].map(a=>[Q.box,L.print,0,.16,.35+cz,.2,.045,.03,0,0,a]));
+    if(cam)for(let i=0;i<8;i++){const a=i*.785+.39;T.push([Q.box,L.tq||'#f4efe4',Math.sin(a)*.43,.33,Math.cos(a)*.39,.15,.82,.03,-.07,a,0])}
     if(L.tq)T.push([Q.box,L.tq,-.25,.5,{campera:.42,remera:.33}[top]||.34,.11,.11,.03]);
     const c=L.chain||'#ffc93c',pd=L.pend||'gruesa';
     if(L.chain!==0&&pd!='no'){T.push([Q.tor,c,0,.62,.2+cz,.25,.3,pd=='gruesa'?.26:.12,-.32]);
@@ -79,6 +80,11 @@ function humanGeo(o,d=0){
   if(L.cresta)for(let i=0;i<7;i++)T.push([Q.sph,i%2?'#3fff6a':'#1fc84a',0,y+.46-Math.abs(i-2.6)*.055,.3-i*.13,.07,.36-Math.abs(i-3)*.03,.1,-.35+i*.17]);else if(L.hair=='mohawk')for(let i=0;i<5;i++)T.push([Q.sph,hc,0,y+.32-Math.abs(i-1.5)*.05,.22-i*.13,.06,.17,.1]);
   if(L.hair!='bald'&&L.hair!='mohawk'&&L.hair!='afro')T.push([Q.dome,hc,0,y+.02,-.03,.365,.36,.365,-.3]);
   if(h=='flat'||h=='back'||h=='side'){const a=h=='flat'?0:h=='back'?3.14:.9,q=new THREE.Vector3(0,0,.42).applyAxisAngle(new THREE.Vector3(0,1,0),a);T.push([Q.dome,cp,0,y+.12,0,.39,.32,.39],[Q.cyl,dark(cp),0,y+.13,0,.4,.05,.4,...tn],[Q.sph,dark(cp,.85),q.x,y+.12,q.z,.27,.035,.27,...tn],[Q.sph,L.shoe,0,y+.44,0,.05,.03,.05])}
+  if(h=='vincha')T.push([Q.cyl,cp,0,y+.17,-.01,.385,.1,.385,...tn],[Q.box,cp,.06,y+.1,-.42,.07,.26,.03,.3,0,.3],[Q.box,dark(cp),-.06,y+.08,-.42,.07,.24,.03,.3,0,-.25]);
+  if(h=='corona'){T.push([Q.cyl,'#e8b43a',0,y+.27,-.01,.39,.14,.39,...tn]);for(let i=0;i<8;i++){const a=i*.785;T.push([Q.box,'#e8b43a',Math.sin(a)*.37,y+.4,Math.cos(a)*.37-.01,.13,.17,.04,0,a,0],[Q.sph,cp,Math.sin(a)*.385,y+.49,Math.cos(a)*.385-.01,.045,.045,.045])}}
+  if(L.hair=='trenzas')for(const s of[-1,1])for(let i=0;i<5;i++)T.push([Q.sph,i==4?cp||hc:hc,s*(.34+i*.012),y-.08-i*.13,-.02-i*.01,.085-i*.007,.085,.085-i*.007]);
+  if(L.hair=='colita')T.push([Q.sph,L.cap||'#c8322f',0,y+.2,-.37,.09,.09,.07],...[0,1,2,3].map(i=>[Q.sph,hc,0,y+.18-i*.12,-.46-Math.sin(i*.8)*.05,.13-i*.018,.12,.12-i*.015]));
+  if(L.hair=='rulos')for(let i=0;i<17;i++){const a=i*2.4,r=.3-Math.abs(i%3-1)*.05;T.push([Q.sph,hc,Math.sin(a)*r,y+.12+i%4*.09,Math.cos(a)*r*.9-.1,.13,.12,.13])}
   if(h=='beanie')T.push([Q.dome,cp,0,y+.09,-.02,.4,.42,.4],[Q.tor,dark(cp),0,y+.12,-.02,.36,.36,.42,1.571,...tr]);
   if(h=='bucket')T.push([taper(.33,.37,.28),cp,0,y+.28,0],[taper(.38,.54,.13),dark(cp,.88),0,y+.12,0,1,1,1,...tn]);
   if(h=='peak')T.push([taper(.44,.36,.17),cp,0,y+.29,0],[Q.cyl,'#17131c',0,y+.17,0,.37,.09,.37,...tn],[Q.sph,'#17131c',0,y+.13,.35,.25,.03,.16,.2,...tr],[Q.box,'#ffd23f',0,y+.29,.41,.1,.1,.04,0,0,.785]);
@@ -114,7 +120,7 @@ function dogGeo(q){const[b,k,cl]=q||['#4a3426','#1d1618','#c8322f'],g={};const l
   g.torso=merge([[S.sph,b,0,.1,-.1,.27,.28,.62],[S.sph,k,0,.22,-.1,.25,.2,.55],[S.sph,b,0,.16,.3,.27,.3,.28],[S.cyl,b,0,.38,.5,.15,.4,.17,.7],[S.sph,b,0,.58,.68,.22,.21,.24],[S.sph,k,0,.52,.93,.12,.11,.19],[S.cone||taper(0,.08,.22),k,-.13,.82,.62],[taper(0,.08,.22),k,.13,.82,.62],[S.sph,'#ffb52e',-.1,.63,.86,.04,.04,.03],[S.sph,'#ffb52e',.1,.63,.86,.04,.04,.03],[S.cap,b,0,.32,-.82,.05,.2,.05,-.8],[S.box,cl,0,.38,.42,.38,.1,.36,.7],[S.box,'#f4efe4',0,.44,.98,.12,.05,.05]]);return g}
 const motoGeo=()=>merge([[S.tor,'#17131c',0,.34,.75,.3,.3,.42,0,1.571],[S.tor,'#17131c',0,.34,-.7,.3,.3,.42,0,1.571],[S.box,'#2f6fc4',0,.62,.05,.36,.34,.9],[S.box,'#17131c',0,.82,-.35,.38,.14,.75],[S.box,'#e8e2d6',0,.75,.62,.42,.42,.2,-.3],[S.cyl,'#c9ccd6',0,1.02,.5,.04,.9,.04,0,0,1.571],[S.sph,'#ffe6ad',0,.78,.78,.12,.12,.08],[S.cyl,'#8a8790',.24,.36,-.35,.08,.8,.08,1.571],[S.box,'#2f6fff',-.14,1.05,-.72,.14,.12,.12],[S.box,'#ff3a3a',.14,1.05,-.72,.14,.12,.12]]);
 
-const WGEO={};function weaponGeo(k){if(WGEO[k])return WGEO[k];const m={
+const WGEO={};function weaponGeo(k){if(WGEO[k])return WGEO[k];const m={...Rar.W,
   bate:()=>[[taper(.1,.05,1.15),'#c98f52',0,.5],[S.sph,'#c98f52',0,1.08,0,.1,.06,.1],[S.cyl,'#17131c',0,.02,0,.06,.24,.06]],
   cadena:()=>Array.from({length:8},(_,i)=>[S.tor,'#c9ccd6',Math.sin(i*.5)*.1,.1+i*.14,0,.075,.095,.09,0,i%2*1.571]),
   tabla:()=>[[S.box,'#c8322f',0,.45,0,.3,1.05,.05],[S.cyl,'#c8322f',0,.97,0,.15,.05,.15,1.571],[S.cyl,'#c8322f',0,-.07,0,.15,.05,.15,1.571],[S.box,'#17131c',0,.45,-.03,.28,1,.02],...[.12,.78].flatMap(y=>[-1,1].map(s=>[S.sph,'#ffd23f',s*.13,y,.09,.06,.06,.06]))],
@@ -149,6 +155,10 @@ function mobLook(k){const U={uni:1};return{
   conscripto:{...U,hood:'#6d7a48',vest:'#5d6b3c',pants:'#4f5b34',hat:'army',cap:'#6d7a48',glove:'#2f3322',w:'palo',scale:.95},
   tambor:{...U,hood:'#4a5430',vest:'#c8322f',stripe:'#ffc93c',pants:'#3a4326',hat:'helmet',cap:'#4a5430',w:'bate',wide:1.25,scale:1.08},
   bengalero:{...U,hood:'#5d6b3c',vest:'#e2742a',stripe:'#ffc93c',pants:'#4f5b34',hat:'army',cap:'#55623a',mask:'#39402a',w:'fusil'},
+  maniqui:{skin:'#efe4d4',hood:'#c8322f',pants:'#2b2631',shoe:'#efe4d4',cap:'#efe4d4',hat:'none',hair:'bald',chain:0,wide:.88,w:'palo',mask:'#efe4d4'},
+  comprador:{skin:'#e8b890',hood:'#ff7ab0',pants:'#8a8790',hat:'none',hair:'long',hairc:'#5a3a24',shades:1,bag:'#ffd23f',chain:0,top:'remera',w:'tabla'},
+  privada:{...U,hood:'#2b3448',vest:'#1a1f2c',stripe:'#8fb8ff',pants:'#1f2430',hat:'peak',cap:'#1a1f2c',shades:1,w:'linterna'},
+  gerenta:{skin:'#f0c4a0',hood:'#2b2631',pants:'#8fb8ff',print:'#8fb8ff',hat:'none',hair:'bun',hairc:'#c8322f',shades:1,chain:'#ffc93c',pend:'medallon',beard:0,scale:1.8,wide:1.05,w:'micro'},
   sargento:{...U,hood:'#4a5430',vest:'#2c331c',stripe:'#e2742a',pants:'#3a4326',hat:'army',cap:'#4a5430',must:1,hairc:'#3a3742',w:'bate',scale:1.8,wide:1.35}
 }[k]}
 const rivalLook=s=>({skin:['#8a5a3c','#c98a62','#e8b890'][s%3],hood:['#2a2a32','#5a2a6a','#1f4a44','#6a1f2a'][s%4],pants:['#8a8790','#c9b48a','#2a2a32'][s%3],mask:s%2?'#c8322f':0,hat:['back','beanie','bucket','side'][s%4],cap:['#c8322f','#17131c'][s%2],chain:'#c9ccd6',w:['bate','cadena','llave','tabla'][s%4],hair:'short'});

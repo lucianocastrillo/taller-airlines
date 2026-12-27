@@ -1,9 +1,9 @@
 // Datos y reglas del juego. Todo lo que se balancea vive acá.
 // VER sube con cada publicación, junto con el ?v= de index.html: quien tiene otra versión no comparte enemigos y se le avisa que recargue.
-const VER=31;
+const VER=32;
 const B=32; // tamaño de una manzana con su calle
 // Tamaño de la ciudad en manzanas. Para agrandarla: ampliar estos límites y sumar la zona en zoneAt y ZONES.
-const MAP={i0:-8,i1:8,j0:-7,j1:10};
+const MAP={i0:-8,i1:8,j0:-7,j1:12};
 let rs=1573;const reseed=n=>rs=n|0, RND=()=>{rs=rs+0x6D2B79F5|0;let t=Math.imul(rs^rs>>>15,1|rs);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0], clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -26,6 +26,7 @@ const ZONES={
   cerro:{n:'Cerro de las Rosas',lv:[30,38],c:'#4f9a86',mobs:['militar','infante','moto','militar']},
   libertador:{n:'Villa El Libertador',lv:[36,44],c:'#c8783a',mobs:['cordobes','sureno','militar','moto','jujeno','esquina']},
   jardin:{n:'Barrio Jardín',lv:[42,50],c:'#5fa06a',mobs:['militar','infante','moto','cordobes','militar']},
+  sancarlos:{n:'Camino San Carlos',lv:[46,58],c:'#7a94b4',mobs:['privada','comprador','maniqui','privada','comprador','militar']},
   galpon:{n:'El Galpón',lv:[18,60],c:'#7a3f8a',mobs:['fisura']},
   tuneles:{n:'Los Túneles',lv:[6,60],c:'#7a3f8a',mobs:['sombra']},
   torre:{n:'La Torre Tomada',lv:[8,60],sub:'Raid para 1 a 5 personas',c:'#7a3f8a',mobs:['guardia']},
@@ -35,7 +36,7 @@ const ZONES={
 // Lugares conocidos: cartel en la calle, marca en el mapa y, los que no son barrio, un aviso al llegar (r). El orden es el de sus carteles.
 const LANDMARKS=[{n:'Catedral',x:-32,z:-5,r:14,sub:'Con el Cabildo y su recova al lado'},{n:'Paseo del Buen Pastor',x:0,z:96,r:13,sub:'Los chorros bailan toda la noche'},{n:'La Cañada',x:-96,z:0},{n:'Parque Sarmiento',x:112,z:112}];
 function zoneAt(x,z){const i=Math.round(x/B),j=Math.round(z/B);
-  if(x>600)return typeof T!='undefined'&&T?T.rk:z>100?'casa':'torre'; if(j>8)return i<=0?'libertador':'jardin'; if(j==-3)return'costanera';
+  if(x>600)return typeof T!='undefined'&&T?T.rk:z>100?'casa':'torre'; if(j>10)return'sancarlos'; if(j>8)return i<=0?'libertador':'jardin'; if(j==-3)return'costanera';
   if(j<-3)return i==1&&j==-5?'estacion':i<=-3?'cerro':'alta';
   if(i>=6)return'vicente'; if(i<=-6)return'altalb'; if(j>=6)return i<=-3?'obs':'uni';
   if(!i&&!j)return'plaza'; if(i==-3)return'canada';
@@ -144,7 +145,12 @@ const MOBS={
   sargento:{n:'El Sargento Bombo',boss:1,hp:10,dm:1.55,sp:2.8,r:3.4,lv:18,say:['¡El Coronel me dejó a cargo de la cancha!','¡Cuerpo a tierra, culiados!','Acá el único que hace goles soy yo']},
   zombi:{n:'Zombi del after',hp:.85,dm:1,sp:4.3,r:1.9,band:1,say:['Otro temaaa...','¿Queda hieeelo?','Cereeebro y cocaaa','No me quiero iiir','¿Qué día eees?','Convidaaá...']},
   zombon:{n:'Patovica zombi',hp:2.4,dm:1.45,sp:3.5,r:2.7,band:1,slow:1,say:['Vos no entraaás','¿Estás en liiista?','Grrraaa']},
-  djcresta:{n:'DJ Cresta',boss:1,hp:8.5,dm:1.5,sp:3.4,r:3,lv:9,band:1,say:['¡El after no se termina nunca, culiado!','Hace tres días que no parpadeo','¡Subí el bajo, subí el bajooo!','¿Vos cerrás o abrís?','De acá no se va nadie']}
+  djcresta:{n:'DJ Cresta',boss:1,hp:8.5,dm:1.5,sp:3.4,r:3,lv:9,band:1,say:['¡El after no se termina nunca, culiado!','Hace tres días que no parpadeo','¡Subí el bajo, subí el bajooo!','¿Vos cerrás o abrís?','De acá no se va nadie']},
+  // Camino San Carlos y el Shopping Vacío
+  maniqui:{n:'Maniquí vivo',hp:1.05,dm:1.1,sp:4,r:2,band:1,say:['...','(te mira sin ojos)','(cambió de pose)','(gira la cabeza hacia vos)']},
+  comprador:{n:'Comprador compulsivo',hp:1.3,dm:1.15,sp:3.6,r:2.2,charge:1,say:['¡Lo vi yo primero!','¿Hay cuotas?','¡Dos por uno, dos por uno!','¡Soltá esa campera!']},
+  privada:{n:'Seguridad privada',hp:1.5,dm:1.15,sp:2.9,r:2.2,call:1,shield:5,say:['Propiedad privada, señor','Le voy a tener que pedir que se retire','Tengo todo filmado']},
+  gerenta:{n:'La Gerenta General',boss:1,hp:10.5,dm:1.6,sp:3.1,r:3.3,lv:24,band:1,say:['¡Sin ticket no hay cambio!','El cliente nunca tiene razón','¡Abrimos los domingos!','Usted no es el perfil que buscamos']}
 };
 
 // Fases de los jefes de raid: a 2/3 y 1/3 de la vida cambian de mecánica, no solo de vida. [nombre, qué hace, mecánica]
