@@ -479,3 +479,9 @@ Las estrellas son `P.heat`. `Vial` trata las calles como una red de cruces y `Vi
 
 ## Taller (tuner.js)
 Todo queda en `P.mods[auto]`. `Tun.drv` da el manejo con mejoras; en carreras con auto prestado no cuentan. Lo que se ve viaja en `md` (10 lugares). El neón es un resplandor pintado, no una luz. El estéreo usa ritmos propios que salen del reloj, así todos los oyen iguales, y viaja solo el número de tema (`es`).
+
+## Física de pelea (fisica.js)
+Los que caen usan el muñeco de trapo de `rig.js`; `Fis.down` decide cuándo y `Fis.up` los levanta donde quedaron. Los jefes no caen. Las cosas de la vereda salen de `HSH`, así están en el mismo lugar para todos, pero cada uno mueve las suyas: por la red (`fz`) solo viaja lo que revoleás y la gente que atropellás. Los atropellados siempre se levantan.
+
+## Tomas de cine (cine.js)
+Duran entre uno y dos segundos, no frenan el juego y se cortan con cualquier tecla. La cámara normal se calcula igual y la toma se mezcla encima, así volver no salta.

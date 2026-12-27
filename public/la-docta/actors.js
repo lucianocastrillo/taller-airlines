@@ -231,7 +231,7 @@ class Actor{
     const t=wingTex(k);for(const s of[-1,1]){const p=new THREE.Group(),m=new THREE.Mesh(new THREE.PlaneGeometry(1.9,2.2),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide,depthWrite:false,alphaTest:.05}));m.position.x=.95;p.add(m);p.scale.x=s;p.userData.s=s;w.add(p)}this.cx.add(w)}
   // El golpe además empuja: Rig lo usa para mover el cuerpo y, si cae, para tirarlo para ese lado
   hit(k){const[r,d]=REACT[k];this.hurt=1;this.react=r;this.ouch=this.od=d;const p=this.root.position,f=mode=='play'&&me&&(this==me.a?Rig.foe:me);let x=f?p.x-f.x:0,z=f?p.z-f.z:0,l=Math.hypot(x,z);if(l<.05||l>32){x=-Math.sin(this.face);z=-Math.cos(this.face);l=1}this.imp={x:x/l,z:z/l,m:{light:.45,heavy:.95,crit:1.5}[k]};this.lim={...this.imp,m:.5+this.imp.m}}
-  anim(dt,mv){this.t+=dt*(mv?mv:1);const t=this.t,A=this;A.hurt=Math.max(0,A.hurt-dt*5);A.ouch=Math.max(0,(A.ouch||0)-dt);A.mat.emissive.setRGB(A.hurt*.8,A.hurt*.25,A.hurt*.2);if(A.stunC)A.mat.emissive.setRGB(.25,.2,.5);
+  anim(dt,mv){this.t+=dt*(mv?mv:1);const t=this.t,A=this;A.hurt=Math.max(0,A.hurt-dt*5);A.ouch=Math.max(0,(A.ouch||0)-dt);A.mat.emissive.setRGB(A.hurt*.8,A.hurt*.25,A.hurt*.2);if(A.stunC&&A.pose!='dead')A.mat.emissive.setRGB(.25,.2,.5);
     if(A.dq!=OPT.q)A.detail();
     let d=A.face-A.root.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));A.root.rotation.y+=d*Math.min(1,dt*14);
     if(A.look.obj)return;A.fr=1;A.fdt=dt;
