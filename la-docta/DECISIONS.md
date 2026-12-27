@@ -427,3 +427,9 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - `pose='dead'` es un muñeco de trapo (`Rig.trapo`): puntos con masa y largos fijos, empujado por el último golpe (`A.lim`). Es local, no se manda por la red.
 - Para copiar un personaje o una parte se usa `Rig.clone` y después `Rig.drop`; `clone(true)` solo dejaría la copia atada al original.
 - Las proporciones cambiaron (piernas y brazos más largos, cabeza, manos y zapatillas más chicas) con la misma altura total: `HIP`, `HK` y `RY`.
+
+## Fierros a la vista (fierros.js)
+
+- Sigue siendo un RPG: se dispara con la tecla de siempre y `Armas.aim` elige el blanco. En primera persona pesa mucho más el que está en el centro y no se le tira a nadie que quede a la espalda o muy al costado.
+- `FIE.make` arma el modelo (caño a -Z) para las dos vistas. En primera persona va colgado de la cámara y las manos llegan con `Rig.ik`; en tercera, `FIE.hand` lo alinea con el antebrazo.
+- `Armas.show` avisa con `FIE.shot`; la traza sale recién en `FIE.out`, cuando el arma ya está acomodada en ese cuadro, así nace en la punta del caño.
