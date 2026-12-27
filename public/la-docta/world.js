@@ -237,7 +237,7 @@ function buildings(cx,cz,zone){
     const col=pick2(TINT[zone]||TINT.centro),y=3.4+h*3,mat=hpick(mats,x0,z0,1),S=STY[zone]||STY.centro;
     box('shop',x0,z0,x0+10,z0+10,.15,3.55,10,3.4,col,null);box(mat,x0,z0,x0+10,z0+10,3.55,y,10,12,col,low?'#d9785a':pick2(['#9a93a8','#b98f78','#8b9aa0']));
     box('flat',x0-.15,z0-.15,x0+10.15,z0+10.15,3.4,3.62,1,1,'#3a3340',null);
-    for(const[p,q,r,s]of[[x0,z0,x0+10,z0+.3],[x0,z0+9.7,x0+10,z0+10],[x0,z0,x0+.3,z0+10],[x0+9.7,z0,x0+10,z0+10]])box('flat',p,q,r,s,y,y+.6,1,1,col);
+    for(const[p,q,r,s]of[[x0,z0,x0+10,z0+.3],[x0,z0+9.7,x0+10,z0+10],[x0,z0,x0+.3,z0+10],[x0+9.7,z0,x0+10,z0+10]])box('flat',p,q,r,s,y,y+.6,1,1,col);Ciu.frente(x0,z0,y,zone,col);
     if(RND()<.6){geo('flat',G.cyl,x0+3+RND()*4,y+1,z0+3+RND()*4,pick2(['#5d6a7c','#8a8790','#a05a3c']),.9,1.5,.9)}
     for(let q=0;q<2;q++){const a=x0+1.5+RND()*7,b=z0+1.5+RND()*7;cube(a,y,b,1,.6,.7,'#c9ccd6');cube(a,y+.6,b,.6,.06,.5,'#5b5563')}
     if(RND()<.35){const b=z0+2+RND()*5;for(const q of[1.2,8.8])cube(x0+q,y,b,.1,1.5,.1,'#3a3340');for(let q=0;q<5;q++)cube(x0+2+q*1.4,y+.65,b,.9,.8,.05,pick2(['#c8322f','#e8b92f','#fff3dc','#2f6fc4','#25a08e']))}
@@ -399,7 +399,7 @@ function buildWorld(scene){
   for(const k of W.bld){const[i,j]=k.split(',').map(Number),x=i*B,z=j*B,many=(STY[zoneAt(x,z)]||STY.centro).cab>.6;
     if(W.bld.has((i+1)+','+j))for(const q of many?[-4.5,-.5,3.5,7.5]:[-4.5,3.5])cable([x+10,5.4+HSH(x,z+q)*.8,z+q+HSH(z,x)],[x+22,5.2+HSH(z+q,x)*.8,z+q-HSH(x,q)],.7);
     if(W.bld.has(i+','+(j+1)))for(const q of many?[-7.5,-3.5,.5,4.5]:[-3.5,4.5])cable([x+q,5.6,z+10],[x+q+HSH(q,z)*2-1,5.3,z+22],.8);
-    for(let q=0;q<4;q++){const t=HSH(x,z,20+q)*22-11;litter(q%2?x+12.4:x+t,q%2?z+t:z+12.4)}dress(x,z,1)}DET=0;
+    for(let q=0;q<4;q++){const t=HSH(x,z,20+q)*22-11;litter(q%2?x+12.4:x+t,q%2?z+t:z+12.4)}dress(x,z,1);Ciu.esquina(x,z)}DET=0;
   // vidrieras sobre las persianas, según el barrio, y si no afiches; todo lejos de las paredes que se pintan
   for(const[f,w,p,S,c]of W.spots){const[x,z]=onFace(f,w,p,0),[vx,vz]=onFace(f,w,c,0);
     if(HSH(c,w,24)<S.vit&&!W.walls.some(a=>Math.hypot(a.x-vx,a.z-vz)<4)){DET=1;vitrine(f,w,c,hpick(S.vc,w,c,25),hpick(S.aw,c,w,26));DET=0;continue}

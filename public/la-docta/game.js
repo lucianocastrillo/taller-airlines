@@ -283,5 +283,5 @@ function frame(dt){time+=dt;const g=HS>0?0:dt*SKX.ts(dt);HS=Math.max(0,HS-dt);W.
     const dx=Math.cos(pt)*Math.sin(CY),dy=Math.sin(pt),dz=Math.cos(pt)*Math.cos(CY),cd=camFree(cx,ly,cz,dx,dy,dz,D0*(OPT.far?1:.85)*(1-.15*uz));cam.position.set(cx+dx*cd+sx,ly+dy*cd+sy,cz+dz*cd);cam.lookAt(cx+sx,ly+sy,cz);Primera.cam(dt);PUM.cam();const sw=bsum('sway')*.6+(me.alc||0)*.012;if(sw)cam.rotation.z+=Math.sin(time*1.3)*.05*sw;trip(dt);
     warm.position.set(me.x+1.5,4,me.z+1.5);const p=proj(me.x,1.1,me.z),pr=R.getPixelRatio();W.cut.value.set(p.x*pr,(VH-p.y)*pr,Math.min(VW,VH)*(VW<VH?.52:.46)*pr,Primera.on?-1e3:cd-2.8);if(me.cine)cineCam(dt);Foto.cam()}
   else title.frame(dt);
-  LIFE.tick(dt);Cars.tick(dt);Rig.all(dt);FX.render();if(mode=='play')Foto.shot();overlay(dt);ui.tick(dt)}
+  LIFE.tick(dt);Cars.tick(dt);Rig.all(dt);Cielo.tick(dt);Ciu.tick(dt);FX.render();if(mode=='play')Foto.shot();overlay(dt);ui.tick(dt)}
 let lastT=0;function loop(t){requestAnimationFrame(loop);if(window.HOLD)return;const dt=Math.min(.05,(t-lastT)/1000||.016);lastT=t;frame(dt)}
