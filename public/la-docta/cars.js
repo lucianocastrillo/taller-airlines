@@ -4,7 +4,7 @@
 const BASS=.4;
 const Cars={geo:{},show:null,k:'',km:'',m:null,bv:0,
   // El tuneo del auto que usás, como [pintura, polarizado, calco, bajo, bajos]
-  my(){const o=P.mods?.[P.car]||{};return[o.c|0,o.t|0,o.s|0,o.low|0,o.spk|0]},
+  my(){return Tun.vis()},
   roof:{unito:[1.46,-.45],dunita:[1.49,-.15],doce:[1.56,-.1]},
   // Pintura y vidrios van en el modelo; los calcos van a los dos costados, los bajos en el techo; el bajo baja todo menos las ruedas.
   parts(k,m=[0,0,0,0,0]){const c=PAINT[m[0]]||CARS[k].c,L=this.shape(k,c,GLASS[m[1]][1]),[,,,by,,w,h,l]=L[0],X=w/2+.012,sc=new THREE.Color(c).getHSL({}).l>.5?'#17131c':'#fff3dc',R=this.roof[k];
@@ -35,15 +35,12 @@ const Cars={geo:{},show:null,k:'',km:'',m:null,bv:0,
   o:new Map(),
   tick(dt){this.now=new Set();if(!this.show)this.show=LOT.show.map(([k,x,z])=>this.put(k,x,z,0));const rc=mode=='play'&&me.drive?.rc,k=rc?me.drive.k:mode=='play'&&P.car||'',m=rc?Race.md():k?this.my():null,km=k+m;if(km!=this.km){this.k=k;this.km=km;if(this.m)scene.remove(this.m);this.m=k?this.put(k,0,0,0,m):null}
     if(this.m){const[x,z,f]=this.spot();this.m.position.set(x,0,z);this.m.rotation.y=f;if(me.drive){this.sit(me.a,this.m,0);(me.pa||[]).forEach((p,i)=>{const r=Net.av.get(p.id);if(r?.s.rd==Net.id)this.sit(r.a,this.m,i+1)})}}
-    const on=new Set();for(const a of mode=='play'?Net.list():[]){const c=a.a&&a.s.cr,p=!a.s.cr&&a.s.pk,k=c?c[0]:p&&Math.hypot(p[1]-me.x,p[2]-me.z)<48&&p[0];if(!k)continue;on.add(a.id);const md=[...a.s.md||[0,0,0,0],0],key=k+md;let o=this.o.get(a.id);if(!o||o.key!=key){if(o)scene.remove(o);o=this.put(k,0,0,0,md);o.key=key;o.rotation.y=c?c[1]:0;this.o.set(a.id,o)}
+    const on=new Set();for(const a of mode=='play'?Net.list():[]){const c=a.a&&a.s.cr,p=!a.s.cr&&a.s.pk,k=c?c[0]:p&&Math.hypot(p[1]-me.x,p[2]-me.z)<48&&p[0];if(!k)continue;on.add(a.id);const md=a.s.md||[0,0,0,0,0,0,0,0,0,0],key=k+md;let o=this.o.get(a.id);if(!o||o.key!=key){if(o)scene.remove(o);o=this.put(k,0,0,0,md);o.key=key;o.rotation.y=c?c[1]:0;this.o.set(a.id,o)}
       if(p){o.position.set(p[1],0,p[2]);o.rotation.y=p[3];continue}
       o.position.set(a.x,0,a.z);o.rotation.y+=wrap(c[1]-o.rotation.y)*Math.min(1,dt*9);this.sit(a.a,o,0);(a.s.pa||[]).forEach((id,i)=>{const r=id==Net.id?me.ride?.id==a.id&&me:Net.av.get(id);if(r&&(r==me||r.s.rd==a.id))this.sit(r.a,o,i+1)})
-      if(o.hn!=null&&c[2]>o.hn&&dist(a,me)<30){AU.fx('horn');say(a,'¡Piii!',1.2)}o.hn=c[2]}
+      if(o.hn!=null&&c[2]>o.hn&&dist(a,me)<30){Tun.horn(md[9],1-dist(a,me)/36);say(a,'¡Piii!',1.2)}o.hn=c[2]}
     for(const[id,o]of this.o)if(!on.has(id)){scene.remove(o);this.o.delete(id)}
-    for(const A of this.sat)if(!this.now.has(A)){A.root.scale.setScalar(1);A.root.position.y=0;A.hand.visible=true;if(A.wings)A.wings.visible=true}this.sat=this.now;
-    // Bajos: un golpe grave cada 0,6 s cerca del auto, más fuerte cuanto más cerca, con tope y por el volumen de efectos.
-    const d=this.m&&m[4]&&AU.on&&!T?Math.hypot(me.x-this.m.position.x,me.z-this.m.position.z):99;this.bv=d<16?BASS*(1-d/16):0;
-    if(this.bv&&AU.c.currentTime>=(this.bt||0)){this.bt=AU.c.currentTime+.6;AU.thump(this.bv)}}};
+    for(const A of this.sat)if(!this.now.has(A)){A.root.scale.setScalar(1);A.root.position.y=0;A.hand.visible=true;if(A.wings)A.wings.visible=true}this.sat=this.now;}};
 
 // Manejar. El auto es una caja de medio largo y medio ancho CARS[k].sz con su rumbo f (con f=0 la trompa mira a +z).
 // Choca con todo lo sólido y nunca entra a una casa, bar o boliche (roomAt). A la gente, los enemigos y el tránsito los atraviesa sin lastimar a nadie.
@@ -63,13 +60,13 @@ function carOut(){if(me.drive.rc)return me.drive.rc>1?Juego.car():Race.quit();co
 function rideIn(a){if(OPT.fp)OPT.cc=1;standUp();me.auto=0;me.path=[];me.tgt=null;me.goal=null;me.ride={id:a.id,x:+me.x.toFixed(1),z:+me.z.toFixed(1)};me.x=a.x;me.z=a.z;me.a.seated='s';me.a.sh=.5;AU.fx('click');log('Te subiste al auto de '+a.s.n+'.','q');ui.dirty=1}
 function rideOut(){const a=Net.av.get(me.ride.id),f=a?.s.cr?.[1]??me.a.face,q=outSpot({x:me.x,z:me.z},f);me.ride=null;Net.out=null;me.x=q.x;me.z=q.z;me.a.face=f;standUp();AU.fx('click');ui.dirty=1}
 function stepRide(){const a=Net.av.get(me.ride.id);if(!a?.s.cr||!a.s.pa?.includes(Net.id))return rideOut();me.x=a.x;me.z=a.z;me.path=[];me.tgt=null;me.mv=0}
-function honk(){if(!me.drive)return;me.hn=(me.hn||0)+1;AU.fx('horn');say(me,'¡Piii!',1.2)}
+function honk(){if(!me.drive)return;me.hn=(me.hn||0)+1;Tun.horn(me.drive.rc?0:Tun.get().h|0);say(me,'¡Piii!',1.2)}
 // T: si el auto quedó trabado, lo pone en el lugar libre más cerca; si no estás adentro, te lo traen al lado. Así nunca se pierde.
 function carTow(){const d=me.drive;if(!P.car&&!d?.rc||T||In.r||me.dead)return;const q=carSpot(me.x,me.z,d?d.f:me.a.face,d?d.k:P.car);if(d){me.x=q[0];me.z=q[1];d.f=q[2];d.v=d.vx=d.vz=0}if(!d?.rc)P.cp=q;AU.fx('ok');log(d?'Auto destrabado.':'Te trajeron el auto.')}
 // Flechas o WASD: adelante y atrás aceleran y frenan, los costados doblan, más rápido cuanto más rápido vas.
 // En el teléfono la palanca apunta adonde ir según lo que se ve, como al caminar (el ángulo de cuando se empujó, que la cámara gira detrás del auto); muy para atrás es marcha atrás.
 // El auto patina hasta que el agarre lo lleva hacia la trompa. Contra una pared se desliza, y si no puede, rebota.
-function stepCar(dt){const d=me.drive,C=CARS[d.k].dr,k=keys,jl=Math.hypot(joy.x,joy.y);me.path=[];me.tgt=null;me.mv=0;
+function stepCar(dt){const d=me.drive,C=Tun.drv(d),k=keys,jl=Math.hypot(joy.x,joy.y);me.path=[];me.tgt=null;me.mv=0;
   let th=(k.w||k.ArrowUp?1:0)-(k.s||k.ArrowDown?1:0),st=(k.a||k.ArrowLeft?1:0)-(k.d||k.ArrowRight?1:0);
   if(jl<=.15)d.jy=null;else{d.jy??=CY;const yc=Math.cos(d.jy),ys=Math.sin(d.jy),e=wrap(Math.atan2(joy.x*yc+joy.y*ys,joy.y*yc-joy.x*ys)-d.f),m=Math.min(1,jl);if(Math.abs(e)<2){th=m;st=clamp(e*2,-1,1)}else{th=-m;st=-clamp(wrap(e+Math.PI)*2,-1,1)}}
   Manejo.step(dt);Manejo.st=st;if(Manejo.br)d.v-=Math.sign(d.v)*Math.min(Math.abs(d.v),C.a*.9*dt);else if(th)d.v+=th*C.a*(d.v*th<0?2.5:1)*Manejo.boost()*dt;else d.v-=Math.sign(d.v)*Math.min(Math.abs(d.v),C.a*.7*dt);{const mx=C.v*Manejo.boost();d.v=Math.max(d.v,-C.v*.4);if(d.v>mx)d.v=Math.max(mx,d.v-C.a*1.4*dt)}

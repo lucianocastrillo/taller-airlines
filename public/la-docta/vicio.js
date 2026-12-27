@@ -3,7 +3,7 @@
 // Álbum: P.alb {clave:cuántas}, P.sb sobres sin abrir, P.alp páginas cobradas. Una figurita por enemigo, jefe o vecino, así lo nuevo entra solo.
 const Alb={cl:{},pg:0,op:null,
   init(){const no=['consola','sorpresa'],B0=['inspector','guardia','urbano','moto','infante','perro','militar','rival','cordobes','sanjuanino','jujeno','sureno','esquina'],LE=Object.keys(ZONES).filter(z=>['sancarlos','aero','ferro','sierras','uritorco'].includes(z)).flatMap(z=>ZONES[z].mobs).filter((k,i,a)=>a.indexOf(k)==i&&!B0.includes(k)),J=MK.filter(k=>MOBS[k].boss&&!no.includes(k)),R=MK.filter(k=>!MOBS[k].boss&&!MOBS[k].obj&&!no.includes(k)&&!B0.includes(k)&&!LE.includes(k)),V=[];
-    for(const n of NPCS)if(!V.some(v=>v.n==n.n))V.push(n);for(const c of CAPS)V.push({n:c.n,look:c.look});this.V=V;
+    for(const n of NPCS)if(!V.some(v=>v.n==n.n))V.push(n);for(const c of CAPS)if(!V.some(v=>v.n==c.n))V.push({n:c.n,look:c.look});this.V=V;
     this.PG=[{n:'La calle',L:B0.map(k=>'m:'+k),b:{xp:.05},d:'+5% de experiencia'},{n:'Lejos del Centro',L:LE.map(k=>'m:'+k),b:{def:.05},d:'+5% de defensa'},{n:'Lo que hay en las raids',L:R.map(k=>'m:'+k),b:{mhp:.05},d:'+5% de vida'},{n:'Los jefes',L:J.map(k=>'m:'+k),b:{crit:.04},d:'+4% de crítico'},{n:'Gente del barrio',L:V.map((v,i)=>'v:'+v.n),b:{dmg:.05},d:'+5% de daño'}];
     this.K=this.PG.flatMap(p=>p.L)},
   n(k){return P.alb?.[k]|0},
@@ -17,7 +17,7 @@ const Alb={cl:{},pg:0,op:null,
   kill(m){if(m.M.obj||T?.rk=='aguante')return;if(Math.random()<(m.M.boss?.8:.022))this.give(1,m.M.boss?'de '+m.M.n:'')},
   one(){const F=this.K.filter(k=>!this.n(k)),w=k=>(this.boss(k)?.45:1)*(this.n(k)?1:1.7);let s=0;for(const k of this.K)s+=w(k);let r=Math.random()*s;for(const k of this.K)if((r-=w(k))<=0)return k;return pick(F.length?F:this.K)},
   add(k){P.alb=P.alb||{};const nw=!P.alb[k];P.alb[k]=(P.alb[k]||0)+1;return nw},
-  open(){if(!(P.sb>0))return;P.sb--;const L=[];for(let i=0;i<4;i++){const k=this.one();L.push({k,nw:this.add(k),up:0})}this.op=L;for(const c of L)this.want(c.k);save();calc();ui.open('sobre');AU.fx('ok')},
+  open(){if(!(P.sb>0))return;P.sb--;const L=[];for(let i=0;i<4;i++){let k=this.one();for(let q=0;q<30&&L.some(c=>c.k==k);q++)k=this.one();L.push({k,nw:this.add(k),up:0})}this.op=L;for(const c of L)this.want(c.k);save();calc();ui.open('sobre');AU.fx('ok')},
   // Cinco repetidas por una que te falta
   swap(){const F=this.K.filter(k=>!this.n(k));if(this.rep()<5||!F.length)return;let n=5;for(const k of [...this.K].sort((a,b)=>this.n(b)-this.n(a)))while(n&&this.n(k)>1){P.alb[k]--;n--}const k=pick(F);this.add(k);this.op=[{k,nw:1,up:0}];this.want(k);save();ui.open('sobre');AU.fx('lvl')},
   claim(i){const p=this.PG[i];if(!p||(P.alp||[]).includes(i)||this.have(p.L)<p.L.length)return;(P.alp=P.alp||[]).push(i);P.$+=2000+P.lvl*150;P.it.lata=(P.it.lata||0)+5;gainXp(Math.round(need(P.lvl)*.4));calc();AU.fx('lvl');ui.banner('¡Página llena!',p.n+': '+p.d+' para siempre');if(P.alp.length==this.PG.length){const g=mkGear(Math.min(MAXLV,P.lvl+4),3);g.up=5;P.inv.push(g);log('¡Llenaste el álbum! Te ganaste '+gearName(g)+'.','q')}save();ui.draw()},
