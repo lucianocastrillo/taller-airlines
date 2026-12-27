@@ -433,3 +433,10 @@ A fourth raid, all invented: a hospital in Alta Córdoba that closed thirty year
 - Sigue siendo un RPG: se dispara con la tecla de siempre y `Armas.aim` elige el blanco. En primera persona pesa mucho más el que está en el centro y no se le tira a nadie que quede a la espalda o muy al costado.
 - `FIE.make` arma el modelo (caño a -Z) para las dos vistas. En primera persona va colgado de la cámara y las manos llegan con `Rig.ik`; en tercera, `FIE.hand` lo alinea con el antebrazo.
 - `Armas.show` avisa con `FIE.shot`; la traza sale recién en `FIE.out`, cuando el arma ya está acomodada en ese cuadro, así nace en la punta del caño.
+
+## Cielo, detalles y terminación (cielo.js, ciudad.js, pinta.js)
+
+- `Cielo` saca la hora y el clima del reloj, así no se manda nada por la red. `Cielo.ho` y `Cielo.cl` los fijan a mano para probar. Adentro, en raids y en el título `Cielo.night()` devuelve la luz de siempre.
+- Cambia colores e intensidades, no la cantidad de luces: así no se recompilan los materiales.
+- `Ciu` agrega detalle con `HSH`, nunca con `RND`, para no mover el resto de la ciudad, y no agrega choques. Va en `W.det`, que en Baja no se dibuja.
+- `pinta.js` es un estilo por encima del de `index.html`.
