@@ -473,3 +473,9 @@ Bodegones y shopping son lugares con puerta (`LUG` con `own:1`): se apoyan en la
 
 ## Primera persona en el auto (cabina.js)
 La cabina se arma con el perfil del mismo auto y se cuelga de su carrocería, así se inclina con ella. El espejo dibuja la escena desde la cola cada dos cuadros, salvo en Baja. El orden de cámaras cambió: `OPT.cv=2` marca que ya se tradujo la elección vieja.
+
+## Persecuciones (cana.js)
+Las estrellas son `P.heat`. `Vial` trata las calles como una red de cruces y `Vial.drive` maneja solo; lo usan los patrulleros. Cada jugador simula los suyos y los demás los ven por presencia en `cn`. Que te agarren cuesta el 8% de la plata y nada más. A pie, el patrullero baja dos policías y reemplaza a los refuerzos de antes.
+
+## Taller (tuner.js)
+Todo queda en `P.mods[auto]`. `Tun.drv` da el manejo con mejoras; en carreras con auto prestado no cuentan. Lo que se ve viaja en `md` (10 lugares). El neón es un resplandor pintado, no una luz. El estéreo usa ritmos propios que salen del reloj, así todos los oyen iguales, y viaja solo el número de tema (`es`).
