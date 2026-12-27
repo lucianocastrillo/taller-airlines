@@ -42,7 +42,7 @@ const LIFE={N:{car:[6,14,20],ped:[14,34,50],dog:[3,7,10]},lm:null,
     a.ring=R.length?pick(R):null;if(!a.ring)return;const P=this.at(a.ring.r,a.ring.c,0)[4];a.t=Math.random()*P;a.dir=a.k=='car'||Math.random()<.5?1:-1;
     if(a.k=='car'){const o=on(a.ring)[0];if(o){a.t=o.t+P/2;a.v=o.v}else a.v=rnd(6,8)}},
   tick(dt){if(!this.A)this.init();const play=mode=='play',vis=!(play&&T);for(const m of[this.car,this.lights,this.torso,this.head,this.legs,this.shins,this.arms,this.dog,this.paws,this.jets]){m.visible=vis;if(m.o)m.o.visible=vis}if(!vis){for(const a of this.A.ped)if(a.act)a.act.root.visible=false;return}{const o=play?me:cam.position;Gente.x=o.x;Gente.z=o.z;Gente.n=Gente.mk=0}
-    const f=play?me:{x:-126.6,z:95.6},ci=Math.round(f.x/B),cj=Math.round(f.z/B),q=clamp(OPT.q|0,0,2),who=play?[me,...Net.list().filter(p=>p.a)]:[];
+    const f=play?me:{x:-126.6,z:95.6},ci=Math.round(f.x/B),cj=Math.round(f.z/B),q=clamp(OPT.q|0,0,2),who=play?[me,...Net.list().filter(p=>p.a),...(Cba.B||[])]:[];
     if(play){const l=LANDMARKS.find(l=>l.r&&Math.hypot(l.x-me.x,l.z-me.z)<l.r)||null;if(l!=this.lm){this.lm=l;if(l)ui.banner(l.n,l.sub)}}
     const M4=new THREE.Matrix4(),L4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),P3=new THREE.Vector3(),S1=new THREE.Vector3(1,1,1);
     for(const k of['car','ped','dog']){const n=this.N[k][q],A=this.A[k];
