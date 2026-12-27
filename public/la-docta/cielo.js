@@ -45,7 +45,7 @@ void main(){vec3 d=normalize(vD);float y=d.y,az=atan(d.x,d.z);vec3 c=mix(uHor,uT
     const s=u.uSun.value,y=Math.max(.5,s.y);this.dir=[s.x*34/y*.62,34,Math.max(12,s.z*34)];
     // rayos
     if(this.r>.8&&Math.random()<dt/11){this.fl=1;this.tr=rnd(.4,2.2)}if(this.fl>0){this.fl-=dt*2.6;const f=Math.max(0,this.fl)*(Math.sin(time*50)>-.3?1:.3);FX.sky.intensity+=f*2.4;u.uHor.value.lerp(this.A.set('#dfe6ff'),f*.7)}if(this.tr>0&&(this.tr-=dt)<=0&&AU.on){const t=AU.c.currentTime;AU.n(t,2.2,.5,110,.6,'lowpass');AU.n(t+.12,1.4,.35,220,.5,'lowpass')}
-    const f=1-.72*this.fo-.12*nb;scene.fog.near=(Primera.on?22:OPT.view?80:46)*f;scene.fog.far=(Primera.on?88:OPT.view?150:105)*(1-.45*this.fo);
+    const f=1-.72*this.fo-.12*nb;scene.fog.near=(Primera.on||Manejo.on?26:OPT.view?80:46)*f;scene.fog.far=(Manejo.on?125:Primera.on?88:OPT.view?150:105)*(1-.45*this.fo);
     this.dome.visible=true;this.dome.position.copy(cam.position);const z=me.zone,pt=this.r<.2&&OPT.q>0&&['plaza','parque','nueva','jardin','guemes','cerro','costanera','uni','canada'].includes(z);this.pet.visible=pt;if(pt){const U=this.pet.material.uniforms;U.uC.value.set(me.x,0,me.z);U.uL.value=.35+.65*day;U.uP.value=VH*R.getPixelRatio()/2/Math.tan(cam.fov*Math.PI/360)}
     const R0=W.mats.road,v=clamp(this.r*1.6,0,1);R0.color.setScalar(1-.28*v);R0.shininess=55+40*v;R0.specular.set(0x5a4a42).lerp(this.A.set(day>.5?0x8a96a6:0xc08a60),v);
     this.snd(dt);if((this.ut=(this.ut||0)-dt)<=0){this.ut=1;const e=$('#hz');if(e)e.textContent=this.txt()}},

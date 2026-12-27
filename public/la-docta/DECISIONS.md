@@ -461,3 +461,6 @@ Raid sin final: 99 pisos generados con el número de la semana, iguales para tod
 
 ## Álbum, changas y tapitas (vicio.js)
 Las figuritas salen de `MOBS`, `NPCS` y `CAPS`, así lo que se agregue entra solo. Los retratos se dibujan con el modelo real cuando hacen falta. Las changas salen de la fecha y del nivel. La racha cuenta días completos y no se pierde por faltar. Regalar repetidas viaja por presencia en `fg`.
+
+## Autos y calle (manejo.js)
+Las carrocerías salen de un perfil lateral extruido (`CHP`), sin marcas ni modelos reales. La chapa lee un cubo de reflejos que se actualiza de a una cara. La calle mojada lee la escena dibujada al revés, a media resolución, solo en calidad Alta y con lluvia o de noche; si el juego va lento 5 segundos se apaga sola. El desenfoque compara la cámara con la del cuadro anterior y deja nítido el auto. No suma luces, para no recompilar materiales.
