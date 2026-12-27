@@ -25,7 +25,7 @@ const Cars={geo:{},show:null,k:'',km:'',m:null,bv:0,
   // Asientos (de costado, de frente) con la trompa a +z: el que maneja adelante a la izquierda, hasta 3 que viajan.
   // Por modelo (tamaño, altura, de costado, adelante, atrás): sentados van más chicos y sin alas ni arma, con la cabeza bajo el techo; al bajar vuelven.
   seats:{unito:[.45,.08,.28,.35,-.4],dunita:[.47,.08,.3,.25,-.5],doce:[.43,-.02,.28,.25,-.4]},sat:new Set(),
-  sit(A,o,i){if(!A)return;this.now.add(A);const[k,y,v,a,b]=this.seats[o.k],u=i%2?-v:v,w=i<2?a:b,f=o.rotation.y,s=Math.sin(f),c=Math.cos(f);A.root.scale.setScalar(k);A.hand.visible=false;if(A.wings)A.wings.visible=false;A.root.position.set(o.position.x+s*w+c*u,y,o.position.z+c*w-s*u);A.root.rotation.y=A.face=f},
+  sit(A,o,i){if(!A)return;this.now.add(A);const[k,y,v,a,b]=this.seats[o.k],u=i%2?-v:v,w=i<2?a:b,f=o.rotation.y,s=Math.sin(f)*CS,c=Math.cos(f)*CS;A.root.scale.setScalar(k*CS);A.hand.visible=false;if(A.wings)A.wings.visible=false;A.root.position.set(o.position.x+s*w+c*u,y*CS,o.position.z+c*w-s*u);A.root.rotation.y=A.face=f},
   // Dónde está el tuyo: abajo tuyo si manejás, donde lo dejaste (P.cp) o en la vereda del lote.
   spot(){return me?.drive?[me.x,me.z,me.drive.f]:P.cp||[...LOT.park,1.571]},
   // El que usás aparece estacionado; cambia al comprar, elegir otro o tunearlo, y se va al volver al menú.
@@ -52,7 +52,7 @@ function carSpot(x,z,f,k){const ok=(X,Z,F)=>[0,1.5,-1.5].every(e=>carFits(X+Math
 function carIn(){if(OPT.fp)OPT.cc=1;else if(OPT.cv!=2){OPT.cc=OPT.cc==2?3:OPT.cc==1?2:0;OPT.cv=2}standUp();const[x,z,f]=Cars.spot(),k=P.car,q=carFits(x,z,f,k)?[x,z,f]:carSpot(x,z,f,k);me.auto=0;me.path=[];me.tgt=null;me.goal=null;me.x=q[0];me.z=q[1];P.cp=q;me.drive={k,f:q[2],v:0,vx:0,vz:0};me.pa=[];me.a.seated='s';me.a.sh=.5;AU.fx('click');ui.dirty=1}
 // Al bajar, a un costado, atrás o adelante, en un lugar libre que se alcanza sin pasar paredes; si no hay, donde estaba el auto, que siempre está libre.
 // Los que viajan se bajan igual, cuando el que maneja se baja (pa vacío) o se va.
-function outSpot(o,f){for(const r of[1.6,2.3,3.1,4])for(const a of[1.571,-1.571,3.142,0,.785,-.785,2.356,-2.356]){const p={x:o.x+Math.sin(f+a)*r,z:o.z+Math.cos(f+a)*r};if(!blocked(p.x,p.z)&&!roomAt(p.x,p.z)&&lineFree(o,p))return p}return free(o.x,o.z)}
+function outSpot(o,f){for(const r of[2.1,2.7,3.4,4.2])for(const a of[1.571,-1.571,3.142,0,.785,-.785,2.356,-2.356]){const p={x:o.x+Math.sin(f+a)*r,z:o.z+Math.cos(f+a)*r};if(!blocked(p.x,p.z)&&!roomAt(p.x,p.z)&&lineFree(o,p))return p}return free(o.x,o.z)}
 function carOut(){if(me.drive.rc)return me.drive.rc>1?Juego.car():Race.quit();const d=me.drive,q=outSpot({x:me.x,z:me.z},d.f);me.drive=null;me.pa=null;P.cp=[me.x,me.z,d.f];me.x=q.x;me.z=q.z;me.a.face=d.f;standUp();AU.fx('click');ui.dirty=1}
 
 // Viajar en el auto de otro: E al lado pide subir; a los de tu banda los sube solo, a los demás el que maneja los acepta (Net.seat).

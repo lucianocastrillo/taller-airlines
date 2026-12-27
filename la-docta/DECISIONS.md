@@ -512,3 +512,9 @@ Los objetivos leen lo que ya se guarda (`P.rk`, `P.neg`, `P.rmp`...), sin contad
 
 ## Temblor de cámara
 Todo pasa por `shk()` (0, 0,28 o 1). Es una onda, no un salto al azar por cuadro, y los pasos de los jefes enormes casi no la mueven.
+
+## Tamaño de los autos
+`CS` (manejo.js) agranda todos los autos al dibujarlos; las medidas de `CHP` no cambian. Los choques (`CARS.sz`) crecieron menos, para que sigan entrando en las mismas calles.
+
+## Arranque
+`boot()` espera al evento load: antes podía correr con archivos sin bajar y quedaba en "Prendiendo los faroles".
