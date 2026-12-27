@@ -4,12 +4,14 @@
 // el paso avanza con la distancia recorrida (no patina), el peso se inclina al arrancar, frenar y doblar, y cada articulación llega con resorte.
 // Si alguien tocó las piernas después de anim(), se respeta esa pose y la rodilla se dobla sola. Al caer, el cuerpo es un muñeco de trapo con física.
 const RB=['legL','kneeL','footL','legR','kneeR','footR','torso','chest','head','armL','elbL','wriL','armR','elbR','wriR'],RY={knee:.56,ank:1.05,chest:.3,neck:.98,elb:.35,wri:.69},LL=[RY.knee,RY.ank-RY.knee],AL=[RY.elb,RY.wri-RY.elb];
+// Separación de las piernas desde el medio
+const LEGX=REAL?.142:.2;
 const inkSk=new THREE.MeshBasicMaterial({color:0x140d16,side:THREE.BackSide,visible:!REAL});inkSk.onBeforeCompile=inkMat.onBeforeCompile;inkSk.customProgramCacheKey=()=>'inkSk';
 const depSk=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
 const LGT=RY.ank;const smo=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k,wrp=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const Rig={live:new Set(),v:Array.from({length:12},()=>new THREE.Vector3()),m:[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4()],q:Array.from({length:6},()=>new THREE.Quaternion()),e:new THREE.Euler(),
   // Cuánto sigue cada vértice a cada hueso. np: cuántas piezas del principio son ropa; el resto (zapatilla, mano, cabeza) va rígido
-  skin(g,k){const n=g.attributes.position.count,p=k=='armR'?g.attributes.position.clone():g.attributes.position,I=new Uint16Array(n*4),W=new Float32Array(n*4),pi=g.userData.pi,np=g.userData.np??1e9,b=RB.indexOf(k);for(let i=0;i<n;i++){const r=pi&&pi[i]>=np;if(k!='torso'&&(k!='armR'))p.setY(i,k[0]=='l'?r?p.getY(i)-.23:p.getY(i)*1.28:r?p.getY(i)-.09:p.getY(i)*1.13);const y=p.getY(i);let a,c,w;
+  skin(g,k,md){const n=g.attributes.position.count,p=k=='armR'&&!md?g.attributes.position.clone():g.attributes.position,I=new Uint16Array(n*4),W=new Float32Array(n*4),pi=g.userData.pi,np=g.userData.np??1e9,b=RB.indexOf(k);for(let i=0;i<n;i++){const r=pi&&pi[i]>=np;if(k!='torso'&&(k!='armR'||md))p.setY(i,k[0]=='l'?r?p.getY(i)-.23:p.getY(i)*1.28:r?p.getY(i)-.09:p.getY(i)*1.13);const y=p.getY(i);let a,c,w;
       if(k=='torso'){if(r||y>1.02){a=8;c=7;w=1}else if(y>.9){a=7;c=8;w=1-smo(.9,1.02,y)}else{a=6;c=7;w=1-smo(.12,.5,y)}}
       else if(k[0]=='l'){if(r){a=b+2;c=b+1;w=1}else{a=b;c=b+1;w=1-smo(-RY.knee-.12,-RY.knee+.12,y)<.5?1-smo(-RY.knee-.12,-RY.knee+.12,y):1-smo(-RY.knee-.12,-RY.knee+.12,y);w=1-w}}
       else{if(r){a=b+2;c=b+1;w=1}else{a=b;c=b+1;w=smo(-RY.elb-.1,-RY.elb+.1,y)}}
@@ -17,9 +19,9 @@ const Rig={live:new Set(),v:Array.from({length:12},()=>new THREE.Vector3()),m:[n
     const o=new THREE.BufferGeometry();for(const q in g.attributes)o.setAttribute(q,g.attributes[q]);o.setAttribute('skinIndex',new THREE.BufferAttribute(I,4));o.setAttribute('skinWeight',new THREE.BufferAttribute(W,4));o.userData={...g.userData};return o},
   // Un muñeco articulado: los huesos son los mismos grupos que ya usa el resto del juego
   build(A,g,w){const G=(par,x,y,z,k)=>{const o=new THREE.Group();o.position.set(x,y,z);par.add(o);if(k)A[k]=o;return o},B=A.body;
-    G(B,-.2*w,HIP,0,'legL');G(A.legL,0,-RY.knee,0,'kneeL');G(A.kneeL,0,RY.knee-RY.ank,0,'footL');G(B,.2*w,HIP,0,'legR');G(A.legR,0,-RY.knee,0,'kneeR');G(A.kneeR,0,RY.knee-RY.ank,0,'footR');
+    G(B,-LEGX*w,HIP,0,'legL');G(A.legL,0,-RY.knee,0,'kneeL');G(A.kneeL,0,RY.knee-RY.ank,0,'footL');G(B,LEGX*w,HIP,0,'legR');G(A.legR,0,-RY.knee,0,'kneeR');G(A.kneeR,0,RY.knee-RY.ank,0,'footR');
     G(B,0,HIP-.05,0,'torso');G(A.torso,0,RY.chest,0,'chest');G(A.chest,0,RY.neck-RY.chest,0,'head');A.cx=G(A.chest,0,-RY.chest,0);A.hd=G(A.head,0,-RY.neck,0);
-    for(const[s,k]of[[-1,'L'],[1,'R']]){G(A.chest,s*.54*w,.76-RY.chest,0,'arm'+k);G(A['arm'+k],0,-RY.elb,0,'elb'+k);G(A['elb'+k],0,RY.elb-RY.wri,0,'wri'+k)}
+    for(const[s,k]of[[-1,'L'],[1,'R']]){G(A.chest,s*(REAL?(A.look.uni?.425:.43):.54)*w,(REAL?.675:.76)-RY.chest,0,'arm'+k);G(A['arm'+k],0,-RY.elb,0,'elb'+k);G(A['elb'+k],0,RY.elb-RY.wri,0,'wri'+k)}
     A.armR.rotation.order=A.armL.rotation.order='YXZ';
     const T=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),Sx=new THREE.Matrix4().makeScale(w,1,1),inv=[T(0,0,0),T(0,RY.knee,0),T(0,RY.ank,0)],ia=[T(0,0,0),T(0,RY.elb,0),T(0,RY.wri,0)];
     A.sk=new THREE.Skeleton(RB.map(k=>A[k]),[...inv,...inv.map(m=>m.clone()),Sx.clone(),T(0,-RY.chest,0).multiply(Sx),T(0,-RY.neck,0).multiply(Sx),...ia,...ia.map(m=>m.clone())]);
@@ -81,7 +83,7 @@ const Rig={live:new Set(),v:Array.from({length:12},()=>new THREE.Vector3()),m:[n
     this.arms(A,R,S,dt,{g,run,cL,fwd,atk,gk,roll,st,beat,mvg,t,v,uz,lnF,ch,lev})},
   // Pies: en marcha siguen la fase; quietos se quedan clavados y dan un paso solo cuando el cuerpo se les fue
   legs(A,R,dt,c){const{sc,g,ph,du,Ls,run,ux,uz,atk,TL,TR,gk,beat,t,cy,sy,w}=c,F=R.f||(R.f=[-1,1].map(s=>({s,x:null,z:0,y:0,p:0,yw:0,st:0}))),p=A.root.position,W2L=(x,z)=>{const a=x-p.x,b=z-p.z;return[a*cy-b*sy,a*sy+b*cy]},L2W=(x,z)=>[p.x+x*cy+z*sy,p.z-x*sy+z*cy];let need=0;const tg=[];
-    for(let i=0;i<2;i++){const f=F[i],s=f.s,wx=.2*w+.015;
+    for(let i=0;i<2;i++){const f=F[i],s=f.s,wx=LEGX*w+.015;
       // donde le gustaría estar parado
       let rx=s*(wx+gk*.05+(beat?.05:0)),rz=(i?-.05:.05)+gk*(i?-.27:.25);if(atk){const h=i?TR:TL;rz=c.b0z-Math.sin(h)*.86;rx=s*(wx+.05)}rx+=c.kx*.9;rz+=c.kz*.9;if(beat){const q=Math.sin(t*2.8);rx+=s*Math.max(0,s*q)*.12}
       const fy=s*(.1+gk*(i?.42:.02));if(f.x===null){[f.x,f.z]=L2W(rx*sc,rz*sc);f.y=0;f.yw=A.root.rotation.y+fy}
