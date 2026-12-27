@@ -1,6 +1,6 @@
 // Datos y reglas del juego. Todo lo que se balancea vive acá.
 // VER sube con cada publicación, junto con el ?v= de index.html: quien tiene otra versión no comparte enemigos y se le avisa que recargue.
-const VER=43;
+const VER=44;
 const B=32; // tamaño de una manzana con su calle
 // Tamaño de la ciudad en manzanas. Para agrandarla: ampliar estos límites y sumar la zona en zoneAt y ZONES.
 const MAP={i0:-8,i1:12,j0:-7,j1:15};
@@ -234,9 +234,9 @@ const BARS=[
 // Autos usados: cada uno se compra desde su nivel y queda para siempre (P.cars). El que usás es P.car.
 // Manejo (dr): v velocidad tope, a aceleración, t giro (rad/s), g agarre (cuánto sigue la trompa en vez de patinar),
 // arm daño que recibís adentro. sz: medio largo y medio ancho para los choques.
-const CARS={unito:{n:'El Unito',lv:20,p:4000,c:'#c8322f',s:'Liviano y rápido',d:'Chiquito y cuadrado, lo metés en cualquier lado.',dr:{v:16,a:12,t:2.7,g:5,arm:.85},sz:[1.8,.8]},
-  dunita:{n:'El Dunita',lv:30,p:8000,c:'#2f6fc4',s:'Estable y con un baúl enorme',d:'Una caja con ruedas: entra la banda y el asado.',dr:{v:13,a:8,t:1.9,g:11,arm:.7},sz:[2.2,.87]},
-  doce:{n:'El Doce',lv:40,p:12000,c:'#4f9a86',s:'Lento pero duro como una piedra',d:'Más viejo que la Cañada y no lo para nadie.',dr:{v:10,a:5,t:1.6,g:8,arm:.45},sz:[2.4,.88]}};
+const CARS={unito:{n:'El Unito',lv:20,p:4000,c:'#c8322f',s:'Liviano y rápido',d:'Chiquito y cuadrado, lo metés en cualquier lado.',dr:{v:16,a:12,t:2.7,g:5,arm:.85},sz:[2.15,.95]},
+  dunita:{n:'El Dunita',lv:30,p:8000,c:'#2f6fc4',s:'Estable y con un baúl enorme',d:'Una caja con ruedas: entra la banda y el asado.',dr:{v:13,a:8,t:1.9,g:11,arm:.7},sz:[2.6,1.02]},
+  doce:{n:'El Doce',lv:40,p:12000,c:'#4f9a86',s:'Lento pero duro como una piedra',d:'Más viejo que la Cañada y no lo para nadie.',dr:{v:10,a:5,t:1.6,g:8,arm:.45},sz:[2.8,1.04]}};
 // El lote de Don Cacho, en Güemes: los tres en exhibición y el lugar en la vereda donde queda estacionado el tuyo.
 const LOT={x:-128,z:64,show:[['unito',-134,65],['dunita',-128,65],['doce',-122,65]],park:[-123,77.2]};
 // Tuneo en el lote, por auto (P.mods[auto]): pintura, polarizado y calco son índices (0 = de fábrica); bajo y bajos son 0 o 1.
