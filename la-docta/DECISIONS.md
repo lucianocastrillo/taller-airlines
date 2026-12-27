@@ -557,3 +557,7 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - Un solo lienzo con doce dibujos. `pintura()` lo envuelve en la piel según `pt.w`: 20 a 31 brazo, +40 lado derecho, +100 pierna, 220 cuello. Pinta: `tbi tbd tpi tpd tcu tco`.
 - `Pil.mig(p)` corre una vez por personaje: lentes, gorra, pañuelo y demás pasan de la pinta (`P.look`) al placard. Desde ahí `P.look` guarda solo cuerpo, cara, pelo y tatuajes.
 - Gestos: la cara de base es seria. `habla` es para hablar; `risa` solo al festejar, bailar o brindar.
+
+## Mascotas ilustradas (bichos.js, mascotas.py, modelos3.js)
+- `mascotas.py` se carga dentro de `piezas.py` y exporta aparte a `modelos3.js` (`MODM` piezas, `MASP` articulaciones, `MODMB` datos). Ese archivo baja con `async`: hasta que llega no se dibuja ninguna mascota y el juego arranca igual.
+- `Bicho` arma cada una con partes sueltas y las anima por cálculo. `BICH` tiene nombre, grupo, frases y colores. El orden de `BICH` no se cambia: es el número que se guarda y se manda. `dg` es color, collar, bicho y accesorio.
