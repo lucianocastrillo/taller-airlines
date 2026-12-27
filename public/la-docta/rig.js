@@ -3,25 +3,18 @@
 // Rig.all corre una vez por cuadro, al final: toma esa pose como intención y arma el movimiento. Los pies pisan y se quedan donde pisaron,
 // el paso avanza con la distancia recorrida (no patina), el peso se inclina al arrancar, frenar y doblar, y cada articulación llega con resorte.
 // Si alguien tocó las piernas después de anim(), se respeta esa pose y la rodilla se dobla sola. Al caer, el cuerpo es un muñeco de trapo con física.
-const RB=['legL','kneeL','footL','legR','kneeR','footR','torso','chest','head','armL','elbL','wriL','armR','elbR','wriR'],RY={knee:.56,ank:1.05,chest:.3,neck:.98,elb:.35,wri:.69},LL=[RY.knee,RY.ank-RY.knee],AL=[RY.elb,RY.wri-RY.elb];
+const RB=['legL','kneeL','footL','legR','kneeR','footR','torso','chest','head','armL','elbL','wriL','armR','elbR','wriR'],RY={knee:.635,ank:1.19,chest:.3,neck:.83,elb:.35,wri:.69},LL=[RY.knee,RY.ank-RY.knee],AL=[RY.elb,RY.wri-RY.elb];
 // Separación de las piernas desde el medio
-const LEGX=REAL?.142:.2;
-const inkSk=new THREE.MeshBasicMaterial({color:0x140d16,side:THREE.BackSide,visible:!REAL});inkSk.onBeforeCompile=inkMat.onBeforeCompile;inkSk.customProgramCacheKey=()=>'inkSk';
+const LEGX=.09;
+const inkSk=inkPer;
 const depSk=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
 const LGT=RY.ank;const smo=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k,wrp=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const Rig={live:new Set(),v:Array.from({length:12},()=>new THREE.Vector3()),m:[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4()],q:Array.from({length:6},()=>new THREE.Quaternion()),e:new THREE.Euler(),
-  // Cuánto sigue cada vértice a cada hueso. np: cuántas piezas del principio son ropa; el resto (zapatilla, mano, cabeza) va rígido
-  skin(g,k,md){const n=g.attributes.position.count,p=k=='armR'&&!md?g.attributes.position.clone():g.attributes.position,I=new Uint16Array(n*4),W=new Float32Array(n*4),pi=g.userData.pi,np=g.userData.np??1e9,b=RB.indexOf(k);for(let i=0;i<n;i++){const r=pi&&pi[i]>=np;if(k!='torso'&&(k!='armR'||md))p.setY(i,k[0]=='l'?r?p.getY(i)-.23:p.getY(i)*1.28:r?p.getY(i)-.09:p.getY(i)*1.13);const y=p.getY(i);let a,c,w;
-      if(k=='torso'){if(r||y>1.02){a=8;c=7;w=1}else if(y>.9){a=7;c=8;w=1-smo(.9,1.02,y)}else{a=6;c=7;w=1-smo(.12,.5,y)}}
-      else if(k[0]=='l'){if(r){a=b+2;c=b+1;w=1}else{a=b;c=b+1;w=1-smo(-RY.knee-.12,-RY.knee+.12,y)<.5?1-smo(-RY.knee-.12,-RY.knee+.12,y):1-smo(-RY.knee-.12,-RY.knee+.12,y);w=1-w}}
-      else{if(r){a=b+2;c=b+1;w=1}else{a=b;c=b+1;w=smo(-RY.elb-.1,-RY.elb+.1,y)}}
-      I[i*4]=a;I[i*4+1]=c;W[i*4]=w;W[i*4+1]=1-w}
-    const o=new THREE.BufferGeometry();for(const q in g.attributes)o.setAttribute(q,g.attributes[q]);o.setAttribute('skinIndex',new THREE.BufferAttribute(I,4));o.setAttribute('skinWeight',new THREE.BufferAttribute(W,4));o.userData={...g.userData};return o},
   // Un muñeco articulado: los huesos son los mismos grupos que ya usa el resto del juego
-  build(A,g,w){const G=(par,x,y,z,k)=>{const o=new THREE.Group();o.position.set(x,y,z);par.add(o);if(k)A[k]=o;return o},B=A.body;
-    G(B,-LEGX*w,HIP,0,'legL');G(A.legL,0,-RY.knee,0,'kneeL');G(A.kneeL,0,RY.knee-RY.ank,0,'footL');G(B,LEGX*w,HIP,0,'legR');G(A.legR,0,-RY.knee,0,'kneeR');G(A.kneeR,0,RY.knee-RY.ank,0,'footR');
+  build(A,g,w){const cu=CUER[Mod.de(A.look).cu];A.lx=cu.lx;const G=(par,x,y,z,k)=>{const o=new THREE.Group();o.position.set(x,y,z);par.add(o);if(k)A[k]=o;return o},B=A.body;
+    G(B,-A.lx*w,HIP,0,'legL');G(A.legL,0,-RY.knee,0,'kneeL');G(A.kneeL,0,RY.knee-RY.ank,0,'footL');G(B,A.lx*w,HIP,0,'legR');G(A.legR,0,-RY.knee,0,'kneeR');G(A.kneeR,0,RY.knee-RY.ank,0,'footR');
     G(B,0,HIP-.05,0,'torso');G(A.torso,0,RY.chest,0,'chest');G(A.chest,0,RY.neck-RY.chest,0,'head');A.cx=G(A.chest,0,-RY.chest,0);A.hd=G(A.head,0,-RY.neck,0);
-    for(const[s,k]of[[-1,'L'],[1,'R']]){G(A.chest,s*(REAL?(A.look.uni?.425:.43):.54)*w,(REAL?.675:.76)-RY.chest,0,'arm'+k);G(A['arm'+k],0,-RY.elb,0,'elb'+k);G(A['elb'+k],0,RY.elb-RY.wri,0,'wri'+k)}
+    for(const[s,k]of[[-1,'L'],[1,'R']]){G(A.chest,s*cu.ax*w,.6-RY.chest,0,'arm'+k);G(A['arm'+k],0,-RY.elb,0,'elb'+k);G(A['elb'+k],0,RY.elb-RY.wri,0,'wri'+k)}
     A.armR.rotation.order=A.armL.rotation.order='YXZ';
     const T=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),Sx=new THREE.Matrix4().makeScale(w,1,1),inv=[T(0,0,0),T(0,RY.knee,0),T(0,RY.ank,0)],ia=[T(0,0,0),T(0,RY.elb,0),T(0,RY.wri,0)];
     A.sk=new THREE.Skeleton(RB.map(k=>A[k]),[...inv,...inv.map(m=>m.clone()),Sx.clone(),T(0,-RY.chest,0).multiply(Sx),T(0,-RY.neck,0).multiply(Sx),...ia,...ia.map(m=>m.clone())]);
@@ -38,7 +31,7 @@ const Rig={live:new Set(),v:Array.from({length:12},()=>new THREE.Vector3()),m:[n
   ik(node,joint,d,J,L,sg){const v=this.v,l0=d.length(),mx=(L[0]+L[1])*.998,l=Math.min(mx,Math.max(.18,l0)),c=(L[0]*L[0]+L[1]*L[1]-l*l)/(2*L[0]*L[1]),f=(Math.PI-Math.acos(Math.min(1,Math.max(-1,c))))*sg,a=v[0].set(0,-L[0]-L[1]*Math.cos(f),-L[1]*Math.sin(f)).normalize(),D=v[1].copy(d).normalize(),X=v[2].crossVectors(J,D);if(sg<0)X.negate();if(X.lengthSq()<1e-5)X.set(1,0,0);X.normalize();const Bz=v[3].crossVectors(X,D),b=v[4].set(1,0,0).cross(a),m1=this.m[0].makeBasis(X,D,Bz),m2=this.m[1].makeBasis(v[5].set(1,0,0),a,b).transpose();node.quaternion.setFromRotationMatrix(m1.multiply(m2));joint.rotation.set(f,0,0);return f},
   // Lo que hace el codo en cada pose con nombre
   EL:{dance:-1.15,laugh:-1.2,wave:-.55,point:-.08,armar:-1.1,mezclar:-1.15,fumar:-1.5,brindar:-.9,lean:-.5,paint:-.6,sit:-.85,floor:-.7},
-  all(dt){for(const A of this.live){if(!A.root.parent||!A.fr)continue;A.fr=0;if(!A.root.visible&&A!==me?.a)continue;try{this.one(A,A.fdt)}catch(e){if(!this.er){this.er=1;console.error(e)}}}},
+  all(dt){const cp=cam.position;for(const A of this.live){if(A.root.parent&&A.torso){const q=A.root.position,l=(q.x-cp.x)**2+(q.z-cp.z)**2>(OPT.q?620:1100);if(l!==A.lej){A.lej=l;A.root.traverse(o=>{if(o.material===inkPer||o.material===inkCar)o.visible=!l})}}if(!A.root.parent||!A.fr)continue;A.fr=0;if(!A.root.visible&&A!==me?.a)continue;try{this.one(A,A.fdt)}catch(e){if(!this.er){this.er=1;console.error(e)}}}},
   one(A,dt){const R=A.rg,L=A.look,sc=L.scale||1,rt=A.root,p=rt.position,car=rt.scale.x<.8;
     // Velocidad real, en su propio frente
     if(R.px===undefined||dt>0&&Math.hypot(p.x-R.px,p.z-R.pz)/dt>26){R.px=p.x;R.pz=p.z;R.vx=R.vz=R.ax=R.az=0;R.f=null;R.yw=rt.rotation.y}
@@ -68,22 +61,24 @@ const Rig={live:new Set(),v:Array.from({length:12},()=>new THREE.Vector3()),m:[n
     if(R.up>.3&&R.gb?.[0]){const k=smo(0,.5,.8-R.up);B.quaternion.slerp(R.gb[0],1-k);B.position.lerp(R.gb[1],1-k)}
     // ---- piernas
     const TL=A.legL.rotation.x,TR=A.legR.rotation.x,w=A.w||1;
-    if(R.fk<1)this.legs(A,R,dt,{sc,g,ph,du,Ls,run,ux,uz,v,atk,TL,TR,gk,beat,t,kick,cy,sy,w,kx,kz,b0z,dy});
-    if(R.fk>0){const k=R.fk,F=(n,hx)=>{const lg=A['leg'+n],kn=A['knee'+n],ft=A['foot'+n];let h=hx,f=fl?.55:st||A.moto?1.42:h<0?Math.min(1.95,Math.max(A.kb||.12,-h*1.18+.1)):.18+h*.6;if(roll){h=-1.95;f=2.25}else if(air&&!ch){h=n=='L'?-1.25:-.35;f=n=='L'?1.5:1.1}else if(jump){h=n=='L'?-1.5:-.5;f=n=='L'?1.7:1.3}
+    if(A.pies){this.pisa(A,R,sc);R.fk=1;R.f=null}else if(R.fk<1)this.legs(A,R,dt,{sc,g,ph,du,Ls,run,ux,uz,v,atk,TL,TR,gk,beat,t,kick,cy,sy,w,kx,kz,b0z,dy});
+    if(R.fk>0&&!A.pies){const k=R.fk,F=(n,hx)=>{const lg=A['leg'+n],kn=A['knee'+n],ft=A['foot'+n];let h=hx,f=fl?.55:st||A.moto?1.42:h<0?Math.min(1.95,Math.max(A.kb||.12,-h*1.18+.1)):.18+h*.6;if(roll){h=-1.95;f=2.25}else if(air&&!ch){h=n=='L'?-1.25:-.35;f=n=='L'?1.5:1.1}else if(jump){h=n=='L'?-1.5:-.5;f=n=='L'?1.7:1.3}
         R.lo=Math.min(R.lo,HIP-RY.knee*Math.cos(h)-LL[1]*Math.cos(h+f)-.15);const q=this.q;q[0].setFromEuler(this.e.set(h,R.ly?.[n]||0,R.lz?.[n]||0));if(k<.999&&R.qk){lg.quaternion.slerp(q[0],k);kn.rotation.x=mix(kn.rotation.x,f,k)}else{lg.quaternion.copy(q[0]);kn.rotation.set(f,0,0)}const fp=A.rui==1?Math.max(-.7,Math.min(.5,-h-f)):st&&!fl?-h-f:Math.max(-.5,Math.min(.6,(-h-f)*.35));ft.rotation.set(mix(ft.rotation.x,fp,k),mix(ft.rotation.y,0,k),mix(ft.rotation.z,0,k))};R.lo=9;F('L',TL);F('R',TR);if(!A.rui&&!roll&&!A.moto&&!car&&Math.abs(B.rotation.x)<.5&&B.position.y<-R.lo*sc)B.position.y=mix(B.position.y,-R.lo*sc,k)}
     // ---- torso repartido entre cintura y pecho, contra la cadera
     const tw=atk||ch?36:mvg?20:13,tz=atk?.95:.72,T0=A.torso.rotation;let ttx=T0.x,tty=T0.y,ttz=T0.z;if(mvg&&!atk){ttx=.05+(A.grd||0)*.08;tty=0;ttz=0}
     if(roll)ttx=1.05;ttx+=lnF*.75+(beat?Math.sin(t*11.2)*.05:0)+lev*.7;tty+=-pyw*1.15-g*mix(.12,.3,run)*cL*fwd*.6;ttz+=-prl*1.3+lnS*.3+(!mvg&&!st?-px*.7:0);if(!mvg&&!atk)ttx+=Math.sin(t*1.9)*.018;
     const X=S('tx',ttx,tw,tz),Y=S('ty',tty,tw,tz),Z=S('tz',ttz,tw,tz);A.torso.position.y=A.moto?1:HIP-.05;A.torso.rotation.set(X*.45,Y*.42,Z*.5);A.chest.rotation.set(X*.55,Y*.58,Z*.5);const br=1+Math.sin(t*1.9)*.012*(1+run);A.chest.scale.set(1,1,br);
     // ---- cabeza: mira al frente aunque el cuerpo gire, y busca con la vista al que tiene cerca
-    let hy=-(Y+pyw)*.85,hx=-(X+B.rotation.x)*.62,hz=-(Z+B.rotation.z)*.7;if(roll){hx=.6;hy=0}else if(beat)hx+=Math.abs(Math.sin(t*5.6))*.2-.06;
+    let hy=-(Y+pyw)*.85+(A.hya||0),hx=-(X+B.rotation.x)*.62,hz=-(Z+B.rotation.z)*.7;if(roll){hx=.6;hy=0}else if(beat)hx+=Math.abs(Math.sin(t*5.6))*.2-.06;
     if((R.lt=(R.lt||0)-dt)<=0){R.lt=rnd(.6,2.6);R.gx=Math.random()<.5?rnd(-.5,.5):0;R.gp=rnd(-.08,.1)}let lk2=0;const o=mode=='play'&&A!==me?.a&&me&&!me.dead?me:null;if(o&&!me.cine){const dx=o.x-p.x,dz=o.z-p.z,d=dx*dx+dz*dz;if(d<42&&d>.2){const a=wrp(Math.atan2(dx,dz)-yw);if(Math.abs(a)<1.7){lk2=1;hy+=Math.max(-1,Math.min(1,a))*(atk?.4:.85)}}}else if(A===me?.a&&mode=='play'){const f=Rig.foe;if(f&&f.a&&f.st!='dead'){const a=wrp(Math.atan2(f.x-p.x,f.z-p.z)-yw);if(Math.abs(a)<1.5){lk2=1;hy+=a*.7}}}
     if(!lk2&&!mvg&&!A.cg&&!atk){hy+=R.gx;hx+=R.gp}if(A.cg)hy=hx=hz=0;A.head.rotation.set(S('hx',hx,atk?20:11,.62),Math.max(-1.15,Math.min(1.15,S('hy',hy,9,.8))),S('hz',hz,11,.62));
     // ---- brazos
-    this.arms(A,R,S,dt,{g,run,cL,fwd,atk,gk,roll,st,beat,mvg,t,v,uz,lnF,ch,lev})},
+    this.arms(A,R,S,dt,{g,run,cL,fwd,atk,gk,roll,st,beat,mvg,t,v,uz,lnF,ch,lev});if(A.manos)this.agarra(A)},
+  // Pies con lugar fijo (skate): A.pies trae el tobillo y el giro de cada uno en el espacio de A.lift
+  pisa(A,R,sc){const B=A.body;B.updateMatrix();const M=this.m[2].copy(B.matrix).invert(),qb=this.q[3].copy(B.quaternion).invert(),J=this.v[8];for(let i=0;i<2;i++){const T=A.pies[i],k=i?'R':'L',lg=A['leg'+k],kn=A['knee'+k],ft=A['foot'+k],d=this.v[6+i].copy(T.p).applyMatrix4(M).sub(lg.position);J.set(0,0,1).applyQuaternion(T.q);J.y=0;J.normalize().applyQuaternion(qb);J.z+=.55;J.x+=(i?.3:-.3);this.ik(lg,kn,d,J,LL,1);ft.quaternion.copy(this.q[4].copy(lg.quaternion).multiply(kn.quaternion).invert().multiply(this.q[5].copy(qb).multiply(T.q)))}R.qk=1},
   // Pies: en marcha siguen la fase; quietos se quedan clavados y dan un paso solo cuando el cuerpo se les fue
   legs(A,R,dt,c){const{sc,g,ph,du,Ls,run,ux,uz,atk,TL,TR,gk,beat,t,cy,sy,w}=c,F=R.f||(R.f=[-1,1].map(s=>({s,x:null,z:0,y:0,p:0,yw:0,st:0}))),p=A.root.position,W2L=(x,z)=>{const a=x-p.x,b=z-p.z;return[a*cy-b*sy,a*sy+b*cy]},L2W=(x,z)=>[p.x+x*cy+z*sy,p.z-x*sy+z*cy];let need=0;const tg=[];
-    for(let i=0;i<2;i++){const f=F[i],s=f.s,wx=LEGX*w+.015;
+    for(let i=0;i<2;i++){const f=F[i],s=f.s,wx=(A.lx||LEGX)*w+.015;
       // donde le gustaría estar parado
       let rx=s*(wx+gk*.05+(beat?.05:0)),rz=(i?-.05:.05)+gk*(i?-.27:.25);if(atk){const h=i?TR:TL;rz=c.b0z-Math.sin(h)*.86;rx=s*(wx+.05)}rx+=c.kx*.9;rz+=c.kz*.9;if(beat){const q=Math.sin(t*2.8);rx+=s*Math.max(0,s*q)*.12}
       const fy=s*(.1+gk*(i?.42:.02));if(f.x===null){[f.x,f.z]=L2W(rx*sc,rz*sc);f.y=0;f.yw=A.root.rotation.y+fy}
@@ -112,11 +107,14 @@ const Rig={live:new Set(),v:Array.from({length:12},()=>new THREE.Vector3()),m:[n
       else{z+=s*(.03+Math.sin(t*1.9)*.012);x+=.08;f=-.36}
       if(c.lev>0){x=mix(x,-.9,c.lev);f=mix(f,-.3,c.lev)}
       const nx=S('a'+k+'x',x,w,d),ny=S('a'+k+'y',y,w,d),nz=S('a'+k+'z',z,w,d),nf=S('e'+k,f,w*.92,d*.92);a.rotation.set(nx,ny,nz);e.rotation.set(Math.min(.02,nf),0,0);const av=R['a'+k+'x'].v;wr.rotation.set(Math.max(-.65,Math.min(.65,S('w'+k,atk?av*.035:av*.012,18,.5))),0,0)}
-    if(A.hand&&A.look.w!='fusil'){const cy=this.carry[A.look.w],r=cy&&!atk&&!(A.grd>.4)&&!A.spin&&['idle','lean'].includes(po)&&!A.cheer&&cls!='pesado'|0;A.hand.rotation.x=S('hr',r||cy&&mvg&&!atk&&A.grd<.4?cy:1.35,atk?40:12,.8)}
+    if(A.hand&&A.look.w!='fusil'){const cy=this.carry[A.look.w],r=cy&&!atk&&!(A.grd>.4)&&!A.spin&&['idle','lean'].includes(po)&&!A.cheer&&cls!='pesado'|0;A.hand.rotation.x=S('hr',r||cy&&mvg&&!atk&&A.grd<.4?cy:1.35,atk?40:12,.8);A.hand.rotation.z=S('hz2',cls=='pesado'&&cy&&po=='idle'&&!mvg&&!atk&&!st&&!(A.grd>.4)&&!A.cheer&&!A.cg?.9:0,14,.8)}
     if(A.shield)A.shield.rotation.x=-(A.torso.rotation.x+A.chest.rotation.x+A.armL.rotation.x+A.elbL.rotation.x)*.92;
     if(fus&&A.hand){A.hand.rotation.x=S('hr',(atk?1.52:1.95)-R.aRx.x-R.eR.x-R.tx.x,atk?40:14,.9);A.hand.rotation.z=.12}
     // golpes a dos manos: la izquierda va al mango
     if((atk&&A.two2||fus&&!st)&&A.hand&&!A.look.shield){A.chest.updateMatrix();const m=this.m[2].compose(A.armR.position,A.armR.quaternion,A.armR.scale);A.elbR.updateMatrix();A.wriR.updateMatrix();m.multiply(A.elbR.matrix).multiply(A.wriR.matrix);if(fus){A.hand.updateMatrix();m.multiply(A.hand.matrix)}const h=(fus?this.v[9].set(0,.5,-.02):this.v[9].set(0,-.02,.2)).applyMatrix4(m),d=this.v[6].copy(h).sub(A.armL.position),J=this.v[8].set(-.7,-.5,-.5);if(fus||d.length()<.86)this.ik(A.armL,A.elbL,d,J,AL,-1)}},
+
+  // Manos con lugar fijo (manubrio): A.manos, en el espacio de A.lift
+  agarra(A){const m=this.m[2];A.body.updateMatrix();A.torso.updateMatrix();A.chest.updateMatrix();m.copy(A.body.matrix).multiply(A.torso.matrix).multiply(A.chest.matrix).invert();for(let i=0;i<2;i++){const k=i?'R':'L',a=A['arm'+k],s=i?1:-1;this.ik(a,A['elb'+k],this.v[6].copy(A.manos[i]).applyMatrix4(m).sub(a.position),this.v[8].set(s*.75,-.6,-.35),AL,-1);A['wri'+k].rotation.set(-.25,0,0)}},
   // Cuatro patas: trote en diagonal y galope con el lomo que se dobla
   dog(A,R,dt,v){const run=smo(3,6.5,v),cy=mix(.75,1.7,run);if(dt>0&&v>.25)R.ph=((R.ph||0)+v*dt/cy)%1;const m=this.sp(R,'gw',v>.25?1:0,14,1,dt),p=(R.ph||0)*6.2832,a=mix(.5,.95,run)*m,o=run>.5?[0,.5,3.3,3.9]:[0,3.1416,3.1416,0];['armL','armR','legL','legR'].forEach((k,i)=>{A[k].rotation.x=Math.sin(p+o[i])*a});const t=R.t;A.torso.position.y=.55+m*Math.abs(Math.sin(p))*mix(.03,.12,run)+Math.sin(t*2.6)*.008;A.torso.rotation.x=(A.atk>0?-.35*Math.sin(A.atk*3.14):0)+m*run*Math.sin(p+.6)*.16;A.torso.rotation.z=m*(1-run)*Math.sin(p)*.05;A.torso.rotation.y=(1-m)*Math.sin(t*.7)*.12},
   // ---- muñeco de trapo: puntos con masa unidos por largos fijos

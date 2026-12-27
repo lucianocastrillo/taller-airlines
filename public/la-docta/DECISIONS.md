@@ -522,5 +522,14 @@ Todo pasa por `shk()` (0, 0,28 o 1). Es una onda, no un salto al azar por cuadro
 ## Estilo realista (REAL en actors.js, realista.js)
 Es lo normal; `OPT.real=0` vuelve al dibujito y recarga, porque cambia la forma de los cuerpos. Sin contorno se dibuja un 25% menos de objetos, y eso paga los materiales nuevos. Cada material de `Real.mat` necesita su propia `customProgramCacheKey`: si no, Three comparte el programa entre todos y los techos no se recortan adentro.
 
-## Cuerpos (cuerpo.js)
-La primera versión realista achicaba las piezas de dibujito y se veían los cruces. Ahora cada prenda es una superficie continua (`Cpo.loft`) y todo lo que va encima se apoya en su perfil (`Cpo.pegar`, `Cpo.hilo`). El cuerpo va adentro de `A.lift`, 15 cm más arriba, porque el piso está a esa altura.
+## Personajes ilustrados (persona.js, modelos.js)
+Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, hecho en Blender, sin perder la actitud de la primera versión (graffiti, ropa XXL, zapatillas gordas, gorra, tinta gruesa). Diseños originales: no copiar personajes ni tapas de discos de nadie.
+- `piezas.py` (con `lib.py` y `gente.py`) corre en Blender 5 como módulo de Python: `python piezas.py modelos.js`. Exporta cuerpos, ropa, caras, gestos, pelos, gorras y la tabla de skate por separado, cada pieza en el espacio de su hueso. `modelos.js` no se toca a mano.
+- `Mod.cuerpo(look)` junta las piezas según la pinta y arma las cinco geometrías con sus pesos. `Mod.cara` hace el gesto. Colores por ranura (`@hood`, `@skin`...).
+- Campos nuevos del look: `cu` contextura, `al` altura, `ca` cara, `na` nariz, `must` bigote. Viajan por la red. Al que no los tiene le salen siempre iguales, por hash de piel y pelo.
+- Se eligen al crear, y gratis en Personaje y en las dos peluquerías (`WIN.cuerpo`).
+- La tinta de los personajes es un casco invertido con normales alisadas (`nk`). A más de 25 m se apaga. La de la ciudad sale de la profundidad en `fx.js` (Media y Alta).
+- Alturas: HIP 1.34, tobillo a .15 del piso, cabeza en `CAB`. Si se cambia el largo de las piernas hay que cambiar `RY` en rig.js y volver a exportar.
+
+## Ruedas con pies y manos clavados
+`A.pies` y `A.manos` (en el espacio de A.lift) dicen dónde va cada pie y cada mano; `Rig.pisa` y `Rig.agarra` doblan piernas y brazos hasta ahí. `Ruedas.skate` maneja el skate; `Ruedas.agarra`, rollers, BMX y changuito.
