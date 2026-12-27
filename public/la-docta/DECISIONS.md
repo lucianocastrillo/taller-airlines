@@ -521,3 +521,6 @@ Todo pasa por `shk()` (0, 0,28 o 1). Es una onda, no un salto al azar por cuadro
 
 ## Estilo realista (REAL en actors.js, realista.js)
 Es lo normal; `OPT.real=0` vuelve al dibujito y recarga, porque cambia la forma de los cuerpos. Sin contorno se dibuja un 25% menos de objetos, y eso paga los materiales nuevos. Cada material de `Real.mat` necesita su propia `customProgramCacheKey`: si no, Three comparte el programa entre todos y los techos no se recortan adentro.
+
+## Cuerpos (cuerpo.js)
+La primera versión realista achicaba las piezas de dibujito y se veían los cruces. Ahora cada prenda es una superficie continua (`Cpo.loft`) y todo lo que va encima se apoya en su perfil (`Cpo.pegar`, `Cpo.hilo`). El cuerpo va adentro de `A.lift`, 15 cm más arriba, porque el piso está a esa altura.
