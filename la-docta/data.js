@@ -1,9 +1,9 @@
 // Datos y reglas del juego. Todo lo que se balancea vive acá.
 // VER sube con cada publicación, junto con el ?v= de index.html: quien tiene otra versión no comparte enemigos y se le avisa que recargue.
-const VER=33;
+const VER=34;
 const B=32; // tamaño de una manzana con su calle
 // Tamaño de la ciudad en manzanas. Para agrandarla: ampliar estos límites y sumar la zona en zoneAt y ZONES.
-const MAP={i0:-8,i1:8,j0:-7,j1:12};
+const MAP={i0:-8,i1:12,j0:-7,j1:15};
 let rs=1573;const reseed=n=>rs=n|0, RND=()=>{rs=rs+0x6D2B79F5|0;let t=Math.imul(rs^rs>>>15,1|rs);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0], clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -36,7 +36,7 @@ const ZONES={
 // Lugares conocidos: cartel en la calle, marca en el mapa y, los que no son barrio, un aviso al llegar (r). El orden es el de sus carteles.
 const LANDMARKS=[{n:'Catedral',x:-32,z:-5,r:14,sub:'Con el Cabildo y su recova al lado'},{n:'Paseo del Buen Pastor',x:0,z:96,r:13,sub:'Los chorros bailan toda la noche'},{n:'La Cañada',x:-96,z:0},{n:'Parque Sarmiento',x:112,z:112}];
 function zoneAt(x,z){const i=Math.round(x/B),j=Math.round(z/B);
-  if(x>600)return typeof T!='undefined'&&T?T.rk:z>100?'casa':'torre'; if(j>10)return'sancarlos'; if(j>8)return i<=0?'libertador':'jardin'; if(j==-3)return'costanera';
+  if(x>600)return typeof T!='undefined'&&T?T.rk:z>100?'casa':'torre'; if(j>12)return'uritorco'; if(j==-3)return'costanera'; if(i>8)return j<-3?'aero':j<4?'ferro':'sierras'; if(j>10)return'sancarlos'; if(j>8)return i<=0?'libertador':'jardin'; if(j==-3)return'costanera';
   if(j<-3)return i==1&&j==-5?'estacion':i<=-3?'cerro':'alta';
   if(i>=6)return'vicente'; if(i<=-6)return'altalb'; if(j>=6)return i<=-3?'obs':'uni';
   if(!i&&!j)return'plaza'; if(i==-3)return'canada';

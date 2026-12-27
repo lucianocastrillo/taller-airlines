@@ -110,7 +110,7 @@ function makeMats(){
     g.fillStyle='#fff8ee';g.textAlign='center';g.textBaseline='middle';const s=Math.min(44,236/t.length);g.font=`800 ${s}px "Barlow Condensed",sans-serif`;[...t].forEach((l,k)=>g.fillText(l,x+32,128+(k-(t.length-1)/2)*s));g.shadowBlur=0})),0),emissive:0xffffff,emissiveIntensity:.9,vertexColors:true,side:THREE.DoubleSide}));
   M.neon.emissiveMap=M.neon.map;
   // carteles con el nombre de cada lugar conocido
-  M.name=cutout(new THREE.MeshLambertMaterial({map:tex(cv(512,512,g=>LANDMARKS.forEach((l,i)=>{const y=i*128;g.fillStyle='#14324a';g.fillRect(0,y,512,128);g.strokeStyle='#fff3dc';g.lineWidth=6;g.strokeRect(10,y+10,492,108);
+  M.name=cutout(new THREE.MeshLambertMaterial({map:tex(cv(512,512,g=>LANDMARKS.slice(0,4).forEach((l,i)=>{const y=i*128;g.fillStyle='#14324a';g.fillRect(0,y,512,128);g.strokeStyle='#fff3dc';g.lineWidth=6;g.strokeRect(10,y+10,492,108);
     g.fillStyle='#fff3dc';g.textAlign='center';g.textBaseline='middle';let z=76;do g.font=`800 ${z-=4}px "Barlow Condensed",sans-serif`;while(g.measureText(l.n).width>450);g.fillText(l.n,256,y+67)})),0),emissive:0xffffff,emissiveIntensity:.55,vertexColors:true,side:THREE.DoubleSide}));
   const pl=cv(128,128,g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,178,92,.85)');r.addColorStop(.45,'rgba(255,140,60,.32)');r.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
   W.poolTex=tex(pl,0);
@@ -289,7 +289,7 @@ function bar(b){const cx=b.i*B,cz=b.j*B,x0=cx-11,z0=cz-11,x1=cx+5,z1=cz+3;flat('
   for(const[a,c]of[[-8,7.2],[-2.5,8],[3.5,7.2],[8.7,-7],[8.7,-1.5],[9,4]]){set4(cx+a,cz+c,'#8a5a36','#c8322f');geo('flat',G.cyl,cx+a,1.9,cz+c,'#e8e2d6',.04,1.8,.04);geo('flat',G.cone,cx+a,2.95,cz+c,b.c,1.5,.6,1.5)}
   const si=W.signs.length?W.barSign(b.n):0;sign2(si,cx-3,3.75,cz+3.5,6.4,2.1);for(let q=0;q<=12;q++)geo('glow',G.sph,cx-11+q*1.85,4.2-Math.sin(q/12*3.14)*.7,cz+10.5,pick2(['#ffcf7a','#ff7ab0','#7fd8ff']),.12,.12,.12);lamp(cx+11.3,cz+11.3);lamp(cx-11.3,cz+11)}
 const sign2=(i,x,y,z,w,h)=>{const v=1-(i+1)/8;quad('sign2',[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z],[0,0,1],[[0,v],[1,v],[1,v+.125],[0,v+.125]])};
-const isRoadCell=(i,j)=>{const z=zoneAt(i*B,j*B);return z!='parque'&&z!='costanera'};
+const isRoadCell=(i,j)=>{const z=zoneAt(i*B,j*B);return z!='parque'&&z!='costanera'&&!Mundo.ab(z)};
 
 function buildWorld(scene){
   makeMats();
@@ -366,7 +366,7 @@ function buildWorld(scene){
   for(let j=MAP.j0;j<=MAP.j1;j++)for(let i=MAP.i0;i<=MAP.i1;i++){
     const x=i*B,z=j*B,zo=zoneAt(x,z);reseed(i*7919+j*104729+77);
     if(zo=='costanera')continue;
-    if(zo=='parque'){flat('grass',x-16,z-16,x+16,z+16,.02,6);continue}
+    if(zo=='parque'){flat('grass',x-16,z-16,x+16,z+16,.02,6);continue}if(Mundo.manzana(x,z,zo,i,j))continue;
     if(zo=='canada'){ // calle, arroyo y tipas
       flat('road',x-16,z-16,x-12,z+16,0);flat('road',x+12,z-16,x+16,z+16,0);flat('road',x-12,z-16,x+12,z-12,0);flat('road',x-12,z+12,x+12,z+16,0);
       flat('walk',x-12,z-12,x-3,z+12,.15,3);flat('walk',x+3,z-12,x+12,z+12,.15,3);flat('water',x-3,z-12,x+3,z+12,-1.6,6);
@@ -382,7 +382,7 @@ function buildWorld(scene){
     if(zo=='uni'&&(i+j)%2){flat('grass',x-16,z-16,x+16,z+16,.02,6);flat('walk',x-16,z-2,x+16,z+2,.05,3,'#c8a888');flat('walk',x-2,z-16,x+2,z+16,.055,3,'#c8a888');for(let q=0;q<6;q++){const a=(RND()<.5?-1:1)*(5+RND()*8),b=(RND()<.5?-1:1)*(5+RND()*8);tree(x+a,z+b,.9+RND()*.5)}lamp(x+3,z+3);lamp(x-9,z-3);bench(x+7,z+3.2);continue}
     flat('road',x-16,z-16,x+16,z+16,0);
     const k=i+','+j,br=BARS.find(b=>b.i==i&&b.j==j);
-    if(NB[k])NB[k]();else if(br?.club)galponC(x,z);else if(br)bar(br);else if((LOWZ.includes(zo)||zo=='alta')&&zo!='guemes'&&RND()<.42){flat('walk',x-12,z-12,x+12,z+12,.15,3,WALK[zo]);houses(x,z,zo);(W.hou||(W.hou=[])).push([x,z])}else{flat('walk',x-12,z-12,x+12,z+12,.15,3,WALK[zo]);buildings(x,z,zo);(W.bld||(W.bld=new Set)).add(k);lamp(x+11.3,z+11.3);if(RND()<.7)lamp(x+11.3,z-6);if(RND()<.6)lamp(x-6,z+11.3);
+    if(NB[k])NB[k]();else if(zo=='ferro')Mundo.fabrica(x,z,i,j);else if(br?.club)galponC(x,z);else if(br)bar(br);else if((LOWZ.includes(zo)||zo=='alta')&&zo!='guemes'&&RND()<.42){flat('walk',x-12,z-12,x+12,z+12,.15,3,WALK[zo]);houses(x,z,zo);(W.hou||(W.hou=[])).push([x,z])}else{flat('walk',x-12,z-12,x+12,z+12,.15,3,WALK[zo]);buildings(x,z,zo);(W.bld||(W.bld=new Set)).add(k);lamp(x+11.3,z+11.3);if(RND()<.7)lamp(x+11.3,z-6);if(RND()<.6)lamp(x-6,z+11.3);
       if(RND()<.8)wall(x+10.06,z+(RND()<.5?-5:5),'x');if(RND()<.7)wall(x+(RND()<.5?-5:5),z+10.06,'z');
       if(RND()<.45)tree(x+11,z+2,.7);
       if(RND()<.6)cube(x+11,.15,z+6+RND()*2,.8,1,.8,pick2(['#3f7a55','#4a4653'])) }
@@ -405,7 +405,7 @@ function buildWorld(scene){
   for(const[f,w,p,S,c]of W.spots){const[x,z]=onFace(f,w,p,0),[vx,vz]=onFace(f,w,c,0);
     if(HSH(c,w,24)<S.vit&&!W.walls.some(a=>Math.hypot(a.x-vx,a.z-vz)<4)){DET=1;vitrine(f,w,c,hpick(S.vc,w,c,25),hpick(S.aw,c,w,26));DET=0;continue}
     if(HSH(w,p,11)>.6||W.walls.some(a=>Math.hypot(a.x-x,a.z-z)<3.4))continue;poster(f,w,p,0);if(HSH(p,w,12)<.5)poster(f,w,p+.45,1)}
-  reseed(4242);W.newW=W.walls.filter(w=>w.z>272);W.walls=W.walls.filter(w=>w.z<=272);
+  reseed(4242);{const F=f=>W.walls.filter(f);W.newW=[...F(w=>w.z>272&&w.x<=272),...F(w=>w.x>272)];W.walls=F(w=>w.z<=272&&w.x<=272)}
   // Alberdi: rejas y veredas ya están; murales extra
   wall(-150+.06,32+5,'x');
   // Parque Sarmiento: lago, islas, escalinata, faro
@@ -427,7 +427,7 @@ function buildWorld(scene){
   for(const[x,z]of[[82,60],[82,120],[82,160],[142,88],[142,150],[110,82],[110,148],[60,82],[165,82],[165,148]])lamp(x,z);
   bench(84,96,1);bench(84,130,1);bench(120,75);bench(120,141);
   // Costanera y río Suquía
-  const X0=MAP.i0*B-16,X1=MAP.i1*B+16,BR=[-208,-112,-16,48,144,208];
+  const X0=MAP.i0*B-16,X1=MAP.i1*B+16,BR=[-208,-112,-16,48,144,208,304,368];
   for(let x=X0;x<X1;x+=32){flat('road',x,-84,x+32,-80,0);flat('grass',x,-96,x+32,-84,.05,6);flat('walk',x,-91,x+32,-88,.09,3,'#c9bcae');flat('water',x,-109,x+32,-97,-1.2,6);flat('grass',x,-112,x+32,-109,.05,6)}
   let px0=X0;for(const b of[...BR,X1+5]){const q=b-5;for(const[z0,z1]of[[-97.4,-97],[-109,-108.6]])box('piedra',px0,z0,q,z1,-1.4,.8,10,12,'#d0c2b0','#d0c2b0');solid(px0,-109,q,-97,1);px0=b+5;
     if(b<X1){flat('road',b-5,-112,b+5,-84,.1,8);for(const k of[-5,5]){box('piedra',b+k-.3,-110,b+k+.3,-96,.05,1,10,12,'#e0d2c0','#e0d2c0');solid(b+k-.3,-110,b+k+.3,-96,1)}lamp(b-5,-103);lamp(b+5,-98)}}
@@ -436,7 +436,7 @@ function buildWorld(scene){
   for(const[,x,z]of STOPS){cube(x,.1,z,.18,3,.18,'#2b2631');cube(x,2.6,z,1.1,1,.14,'#ffb52e','glow');cube(x+1.4,.1,z,2.2,.5,.6,'#2f6fc4');solid(x+.3,z-.3,x+2.5,z+.3,1)}
   bus(208.6,20,1);bus(-20,-144.4,0);bus(-90,208.6,0);bus(16.6,-22,1);bus(-60,17.8,0);bus(20,144.8,0);
 
-  W.walls.push(...W.newW);flush(scene);
+  W.walls.push(...W.newW);Mundo.hitos();flush(scene);
   // puertas y vidrios sueltos, para abrir y romper
   {const dm=W.doorM=new THREE.InstancedMesh(new THREE.BoxGeometry(1.7,2.5,.12).translate(.85,1.4,0),new THREE.MeshLambertMaterial(),W.doors.length),gm=W.glassM=new THREE.InstancedMesh(new THREE.BoxGeometry(1.7,1.2,.08),new THREE.MeshLambertMaterial({transparent:true,opacity:.6,emissive:0x332a1a}),W.glass.length);dm.frustumCulled=gm.frustumCulled=false;W.doors.forEach(d=>{setDoor(d);dm.setColorAt(d.i,tmpC.set(d.col))});W.glass.forEach(g=>{setGlass(g);gm.setColorAt(g.i,tmpC.set(g.lit?'#ffd890':'#6a8ab0'))});scene.add(dm,gm)}
   // halos de los faroles
@@ -452,7 +452,7 @@ function buildWorld(scene){
   // mapa dibujado
   W.map=cv(W.gw*2,W.gh*2,g=>{g.scale(2,2);g.translate(-W.gx,-W.gz);g.fillStyle='#4b4550';g.fillRect(W.gx,W.gz,W.gw,W.gh);g.fillStyle='#3f6b46';g.fillRect(48,48,128,128);g.fillRect(W.gx,-112,W.gw,28);g.fillStyle='#3b7f98';g.fillRect(W.gx,-109,W.gw,12);g.fillStyle='#6b6470';for(const b of BR)g.fillRect(b-5,-112,10,28);g.fillStyle='#3b7f98';g.beginPath();g.ellipse(112,112,20,14,0,0,7);g.fill();
     for(let j=MAP.j0;j<=MAP.j1;j++)for(let i=MAP.i0;i<=MAP.i1;i++){const zo=zoneAt(i*B,j*B);if(zo=='parque'||zo=='costanera')continue;if(zo=='canada'){g.fillStyle='#7d9a62';g.fillRect(i*B-12,j*B-12,24,24);g.fillStyle='#3b7f98';g.fillRect(i*B-3,j*B-16,6,32);continue}
-      g.fillStyle=i==1&&j==4?'#ff5a8a':ZONES[zo].c;g.globalAlpha=ZONES[zo].safe||i==1&&j==4?1:.75;g.fillRect(i*B-12,j*B-12,24,24);g.globalAlpha=1}});
+      if(Mundo.ab(zo)){g.fillStyle=ZONES[zo].c;g.fillRect(i*B-16,j*B-16,32,32);continue}g.fillStyle=i==1&&j==4?'#ff5a8a':ZONES[zo].c;g.globalAlpha=ZONES[zo].safe||i==1&&j==4?1:.75;g.fillRect(i*B-12,j*B-12,24,24);g.globalAlpha=1}Mundo.mapa(g)});
 }
 function flush(par){for(const k in W.buckets){const b=W.buckets[k],g=new THREE.BufferGeometry();for(const[n,a,s]of[['position',b.p,3],['normal',b.n,3],['uv',b.u,2],['color',b.c,3]])g.setAttribute(n,new THREE.Float32BufferAttribute(a,s));
     g.computeBoundingSphere();const m=new THREE.Mesh(g,W.mats[b.mat]);m.matrixAutoUpdate=false;m.receiveShadow=true;m.castShadow=!/^(road|walk|grass|water|pool|glow)$/.test(b.mat);if(b.mat=='pool')m.renderOrder=2;if(b.det)W.det.push(m);par.add(m)}W.buckets={}}

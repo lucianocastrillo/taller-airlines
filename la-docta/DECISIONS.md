@@ -452,3 +452,12 @@ Una sola casa por jugador, guardada en `P.mc`. La distribución viaja por presen
 
 ## Camino San Carlos y El Shopping Vacío (shopping.js)
 El mapa creció dos filas hacia el sur (`j1:12`). Las filas nuevas van al final para que los identificadores de los enemigos existentes no cambien.
+
+## La ciudad grande (mundo.js)
+El mapa va de -8 a 12 en i y de -7 a 15 en j. Las manzanas nuevas usan identificadores de enemigos desde 1000 y las paredes nuevas van al final de `W.walls`, así lo guardado sigue valiendo. Aeropuerto, sierras y Uritorco son terreno abierto (`Mundo.ab`); Ferreyra usa las calles de siempre con otras manzanas. Los cerros son macizos: el suelo del juego es plano.
+
+## La Nave (nave.js)
+Raid sin final: 99 pisos generados con el número de la semana, iguales para todos. Reusa pisos, vidas y poderes de las demás raids. `Nave.tune` ajusta a los enemigos según el piso y su rareza en el anfitrión y en los demás.
+
+## Álbum, changas y tapitas (vicio.js)
+Las figuritas salen de `MOBS`, `NPCS` y `CAPS`, así lo que se agregue entra solo. Los retratos se dibujan con el modelo real cuando hacen falta. Las changas salen de la fecha y del nivel. La racha cuenta días completos y no se pierde por faltar. Regalar repetidas viaja por presencia en `fg`.
