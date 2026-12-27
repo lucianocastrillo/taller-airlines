@@ -56,6 +56,7 @@ function makeMats(){
     g.fillStyle='#2a2230';g.fillRect(0,0,w,24);noise(g,w,h,800,.08)});
   M.shop=cutout(new THREE.MeshLambertMaterial({map:tex(sc),emissiveMap:tex(se),emissive:0xffffff,emissiveIntensity:.9,vertexColors:true}));
   M.flat=cutout(new THREE.MeshLambertMaterial({vertexColors:true}));
+  {const m=Manejo.mat(),c=cutout(new THREE.MeshPhongMaterial({vertexColors:true,shininess:90,specular:0x6a6a70})),f=c.onBeforeCompile,h=m.onBeforeCompile;c.onBeforeCompile=s=>{f(s);h(s)};M.chapa=c}
   M.leaf=cutout(new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));
   M.glow=new THREE.MeshBasicMaterial({vertexColors:true});
   const as=cv(256,256,(g,w,h)=>{g.fillStyle='#4a4653';g.fillRect(0,0,w,h);noise(g,w,h,5000,.09);g.strokeStyle='rgba(20,16,26,.5)';for(let i=0;i<5;i++){g.beginPath();let x=RND()*w,y=RND()*h;g.moveTo(x,y);for(let k=0;k<6;k++)g.lineTo(x+=RND()*40-20,y+=RND()*40-20);g.stroke()}});
@@ -146,9 +147,7 @@ function chair(x,z,f,c='#8a5a36'){cube(x,.16,z,.5,.42,.5,c);cube(x-Math.sin(f)*.
 function table(x,z,c='#6a4a32'){geo('flat',G.cyl,x,.5,z,'#2b2631',.08,.8,.08);geo('flat',G.cyl,x,.94,z,c,.7,.08,.7);solid(x-.5,z-.5,x+.5,z+.5,1);for(const[a,b,k]of[[-.2,.1,'#5a3a2a'],[.25,-.15,'#ffc24a']])geo('flat',G.cyl,x+a,1.1,z+b,k,.09,.26,.09)}
 function set4(x,z,c,cc){table(x,z,c);chair(x-1.15,z,1.571,cc);chair(x+1.15,z,-1.571,cc);chair(x,z-1.15,0,cc)}
 function bench(x,z,r){for(const k of[-.5,.5])seat(x+(r?0:k),z+(r?k:0),r?(x%32>0?-1.571:1.571):0,.42);const w=r?.6:2,d=r?2:.6;cube(x,.35,z,w,.12,d,'#8a5a36');cube(x,.0,z,w*.8,.36,d*.5,'#2b2631');solid(x-w/2,z-d/2,x+w/2,z+d/2,1)}
-function car(x,z,r,col){const l=4.2,w=1.9,a=r?w:l,b=r?l:w;cube(x,.35,z,a,.62,b,col);cube(x-(r?0:.2),.97,z-(r?.2:0),r?w*.86:l*.52,.55,r?l*.52:w*.86,'#1c2230');cube(x-(r?0:.2),1.5,z-(r?.2:0),r?w*.8:l*.46,.07,r?l*.46:w*.8,col);
-  for(const i of[-1,1])for(const k of[-1,1])geo('flat',G.cyl,x+(r?k*.86:i*1.3),.36,z+(r?i*1.3:k*.86),'#121016',.36,.24,.36,r?0:1.571,0,r?1.571:0);
-  for(const k of[-.6,.6]){cube(x+(r?k:l/2),.62,z+(r?l/2:k),.3,.16,.3,'#ffe6ad','glow');cube(x+(r?k:-l/2),.62,z+(r?-l/2:k),.3,.16,.3,'#e2352f','glow')}solid(x-a/2,z-b/2,x+a/2,z+b/2,1)}
+function car(x,z,r,col){const a=r?1.9:4.2,b=r?4.2:1.9;Manejo.poste(x,z,r,col);solid(x-a/2,z-b/2,x+a/2,z+b/2,1)}
 function bus(x,z,r){const l=9,w=2.5,a=r?w:l,b=r?l:w;cube(x,.45,z,a,1,b,'#d8562c');cube(x,1.45,z,a*.985,.9,b*.985,'#ffd98f','glow');cube(x,2.35,z,a,.5,b,'#f0e6d2');for(let i=-3;i<=3;i++)cube(x+(r?0:i*1.35),1.45,z+(r?i*1.35:0),r?w*1.01:.14,.9,r?.14:w*1.01,'#d8562c');solid(x-a/2,z-b/2,x+a/2,z+b/2,1)}
 function sign(i,x,y,z,ax,w=3.2,h=1.3){const u=i%4*.25,v=1-(i>>2)*.25-.25,uv=[[u,v],[u+.25,v],[u+.25,v+.25],[u,v+.25]];
   ax=='z'?quad('sign',[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z],[0,0,1],uv):quad('sign',[x,y,z+w/2],[x,y,z-w/2],[x,y+h,z-w/2],[x,y+h,z+w/2],[1,0,0],uv)}
@@ -292,7 +291,7 @@ const sign2=(i,x,y,z,w,h)=>{const v=1-(i+1)/8;quad('sign2',[x-w/2,y,z],[x+w/2,y,
 const isRoadCell=(i,j)=>{const z=zoneAt(i*B,j*B);return z!='parque'&&z!='costanera'&&!Mundo.ab(z)};
 
 function buildWorld(scene){
-  makeMats();
+  makeMats();Manejo.init();
   const NB={}; // manzanas especiales
   NB['0,0']=()=>{ // Plaza San Martín
     flat('walk',-12,-12,12,12,.16,3,'#d8c8b4');for(const a of[-1,1])for(const b of[-1,1])flat('grass',Math.min(a*3.6,a*10),Math.min(b*3.6,b*10),Math.max(a*3.6,a*10),Math.max(b*3.6,b*10),.2,6);
