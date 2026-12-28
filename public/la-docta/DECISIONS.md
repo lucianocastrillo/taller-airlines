@@ -678,3 +678,10 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `Primera.tick` soltaba el mouse en cada cuadro en tercera persona: por eso se veía el puntero al apuntar. Ahora no lo suelta si `Mira.on`. Si el navegador lo suelta (Escape), el fierro se guarda.
 - `Mira.funda` cuelga el fierro guardado de la cintura o la espalda. `FIE.E` son las escalas en la mano para que midan lo de verdad (1 metro = 1,54).
 - Con el fierro afuera no hay números de daño ni carteles (`Mira.nn`, `num`). Queda la cruz de acierto y la barra de vida.
+
+## Fierros de verdad y explosiones (v70)
+- `armas3d.js` (`A3`): modelos cortados de perfiles con bisel, en `MeshStandardMaterial` con un reflejo propio hecho al arrancar (no usa `scene.environment`, así no cambia nada más). El origen es el centro del puño. Reemplaza `FIE.make`; `FIE.P[k].p` es dónde va en primera persona y `t` la punta del caño.
+- Agarre: `A3.H[k]` dice dónde y cómo va cada mano (centro, eje del hueco del puño y hacia dónde van los nudillos). `A3.va` resuelve el brazo y después la muñeca, así la mano envuelve el fierro. Se usa igual de afuera (`A3.agarra`, después de `Rig.all`, colgado del hombro real) y en primera persona (`FIE.cam`).
+- El cuerpo se pone de costado (`A3.B[k].th`) para que el brazo de adelante llegue: los brazos son cortos y sin eso el fierro quedaba flotando.
+- `A3.mueve`: corredera, bomba y cargador, según el tiempo desde el tiro (`a.mgts`) y la recarga.
+- `Tiros.explota` reemplaza `Armas.fx`: grupos fijos `F` (fuego), `E` (escombros) y `K` (manchas).
