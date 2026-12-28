@@ -10,7 +10,7 @@ const Forma={cab:.84,
   BR:[[.0,.098],[-.07,.13],[-.13,.12],[-.21,.082],[-.29,.06],[-.35,.064],[-.42,.096],[-.5,.119],[-.57,.109],[-.65,.08],[-.7,.073]],
   // Cuánta tela sobra encima del brazo según la prenda
   TE:{buzo:.026,campera:.028,uni:.012,remera:.032,camisa:.024,cuero:.02,musc:.014},CU:{f:.9,m:.98,p:1.1,g:1.22},
-  PX:[[.72,1],[.64,1.1],[.54,1.14],[.42,1.06],[.28,.86],[.16,.78],[.06,.88],[-.02,.94],[-.16,.97]],
+  PX:[[.72,1],[.64,1.1],[.54,1.14],[.42,1.06],[.3,.9],[.18,.84],[.08,.83],[-.02,.86],[-.16,.88]],
   brazo(D,n){const[,t,b]=n.split('_'),g=this.CU[b]||1,mun=n[0]=='m',te=mun?.012:this.TE[t]??.02;
     for(const d of D){const P=d.P,piel=d.c[0]=='@'&&d.c.startsWith('@skin'),B={};
       for(let i=0;i<d.nv;i++){const k=Math.round(P[i*3+1]*16),q=B[k]||(B[k]=[0,0]);q[0]+=Math.hypot(P[i*3],P[i*3+2]);q[1]++}
@@ -20,7 +20,7 @@ const Forma={cab:.84,
   // Piernas: muslo grueso, rodilla marcada y el pantalón que se abre abajo
   PA:{ancho:[[.05,.8],[-.04,.92],[-.2,1.02],[-.38,.94],[-.6,.84],[-.8,.96],[-1.05,1.26],[-1.24,1.46]],cargo:[[.05,.8],[-.04,.92],[-.2,1.02],[-.4,.96],[-.62,.86],[-.85,.98],[-1.1,1.16],[-1.24,1.2]],jog:[[.05,.8],[-.04,.92],[-.2,1.04],[-.4,.97],[-.62,.84],[-.85,1.04],[-1.05,1.2],[-1.14,1.04],[-1.2,1.04]],roto:[[.05,.8],[-.04,.92],[-.2,1.04],[-.4,.96],[-.62,.82],[-.82,1],[-1.05,.96],[-1.2,1]],_:[[.05,.8],[-.04,.92],[-.2,1.08],[-.4,1],[-.62,.82],[-.82,1.12],[-1.02,.98],[-1.2,1]]},
   pierna(D,n){const t=n.split('_')[1],L=this.PA[t]||this.PA._,on=t=='ancho'?.055:t=='cargo'||t=='jog'?.035:0;for(const d of D){const P=d.P;for(let i=0;i<d.nv;i++){const j=i*3,y=P[j+1],a=Math.atan2(P[j],P[j+2]),k=this.cv(L,y)*(1+on*(1-smo(-.75,-.5,y))*Math.sin(y*34+Math.sin(a)*1.6));P[j]*=k;P[j+2]*=k}}},
-  torso(D,n){const p=/_p$/.test(n),X=n.startsWith('pel')?[[.2,.84],[0,.88]]:this.PX;for(const d of D){const P=d.P;for(let i=0;i<d.nv;i++){const j=i*3,y=P[j+1],z=P[j+2];let k=this.cv(X,y);if(p)k=mix(k,1.04,.75);P[j]*=k;const lomo=smo(.3,.52,y)*(1-smo(.62,.76,y)),pec=smo(.34,.46,y)*(1-smo(.54,.64,y)),ci=smo(.0,.12,y)*(1-smo(.2,.34,y));P[j+2]=z*(n.startsWith('pel')?.86:1)*(1+(z<0?.24*lomo:.16*pec)+(n[0]=='t'?.08*(1-smo(-.02,.14,y)):0)-(p?0:.1*ci))}}},
+  torso(D,n){const p=/_p$/.test(n),co=/^(t_|rayas|chaleco|placa)/.test(n)&&!n.startsWith('t_uni'),X=n.startsWith('pel')?[[.2,.84],[0,.88]]:this.PX;for(const d of D){const P=d.P;for(let i=0;i<d.nv;i++){const j=i*3,y=P[j+1],z=P[j+2];let k=this.cv(X,y);if(co&&y<.14)P[j+1]=.14+(y-.14)*.6;if(p)k=mix(k,1.04,.75);P[j]*=k;const lomo=smo(.3,.52,y)*(1-smo(.62,.76,y)),pec=smo(.34,.46,y)*(1-smo(.54,.64,y)),ci=smo(.0,.12,y)*(1-smo(.2,.34,y));P[j+2]=z*(n.startsWith('pel')?.86:1)*(1+(z<0?.24*lomo:.16*pec)-(p?0:.1*ci))}}},
   zapa(D,s,h){for(const d of D){const P=d.P;for(let i=0;i<d.nv;i++){const j=i*3;P[j]*=s;P[j+2]*=s*1.02;P[j+1]=-1.34+(P[j+1]+1.34)*h}}},
   // Las normales se recalculan suaves: son superficies redondas y así no queda ninguna cara dada vuelta
   norm(D){for(const d of D){const{P,I,nv}=d,N=new Float32Array(nv*3),M=new Map(),id=new Int32Array(nv);for(let i=0;i<nv;i++){const k=Math.round(P[i*3]*4e3)+'_'+Math.round(P[i*3+1]*4e3)+'_'+Math.round(P[i*3+2]*4e3);let a=M.get(k);if(a===undefined)M.set(k,a=i);id[i]=a}

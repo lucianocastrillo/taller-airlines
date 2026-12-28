@@ -31,7 +31,7 @@ const Mod={buf:null,pc:{},
   cuerpo(L,d){const{cu,ca,na}=this.de(L),col=this.col(L),g={},b=cu,pb=cu=='f'||cu=='m'?'f':'g',top=L.uni?'uni':L.top||'buzo',tp=top=='camiseta'?'remera':top=='musculosa'||top=='pelado'&&this.de(L).fem?'musc':top,ho=top=='campera'?'g':'l',B=RB.indexOf.bind(RB),T=B('torso'),X=B('chest'),H=B('head');
     const tw=y=>{const k=1-smo(.1,.52,y);return[T,X,k]},cw=y=>{const k=smo(.2,.42,y);return[H,X,k]},gr=top=='campera'||top=='cuero'||top=='camisa'?'g':'l',ab=top=='cuero'||top=='camisa',LJ=B('legL'),RJ=B('legR'),pw=(y,x)=>[T,x>0?RJ:LJ,1-smo(-.02,.34,-y+.02)*smo(-.02,.09,Math.abs(x))*.8],rl=[],
       // el ruedo se abre un poco para que no asome el pantalón
-      tf0=tp=='musc'||tp=='remera'||tp=='camisa'||tp=='buzo'?(x,y,z)=>{const k=1+.15*(1-smo(.0,.3,y));return[x*k,y,z*k]}:null;
+      tf0=tp=='musc'||tp=='remera'||tp=='camisa'||tp=='buzo'?(x,y,z)=>{const k=1+.03*(1-smo(.0,.3,y));return[x*k,y,z*k]}:null;
     rl.push(['pel_'+b,T],['t_'+tp+'_'+b,tw,tf0]);if(top=='camiseta')rl.push(['rayas_'+b,tw,tf0]);if(!L.uni&&L.legs=='pollera')rl.push(['pol_'+b,pw]);
     if(L.uni){if(L.vest)rl.push(['chaleco_'+b,tw]);else rl.push(['placa_'+b,tw])}else{if(L.chain!==0&&L.pend!='no')rl.push([`cad_${L.pend||'gruesa'}_${ab?'l':ho}_${b}`,tw]);if(L.print&&tp!='pelado')rl.push([`${{calavera:'pcal',estrella:'pest',rayo:'pray'}[L.pr]||'print'}_${ab?'l':ho}_${b}`,tw])}
     if(L.bag)rl.push([`${L.bt=='funda'?'funda':'mochila'}_${gr}_${b}`,tw]);if(L.rin)rl.push([`rin_${gr}_${b}`,tw]);if(L.cad)rl.push(['cadp_'+b,T]);
@@ -96,7 +96,9 @@ ${Tat.glsl}if(vPt.w>.5){float id=floor(vPt.w+.5),m=0.;vec2 q=vec2(abs(vNp.x)>.72
  diffuseColor.rgb=mix(diffuseColor.rgb,vPt.rgb,m);}`)
    // el borde de la sombra tiembla un poco, como pincel
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec3 q=vSp*vec3(13.,9.,13.);normal=normalize(normal+(vec3(n3(q),n3(q+31.),n3(q+57.))-.5)*.26);}')
-   .replace('#include <opaque_fragment>',`{float a=n3(vSp*7.),b=n3(vSp*31.);outgoingLight*=.8+.13*a-.07*step(.74,b);float l=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=mix(vec3(l),outgoingLight,1.02);}
+   .replace('#include <opaque_fragment>',`{float a=n3(vSp*7.),b=n3(vSp*31.);outgoingLight*=.8+.13*a-.07*step(.74,b);float l=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=mix(vec3(l),outgoingLight,1.02);
+ // la ropa negra no se funde: los bordes y las partes que miran para arriba agarran una luz fría
+ float dk=1.-smoothstep(.0,.13,dot(diffuseColor.rgb,vec3(.3,.59,.11)));vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(dot(vd,normal),0.,1.),2.);outgoingLight+=dk*(vec3(.1,.115,.16)*smoothstep(.12,.5,fr)+vec3(.026,.028,.036)*step(.25,normal.y+.35*normal.x)+.012);}
 #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'pintura';return m};
 const tinta=()=>{const m=new THREE.MeshBasicMaterial({color:0x17100f,side:THREE.BackSide});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float thin;attribute vec3 nk;').replace('#include <begin_vertex>','#include <begin_vertex>\n{float dc=distance(cameraPosition,(modelMatrix*vec4(0.,.6,0.,1.)).xyz);transformed+=nk*(1.-thin)*min(.05,.0125+.0012*dc)*(1.+.42*sin(dot(position,vec3(17.,11.,23.)))+.2*sin(dot(position,vec3(-41.,33.,9.))));}');
   s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=projectionMatrix*vec4(mvPosition.xyz-normalize(-mvPosition.xyz)*.03,1.);gl_Position.z=q.z/q.w*gl_Position.w;}')};m.customProgramCacheKey=()=>'tinta';return m};
