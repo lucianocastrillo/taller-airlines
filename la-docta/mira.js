@@ -72,11 +72,15 @@ const Mira={on:0,u:0,pt:0,held:0,sp:0,hm:0,km:0,hd:0,cd:0,T:null,lens0:0,tg:0,us
     // el fogonazo y la estela salen de la punta del caño
     const t=(Mira.tv||(Mira.tv=new THREE.Vector3())).set(...FIE.P[k].t);g.updateWorldMatrix(true,false);g.localToWorld(t);const gl=PUM.glint,tr=this.trace;PUM.glint=(a,b,c,...r)=>gl.call(PUM,t.x,t.y,t.z,...r);this.trace=function(a,b,X,Z,y=1.4,Y=1.4){return tr.call(this,t.x,t.z,X,Z,t.y,Mira.fi?Mira.Y:Y)};try{return sh.call(this,o,k,x,z,X,Z)}finally{PUM.glint=gl;this.trace=tr}}}
 // ---- Entradas. El click derecho se toma antes que nadie; en primera persona sigue siendo cubrirse
-{const G0=e=>e.target==GL,st=e=>{e.preventDefault();e.stopImmediatePropagation()};let rx=0,ry=0,tc=null,sk=0;
+{const G0=e=>e.target==GL,st=e=>{if(e.pointerType=='touch')e.preventDefault();e.stopImmediatePropagation()}, // con mouse no se cancela: si no, el navegador no avisa el segundo botón
+  // solo cuenta el aviso de un botón que cambió: al bloquear el mouse el navegador manda movimientos falsos sin botones
+  bot=e=>{if(!Mira.on||Primera.on||e.pointerType=='touch'||isTouch||!e.type.endsWith('up')&&e.type!='mousedown'&&!(e.type=='pointermove'&&e.button>=0))return;if(e.button==0)Mira.held=e.buttons&1?1:0;if(e.button==2&&Mira.rb&&!(e.buttons&2)){Mira.rb=0;if(!OPT.mt)Mira.sale()}};
+  let rx=0,ry=0,tc=null,sk=0;
   addEventListener('pointerdown',e=>{if(!G0(e)||mode!='play'||Primera.on)return;if(e.pointerType=='touch'){if(!Mira.on)return;st(e);if(!tc)tc={id:e.pointerId,x:e.clientX,y:e.clientY};return}
     if(e.button==2&&!me.drive&&!me.ride){if(OPT.mt&&Mira.on){st(e);return Mira.sale()}if(Mira.entra(e.clientX,e.clientY)){st(e);AU.start();window.focus();$('#ch').blur();Mira.rb=1;sk=1;rx=e.clientX;ry=e.clientY;try{const p=GL.requestPointerLock?.();p?.catch?.(()=>{})}catch(_){}try{GL.setPointerCapture(e.pointerId)}catch(_){}}}
     else if(Mira.on){st(e);if(e.button==0)Mira.held=1}},true);
   addEventListener('mousedown',e=>{if(Mira.on&&!Primera.on&&G0(e)&&e.button==0)Mira.held=1},true);addEventListener('mouseup',e=>{if(e.button==0)Mira.held=0;if(e.button==2&&Mira.rb){Mira.rb=0;if(!OPT.mt)Mira.sale()}},true);
+  for(const k of['pointermove','pointerup','mousedown','mouseup'])addEventListener(k,bot,true);
   addEventListener('pointermove',e=>{if(tc&&tc.id==e.pointerId){if(Mira.on)Mira.mirar(e.clientX-tc.x,e.clientY-tc.y,.0052);tc.x=e.clientX;tc.y=e.clientY;return}if(Mira.on&&!Primera.on&&e.pointerType!='touch'&&!document.pointerLockElement){if(sk>0){sk--;rx=e.clientX;ry=e.clientY;return}if(!e.clientX&&!e.clientY)return;Mira.mirar(e.clientX-rx,e.clientY-ry,.004);rx=e.clientX;ry=e.clientY}},true);
   addEventListener('mousemove',e=>{if(Mira.on&&!Primera.on&&document.pointerLockElement==GL){if(sk>0){sk--;return}Mira.mirar(clamp(e.movementX,-160,160),clamp(e.movementY,-160,160))}},true);
   for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{if(tc&&tc.id==e.pointerId)tc=null},true);
