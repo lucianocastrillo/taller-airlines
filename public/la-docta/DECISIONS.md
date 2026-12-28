@@ -569,3 +569,10 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 
 ## El Galpón (ring.js)
 - Local de `LUG` con ring. `Ring.on` apaga la zona segura mientras se pelea (`safeAt`). Los rivales son `mobs` comunes con `m.pinta`, `m.tec` y sin `sid`: no se mandan por la red. Perder no mata: se corta en `Olas.save`. `P.club` es el escalón.
+
+## v52: sonido, rocola y ciudad sombría
+- `musica.js` (Mus): dos canales con cruce y un tercero para lugares (bares, autos con música). `POOL` dice qué suena en cada situación, `TEMAS` y `GEN` son la rocola. Los MP3 se bajan recién cuando suenan. Si fallan varios, vuelve la música vieja hecha en vivo (`AU.tick`).
+- `sonido.js` (Son): `Son.p(nombre,{x,z,v,r,w,e})` toca un sonido con distancia, lado y eco. `Son.F` traduce los nombres de `AU.fx`. Los pasos salen de la fase del esqueleto (`Rig`), y `Son.piso` decide la superficie. `Son.bed` maneja los ambientes en bucle.
+- `sombra.js` (Som): toda la gradación de color, el cielo y el clima sombrío. No agregar otra gradación en otro lado. `OPT.som=0` la apaga.
+- Se regeneran con `musica_temas.py` y `sonido_banco.py` (necesitan fluidsynth y los bancos que nombra CREDITOS_SONIDO.md).
+- `turro.js` (Turro): el baile. Secuencia de cuadros por medio tiempo con pies fijos (`A.pies`), al ritmo de `TBPM`. Reemplaza la pose `dance` en todos los personajes de dos piernas.

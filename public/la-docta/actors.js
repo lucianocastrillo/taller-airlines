@@ -171,7 +171,7 @@ class Actor{
     if(A.look.dog){A.atk=Math.max(0,A.atk-dt*3);return}
     // Hablando (con globo) abre y cierra la boca
     A.talk=Math.max(0,(A.talk||0)-dt);A.cheer=Math.max(0,(A.cheer||0)-dt);
-    if(A.fm&&!A.cg){A.setFace(A.pose=='dead'||A.ouch>0||A.stunC?'dolor':A.atk>0||A.spin>0?'bronca':['dance','laugh','brindar'].includes(A.pose)||A.cheer>0?'risa':A.talk>0&&Math.sin(t*14)>-.3?'habla':'calma')}
+    if(A.fm&&!A.cg){A.setFace(A.pose=='dead'||A.ouch>0||A.stunC?'dolor':A.atk>0||A.spin>0?'bronca':['laugh','brindar'].includes(A.pose)||A.cheer>0?'risa':A.talk>0&&Math.sin(t*14)>-.3?'habla':'calma')}
     // Destello que cruza los grills cada tanto y al subir de nivel (no en Baja, ni en el primer plano que tiene el suyo)
     if(A.gs){const q=A.cheer>0?(1.2-A.cheer)/.6:(t%2.4)/.6,on=A.dq>0&&!A.cg&&q<1&&(A.ex=='calma'||A.ex=='risa');A.gs.visible=on;if(on){A.gs.position.set(...hp(((A.ex=='risa'?-.1:-.07)+.24*q)*A.w,1.27+(A.ex=='risa'?-.17:-.19),.39));A.gs.scale.setScalar(.2*Math.sin(q*Math.PI));A.gs.material.rotation=t*3}}
     if(A.pose=='dead')return;A.legL.rotation.set(0,0,0);A.legR.rotation.set(0,0,0);A.body.rotation.x=0;A.elb0=null;A.body.position.x=0;const s=mv?Math.sin(t*5.2):0;
