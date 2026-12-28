@@ -610,3 +610,8 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - La primera persona usa el mismo motor (`Primera.clip`) y, en los gestos, copia los brazos del personaje.
 - Los pasos suenan apagados y solo los propios. `OPT.pasos=0` los saca.
 - Las prendas de arriba se acortan hasta la cintura (`co` en `Forma.torso`) y caen derechas: si se abren abajo parecen un vestido. En `pintura`, `dk` le da borde de luz fría a la ropa negra para que no se funda de noche.
+
+## Formas raras (deforme.js)
+- `look.fo` son 17 números del 0 al 8 (4 es normal), en el orden de `FOR`. No cambiar el orden: se guarda y viaja por la red. Si se agrega una medida, va al final y hay que aceptar el largo viejo.
+- Se aplica después de vestir (`Mod.cuerpo`, `Mod.brazo1`, `Mod.cara`) y en `Rig.build`. Los jugadores llevan `cls`, así que sin `fo` quedan normales. A la gente sin `cls` le sale una forma según su pinta (`Forma.de`). `look.lindo` la deja normal: lo usan las vecinas con nombre.
+- Remera, musculosa y camiseta van adentro del pantalón, con `cinto` o `elas` (elástico para jogging, bermuda corta y pollera).
