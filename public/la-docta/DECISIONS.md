@@ -635,3 +635,10 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - Con las ocho en oro: 5% de daño y de experiencia (`Gira.sum`, colgado de `Rar.sum`).
 - `ahora.js`: la tarjeta de la izquierda y la ventana "¿Qué hacemos?". Para sumar una actividad: `Ahora.P.clave` si tiene pasos y una línea en `Ahora.L`. `P.trk` es lo que elegiste seguir.
 - `LUG` con `no:1` no pone puerta en la ciudad: se entra desde la actividad.
+
+## Luz de cine (luz.js, v62)
+- Todo sale de una textura de ruido (`Luz.u.tNo`: RG relieve, B altura, A grano). Las paredes la leen en el espacio del mundo, así que no hizo falta ninguna imagen nueva.
+- El relieve entra antes del degradé en dos tonos: se ve sobre todo donde termina la luz. Más fuerte parece revoque roto, y en las hojas (`vU.w` = 3) va a un tercio.
+- La niebla (`Luz.vol`) se calcula a un cuarto de resolución con 14 pasos y lee el mapa de sombras. `uMx` es lo máximo que puede tapar: sin ese tope, en primera persona se borraba la cuadra entera.
+- Las sombras se cambian en `THREE.ShaderChunk.shadowmap_pars_fragment` antes de compilar: 5 lecturas para saber qué tan lejos está lo que tapa y 10 para el borde. Son menos que las 17 de antes.
+- El espejo de la calle (`Manejo.mirror`) ahora se prende también cerca del agua (`Luz.cerca`).
