@@ -12,9 +12,9 @@ const Gente={L:{},look(i){i=Math.abs(i|0)%997;if(this.L[i])return this.L[i];cons
 const LIFE={N:{car:[6,14,20],ped:[14,34,50],dog:[3,7,10]},lm:null,
   init(){const T3=THREE,mk=(g,n,col,mat)=>{const m=new T3.InstancedMesh(g,mat||new T3.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad}),n);m.frustumCulled=false;m.castShadow=true;
       if(col)for(let i=0;i<n;i++)m.setColorAt(i,tmpC.set(col(i)));scene.add(m);if(!mat){const o=new T3.InstancedMesh(g,outMat,n);o.instanceMatrix=m.instanceMatrix;o.frustumCulled=false;scene.add(o);m.o=o}return m},
-      N=this.N,CAR=['#c8322f','#d8d4cc','#4a5a78','#e8b92f','#5d6a60','#f4f0e8','#2f6fc4','#17131c'],SKIN=['#f1c7a0','#c98a62','#8d5a3c','#e0a878','#5a3a28'],TOP=['#c8322f','#25a08e','#ffd23f','#2f6fc4','#e8e2d6','#6b3fa0','#ff7a3c','#3a3340'],LEG=['#2b3a5a','#3a3340','#6a5a4a','#1c2230'],FUR=['#8a5a36','#c8a070','#2b2631','#e8dcc6','#6a4a32'];
+      N=this.N,CAR=['#c8322f','#d8d4cc','#4a5a78','#e8b92f','#5d6a60','#f4f0e8','#2f6fc4','#3b3d46'],SKIN=['#f1c7a0','#c98a62','#8d5a3c','#e0a878','#5a3a28'],TOP=['#c8322f','#25a08e','#ffd23f','#2f6fc4','#e8e2d6','#6b3fa0','#ff7a3c','#3a3340'],LEG=['#2b3a5a','#3a3340','#6a5a4a','#1c2230'],FUR=['#8a5a36','#c8a070','#2b2631','#e8dcc6','#6a4a32'];
     const cone=new THREE.ConeGeometry(1,1,6),nc=N.car[2],np=N.ped[2],nd=N.dog[2];
-    {const g=merge(Manejo.low());g.scale(CS,CS,CS);this.car=mk(g,nc,i=>CAR[i%CAR.length])}
+    {const g=merge(Manejo.low());g.scale(CS,CS,CS);const pm=REAL?Manejo.mat():null;this.car=mk(g,nc,i=>CAR[i%CAR.length],pm);if(pm)this.car.castShadow=true}
     {const g=merge([[S.box,'#ffe6ad',-.6,.66,2.11,.3,.16,.05],[S.box,'#ffe6ad',.6,.66,2.11,.3,.16,.05],[S.box,'#e2352f',-.6,.66,-2.11,.3,.16,.05],[S.box,'#e2352f',.6,.66,-2.11,.3,.16,.05]]);g.scale(CS,CS,CS);this.lights=mk(g,nc,null,W.mats.glow)}this.lights.instanceMatrix=this.car.instanceMatrix;this.lights.castShadow=false;
     this.torso=mk(merge([[S.cap,'#ffffff',0,1.12,0,.19,.2,.13]]),np,i=>Gente.look(i).hood);
     this.head=mk(merge([[S.sph,'#ffffff',0,1.6,0,.15,.17,.15],[S.sph,'#3a2a22',0,1.68,-.03,.16,.12,.16]]),np,i=>Gente.look(i).skin);
@@ -53,6 +53,7 @@ const LIFE={N:{car:[6,14,20],ped:[14,34,50],dog:[3,7,10]},lm:null,
         for(const p of who){const dx=p.x-x,dz=p.z-z,ah=dx*hx+dz*hz,la=Math.abs(dx*hz-dz*hx);
           if(k=='car'){if(ah>-2.4&&ah<5&&la<1.7)go=0}else if(ah>0&&ah<(k=='dog'?1.6:1.2)&&la<.7&&a.turn<=0){a.dir*=-1;a.turn=1;hx=-hx;hz=-hz}}
         if(a.stop)go=0;if(k=='car')for(const o of A)if(o!=a&&o.ring==g&&o.i<n){const P=this.at(g.r,g.c,0)[4];if(((o.t-a.t)%P+P)%P<6.5)go=0}
+        if(k=='car'&&a.wait>0){a.wait-=dt;go=0}
         if(k=='dog'){if(a.wait>0){a.wait-=dt;go=0}else if(Math.random()<dt*.12)a.wait=rnd(1.5,4)}
         const v=a.v*go;a.t+=v*a.dir*dt;a.ph+=v*dt*(k=='dog'?5:4.2);a.go=go;a.x=x;a.z=z;a.hx=hx;a.hz=hz;
         if(k=='ped'&&play&&Gente.near(a,1,x,z,Math.atan2(hx,hz),go?.62:0,dt)){M4.makeScale(0,0,0);this.set(k,i,M4,0);continue}Q.setFromAxisAngle(Y,Math.atan2(hx,hz));M4.compose(P3.set(x,k=='ped'&&go?Math.abs(Math.cos(a.ph))*.035-.02:0,z),Q,S1);this.set(k,i,M4,go?Math.sin(a.ph):0,L4,go?Math.cos(a.ph):0)}

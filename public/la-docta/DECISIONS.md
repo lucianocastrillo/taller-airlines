@@ -685,3 +685,11 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - El cuerpo se pone de costado (`A3.B[k].th`) para que el brazo de adelante llegue: los brazos son cortos y sin eso el fierro quedaba flotando.
 - `A3.mueve`: corredera, bomba y cargador, según el tiempo desde el tiro (`a.mgts`) y la recarga.
 - `Tiros.explota` reemplaza `Armas.fx`: grupos fijos `F` (fuego), `E` (escombros) y `K` (manchas).
+
+## Física con peso (v71)
+- `fisica3.js` (`Fis3`): `auto` reemplaza la cuenta de `stepCar`. La verdad son `d.vx` y `d.vz`; `d.v` se recalcula cada cuadro y `d.v3` guarda la última para notar si otro archivo la cambió (atropellar, pinchadura). Límite de goma `G = g*2+14`: el volante no puede pedir más que eso, salvo con freno de mano. Topes y pique quedaron iguales para no tocar las carreras.
+- `choque` da impulso, giro, ruido y `abolla`, que hunde los vértices cerca del golpe en una copia propia del auto. Se arregla al rehacer el auto (cambiarlo o tunearlo). No se guarda ni viaja a los demás.
+- `transito`: el auto de la calle frena (`a.wait`) y pierde vida como con un tiro. En carreras no hay choque con el tránsito.
+- `susp`: resorte y amortiguador para cabeceo, rolido y altura, para todos los autos con `o.b`.
+- `pares`: cosas contra cosas con la caja que las envuelve (no es exacto si están muy giradas). `b.so` es en qué está apoyada; si eso se mueve, se despierta.
+- Tránsito y estacionados: más detalle en `Manejo.low`; el tránsito usa la pintura con reflejo (`Manejo.mat` ahora sirve para instancias). Bolsas `G.bol` y charcos `G.cha`.

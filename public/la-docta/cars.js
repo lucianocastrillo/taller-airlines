@@ -65,14 +65,9 @@ function honk(){if(!me.drive)return;me.hn=(me.hn||0)+1;Tun.horn(me.drive.rc?0:Tu
 function carTow(){const d=me.drive;if(!P.car&&!d?.rc||T||In.r||me.dead)return;const q=carSpot(me.x,me.z,d?d.f:me.a.face,d?d.k:P.car);if(d){me.x=q[0];me.z=q[1];d.f=q[2];d.v=d.vx=d.vz=0}if(!d?.rc)P.cp=q;AU.fx('ok');log(d?'Auto destrabado.':'Te trajeron el auto.')}
 // Flechas o WASD: adelante y atrás aceleran y frenan, los costados doblan, más rápido cuanto más rápido vas.
 // En el teléfono la palanca apunta adonde ir según lo que se ve, como al caminar (el ángulo de cuando se empujó, que la cámara gira detrás del auto); muy para atrás es marcha atrás.
-// El auto patina hasta que el agarre lo lleva hacia la trompa. Contra una pared se desliza, y si no puede, rebota.
+// Cómo agarra, patina, choca y se abolla está en fisica3.js (Fis3.auto).
 function stepCar(dt){const d=me.drive,C=Tun.drv(d),k=keys,jl=Math.hypot(joy.x,joy.y);me.path=[];me.tgt=null;me.mv=0;
   let th=(k.w||k.ArrowUp?1:0)-(k.s||k.ArrowDown?1:0),st=(k.a||k.ArrowLeft?1:0)-(k.d||k.ArrowRight?1:0);
   if(jl<=.15)d.jy=null;else{d.jy??=CY;const yc=Math.cos(d.jy),ys=Math.sin(d.jy),e=wrap(Math.atan2(joy.x*yc+joy.y*ys,joy.y*yc-joy.x*ys)-d.f),m=Math.min(1,jl);if(Math.abs(e)<2){th=m;st=clamp(e*2,-1,1)}else{th=-m;st=-clamp(wrap(e+Math.PI)*2,-1,1)}}
-  Manejo.step(dt);Manejo.st=st;if(Manejo.br)d.v-=Math.sign(d.v)*Math.min(Math.abs(d.v),C.a*.9*dt);else if(th)d.v+=th*C.a*(d.v*th<0?2.5:1)*Manejo.boost()*dt;else d.v-=Math.sign(d.v)*Math.min(Math.abs(d.v),C.a*.7*dt);{const mx=C.v*Manejo.boost();d.v=Math.max(d.v,-C.v*.4);if(d.v>mx)d.v=Math.max(mx,d.v-C.a*1.4*dt)}
-  const f=wrap(d.f+st*C.t*(Manejo.br?1.3:1)*dt*clamp(d.v/4,-1,1));if(carFits(me.x,me.z,f,d.k))d.f=f;
-  const g=Math.min(1,C.g*(Manejo.br?.28:1)*dt);d.vx+=(Math.sin(d.f)*d.v-d.vx)*g;d.vz+=(Math.cos(d.f)*d.v-d.vz)*g;
-  const n=Math.ceil(Math.hypot(d.vx,d.vz)*dt/.25);for(let i=0;i<n;i++){const x=me.x+d.vx*dt/n,z=me.z+d.vz*dt/n;
-    if(carFits(x,z,d.f,d.k)){me.x=x;me.z=z}else if(carFits(x,me.z,d.f,d.k)){me.x=x;d.vz=0;d.v*=.9}else if(carFits(me.x,z,d.f,d.k)){me.z=z;d.vx=0;d.v*=.9}
-    else{if(Math.abs(d.v)>5){AU.fx('hit');puff(me.x+Math.sin(d.f)*Math.sign(d.v)*2,.8,me.z+Math.cos(d.f)*Math.sign(d.v)*2,'#c9b8a0',8,2,1)}d.v*=-.3;d.vx=d.vz=0;break}}
+  Manejo.step(dt);Fis3.auto(d,C,th,st,dt);
   if(!d.rc)P.cp=[me.x,me.z,d.f];me.a.face=d.f}
