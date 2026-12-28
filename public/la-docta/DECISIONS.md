@@ -627,3 +627,11 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 ## Patrulla en moto (moto.js, v60)
 - La moto se arma en `Moto.geo()` y cuelga de `A.body`. Pies y manos se acomodan después de `Rig.one` con `Rig.pisa` y `Rig.agarra`. Al morir, `Moto.suelta` la cuelga de `A.root` y la acuesta sola: no va atada al muñeco de trapo.
 - `pintura` lee `pt`. Una geometría hecha con `merge` no lo trae y WebGL manda (0,0,0,1), que se leía como tela a rayas. Ahora eso cuenta como liso.
+
+## La Gira, clase DJ y qué hago ahora (v61)
+- `gira.js`: ocho fechas (`GIR`), cada una con su previa (`pre`: `ju` juntar, `re` repartir, `ll` llevar equipos), su público y su trampa (`tw`). Todo el tema sale de `chart(fecha, dificultad, semilla)`: misma semilla, mismas notas. Así funcionan la batalla de cabinas (invitación `m`, código `azar.fecha.dificultad`) y la fecha de la semana.
+- El reloj del tema (`S.t`) sigue al audio de a poco. Si se salta de golpe, las notas tiemblan.
+- En la cabina cada uno está en su propio lugar (`In.hs` lleva el id): en batalla solo viaja el puntaje (`gi`). `gw2` es el puntaje de la semana.
+- Con las ocho en oro: 5% de daño y de experiencia (`Gira.sum`, colgado de `Rar.sum`).
+- `ahora.js`: la tarjeta de la izquierda y la ventana "¿Qué hacemos?". Para sumar una actividad: `Ahora.P.clave` si tiene pasos y una línea en `Ahora.L`. `P.trk` es lo que elegiste seguir.
+- `LUG` con `no:1` no pone puerta en la ciudad: se entra desde la actividad.

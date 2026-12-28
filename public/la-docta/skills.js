@@ -61,7 +61,7 @@ const SKX={tex:{},decals:[],kb:[],slow:0,zoom:0,fired:{},combos:0,
     for(let i=this.kb.length;i--;){const o=this.kb[i],m=o.m;o.t-=dt;const k=o.t/o.T;if(m.st=='dead'||o.t<=0){m.y=0;this.kb.splice(i,1);continue}m.x+=o.vx*dt*k;m.z+=o.vz*dt*k;m.y=Math.sin((1-k)*Math.PI)*.9;collide(m,m.r)}
     for(const m of mobs)if(m.mk&&(m.mk.t-=dt)<=0)m.mk=null;if(me.mks&&!T)me.mks=null},
   // Sonido sintetizado propio: el tipo marca el gesto, el índice y la clase cambian tono y timbre
-  snd(i,s,pre,cls=P.cls){if(!AU.on)return;const t=AU.c.currentTime,ci=Object.keys(CLASSES).indexOf(cls),f=[70,110,150,95][ci]*(1+i*.17),ty=['square','sawtooth','triangle'][(i+ci)%3];
+  snd(i,s,pre,cls=P.cls){if(!AU.on)return;const t=AU.c.currentTime,ci=Object.keys(CLASSES).indexOf(cls),f=([70,110,150,95,82][ci]||100+ci*9)*(1+i*.17),ty=['square','sawtooth','triangle'][(i+ci)%3];
     if(pre)return AU.o(f*2,t,.14,.12,'triangle',f*5);const g={
       cone:()=>{AU.n(t,.25,.7,f*9,.9);AU.o(f*2,t,.25,.5,'sawtooth',f/2)},aoe:()=>{AU.o(f,t,.45,.8,'sine',28);AU.n(t,.4,.6,320,.6,'lowpass')},
       hit:()=>{AU.o(f*3,t,.08,.6,'square',f/2);AU.n(t,.07,.7,4000,1.2)},dash:()=>{AU.n(t,.22,.5,2500,2,'highpass');AU.o(f*1.5,t+.1,.2,.5,'sine',40)},
