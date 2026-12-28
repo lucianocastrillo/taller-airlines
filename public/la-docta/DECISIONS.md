@@ -642,3 +642,10 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - La niebla (`Luz.vol`) se calcula a un cuarto de resolución con 14 pasos y lee el mapa de sombras. `uMx` es lo máximo que puede tapar: sin ese tope, en primera persona se borraba la cuadra entera.
 - Las sombras se cambian en `THREE.ShaderChunk.shadowmap_pars_fragment` antes de compilar: 5 lecturas para saber qué tan lejos está lo que tapa y 10 para el borde. Son menos que las 17 de antes.
 - El espejo de la calle (`Manejo.mirror`) ahora se prende también cerca del agua (`Luz.cerca`).
+
+## Malabarista, Curandera y oficios (v63)
+- `clases2.js`: las dos clases usan los tipos de habilidad de siempre. Las clavas en el aire (`Mala.tick`) se ven en vos y en los demás, y se esconden al pegar.
+- `oficios.js`: `OFI` son los datos y `Ofi.J.clave` cada minijuego (`arma`, `paso`, `dibuja`, `baja`, `mueve`, `sube`, `tecla`). Se dibuja en la capa 2D con medidas propias (720x400, o 400x540 en vertical), así que no depende de la calidad.
+- Misma semilla, misma partida: mano a mano con invitación `o` (código `azar.oficio`). Presencia: `os` puntaje en vivo, `of` lo de hoy.
+- Pagan a propósito menos que pelear. Con los seis en oro: 5% de experiencia.
+- Medallas calibradas con un jugador automático de cuatro niveles de habilidad, no con gente. Si resultan fáciles o difíciles, se tocan en `md`.
