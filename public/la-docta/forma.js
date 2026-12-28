@@ -2,15 +2,15 @@
 // patas anchas que se abren abajo, zapatones y cabeza chica. Se aplica sobre las piezas de Blender al leerlas, así toda la ropa acompaña.
 // Las manos son mallas propias (manos.js, esculpidas con manos.py) y cambian de pose según lo que esté haciendo el personaje.
 RY.elb=.385;RY.wri=.755;AL[0]=RY.elb;AL[1]=RY.wri-RY.elb;
-Object.assign(CUER.f,{ax:.246,lx:.135});Object.assign(CUER.m,{ax:.275,lx:.146});Object.assign(CUER.p,{ax:.318,lx:.17});Object.assign(CUER.g,{ax:.352,lx:.185});
+Object.assign(CUER.f,{ax:.25,lx:.104});Object.assign(CUER.m,{ax:.282,lx:.114});Object.assign(CUER.p,{ax:.33,lx:.14});Object.assign(CUER.g,{ax:.362,lx:.138});
 const Forma={cab:.84,
   // Curva suave por puntos [y, valor], de arriba para abajo
   cv(L,y){if(y>=L[0][0])return L[0][1];for(let i=1;i<L.length;i++)if(y>=L[i][0]){const a=L[i-1],b=L[i];return mix(b[1],a[1],smo(b[0],a[0],y))}return L.at(-1)[1]},
   // Radio del brazo desnudo a cada altura
   BR:[[.0,.098],[-.07,.13],[-.13,.12],[-.21,.082],[-.29,.06],[-.35,.064],[-.42,.096],[-.5,.119],[-.57,.109],[-.65,.08],[-.7,.073]],
   // Cuánta tela sobra encima del brazo según la prenda
-  TE:{buzo:.026,campera:.028,uni:.012,remera:.032,camisa:.024,cuero:.02,musc:.014},CU:{f:.95,m:1.05,p:1.16,g:1.32},
-  PX:[[.72,1],[.64,1.1],[.54,1.14],[.42,1.06],[.28,.86],[.18,.82],[.08,1.06],[-.02,1.13],[-.16,1.18]],
+  TE:{buzo:.026,campera:.028,uni:.012,remera:.032,camisa:.024,cuero:.02,musc:.014},CU:{f:.9,m:.98,p:1.1,g:1.22},
+  PX:[[.72,1],[.64,1.1],[.54,1.14],[.42,1.06],[.28,.86],[.16,.78],[.06,.88],[-.02,.94],[-.16,.97]],
   brazo(D,n){const[,t,b]=n.split('_'),g=this.CU[b]||1,mun=n[0]=='m',te=mun?.012:this.TE[t]??.02;
     for(const d of D){const P=d.P,piel=d.c[0]=='@'&&d.c.startsWith('@skin'),B={};
       for(let i=0;i<d.nv;i++){const k=Math.round(P[i*3+1]*16),q=B[k]||(B[k]=[0,0]);q[0]+=Math.hypot(P[i*3],P[i*3+2]);q[1]++}
@@ -18,9 +18,9 @@ const Forma={cab:.84,
       for(let i=0;i<d.nv;i++){const j=i*3,y=P[j+1],r=Math.hypot(P[j],P[j+2])||1e-4,top=y>-.02,o=top?Math.max(.05,av(-.05)):av(y),T=(this.cv(this.BR,y)*g+(piel?0:te+(d.c=='#1d1517'?.004:0)))*Math.min(1.25,Math.max(.72,r/o)),k=(top?T/Math.max(r,.02)*Math.min(1,r/o):T/r),ab=1+.13*Math.max(0,P[j]/r)*smo(-.38,-.5,y);
         P[j]*=k*ab;P[j+2]*=k;P[j+1]=y*(y<0?RY.wri/.69:1)+.03*smo(-.14,.0,y)}}},
   // Piernas: muslo grueso, rodilla marcada y el pantalón que se abre abajo
-  PA:{ancho:[[.05,.98],[-.03,1.02],[-.2,1.4],[-.38,1.26],[-.6,1.06],[-.8,1.26],[-1.05,1.72],[-1.24,2.0]],cargo:[[.05,.98],[-.03,1.02],[-.2,1.36],[-.4,1.26],[-.62,1.08],[-.85,1.3],[-1.1,1.55],[-1.24,1.62]],jog:[[.05,.98],[-.03,1.02],[-.2,1.4],[-.4,1.32],[-.62,1.08],[-.85,1.46],[-1.05,1.72],[-1.14,1.3],[-1.2,1.25]],roto:[[.05,.98],[-.03,1.02],[-.2,1.42],[-.4,1.28],[-.62,1.0],[-.82,1.34],[-1.05,1.24],[-1.2,1.2]],_:[[.05,.98],[-.03,1.02],[-.2,1.5],[-.4,1.36],[-.62,1.0],[-.82,1.5],[-1.02,1.18],[-1.2,1.08]]},
-  pierna(D,n){const t=n.split('_')[1],L=this.PA[t]||this.PA._,on=t=='ancho'?.055:t=='cargo'||t=='jog'?.035:0;for(const d of D){const P=d.P;for(let i=0;i<d.nv;i++){const j=i*3,y=P[j+1],a=Math.atan2(P[j],P[j+2]),k=this.cv(L,y)*(1+on*(1-smo(-.75,-.5,y))*Math.sin(y*34+Math.sin(a)*1.6));P[j]=P[j]*k+.02*(1-smo(-.2,-.02,y));P[j+2]*=k}}},
-  torso(D,n){const p=/_p$/.test(n),X=n.startsWith('pel')?[[.2,.9],[0,1]]:this.PX;for(const d of D){const P=d.P;for(let i=0;i<d.nv;i++){const j=i*3,y=P[j+1],z=P[j+2];let k=this.cv(X,y);if(p)k=mix(k,1.04,.75);P[j]*=k;const lomo=smo(.3,.52,y)*(1-smo(.62,.76,y)),pec=smo(.34,.46,y)*(1-smo(.54,.64,y)),ci=smo(.0,.12,y)*(1-smo(.2,.34,y));P[j+2]=z*(1+(z<0?.24*lomo:.16*pec)+(n[0]=='t'?.22*(1-smo(-.02,.14,y)):0)-(p?0:.1*ci))}}},
+  PA:{ancho:[[.05,.8],[-.04,.92],[-.2,1.02],[-.38,.94],[-.6,.84],[-.8,.96],[-1.05,1.26],[-1.24,1.46]],cargo:[[.05,.8],[-.04,.92],[-.2,1.02],[-.4,.96],[-.62,.86],[-.85,.98],[-1.1,1.16],[-1.24,1.2]],jog:[[.05,.8],[-.04,.92],[-.2,1.04],[-.4,.97],[-.62,.84],[-.85,1.04],[-1.05,1.2],[-1.14,1.04],[-1.2,1.04]],roto:[[.05,.8],[-.04,.92],[-.2,1.04],[-.4,.96],[-.62,.82],[-.82,1],[-1.05,.96],[-1.2,1]],_:[[.05,.8],[-.04,.92],[-.2,1.08],[-.4,1],[-.62,.82],[-.82,1.12],[-1.02,.98],[-1.2,1]]},
+  pierna(D,n){const t=n.split('_')[1],L=this.PA[t]||this.PA._,on=t=='ancho'?.055:t=='cargo'||t=='jog'?.035:0;for(const d of D){const P=d.P;for(let i=0;i<d.nv;i++){const j=i*3,y=P[j+1],a=Math.atan2(P[j],P[j+2]),k=this.cv(L,y)*(1+on*(1-smo(-.75,-.5,y))*Math.sin(y*34+Math.sin(a)*1.6));P[j]*=k;P[j+2]*=k}}},
+  torso(D,n){const p=/_p$/.test(n),X=n.startsWith('pel')?[[.2,.84],[0,.88]]:this.PX;for(const d of D){const P=d.P;for(let i=0;i<d.nv;i++){const j=i*3,y=P[j+1],z=P[j+2];let k=this.cv(X,y);if(p)k=mix(k,1.04,.75);P[j]*=k;const lomo=smo(.3,.52,y)*(1-smo(.62,.76,y)),pec=smo(.34,.46,y)*(1-smo(.54,.64,y)),ci=smo(.0,.12,y)*(1-smo(.2,.34,y));P[j+2]=z*(n.startsWith('pel')?.86:1)*(1+(z<0?.24*lomo:.16*pec)+(n[0]=='t'?.08*(1-smo(-.02,.14,y)):0)-(p?0:.1*ci))}}},
   zapa(D,s,h){for(const d of D){const P=d.P;for(let i=0;i<d.nv;i++){const j=i*3;P[j]*=s;P[j+2]*=s*1.02;P[j+1]=-1.34+(P[j+1]+1.34)*h}}},
   // Las normales se recalculan suaves: son superficies redondas y así no queda ninguna cara dada vuelta
   norm(D){for(const d of D){const{P,I,nv}=d,N=new Float32Array(nv*3),M=new Map(),id=new Int32Array(nv);for(let i=0;i<nv;i++){const k=Math.round(P[i*3]*4e3)+'_'+Math.round(P[i*3+1]*4e3)+'_'+Math.round(P[i*3+2]*4e3);let a=M.get(k);if(a===undefined)M.set(k,a=i);id[i]=a}
@@ -38,7 +38,7 @@ const Forma={cab:.84,
   hay:/^(b|mun|p|z|zcana|cana|t|pel|cad|chaleco|placa|mochila|funda|rin|cadp|rayas|print|pcal|pest|pray|pol)_/};
 {const pz=Mod.pz;Mod.pz=function(n){if(n in this.pc)return this.pc[n];const mh=n.match(/^m_(abierta|puno|indice|cuernos|palma|garra|pinza)_([fmpg])$/);if(mh)return this.pc[n]=Forma.mano(mh[1],mh[2]);
     const cu=n.match(/^([tb]_pelado)_([fmpg])$/);if(cu)return this.pc[n]=Forma.cuero(cu[1],cu[2]);
-    const D=pz.call(this,n);if(!D||!Forma.hay.test(n))return D;if(n[0]=='b'||n.startsWith('mun'))Forma.brazo(D,n);else if(/^p_/.test(n))Forma.pierna(D,n);else if(n[0]=='z'&&n[1]=='_')Forma.zapa(D,1.24,1.12);else if(/cana_/.test(n))Forma.zapa(D,1.3,1.04);else Forma.torso(D,n);Forma.norm(D);return D};
+    const D=pz.call(this,n);if(!D||!Forma.hay.test(n))return D;if(n[0]=='b'||n.startsWith('mun'))Forma.brazo(D,n);else if(/^p_/.test(n))Forma.pierna(D,n);else if(n[0]=='z'&&n[1]=='_')Forma.zapa(D,1.12,1.06);else if(/cana_/.test(n))Forma.zapa(D,1.12,1.02);else Forma.torso(D,n);Forma.norm(D);return D};
   // Cabeza chica, y la mano que agarra las cosas en el lugar del puño nuevo
   const bd=Rig.build;Rig.build=function(A,g,w){bd.call(this,A,g,w);A.head.scale.setScalar(Forma.cab)};
   // Pose de cada mano: rehace el brazo con esa mano y lo guarda. Los que comparten cuerpo comparten también esto
