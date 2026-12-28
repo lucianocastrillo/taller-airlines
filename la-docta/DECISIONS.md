@@ -649,3 +649,10 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - Misma semilla, misma partida: mano a mano con invitación `o` (código `azar.oficio`). Presencia: `os` puntaje en vivo, `of` lo de hoy.
 - Pagan a propósito menos que pelear. Con los seis en oro: 5% de experiencia.
 - Medallas calibradas con un jugador automático de cuatro niveles de habilidad, no con gente. Si resultan fáciles o difíciles, se tocan en `md`.
+
+## Fluidez y Nueva Córdoba (v64)
+- `rinde.js`: antes se dibujaba sin límite (hasta 180 cuadros en un monitor rápido) y a resolución Retina completa, con la placa siempre al 100%. Ahora `loop` saltea pasadas del monitor hasta quedar cerca de 60 y `Rinde.ver` mueve la resolución de la ciudad cada segundo y medio según el tiempo real de la placa (`EXT_disjoint_timer_query_webgl2`) o, si no está, según los cuadros perdidos. La capa de textos queda aparte y siempre nítida.
+- Si la ventana pierde el foco baja a 30. El espejo de la calle se dibuja un cuadro sí y uno no, a 42% de resolución.
+- `nuevacba.js`: ubicación tomada del mapa (OpenStreetMap) y formas miradas en fotos. No está a escala: se reemplazan las manzanas `NBX` y el borde oeste del parque. La Yrigoyen baja por x=-16 desde el Olmos y corta la manzana 0,4 en diagonal hasta la Plaza España.
+- Los monumentos usan `mono()` (solid con `nd`): `In.spot` no les cuelga locales. El Shopping El Patio entra por el Olmos.
+- Para sumar otra manzana real: una función en `NBX['i,j']`.

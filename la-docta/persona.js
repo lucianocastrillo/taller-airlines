@@ -102,7 +102,11 @@ ${Tat.glsl}if(vPt.w>.5){float id=floor(vPt.w+.5),m=0.;vec2 q=vec2(abs(vNp.x)>.72
    .replace('#include <opaque_fragment>',`{float a=n3(vSp*7.),b=n3(vSp*31.);outgoingLight*=.8+.13*a-.07*step(.74,b);float l=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=mix(vec3(l),outgoingLight,1.02);
  // la ropa negra no se funde: los bordes y las partes que miran para arriba agarran una luz fría
  float dk=1.-smoothstep(.0,.13,dot(diffuseColor.rgb,vec3(.3,.59,.11)));vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(dot(vd,normal),0.,1.),2.);outgoingLight+=dk*(vec3(.1,.115,.16)*smoothstep(.12,.5,fr)+vec3(.026,.028,.036)*step(.25,normal.y+.35*normal.x)+.012);
- if(uLo>.5){vec3 dc=diffuseColor.rgb;float pi=vPt.w>.5?0.:smoothstep(.05,.14,dc.r-dc.b)*smoothstep(-.02,.03,dc.r-dc.g)*smoothstep(.0,.05,dc.g-dc.b*.8)*(1.-smoothstep(.72,.9,(dc.r-dc.b)/(dc.r+.01))),bo=smoothstep(.5,.62,fr)*(.35+.65*smoothstep(-.3,.6,normal.y));
+ // trama de cerca: jean en diagonal, el resto tejido, y pliegues largos donde la tela se junta. De lejos se apaga sola
+ vec3 dc=diffuseColor.rgb;if(uLo>.5){vec2 tq=vec2(abs(vNp.x)>.72?vSp.z:vSp.x,vSp.y)*150.;float tf=clamp(1.-length(fwidth(tq))*.75,0.,1.),pl=clamp(1.-length(fwidth(vSp.xy))*60.,0.,1.),te=1.-smoothstep(.05,.14,dc.r-dc.b)*smoothstep(-.02,.03,dc.r-dc.g)*smoothstep(.0,.05,dc.g-dc.b*.8)*step(vPt.w,.5);
+  float je=smoothstep(.02,.1,dc.b-dc.r),tr=mix(abs(fract(tq.x*.5+.25*mod(floor(tq.y*.5),2.))-.5)+abs(fract(tq.y*.5)-.5)-.5,abs(fract((tq.x+tq.y)*.42)-.5)*2.-.5+.35*(n3(vec3(tq*.09,1.))-.5),je);outgoingLight*=1.-(.3-.14*je)*tf*te*tr;
+  float fo=n3(vec3(vSp.x*5.+vSp.y*3.,vSp.y*17.,vSp.z*5.)),fp=n3(vec3(vSp.x*5.+vSp.y*3.,vSp.y*17.+.55,vSp.z*5.));outgoingLight*=1.+te*pl*clamp((fo-fp)*.6,-.11,.13);}
+ if(uLo>.5){float pi=vPt.w>.5?0.:smoothstep(.05,.14,dc.r-dc.b)*smoothstep(-.02,.03,dc.r-dc.g)*smoothstep(.0,.05,dc.g-dc.b*.8)*(1.-smoothstep(.72,.9,(dc.r-dc.b)/(dc.r+.01))),bo=smoothstep(.5,.62,fr)*(.35+.65*smoothstep(-.3,.6,normal.y));
 #if NUM_DIR_LIGHTS > 0
   // piel: donde termina la luz se pone roja, y a contraluz las orejas y los bordes se prenden
   {vec3 ld=directionalLights[0].direction,lc=directionalLights[0].color;float nl=dot(normal,ld),li=min(1.,dot(lc,vec3(.33)));outgoingLight+=pi*vec3(.30,.055,.02)*smoothstep(-.42,-.02,nl)*(1.-smoothstep(.02,.34,nl))*li;outgoingLight+=pi*vec3(.75,.17,.06)*pow(clamp(dot(-ld,vd),0.,1.),2.)*fr*li;
