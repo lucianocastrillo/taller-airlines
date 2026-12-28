@@ -1,0 +1,22 @@
+// La clase DJ: controla la pista. Tira vinilos, marca al compás a los enemigos y los remata con el drop. En la gira (gira.js) arranca con ventaja.
+MARKS.compas={n:'al compás',c:'#a48bff'};
+CLASSES.dj={n:'DJ',d:'Marca el compás y revienta la pista. Ventaja en La Gira.',main:'flo',st:{fue:5,cal:11,agu:8,flo:11},range:6.5,w:'vinilo',
+  sk:[{n:'Scratch',lv:1,mp:9,cd:4,k:'cone',m:1.5,r:4.8,push:2,mk:'compas',u:[{n:'Scratch largo',d:'Llega a 6,5 m.',x:{r:6.5}},{n:'Scratch que marea',d:'Aturde 1,3 s.',x:{stun:1.3}}]},
+    {n:'Vinilo volador',lv:3,mp:11,cd:4.5,k:'bomb',m:1.9,r:3,pay:{mk:'compas',m:1.6,push:3,n:'Vinilo al compás'},u:[{n:'Vinilo doble',d:'Revienta en un radio de 4,4.',x:{r:4.4}},{n:'Vinilo rayado',d:'+45% de daño.',x:{m:2.75}}]},
+    {n:'Subí el bajo',lv:6,mp:18,cd:20,k:'buff',b:{n:'Bajo al palo',dmg:.25,as:.2,t:10},u:[{n:'Bajo eterno',d:'Dura 16 s.',x:{b:{n:'Bajo al palo',dmg:.25,as:.2,t:16}}},{n:'Subwoofer',d:'+45% de daño en vez de 25%.',x:{b:{n:'Bajo al palo',dmg:.45,as:.2,t:10}}}]},
+    {n:'El drop',lv:12,mp:22,cd:9,k:'aoe',m:2.5,r:6,stun:.8,pay:{mk:'compas',m:1.8,stun:2,n:'Drop al compás'},u:[{n:'Drop pesado',d:'+40% de daño.',x:{m:3.5}},{n:'Drop ancho',d:'Llega a un radio de 8.',x:{r:8}}]},
+    {n:'Loop infinito',lv:20,mp:28,cd:16,k:'zone',m:1,r:5.6,t:8,slow:1,mk:'compas',u:[{n:'Loop sin salida',d:'Dura 13 s.',x:{t:13}},{n:'Loop distorsionado',d:'+60% de daño.',x:{m:1.6}}]},
+    {n:'Crossfade',lv:4,mp:11,cd:6,k:'dash',m:1.5,r:2.6,u:[{n:'Crossfade ancho',d:'Golpea en un radio de 3,8.',x:{r:3.8}},{n:'Crossfade corto',d:'Espera 3,5 s en vez de 6.',x:{cd:3.5}}]},
+    {n:'Pista llena',lv:9,mp:14,cd:8,k:'aoe',m:1.4,r:5.5,mk:'bailando',u:[{n:'Pista a reventar',d:'Llega a un radio de 7.',x:{r:7}},{n:'Todos saltando',d:'Aturde 1,2 s.',x:{stun:1.2}}]},
+    {n:'Enganchado',lv:17,mp:20,cd:18,k:'heal',m:.38,u:[{n:'Enganchado de los viejos',d:'Cura 55% de la vida.',x:{m:.55}},{n:'Enganchado corto',d:'Espera 11 s en vez de 18.',x:{cd:11}}]},
+    {n:'Sirena de aire',lv:28,mp:26,cd:15,k:'aoe',m:2.1,r:8,stun:1.8,push:5,u:[{n:'Doble sirena',d:'Aturde 3 s.',x:{stun:3}},{n:'Sirena que rompe vidrios',d:'+50% de daño.',x:{m:3.1}}]},
+    {n:'Set de cierre',lv:40,mp:36,cd:40,k:'buff',b:{n:'Set de cierre',dmg:.45,spd:.25,as:.45,reg:.02,t:12},u:[{n:'Hasta el mediodía',d:'Dura 20 s.',x:{b:{n:'Set de cierre',dmg:.45,spd:.25,as:.45,reg:.02,t:20}}},{n:'Cierre brutal',d:'+75% de daño en vez de 45%.',x:{b:{n:'Set de cierre',dmg:.75,spd:.25,as:.45,reg:.02,t:12}}}]},
+    {n:'El último tema',lv:15,mp:40,cd:75,k:'ult',m:5.8,r:10,stun:2,u:[{n:'¡Una más!',d:'Espera 58 s en vez de 75.',x:{cd:58}},{n:'Se cayó el sonido',d:'Aturde 3,5 s.',x:{stun:3.5}}]}]};
+SKC.dj='#a48bff';WTYPE.Vinilo='vinilo';GEAR.arma.push('Vinilo');COMBO.vinilo=[.9,.9,1.2];SWAG.dj=[.04,.16,.1,.08,.8];SWING.vinilo=SWING.micro;MOVP.vinilo=['disparo','reves','disparo','tajo','disparo','giro'];Rig.carry.vinilo=2.2;
+IC.vinilo='<circle cx="17" cy="17" r="14"/><circle cx="17" cy="17" r="5" fill="#17131c"/><circle cx="17" cy="17" r="1.8"/><path d="M8 12a11 11 0 0 1 7-6M26 22a11 11 0 0 1-7 6" fill="none" stroke="#17131c" stroke-width="1.8"/>';
+Rar.W.vinilo=()=>[[S.cyl,'#17131c',0,.34,0,.36,.035,.36,1.571],[S.cyl,'#a48bff',0,.34,0,.14,.05,.14,1.571],[S.cyl,'#fff3dc',0,.34,0,.03,.07,.03,1.571],[S.tor,'#3a3446',0,.34,0,.25,.25,.05]];
+ASP.dj={n:'Pared de Parlantes',d:'Bajos que sacuden todo alrededor. Te curan y te dejan a mil.',x:['Nivel 3: una onda más','Nivel 5: siete ondas']};
+{const a0=Armas.aspera;Armas.aspera=function(){const b=this.ar().br;a0.call(this);if(P.cls=='dj'&&b>=100&&this.ar().br===0){const l=this.ar().asp||1;this.waves(me,l>4?7:l>2?5:4,(2.6+.7*l)*.42);me.buff({n:'Pista prendida',dmg:.15,as:.2,t:8})}}}
+// Auriculares: van con la clase, colgados de las orejas de cada cara
+const Auri={g:0,mk(A){const L=A.look,o=OJOX[Mod.de(L).ca],x=o[3]+.02,y=o[4],z=o[5],n=[];for(const s of[-1,1])n.push([SH.cyl,'#17131c',s*x,y,z,.085,.07,.085,0,0,1.571],[SH.cyl,'#a48bff',s*(x+.04),y,z,.055,.02,.055,0,0,1.571]);for(let i=0;i<=8;i++){const a=i/8*Math.PI;n.push([SH.box,'#17131c',Math.cos(a)*(x+.01),y+Math.sin(a)*.34,z-.02,.05,.13,.06,0,0,a])}const g=merge(n.map(r=>{const q=[...r];while(q.length<12)q.push(q.length<8?1:q.length<11?0:1);q[12]=.55;return q})),b=new THREE.Group();b.add(new THREE.Mesh(g,A.mat),new THREE.Mesh(g,inkMat));A.hd.add(b);A.auri=b}};
+{const b0=Rig.build;Rig.build=function(A,g,w){b0.call(this,A,g,w);if(A.look.cls=='dj'||A.look.auri)try{Auri.mk(A)}catch(e){console.warn(e)}}}
