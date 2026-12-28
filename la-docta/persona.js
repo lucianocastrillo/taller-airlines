@@ -77,9 +77,11 @@ Mod.mio=()=>Mod.ui({...P.look,cls:P.cls},(k,v)=>`data-cu="${k}:${v}"`)+`<h3>Bigo
 addEventListener('click',e=>{const b=e.target.closest?.('[data-cu]');if(!b||mode!='play')return;const[k,v]=b.dataset.cu.split(':'),o=Mod.OP.find(o=>o[0]==k);if(!['must','sr','ded'].includes(k)&&!(o&&o[2][v]))return;P.look={...P.look,[k]:k=='must'||k=='sr'?+v:k=='ded'?Mod.DED[+v]||0:v};rebuild();puff(me.x,1.2,me.z,'#fff3dc',10,1.6,1.2,.5);AU.fx('ok');save();ui.draw()});
 // Luz de dos tonos con el borde apenas pintado a mano, y tinta que se afina de cerca y no desaparece de lejos
 const bleGrad=(()=>{const n=128,d=new Uint8Array(n*4),A=[104,86,128],B=[255,250,240];for(let i=0;i<n;i++){const x=i/(n-1)*2-1,k=Math.min(1,Math.max(0,(x-.02)/.13)),e=k*k*(3-2*k),l=Math.min(1,Math.max(0,(x+.9)/.9))*.16;for(let q=0;q<3;q++)d[i*4+q]=A[q]*(.86+l)+(B[q]-A[q]*(.86+l))*e;d[i*4+3]=255}const t=new THREE.DataTexture(d,n,1);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t})();
-const pintura=m=>{m.onBeforeCompile=s=>{s.uniforms.tAt={value:Tat.tex()};const v='#include <common>\nvarying vec3 vSp,vNp;varying vec4 vPt;';s.vertexShader=s.vertexShader.replace('#include <common>',v+'\nattribute vec4 pt;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSp=position;vNp=normal;vPt=pt.w==1.&&pt.x+pt.y+pt.z==0.?vec4(0.):pt; // lo que no trae tela llega como (0,0,0,1) y salía a rayas\n');
+// Luz de borde (color y si está prendida). La mueve luz.js
+const LZU={uLr:{value:new THREE.Color('#c8a080')},uLo:{value:0}};
+const pintura=m=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,LZU);s.uniforms.tAt={value:Tat.tex()};const v='#include <common>\nvarying vec3 vSp,vNp;varying vec4 vPt;';s.vertexShader=s.vertexShader.replace('#include <common>',v+'\nattribute vec4 pt;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSp=position;vNp=normal;vPt=pt.w==1.&&pt.x+pt.y+pt.z==0.?vec4(0.):pt; // lo que no trae tela llega como (0,0,0,1) y salía a rayas\n');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',v+`
-uniform sampler2D tAt;
+uniform sampler2D tAt;uniform vec3 uLr;uniform float uLo;
 float h3(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5453);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
    // telas: 1 rayas, 2 cuadros, 3 camuflado, 4 lunares, 5 leopardo, 6 batik, 7 rayas finas verticales, 8 calaveritas (puntos con ojos), 9 llamas
@@ -99,7 +101,15 @@ ${Tat.glsl}if(vPt.w>.5){float id=floor(vPt.w+.5),m=0.;vec2 q=vec2(abs(vNp.x)>.72
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec3 q=vSp*vec3(13.,9.,13.);normal=normalize(normal+(vec3(n3(q),n3(q+31.),n3(q+57.))-.5)*.26);}')
    .replace('#include <opaque_fragment>',`{float a=n3(vSp*7.),b=n3(vSp*31.);outgoingLight*=.8+.13*a-.07*step(.74,b);float l=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=mix(vec3(l),outgoingLight,1.02);
  // la ropa negra no se funde: los bordes y las partes que miran para arriba agarran una luz fría
- float dk=1.-smoothstep(.0,.13,dot(diffuseColor.rgb,vec3(.3,.59,.11)));vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(dot(vd,normal),0.,1.),2.);outgoingLight+=dk*(vec3(.1,.115,.16)*smoothstep(.12,.5,fr)+vec3(.026,.028,.036)*step(.25,normal.y+.35*normal.x)+.012);}
+ float dk=1.-smoothstep(.0,.13,dot(diffuseColor.rgb,vec3(.3,.59,.11)));vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(dot(vd,normal),0.,1.),2.);outgoingLight+=dk*(vec3(.1,.115,.16)*smoothstep(.12,.5,fr)+vec3(.026,.028,.036)*step(.25,normal.y+.35*normal.x)+.012);
+ if(uLo>.5){vec3 dc=diffuseColor.rgb;float pi=vPt.w>.5?0.:smoothstep(.05,.14,dc.r-dc.b)*smoothstep(-.02,.03,dc.r-dc.g)*smoothstep(.0,.05,dc.g-dc.b*.8)*(1.-smoothstep(.72,.9,(dc.r-dc.b)/(dc.r+.01))),bo=smoothstep(.5,.62,fr)*(.35+.65*smoothstep(-.3,.6,normal.y));
+#if NUM_DIR_LIGHTS > 0
+  // piel: donde termina la luz se pone roja, y a contraluz las orejas y los bordes se prenden
+  {vec3 ld=directionalLights[0].direction,lc=directionalLights[0].color;float nl=dot(normal,ld),li=min(1.,dot(lc,vec3(.33)));outgoingLight+=pi*vec3(.30,.055,.02)*smoothstep(-.42,-.02,nl)*(1.-smoothstep(.02,.34,nl))*li;outgoingLight+=pi*vec3(.75,.17,.06)*pow(clamp(dot(-ld,vd),0.,1.),2.)*fr*li;
+   // brillo según lo áspera que es la superficie: la piel transpira, la tela casi nada
+   float ro=mix(.9,.52,pi)+.3*(n3(vSp*23.)-.5);vec3 h=normalize(ld+vd);float gl=1.-clamp(ro,0.,1.);outgoingLight+=lc*(dc*.75+.06)*smoothstep(.4,.52,pow(max(dot(normal,h),0.),mix(8.,60.,gl)))*gl*.45*smoothstep(.0,.2,nl);}
+#endif
+  outgoingLight+=uLr*bo*.5*(1.-.7*pi);}}
 #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'pintura';return m};
 const tinta=()=>{const m=new THREE.MeshBasicMaterial({color:0x17100f,side:THREE.BackSide});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float thin;attribute vec3 nk;').replace('#include <begin_vertex>','#include <begin_vertex>\n{float dc=distance(cameraPosition,(modelMatrix*vec4(0.,.6,0.,1.)).xyz);transformed+=nk*(1.-thin)*min(.05,.0125+.0012*dc)*(1.+.42*sin(dot(position,vec3(17.,11.,23.)))+.2*sin(dot(position,vec3(-41.,33.,9.))));}');
   s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=projectionMatrix*vec4(mvPosition.xyz-normalize(-mvPosition.xyz)*.03,1.);gl_Position.z=q.z/q.w*gl_Position.w;}')};m.customProgramCacheKey=()=>'tinta';return m};
