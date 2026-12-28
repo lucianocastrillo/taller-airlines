@@ -232,7 +232,7 @@ function buildings(cx,cz,zone){
   const tall=zone=='nueva',low=LOWZ.includes(zone),mats=tall?['brick','modern','brick']:zone=='uni'?['piedra']:CASA.includes(zone)?['casa','colonial']:['centro','deco','colonial'];
   for(const a of[-1,1])for(const b of[-1,1]){
     const x0=cx+(a<0?-10:0),z0=cz+(b<0?-10:0),front=a>0||b>0;
-    let h=tall?3+(RND()*4|0):low?1+(RND()*2|0):zone=='cuartel'||zone=='alta'||zone=='uni'?1+(RND()*2|0):1+(RND()*3|0);
+    let h=tall?5+(RND()*4|0):low?1+(RND()*2|0):zone=='cuartel'||zone=='alta'||zone=='uni'?1+(RND()*2|0):1+(RND()*3|0);
     if(a>0&&b>0&&!low)h=Math.max(1,h-1);
     const col=pick2(TINT[zone]||TINT.centro),y=3.4+h*3,mat=hpick(mats,x0,z0,1),S=STY[zone]||STY.centro;
     box('shop',x0,z0,x0+10,z0+10,.15,3.55,10,3.4,col,null);box(mat,x0,z0,x0+10,z0+10,3.55,y,10,12,col,low?'#d9785a':pick2(['#9a93a8','#b98f78','#8b9aa0']));
@@ -363,6 +363,7 @@ function buildWorld(scene){
   NB['2,11']=()=>Shop.bloque();NB['1,11']=()=>{};
   NB['7,2']=()=>{const x=224,z=64;flat('road',x-12,z-12,x+12,z+12,.12,8,'#a8a098');box('casa',x-10,z-10,x+8,z+9,.15,6.5,40,40,'#8a8478','#5a5a4a');for(let q=0;q<6;q++)cube(x-8.5+q*3,6.5,z-.5,1.4,1.1,18.4,q%2?'#7a7468':'#6a6458');cube(x+8.05,.15,z+3,.3,4.2,4.6,'#c8f542','glow');cube(x+8.2,.15,z+3,.25,3.8,3.8,'#17131c');for(let i=0;i<5;i++)geo('flat',G.cyl,x+10.6,.65,z-9+i*1.5,['#c8322f','#5d6a60','#e8b92f'][i%3],.55,1.1,.55);solid(x+10,z-9.7,x+11.2,z-2.3,1);solid(x-10,z-10,x+8,z+9);lamp(x+10.8,z+7.5,'#c8f542');lamp(x+10.8,z-.8,'#c8f542')};
   NB['-7,-5']=()=>{const x=-224,z=-160;flat('grass',x-12,z-12,x+12,z+12,.16,6);for(let k=0;k<26;k++){const a=k/26*6.283;for(let q=0;q<4;q++)cube(x+Math.cos(a)*(9+q*.9),.15,z+Math.sin(a)*(8+q*.9),2.2,.8+q*.9,1.6,q%2?'#e8e2d6':'#4f9a86')}for(const[a,b]of[[-11,-11],[11,-11],[-11,11],[11,11]])lamp(x+a,z+b,'#e6f4ff',9);solid(x-12,z-12,x+12,z+12)};
+  Object.assign(NB,NBX); // nuevacba.js
   for(let j=MAP.j0;j<=MAP.j1;j++)for(let i=MAP.i0;i<=MAP.i1;i++){
     const x=i*B,z=j*B,zo=zoneAt(x,z);reseed(i*7919+j*104729+77);
     if(zo=='costanera')continue;
@@ -421,9 +422,9 @@ function buildWorld(scene){
   // portón de entrada del parque, arriba de la escalinata
   for(const a of[142,158]){cube(a,.15,63.6,.6,5.2,.6,'#e8dcc6');geo('flat',G.sph,a,5.6,63.6,'#e8dcc6',.4,.4,.4);solid(a-.3,63.3,a+.3,63.9,1)}cube(150,4.9,63.6,16.6,.45,.4,'#2b2631');nameSign(3,150,4.0,63.82,'z',7,1.5);
   for(let q=0;q<2;q++){flat('walk',52,78+q*66-2,172,78+q*66+2,.05,3,'#c8a888');flat('walk',78+q*68-2,52,78+q*68+2,172,.055,3,'#c8a888')}
-  {const x=66,z=66;for(let k=0;k<12;k++)cube(x,.05+k*2.6,z,3-k*.1,2.6,3-k*.1,k%2?'#e8e2d6':'#b8b2ac');for(let k=0;k<44;k++){const a=k*.42;geo('glow',G.sph,x+Math.cos(a)*1.9,1+k*.7,z+Math.sin(a)*1.9,['#7fd8ff','#ffffff','#ffcf7a'][k%3],.16,.3,.16)}solid(x-1.6,z-1.6,x+1.6,z+1.6)}
+  {const x=66,z=132;for(let k=0;k<12;k++)cube(x,.05+k*2.6,z,3-k*.1,2.6,3-k*.1,k%2?'#e8e2d6':'#b8b2ac');for(let k=0;k<44;k++){const a=k*.42;geo('glow',G.sph,x+Math.cos(a)*1.9,1+k*.7,z+Math.sin(a)*1.9,['#7fd8ff','#ffffff','#ffcf7a'][k%3],.16,.3,.16)}solid(x-1.6,z-1.6,x+1.6,z+1.6)}
   for(let s=0;s<6;s++)cube(150,.02,62-s*1.1,18,.25+s*.3,1.1,'#d8ccba');solid(141,56,159,62.6,1);
-  for(let i=0;i<78;i++){const x=54+RND()*116,z=54+RND()*116;if(Math.hypot((x-px)/25,(z-pz)/19)<1||Math.abs(x-78)<4||Math.abs(x-146)<4||Math.abs(z-78)<4||Math.abs(z-144)<4||Math.hypot(x-66,z-66)<5||(x>138&&z<66))continue;tree(x,z,.9+RND()*.6)}
+  for(let i=0;i<78;i++){const x=54+RND()*116,z=54+RND()*116;if(Math.hypot((x-px)/25,(z-pz)/19)<1||Math.abs(x-78)<4||Math.abs(x-146)<4||Math.abs(z-78)<4||Math.abs(z-144)<4||Math.hypot(x-66,z-132)<5||x<78&&z>146||(x>138&&z<66))continue;tree(x,z,.9+RND()*.6)}
   for(const[x,z]of[[82,60],[82,120],[82,160],[142,88],[142,150],[110,82],[110,148],[60,82],[165,82],[165,148]])lamp(x,z);
   bench(84,96,1);bench(84,130,1);bench(120,75);bench(120,141);
   // Costanera y río Suquía
@@ -434,7 +435,7 @@ function buildWorld(scene){
   for(let x=X0+8;x<X1;x+=14){lamp(x,-86);if(RND()<.85&&!BR.some(b=>Math.abs(b-x-6)<7))tree(x+6,-94,1.1);if(RND()<.4)bench(x+3,-87)}
   // paradas de colectivo
   for(const[,x,z]of STOPS){cube(x,.1,z,.18,3,.18,'#2b2631');cube(x,2.6,z,1.1,1,.14,'#ffb52e','glow');cube(x+1.4,.1,z,2.2,.5,.6,'#2f6fc4');solid(x+.3,z-.3,x+2.5,z+.3,1)}
-  bus(208.6,20,1);bus(-20,-144.4,0);bus(-90,208.6,0);bus(16.6,-22,1);bus(-60,17.8,0);bus(20,144.8,0);
+  bus(208.6,20,1);bus(-20,-144.4,0);bus(-90,208.6,0);bus(16.6,-22,1);bus(-60,17.8,0);bus(-34,145.2,0);
 
   W.walls.push(...W.newW);Mundo.hitos();Cba.hitos();flush(scene);
   // puertas y vidrios sueltos, para abrir y romper

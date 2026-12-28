@@ -14,10 +14,13 @@ float cau(vec2 p,float t){p+=(texture2D(tNo,p*.045+t*.004).rg-.5)*2.4;vec2 c=flo
   pared(m){return this.pat(m,'|luz',[],[['#include <common>','#include <common>\nuniform sampler2D tNo;uniform float uT,uLo,uW;uniform vec3 rTop,rHor;float lzR=1.,lzV=0.;vec3 lzN=vec3(0.,1.,0.);\n'+this.CAU],
     ['#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 if(uLo>.5){lzN=normalize(cross(dFdx(vUw),dFdy(vUw)));if(dot(lzN,cameraPosition-vUw)<0.)lzN=-lzN;vec3 a=abs(lzN);bool fl=a.y>.6;vec2 uv=fl?vUw.xz:a.x>a.z?vUw.zy:vUw.xy;vec4 A=texture2D(tNo,uv*.07),B=texture2D(tNo,uv*.62);float fd=clamp(1.-length(fwidth(uv))*3.,0.,1.);
- vec3 U=fl||a.x<=a.z?vec3(1.,0.,0.):vec3(0.,0.,1.),V=fl?vec3(0.,0.,1.):vec3(0.,1.,0.);float ho=abs(mod(vU.w,4.)-3.)<.5?.3:.85;normal=normalize(normal-(viewMatrix*vec4(U*(B.r-.5)+V*(B.g-.5),0.)).xyz*ho*fd);
+ float gz=smoothstep(.03,.045,diffuseColor.b-diffuseColor.r)*(1.-smoothstep(.05,.09,dot(diffuseColor.rgb,vec3(.33))))*(fl?0.:1.)*step(abs(mod(vU.w,4.)-0.),.5);
+ vec3 U=fl||a.x<=a.z?vec3(1.,0.,0.):vec3(0.,0.,1.),V=fl?vec3(0.,0.,1.):vec3(0.,1.,0.);float ho=abs(mod(vU.w,4.)-3.)<.5?.3:.85;ho*=1.-gz;normal=normalize(normal-(viewMatrix*vec4(U*(B.r-.5)+V*(B.g-.5),0.)).xyz*ho*fd);
  float l=dot(uTc.rgb,vec3(.33));vec3 d1=dFdx(-vViewPosition),d2=dFdy(-vViewPosition),r1=cross(d2,normal),r2=cross(normal,d1);float dt=dot(d1,r1);normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(l)*r1+dFdy(l)*r2)*.07*fd);
- lzV=smoothstep(.01,.04,uTc.b-uTc.r)*(1.-smoothstep(.12,.22,l))*(1.-step(.5,uTc.a));lzR=clamp(.5+.42*A.b+.3*(B.b-.5),.15,1.);lzR=mix(lzR,.06,lzV)*(1.-.45*uW*(fl?1.:.5));}`],
-    ['#include <opaque_fragment>',`if(uLo>.5){float kd=mod(vU.w,4.);if(!(abs(kd-2.)<.5)){vec3 vd=normalize(vViewPosition);float sm=smoothstep(.18,.5,dot(reflectedLight.directDiffuse,vec3(.33))/(dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,vec3(.33))+1e-4)),gl=1.-lzR;
+ lzV=smoothstep(.01,.04,uTc.b-uTc.r)*(1.-smoothstep(.12,.22,l))*(1.-step(.5,uTc.a));lzV=max(lzV,gz);lzR=clamp(.5+.42*A.b+.3*(B.b-.5),.15,1.);lzR=mix(lzR,.06,lzV)*(1.-.45*uW*(fl?1.:.5));}`],
+    ['#include <opaque_fragment>',`if(uLo>.5){float kd=mod(vU.w,4.);
+ // hojas: cada celda es una hojita girada, más clara o más oscura según le toque
+ if(abs(kd-3.)<.5){vec3 a=abs(lzN);vec2 p=(a.y>.6?vUw.xz:a.x>a.z?vUw.zy:vUw.xy)*3.6;float ff=clamp(1.-length(fwidth(p))*1.1,0.,1.);if(ff>.01){float s=0.;for(int k=0;k<5;k++){vec2 c=floor(p),f=fract(p)-.5,o=ch(c+float(k)*17.);float an=o.x*6.2832,ca=cos(an),sa=sin(an);f=mat2(ca,-sa,sa,ca)*(f-(o-.5)*.35);float d=length(f*vec2(1.,2.3));s+=(1.-smoothstep(.4,.47,d))*(o.y-.52)*(1.-.5*step(abs(f.y),.025));p=mat2(.8,.6,-.6,.8)*p*1.06+vec2(4.3,1.7);}outgoingLight*=1.+ff*clamp(s*1.05,-.45,.5);}}if(!(abs(kd-2.)<.5)){vec3 vd=normalize(vViewPosition);float sm=smoothstep(.18,.5,dot(reflectedLight.directDiffuse,vec3(.33))/(dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,vec3(.33))+1e-4)),gl=1.-lzR;
 #if NUM_DIR_LIGHTS > 0
  {vec3 h=normalize(directionalLights[0].direction+vd);outgoingLight+=directionalLights[0].color*pow(max(dot(normal,h),0.),mix(5.,160.,gl*gl))*gl*gl*sm*.8;}
 #endif
