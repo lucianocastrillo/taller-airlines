@@ -609,3 +609,4 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `actua.js` (Actua): todos los gestos por cuadros clave. Los brazos se escriben con `mano(x,y,z,codo)`, o sea dónde va la mano, y se interpolan como cuaterniones. Los vasos se enderezan contra el mundo.
 - La primera persona usa el mismo motor (`Primera.clip`) y, en los gestos, copia los brazos del personaje.
 - Los pasos suenan apagados y solo los propios. `OPT.pasos=0` los saca.
+- Las prendas de arriba se acortan hasta la cintura (`co` en `Forma.torso`) y caen derechas: si se abren abajo parecen un vestido. En `pintura`, `dk` le da borde de luz fría a la ropa negra para que no se funda de noche.
