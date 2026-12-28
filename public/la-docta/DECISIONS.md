@@ -664,3 +664,10 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - El fierro ya no cuelga de la mano: `Armas.post` lo pone adelante del hombro y `Rig.agarra` lleva las dos manos.
 - `body.mira` esconde el menú en el teléfono y muestra el botón de Fuego. Los botones sueltos con clase `pn` necesitan `pointer-events:auto` (el de primera persona no se podía tocar por eso).
 - `CO` (el cono del cohete) no existía desde la v50 y la bazuca tiraba error en cada disparo.
+
+## Tiros de verdad y barrio contra barrio (v68)
+- `tiros.js`: todo tiro pasa por `Armas.show`. Balas, fogonazo, humo, casquillos y agujeros salen de grupos fijos (`toma`). `Tiros.bal=1` mientras se calcula el daño de una bala: apaga las estrellas, los puntos de color, el freno del juego (`HS`) y el sonido de golpe de siempre. El fogonazo usa prestada la luz `warm` ese cuadro: agregar otra luz obligaría a recompilar todos los materiales.
+- Un toque, un tiro: `Mira.held` es un setter que deja `tq` (un tiro pendiente por 0,2 s). Solo la metra mira si sigue apretado. En compu la mira no tiene imán; en el teléfono, poco.
+- La escopeta apuntando son ocho rayos (`Mira.perdi`): el daño depende de cuántos pegan.
+- `bvb.js`: el que arma la partida lleva pintura y bots y los manda por presencia (`bb`, k `h`); los demás mandan equipo y daño hecho (`g`, acumulado por blanco). Cada uno se descuenta su propia vida. Durante la partida `mobs` tiene solo a los rivales y los enemigos de la ciudad esperan en `S.mobs`.
+- Todos tienen 100 de vida y el daño no mira el nivel (`Bvb.pega`).
