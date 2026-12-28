@@ -46,7 +46,6 @@ const SH={sph:new THREE.SphereGeometry(1,22,16),cyl:new THREE.CylinderGeometry(1
 const humanGeo=(L,q=0)=>Mod.cuerpo(L,q),faceGeo=(L,e)=>Mod.cara(L,e);
 function dogGeo(q){const[b,k,cl]=q||['#4a3426','#1d1618','#c8322f'],g={};const leg=()=>merge([[taper(.09,.06,.5),b,0,-.24],[S.sph,k,0,-.5,.05,.09,.06,.13]]);g.legL=g.legR=g.armL=g.armR=leg();
   g.torso=merge([[S.sph,b,0,.1,-.1,.27,.28,.62],[S.sph,k,0,.22,-.1,.25,.2,.55],[S.sph,b,0,.16,.3,.27,.3,.28],[S.cyl,b,0,.38,.5,.15,.4,.17,.7],[S.sph,b,0,.58,.68,.22,.21,.24],[S.sph,k,0,.52,.93,.12,.11,.19],[S.cone||taper(0,.08,.22),k,-.13,.82,.62],[taper(0,.08,.22),k,.13,.82,.62],[S.sph,'#ffb52e',-.1,.63,.86,.04,.04,.03],[S.sph,'#ffb52e',.1,.63,.86,.04,.04,.03],[S.cap,b,0,.32,-.82,.05,.2,.05,-.8],[S.box,cl,0,.38,.42,.38,.1,.36,.7],[S.box,'#f4efe4',0,.44,.98,.12,.05,.05]]);return g}
-const motoGeo=()=>merge([[S.tor,'#17131c',0,.34,.75,.3,.3,.42,0,1.571],[S.tor,'#17131c',0,.34,-.7,.3,.3,.42,0,1.571],[S.box,'#2f6fc4',0,.62,.05,.36,.34,.9],[S.box,'#17131c',0,.82,-.35,.38,.14,.75],[S.box,'#e8e2d6',0,.75,.62,.42,.42,.2,-.3],[S.cyl,'#c9ccd6',0,1.02,.5,.04,.9,.04,0,0,1.571],[S.sph,'#ffe6ad',0,.78,.78,.12,.12,.08],[S.cyl,'#8a8790',.24,.36,-.35,.08,.8,.08,1.571],[S.box,'#2f6fff',-.14,1.05,-.72,.14,.12,.12],[S.box,'#ff3a3a',.14,1.05,-.72,.14,.12,.12]]);
 
 const WGEO={};function weaponGeo(k){if(WGEO[k])return WGEO[k];const m={...Rar.W,
   bate:()=>[[taper(.1,.05,1.15),'#c98f52',0,.5],[S.sph,'#c98f52',0,1.08,0,.1,.06,.1],[S.cyl,'#17131c',0,.02,0,.06,.24,.06]],
@@ -148,7 +147,7 @@ class Actor{
       this.fm=new THREE.Mesh(faceGeo(look,this.ex='calma',this.dq),this.fmat=pintura(this.mat.clone()));this.fmat.emissive=this.mat.emissive;this.fm.scale.x=w;this.hd.add(this.fm);if(!look.ghost){this.fi=new THREE.Mesh(this.fm.geometry,inkCar);this.fm.add(this.fi)}
       if(look.grill&&!look.mask){this.gs=new THREE.Sprite(Actor.gsm||(Actor.gsm=new THREE.SpriteMaterial({map:Actor.star(),color:'#fff3c4',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));this.hd.add(this.gs)}
       this.hand=new THREE.Group();this.hand.name='mano';this.hand.position.set(-.05,-.165,.0);this.hand.rotation.x=1.35;this.hand.scale.setScalar(.84);this.wriR.add(this.hand);if(look.w)this.setWeapon(look.w);
-      if(look.shield)this.shield=add(weaponGeo('escudo'),this.elbL,0,-.4+RY.elb,.1);if(look.moto){add(motoGeo(),this.body,0,0,0);this.moto=1}}
+      if(look.shield)this.shield=add(weaponGeo('escudo'),this.elbL,0,-.4+RY.elb,.1);if(look.moto)Moto.mk(this)}
     this.body.scale.setScalar(look.scale||1);this.t=Math.random()*9;this.atk=0;this.pose='idle';this.face=0;this.hurt=0;
     const sh=new THREE.Mesh(Actor.shG,Actor.shM);sh.rotation.x=-1.571;sh.position.y=.21;sh.scale.setScalar((look.scale||1)*(look.dog||look.moto?1.25:1));this.root.add(sh)}
   geo(q){const L=this.look,k=this.key&&this.key+'|'+q;if(k&&geoCache[k])return geoCache[k];
@@ -175,7 +174,7 @@ class Actor{
     // Destello que cruza los grills cada tanto y al subir de nivel (no en Baja, ni en el primer plano que tiene el suyo)
     if(A.gs){const q=A.cheer>0?(1.2-A.cheer)/.6:(t%2.4)/.6,on=A.dq>0&&!A.cg&&q<1&&(A.ex=='calma'||A.ex=='risa');A.gs.visible=on;if(on){A.gs.position.set(...hp(((A.ex=='risa'?-.1:-.07)+.24*q)*A.w,1.27+(A.ex=='risa'?-.17:-.19),.39));A.gs.scale.setScalar(.2*Math.sin(q*Math.PI));A.gs.material.rotation=t*3}}
     if(A.pose=='dead')return;A.legL.rotation.set(0,0,0);A.legR.rotation.set(0,0,0);A.body.rotation.x=0;A.elb0=null;A.body.position.x=0;const s=mv?Math.sin(t*5.2):0;
-    if(A.moto){A.legL.rotation.set(-1,0,-.25);A.legR.rotation.set(-1,0,.25);A.legL.position.y=A.legR.position.y=1.05;A.torso.position.y=1;A.armL.rotation.x=-1.1;A.body.rotation.z=s*.05}
+    if(A.moto){A.legL.rotation.set(-1,0,-.25);A.legR.rotation.set(-1,0,.25);A.legL.position.y=A.legR.position.y=1.05;A.torso.position.y=1;A.torso.rotation.set(.3,0,0);A.armL.rotation.x=-1.1;A.body.rotation.z=s*.012}
     else{const[lx,sr,bob,hip,sw]=SWAG[A.look.cls]||SWAG._;A.legL.rotation.x=s*.75;A.legR.rotation.x=-s*.75;A.torso.position.y=HIP-.05+(mv?Math.abs(Math.cos(t*5.2))*bob:Math.sin(t*2.6)*.022);A.torso.rotation.set(mv?lx:.03,s*(mv?.26:.12),mv?s*sr:Math.sin(t*1.3)*.03);A.armL.rotation.set(-s*sw,0,mv?-.38:-.2);A.body.rotation.z=-s*hip;A.legL.rotation.z=-.06;A.legR.rotation.z=.06}
     A.body.position.y=0;A.body.position.z=0;let ra=s*.75-.15,rz=mv?.38:.2,ry=0,by=0;
     if(A.roll){const g=Math.sign(A.roll);A.roll=g*Math.max(0,Math.abs(A.roll)-dt/ROLL.t);const q=g*(1-Math.abs(A.roll))*6.283,c=.55;A.body.rotation.x=q;A.body.position.y=c-c*Math.cos(q);A.body.position.z=-c*Math.sin(q);ra=-2.4;rz=.4}

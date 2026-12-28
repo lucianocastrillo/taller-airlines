@@ -623,3 +623,7 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - Manos: `T` afina la tinta de afuera en los dedos y `X` pinta la raya entre dedos. Con la tinta gruesa se veían agujeros negros. En `abierta` los dedos van pegados a propósito.
 - Bufanda: `P.sinb` (1 = guardada). `P.sb` ya es de los sobres del álbum.
 - Bardo (v59): la búsqueda (`P.heat`) se muestra con una pintada y sus palabras (`BARDO` en cana.js), nunca con estrellas. Al perder dice "Te fajaron".
+
+## Patrulla en moto (moto.js, v60)
+- La moto se arma en `Moto.geo()` y cuelga de `A.body`. Pies y manos se acomodan después de `Rig.one` con `Rig.pisa` y `Rig.agarra`. Al morir, `Moto.suelta` la cuelga de `A.root` y la acuesta sola: no va atada al muñeco de trapo.
+- `pintura` lee `pt`. Una geometría hecha con `merge` no lo trae y WebGL manda (0,0,0,1), que se leía como tela a rayas. Ahora eso cuenta como liso.
