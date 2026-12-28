@@ -2,7 +2,7 @@
 // OPT.fp queda guardado. Al manejar, en las fotos, al subir de nivel o caído vuelve sola a la cámara de siempre (on dice si se está viendo así ahora).
 const Primera={on:0,pt:0,vm:null,k:0,held:0,tc:null,wz:0,mvt:0,sw:0,
   want(){return OPT.fp&&mode=='play'&&!me.cine&&!me.drive&&!me.ride&&!me.dead&&!Foto.G&&!Free.S&&!Kara.S&&!Pelota.G},
-  tog(v=!OPT.fp){OPT.fp=v?1:0;sOpt();if(!v){this.free();if(OPT.zoom<9)OPT.zoom=14;OPT.yaw=OPT.yaw}else if(mode=='play'){me.path=[];me.tgt=null;log(isTouch?'Primera persona: arrastrá para mirar y tocá para pegar.':`Primera persona: hacé click para mirar con el mouse. ${Teclas.name(Teclas.of('Tab'))} para salir.`)}AU.fx('click');ui.dirty=1;this.btn()},
+  tog(v=!OPT.fp){OPT.fp=v?1:0;sOpt();if(!v){if(!Mira.on)this.free();if(OPT.zoom<9)OPT.zoom=14;OPT.yaw=OPT.yaw}else if(mode=='play'){me.path=[];me.tgt=null;log(isTouch?'Primera persona: arrastrá para mirar y tocá para pegar.':`Primera persona: hacé click para mirar con el mouse. ${Teclas.name(Teclas.of('Tab'))} para salir.`)}AU.fx('click');ui.dirty=1;this.btn()},
   fov(){return this.on?(VW<VH?80:70):(VW<VH?40:30)/(OPT.view?2.08:1)},
   lens(){cam.near=this.on?.08:.5;cam.far=this.on?120:OPT.view?260:170;scene.fog.near=this.on?22:OPT.view?80:46;scene.fog.far=this.on?88:OPT.view?150:105;cam.fov=this.fov();cam.updateProjectionMatrix()},
   free(){if(document.pointerLockElement)document.exitPointerLock()},locked:()=>document.pointerLockElement==GL,
@@ -10,7 +10,7 @@ const Primera={on:0,pt:0,vm:null,k:0,held:0,tc:null,wz:0,mvt:0,sw:0,
   // Pega a lo que tenés adelante; si no hay nadie, al aire
   hit(first){if(!this.on||me.a.seated||me.job||me.roll||me.dash)return;if(me.safe){if(first&&me.near)interact();return}if(me.acd>0)return;const m=closest(D.range+1.1);if(m)return basic(m);const n=me.cb=me.acd>-COMBO_WIN&&me.cb<2?me.cb+1:0;me.atN=(me.atN||0)+1;me.acd=1/D.as;me.a.as=D.as*2.4;me.a.ck=n;me.a.atk=1;AU.fx('swing');PUM.swing(n,CLASSES[P.cls].range,SKX.col())},
   see(m){return!this.on||Math.cos(face(me,m)-OPT.yaw-Math.PI)>(dist(m,me)<1.6?0:.55)},
-  tick(dt){const w=this.want()?1:0;if(w!=this.on){this.on=w;this.lens();if(!w){me.a.root.visible=true;this.body(1);if(this.vm)this.vm.visible=false;if(FIE.g)FIE.g.visible=false}else{this.pt=0;OPT.yaw=wrap(me.a.face+Math.PI)}$('#fpx').hidden=!w}if(ui.cur||mode!='play'||!w){this.held=0;if(this.locked())this.free()}if(!w)return;
+  tick(dt){const w=this.want()?1:0;if(w!=this.on){this.on=w;this.lens();if(!w){me.a.root.visible=true;this.body(1);if(this.vm)this.vm.visible=false;if(FIE.g)FIE.g.visible=false}else{this.pt=0;OPT.yaw=wrap(me.a.face+Math.PI)}$('#fpx').hidden=!w}if(ui.cur||mode!='play'||!w){this.held=0;if(this.locked()&&!(Mira.on&&!ui.cur&&mode=='play'))this.free()}if(!w)return;
     if(me.auto&&me.tgt)OPT.yaw+=wrap(me.a.face+Math.PI-OPT.yaw)*Math.min(1,dt*5);else{me.tgt=null;if(!(me.a.atk>0)&&!me.a.seated)me.a.face=OPT.yaw+Math.PI}if(!ui.cur&&(this.held||keys[' ']))this.hit(0)},
   // Tu cuerpo, visto desde tus ojos: las piernas siempre; y sobre ruedas la cámara se inclina para que se vea la tabla. k=1 vuelve a mostrar todo
   // Mirando para abajo se ve el torso sin la cabeza (nb: dónde termina el cuerpo en la malla)

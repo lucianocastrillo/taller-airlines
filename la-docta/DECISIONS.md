@@ -671,3 +671,10 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - La escopeta apuntando son ocho rayos (`Mira.perdi`): el daño depende de cuántos pegan.
 - `bvb.js`: el que arma la partida lleva pintura y bots y los manda por presencia (`bb`, k `h`); los demás mandan equipo y daño hecho (`g`, acumulado por blanco). Cada uno se descuenta su propia vida. Durante la partida `mobs` tiene solo a los rivales y los enemigos de la ciudad esperan en `S.mobs`.
 - Todos tienen 100 de vida y el daño no mira el nivel (`Bvb.pega`).
+
+## Fierro en mano (v69)
+- Pedido de Luciano: el click derecho no apunta más, gira la cámara como siempre. `Mira.tecla` (N, el botón de la barra o el del teléfono) saca y guarda el fierro. Afuera, el mouse mira y el click izquierdo tira, en tercera y en primera persona (`Mira.on` con `Primera.on`: la cámara es la de Primera, el rayo y el gatillo los de Mira, y `Primera.look` recibe el movimiento).
+- Sin fierro no se tira: se fue la gomera. Los poderes sin fierro en la mano eligen solos, como antes.
+- `Primera.tick` soltaba el mouse en cada cuadro en tercera persona: por eso se veía el puntero al apuntar. Ahora no lo suelta si `Mira.on`. Si el navegador lo suelta (Escape), el fierro se guarda.
+- `Mira.funda` cuelga el fierro guardado de la cintura o la espalda. `FIE.E` son las escalas en la mano para que midan lo de verdad (1 metro = 1,54).
+- Con el fierro afuera no hay números de daño ni carteles (`Mira.nn`, `num`). Queda la cruz de acierto y la barra de vida.

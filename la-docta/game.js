@@ -57,7 +57,7 @@ function ring(x,z,r,c,t=.45,fill){const m=new THREE.Mesh(fill?discG:ringG,new TH
 // Franja roja en el piso de (x,z) hacia (dx,dz): por dónde va a pasar una carga.
 const laneG=new THREE.PlaneGeometry(1,1);
 function lane(x,z,dx,dz,l,w,c,t){const m=new THREE.Mesh(laneG,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}));m.rotation.set(-1.571,0,Math.atan2(dx,dz));m.scale.set(w*2,l,1);m.position.set(x+dx*l/2,.26,z+dz*l/2);scene.add(m);rings.push({m,t,T:t,fill:1})}
-const num=(x,y,z,t,c,b)=>nums.push({x:x+rnd(-.3,.3),y,z,t,c,b,l:.95});
+const num=(x,y,z,t,c,b)=>Mira.nn||Mira.on&&Tiros.bal||nums.push({x:x+rnd(-.3,.3),y,z,t,c,b,l:.95});
 const say=(o,t,l=2.8)=>{if(o.a)o.a.talk=Math.min(l,1.6);for(let i=bubbles.length;i--;)if(bubbles[i].o==o)bubbles.splice(i,1);bubbles.push({o,t,l})};
 
 // Enemigos
