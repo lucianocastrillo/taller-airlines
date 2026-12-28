@@ -59,7 +59,7 @@ const Saga={E:null,M:[],K:[],sc:null,cd:0,H:{},HM:[],pp:{},rv:null,ok0:0,
     if(s.t=='ro'||s.t=='in')E.g=this.mk(p)},
   tick(dt){if(mode!='play'||!P)return;if(!this.ok0)this.init();this.help();const s=this.step();if(!s){if(this.E)this.stop();return}if(this.sc){me.inv=Math.max(me.inv,.5);return}
     if(T){if(this.E)this.stop();return}if(!this.E){if(time<this.cd||me.dead)return;this.arm(s)}const E=this.E,p=E.p,d=p?Math.hypot(p.x-me.x,p.z-me.z):0;E.tm+=dt;if(E.g){E.g.visible=!In.r;E.g.position.y=2.6+Math.sin(time*3)*.12;E.g.rotation.y+=dt*2}
-    const fight=E.ph>0&&['de','bo','ro'].includes(s.t);if(fight&&me.dead)return this.fail('Te bajaron');if(fight&&(d>55||In.r))return this.fail('Te fuiste muy lejos');
+    const fight=E.ph>0&&['de','bo','ro'].includes(s.t);if(fight&&me.dead)return this.fail('Te fajaron');if(fight&&(d>55||In.r))return this.fail('Te fuiste muy lejos');
     if(s.t=='h'){if(p&&(d>4||In.r)){if(E.a)E.a.anim(dt,0);return}if(!p&&(In.r||me.drive||me.ride||mobs.some(m=>m.agg&&m.st!='dead'&&dist(m,me)<12)||E.tm<1))return;return this.talk(s)}
     if(s.t=='pe')return this.chase(dt,E,s);
     if(s.t=='ro'){if(E.ph==1&&d>40)return this.next('¡Te rajaste con todo!');return}

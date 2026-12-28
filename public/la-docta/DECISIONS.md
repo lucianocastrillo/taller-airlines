@@ -622,3 +622,4 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `gearLv(g)`: el equipo rinde hasta tu nivel + `GEARX`. El ítem guarda su nivel real.
 - Manos: `T` afina la tinta de afuera en los dedos y `X` pinta la raya entre dedos. Con la tinta gruesa se veían agujeros negros. En `abierta` los dedos van pegados a propósito.
 - Bufanda: `P.sinb` (1 = guardada). `P.sb` ya es de los sobres del álbum.
+- Bardo (v59): la búsqueda (`P.heat`) se muestra con una pintada y sus palabras (`BARDO` en cana.js), nunca con estrellas. Al perder dice "Te fajaron".
