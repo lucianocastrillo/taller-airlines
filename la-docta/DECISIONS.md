@@ -615,3 +615,10 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `look.fo` son 17 números del 0 al 8 (4 es normal), en el orden de `FOR`. No cambiar el orden: se guarda y viaja por la red. Si se agrega una medida, va al final y hay que aceptar el largo viejo.
 - Se aplica después de vestir (`Mod.cuerpo`, `Mod.brazo1`, `Mod.cara`) y en `Rig.build`. Los jugadores llevan `cls`, así que sin `fo` quedan normales. A la gente sin `cls` le sale una forma según su pinta (`Forma.de`). `look.lindo` la deja normal: lo usan las vecinas con nombre.
 - Remera, musculosa y camiseta van adentro del pantalón, con `cinto` o `elas` (elástico para jogging, bermuda corta y pollera).
+
+## Balance y manos (v58)
+- `Rar.hit` y `Olas.hit` cuentan solo golpes propios. Todo daño que no salga de la mano va con `zo:1` (fuego, zonas) o `dog:1`: antes el fuego de Brasa prendía más fuego y crecía sin parar (de 2 a más de 500 en cuatro segundos).
+- `brecha(lv)`: más de `BR.d` niveles arriba, entra 7% menos por nivel y te pegan 6% más. No corre en el Aguante ni en duelos.
+- `gearLv(g)`: el equipo rinde hasta tu nivel + `GEARX`. El ítem guarda su nivel real.
+- Manos: `T` afina la tinta de afuera en los dedos y `X` pinta la raya entre dedos. Con la tinta gruesa se veían agujeros negros. En `abierta` los dedos van pegados a propósito.
+- Bufanda: `P.sinb` (1 = guardada). `P.sb` ya es de los sobres del álbum.
