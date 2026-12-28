@@ -656,3 +656,11 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `nuevacba.js`: ubicación tomada del mapa (OpenStreetMap) y formas miradas en fotos. No está a escala: se reemplazan las manzanas `NBX` y el borde oeste del parque. La Yrigoyen baja por x=-16 desde el Olmos y corta la manzana 0,4 en diagonal hasta la Plaza España.
 - Los monumentos usan `mono()` (solid con `nd`): `In.spot` no les cuelga locales. El Shopping El Patio entra por el Olmos.
 - Para sumar otra manzana real: una función en `NBX['i,j']`.
+
+## Apuntar, tirar y cubrirse (v66)
+- `mira.js`: con click derecho la cámara va al hombro. `Mira.rayo` busca qué toca el centro de la pantalla y `Mira.boca` si el arma llega hasta ahí (y si no, se asoma a un costado). `Armas.aim` lo usa cuando estás apuntando; sin apuntar sigue eligiendo solo, como siempre.
+- Los sólidos bajos (`low`) tapan hasta 1,15 m: se tira por arriba y sirven de parapeto. `Mira.parapeto` te agacha solo si estás quieto, pegado a algo y del otro lado hay alguien. `hurtMe` frena los tiros de los que disparan si estás a cubierto o hay una pared en el medio.
+- Sin fierro se tira con la gomera (código 20 en `ax`); las clases que pegan de lejos usan su propio tiro. A la cabeza es crítico seguro.
+- El fierro ya no cuelga de la mano: `Armas.post` lo pone adelante del hombro y `Rig.agarra` lleva las dos manos.
+- `body.mira` esconde el menú en el teléfono y muestra el botón de Fuego. Los botones sueltos con clase `pn` necesitan `pointer-events:auto` (el de primera persona no se podía tocar por eso).
+- `CO` (el cono del cohete) no existía desde la v50 y la bazuca tiraba error en cada disparo.
