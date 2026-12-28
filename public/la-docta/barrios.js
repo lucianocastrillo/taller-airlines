@@ -18,7 +18,7 @@ const Barrios={m:{},i:0,own:{},
   act(k,v){const b=this.band();if(k=='n'){b.n=$('#ba-n').value.trim().slice(0,16)||b.n;save();this.count();log('Tu banda es '+b.n+'.','q')}if(k=='c'){b.c=+v;save()}if(k=='go'){let q=null,bd=1e9;W.walls.forEach((w,i)=>{if(w.zone!=v||this.m[i]?.[0]==b.n)return;const d=Math.hypot(w.x-me.x,w.z-me.z);if(d<bd){bd=d;q=w}});if(!q)return log('Ya pintaste todas ahí.');const p=wallPos(q);Guia.set(p.x,p.z,'Pared en '+ZONES[v].n);return ui.close()}ui.draw()}};
 addEventListener('click',e=>{const b=e.target.closest?.('[data-ba]');if(b&&mode=='play')Barrios.act(b.dataset.ba,b.dataset.v)});
 // Ranking entre los que jugaron con vos: cada uno manda lo suyo (rk) y queda guardado en tu equipo.
-const RKS=[['jefe','Jefes'],['gol','Goles'],['carr','Carreras'],['free','Freestyle'],['pared','Paredes'],['pdio','Bromas hechas'],['prec','Bromas comidas']];
+const RKS=[['jefe','Jefes'],['gol','Goles'],['carr','Carreras'],['free','Freestyle'],['pared','Paredes'],['pdio','Bromas hechas'],['prec','Bromas comidas'],['desv','Desvíos justos'],['ring','Peleas del Galpón']];
 const Rank={all:{},load(){try{this.all=JSON.parse(localStorage['docta.rank']||'{}')}catch(e){}},add(k){P.rk=P.rk||{};P.rk[k]=(P.rk[k]||0)+1},
   wire(){const r=P.rk;return r?RKS.map(([k])=>r[k]||0):null},
   tick(){let c=0;for(const a of Net.list()){const r=a.s.rk;if(r&&a.rkS!==r){a.rkS=r;const o=this.all[a.s.n];if(JSON.stringify(o)!=JSON.stringify(r)){this.all[a.s.n]=r;c=1}}}if(c){const K=Object.keys(this.all);if(K.length>40)delete this.all[K[0]];try{localStorage['docta.rank']=JSON.stringify(this.all)}catch(e){}}},
