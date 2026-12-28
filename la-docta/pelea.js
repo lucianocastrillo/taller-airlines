@@ -18,7 +18,7 @@ const MOVP={bate:['tajo','reves','hachazo','tajo','reves','salto'],cadena:['tajo
 const CODO={tajo:[-1.3,-1.25,-1,-.12],reves:[-1.5,-1.3,-.9,-.1],hachazo:[-1.2,-1.35,-.4,-.35],estocada:[-1.5,-2,-1.2,-.05],upper:[-1.7,-1.7,-1.3,-.7],giro:[-1,-.8,-.3,-.05],salto:[-1.2,-1.4,-.5,-.3],patada:[-1.7,-1.7,-1.3,-1.1],disparo:[-1.5,-1.7,-1.4,-.12]},DOSM={hachazo:1,salto:1};
 const Pelea={jc:0,n:0,
   // Elige el movimiento cuando arranca un golpe. rap: golpe propio (pega a la mitad); si no, es el aviso de un enemigo (pega al final)
-  start(A){const w=A.look.w,h=A.ck!=null&&MOVP[w];A.rap=!!h||(A.as||3.2)>2.3;if(h){A.vu=A.ck==0?((A.vu||0)+1)%2:A.vu||0;A.mv=h[A.ck+(A.vu?3:0)]}else{const L=(A.look.scale||1)>1.35?MOVB:MOVE;let k;do k=L[Math.random()*L.length|0];while(k==A.mv);A.mv=k}A.sf=0;A.fol=0;A.mok=w!='fusil'&&!A.moto&&!A.seated&&A.pose!='sit'&&A.pose!='floor'&&A.pose!='floor'},
+  start(A){const w=A.look.w,h=A.ck!=null&&MOVP[w];A.rap=!!h||(A.as||3.2)>2.3;if(A.fz){A.mv=A.fz;A.fz=0}else if(h){A.vu=A.ck==0?((A.vu||0)+1)%2:A.vu||0;A.mv=h[A.ck+(A.vu?3:0)]}else{const L=(A.look.scale||1)>1.35?MOVB:MOVE;let k;do k=L[Math.random()*L.length|0];while(k==A.mv);A.mv=k}A.sf=0;A.fol=0;A.mok=w!='fusil'&&!A.moto&&!A.seated&&A.pose!='sit'&&A.pose!='floor'&&A.pose!='floor'},
   mix:(a,b,e)=>a.map((v,i)=>v+(b[i]-v)*e),
   post(A,dt,mv){if(!A.armL||!A.hand||A.look.dog||A.look.obj)return;const sc=A.look.scale||1;if(A.atk>(A.pa||0)+.01)this.start(A);const was=A.pa||0;A.pa=A.atk;
     // Guardia: rodillas flojas, manos arriba y balanceo

@@ -462,7 +462,7 @@ const D4=new THREE.Matrix4();
 function setDoor(d){const x=d.hz?d.x-.85:d.x,z=d.hz?d.z:d.z+.85,a=(d.hz?0:1.571)-(d.open?1.45:0);D4.compose(new THREE.Vector3(x,0,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,a,0)),new THREE.Vector3(1,1,1));W.doorM.setMatrixAt(d.i,D4);W.doorM.instanceMatrix.needsUpdate=true;d.so.off=d.open;if(W.city)gridDoor(d)}
 function setGlass(g){D4.compose(new THREE.Vector3(g.x,g.broke?-9:1.75,g.z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,g.hz?0:1.571,0)),new THREE.Vector3(1,1,1));W.glassM.setMatrixAt(g.i,D4);W.glassM.instanceMatrix.needsUpdate=true}
 function gridDoor(d){const C=W.city,a=Math.floor(d.x-C.gx),b=Math.floor(d.z-C.gz);for(let i=-1;i<2;i++){const q=(b+(d.hz?i:0))*C.gw+a+(d.hz?0:i);C.grid[q]=d.open?0:1}}
-const safeAt=(x,z)=>x>600?In.r?1:0:ZONES[zoneAt(x,z)].safe||W.safe.some(s=>x>s[0]&&x<s[2]&&z>s[1]&&z<s[3])?1:0;
+const safeAt=(x,z)=>x>600?In.r&&!Ring.on?1:0:ZONES[zoneAt(x,z)].safe||W.safe.some(s=>x>s[0]&&x<s[2]&&z>s[1]&&z<s[3])?1:0;
 const roomAt=(x,z)=>W.rooms.find(r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1);
 const useMap=o=>Object.assign(W,o);
 function blocked(x,z){const a=Math.floor(x-W.gx),b=Math.floor(z-W.gz);return a<0||b<0||a>=W.gw||b>=W.gh||W.grid[b*W.gw+a]}

@@ -561,3 +561,11 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 ## Mascotas ilustradas (bichos.js, mascotas.py, modelos3.js)
 - `mascotas.py` se carga dentro de `piezas.py` y exporta aparte a `modelos3.js` (`MODM` piezas, `MASP` articulaciones, `MODMB` datos). Ese archivo baja con `async`: hasta que llega no se dibuja ninguna mascota y el juego arranca igual.
 - `Bicho` arma cada una con partes sueltas y las anima por cálculo. `BICH` tiene nombre, grupo, frases y colores. El orden de `BICH` no se cambia: es el número que se guarda y se manda. `dg` es color, collar, bicho y accesorio.
+
+## Guardia y técnica de los enemigos (guardia.js)
+- Envuelve `hitMob`, `hurtMe`, `basic`, `cast` y `press`. Tu daño lo decidís vos (cubrirte, desviar, que te rompan) y la guardia de cada enemigo la decide su dueño, así por la red solo viaja `cq` (cubierto).
+- `tec(m)` da las probabilidades de cada enemigo según nivel y `m.s`. `turno(m)` limita cuántos atacan a la vez. `golpe(m)` elige golpe normal, cargado, amague o doble; el aro del piso dura lo mismo que el golpe.
+- `m.qb` es la ventana para rematar. El mareo de guardia rota dura 1.13 a propósito: con más de 1.15 `Fis` lo tira al piso.
+
+## El Galpón (ring.js)
+- Local de `LUG` con ring. `Ring.on` apaga la zona segura mientras se pelea (`safeAt`). Los rivales son `mobs` comunes con `m.pinta`, `m.tec` y sin `sid`: no se mandan por la red. Perder no mata: se corta en `Olas.save`. `P.club` es el escalón.
