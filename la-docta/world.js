@@ -138,6 +138,9 @@ function geo(mat,g,x,y,z,col,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){g=g.index?g.toNonInd
   for(let i=0;i<p.count;i++){v3.fromBufferAttribute(p,i).applyMatrix4(mtx);k.p.push(v3.x,v3.y,v3.z);v3.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();k.n.push(v3.x,v3.y,v3.z);k.u.push(u?u.getX(i):0,u?u.getY(i):0);k.c.push(tmpC.r,tmpC.g,tmpC.b)}}
 const solid=(x0,z0,x1,z1,low)=>W.solids.push({x0,z0,x1,z1,low});
 const G={cyl:new THREE.CylinderGeometry(1,1,1,10),cone:new THREE.ConeGeometry(1,1,10),ico:new THREE.IcosahedronGeometry(1,1),sph:new THREE.SphereGeometry(1,14,10),dome:new THREE.SphereGeometry(1,16,8,0,6.284,0,1.571),tor:new THREE.TorusGeometry(1,.16,6,18),arc:new THREE.TorusGeometry(1,.14,5,10,Math.PI),tri:new THREE.CylinderGeometry(1,1,1,3,1,false,Math.PI/2),wire:new THREE.CylinderGeometry(1,1,1,4,1,true)};
+// Bolsa de basura llena (arrugada, con el nudo arriba) y charco de borde irregular
+G.bol=(()=>{const g=new THREE.SphereGeometry(1,16,12),p=g.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const a=Math.atan2(z,x),r=1+.09*Math.sin(a*7+y*3)*(1-y*y)+.07*Math.sin(a*3+1.3+y*5)+.05*Math.sin(a*11-y*9)*Math.max(0,y+.4);let k=r;if(y>.72)k*=1-(y-.72)*2.6;y=y<-.55?-.55-(y+.55)*.12:y>.8?.8+(y-.8)*2.2:y;p.setXYZ(i,x*Math.max(.12,k),y,z*Math.max(.12,k))}g.computeVertexNormals();return g})();
+G.cha=(()=>{const n=26,P=[0,0,0],I=[];for(let i=0;i<n;i++){const a=i/n*6.2832,r=.78+.16*Math.sin(a*2+.6)+.11*Math.sin(a*3+2.1)+.05*Math.sin(a*7);P.push(Math.cos(a)*r,0,Math.sin(a)*r);I.push(0,(i+1)%n+1,i+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3==1?1:0),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(Array.from({length:(n+1)*2},(_,i)=>i%2?P[(i>>1)*3+2]*.5+.5:P[(i>>1)*3]*.5+.5),2));g.setIndex(I);return g})();
 
 function lamp(x,z,col='#ffb060',h=5.4){geo('flat',G.cyl,x,h/2,z,'#2b2631',.07,h,.07);cube(x,h,z,.5,.16,.5,'#2b2631');geo('glow',G.sph,x,h-.08,z,col,.2,.14,.2);
   flatUV('pool',x-6,z-6,x+6,z+6,.19+RND()*.02,col);W.lamps.push([x,h,z,col]);solid(x-.15,z-.15,x+.15,z+.15,1)}
@@ -183,7 +186,7 @@ function cable(a,b,sag,col='#1a161e'){const n=6,pt=i=>{const t=i/n;return new TH
   for(let i=0;i<n;i++){const p=pt(i),q=pt(i+1),d=q.clone().sub(p),l=d.length();eul.setFromQuaternion(qua.setFromUnitVectors(v3.set(0,1,0),d.normalize()));geo('flat',G.wire,(p.x+q.x)/2,(p.y+q.y)/2,(p.z+q.z)/2,col,.025,l,.025,eul.x,eul.y,eul.z)}
   if(HSH(a[0],a[2],9)<.25){const p=pt(3);for(const k of[-.12,.12]){geo('flat',G.cyl,p.x+k,p.y-.25,p.z,'#e8e2d6',.008,.5,.008);cube(p.x+k,p.y-.62,p.z,.14,.12,.3,'#f4f0e8')}}}
 function litter(x,z){const k=HSH(x,z,5);if(k<.3)geo('flat',G.ico,x,.2,z,'#ece6d8',.09,.07,.09,k*9,k*7);else if(k<.5)geo('flat',G.cyl,x,.22,z,pick2(['#c8322f','#c9ccd6','#2f8a55']),.05,.16,.05,1.571,k*20,0);
-  else if(k<.7)flat('flat',x-.2,z-.15,x+.2,z+.15,.18,1,'#ddd2bc');else{geo('flat',G.ico,x,.38,z,'#17131c',.32,.28,.3,k,k*3);geo('flat',G.ico,x+.35,.3,z+.2,'#2b2631',.24,.2,.24)}}
+  else if(k<.7)flat('flat',x-.2,z-.15,x+.2,z+.15,.18,1,'#ddd2bc');else{geo('flat',G.bol,x,.36,z,'#201d25',.32,.3,.3,0,k*9);geo('flat',G.bol,x+.38,.31,z+.2,'#2b2833',.25,.25,.25,0,k*17)}}
 // Puestos de vereda, de frente a la calle (+z), 2.2 de largo y .9 de fondo: la estructura es sólida y baja y se ve siempre; la mercadería es detalle (DET).
 function stall(a,b,t,c){const L=(dl,dz,y,sl,sz,h,col,m)=>cube(a+dl,y,b+dz,sl,h,sz,col,m),D=f=>{DET=1;f();DET=0},C=['#c8322f','#ffd23f','#2f6fc4','#3f9a55','#ff7ab0','#ff8a2a','#f4f0e8'],hc=k=>hpick(C,a+k,b,k),legs=()=>{for(const p of[-1,1])for(const q of[-.38,.38])L(p,q,.15,.08,.08,.6,'#3a3340')};
   if(t=='kiosco'){L(0,0,.15,2.2,.9,2.3,c);L(0,.1,2.45,2.5,1.2,.14,'#ffd23f');L(0,.46,1,1.8,.02,.85,'#ffe6ad','glow');L(0,.52,.9,2,.2,.08,'#8a5a36');poster('x',a+1.1,b,0);D(()=>{for(let k=0;k<6;k++)L(-.8+k*.32,.52,.98,.2,.16,.14+HSH(a,k)*.12,hc(k))})}
@@ -198,10 +201,10 @@ function stall(a,b,t,c){const L=(dl,dz,y,sl,sz,h,col,m)=>cube(a+dl,y,b+dz,sl,h,s
   solid(a-1.1,b-.45,a+1.1,b+.45,1);W.stalls.push({x0:a-1.1,z0:b-.45,x1:a+1.1,z1:b+.45,t,zone:zoneAt(a,b)})}
 // Vereda de una manzana (con DET puesto): charcos en el cordón, calcomanías en el farol de la esquina y, en edificios, bolsas junto al tacho.
 function dress(x,z,bld){const h=k=>HSH(x,z,40+k);
-  for(const[px,pz,r]of[[x+13.4+h(0)*2.4,z-9+h(1)*18,.7+h(2)*.6],[x-9+h(3)*18,z+13.6+h(4)*2,.6+h(5)*.7]])geo('water',G.cyl,px,.006,pz,'#c8d8e8',r,.01,r*.6,0,h(6)*3,0);
-  if(h(7)<.5)geo('water',G.cyl,x-10.8,.156,z-4+h(8)*8,'#c8d8e8',.45,.01,.3);
+  for(const[px,pz,r]of[[x+13.4+h(0)*2.4,z-9+h(1)*18,.7+h(2)*.6],[x-9+h(3)*18,z+13.6+h(4)*2,.6+h(5)*.7]])geo('water',G.cha,px,.012,pz,'#c8d8e8',r*1.1,1,r*.7,0,h(6)*3,0);
+  if(h(7)<.5)geo('water',G.cha,x-10.8,.162,z-4+h(8)*8,'#c8d8e8',.5,1,.34);
   for(let k=0;k<4;k++){const c=hpick(['#ff7ab0','#ffd23f','#25a08e','#f4f0e8','#2f6fc4'],x,z,50+k);k%2?cube(x+11.3,1.1+k*.24,z+11.37,.12,.14,.01,c):cube(x+11.37,1.1+k*.24,z+11.3,.01,.14,.12,c)}
-  if(!bld)return;for(const[bx,bz]of[[x-8.6,z+11.55],[x+11.55,z+9.2]])for(let k=0;k<2+(h(bx)*2|0);k++)geo('flat',G.sph,bx+(k%2?.4:-.1),.4,bz+(k>1?.35:0),k==2?'#3f7a55':'#1d1a22',.3,.27,.26,0,k,0)}
+  if(!bld)return;for(const[bx,bz]of[[x-8.6,z+11.55],[x+11.55,z+9.2]])for(let k=0;k<2+(h(bx)*2|0);k++)geo('flat',G.bol,bx+(k%2?.42:-.1),.36,bz+(k>1?.38:0),k==2?'#3f6a50':'#201d25',.32,.31,.3,0,k*2.1,0)}
 function poster(f,w,p,k){const[x,z]=onFace(f,w,p,.04+k*.004),i=(HSH(x,z,k)*8)|0,u=i%4*.25,v=i<4?.5:0,uv=[[u,v],[u+.25,v],[u+.25,v+.5],[u,v+.5]],y=.85+HSH(z,x,k)*.25,h=1.05,ww=.7;
   f=='x'?quad('poster',[x,y,z+ww/2],[x,y,z-ww/2],[x,y+h,z-ww/2],[x,y+h,z+ww/2],[1,0,0],uv):quad('poster',[x-ww/2,y,z],[x+ww/2,y,z],[x+ww/2,y+h,z],[x-ww/2,y+h,z],[0,0,1],uv)}
 const nameSign=(i,x,y,z,f,w=5,h=1.25)=>{const v=1-(i+1)/4,uv=[[0,v],[1,v],[1,v+.25],[0,v+.25]];f=='x'?quad('name',[x,y,z+w/2],[x,y,z-w/2],[x,y+h,z-w/2],[x,y+h,z+w/2],[1,0,0],uv):quad('name',[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z],[0,0,1],uv)};
