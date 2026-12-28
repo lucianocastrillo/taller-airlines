@@ -575,4 +575,37 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `sonido.js` (Son): `Son.p(nombre,{x,z,v,r,w,e})` toca un sonido con distancia, lado y eco. `Son.F` traduce los nombres de `AU.fx`. Los pasos salen de la fase del esqueleto (`Rig`), y `Son.piso` decide la superficie. `Son.bed` maneja los ambientes en bucle.
 - `sombra.js` (Som): toda la gradación de color, el cielo y el clima sombrío. No agregar otra gradación en otro lado. `OPT.som=0` la apaga.
 - Se regeneran con `musica_temas.py` y `sonido_banco.py` (necesitan fluidsynth y los bancos que nombra CREDITOS_SONIDO.md).
-- `turro.js` (Turro): el baile. Secuencia de cuadros por medio tiempo con pies fijos (`A.pies`), al ritmo de `TBPM`. Reemplaza la pose `dance` en todos los personajes de dos piernas.
+## Ciudad nueva (urbe.js, urbeTinta.js, urbeKit.js, urbeHitos.js)
+- `bpy` no se pudo instalar (solo hay Python 3.9), así que el kit es JS: el estilo lo pone el shader y no hay modelos nuevos.
+- `flush(scene)` junta los buckets por sector de 64 m en un `THREE.Group` (`Urbe.sec`). Las fachadas, los carteles y el follaje van en un solo `MeshToonMaterial` con tres `DataArrayTexture`; `aU` dice arreglo, capa, brillo y tipo. Calle, vereda, agua, luz del piso y chapa siguen con su material.
+- `Urbe.cull()` esconde los sectores más allá de la niebla y los detalles a más de 78 m. Solo los sectores a menos de 46 m hacen sombra, y la sombra se actualiza un cuadro sí y uno no (Media y Alta).
+- `G` tiene menos caras (cilindros de 7, ico sin subdividir): es lo que más bajó los triángulos.
+- La tinta de pantalla va en `FX.comp` (borde por profundidad, posterizado, paleta por hora, trama en sombras y cielo), así ciudad, gente y mascotas comparten el mismo dibujo. En Baja solo quedan las texturas entintadas.
+- `tree()` gasta los mismos `RND()` que antes: si cambia, se corre todo el mapa.
+- Los hitos (`urbeHitos.js`) son solo dibujo: envuelven `buildings`, `blade`, `stall`, `Ciu.frente` y `Mundo.hitos`. En la Manzana Jesuítica el lote se dibuja en un bucket descartable (mismos `RND()` y `solid`) y la iglesia mira a +z para no tapar las paredes para pintar.
+- `Tinta.car()` le pone a autos, estacionados y cabina la misma luz en escalones y rayado de la ciudad. La tormenta de noche usa la paleta `mojada` (verde) y sube `uMx`.
+## Zona Liberada y guerra de bandas (sagacaps.js, saga.js, banda.js)
+- La campaña guarda todo en `P.zl` (capítulo, paso, decisiones, estrellas). Cada paso se arma de nuevo desde ahí: morir, irse o recargar te deja en el mismo paso, nunca a mitad de una animación.
+- Con amigos (junta o banda), el que está en el mismo paso y cerca avanza junto al otro. En las defensas y los jefes, los que están cerca hacen aparecer a esos enemigos y ayudan. La presencia manda solo `[capítulo, paso, fase, nivel]` y la banda `[nombre, colores, t0, salas, resultado]`. El tag viaja una vez cada cuatro ventanas.
+- Los reclutas no son `mobs`: no viajan por la red ni ocupan `sid`. Pelean con daño directo y, si los noquean, vuelven a los 60 s.
+- Los ataques de las bandas rivales salen del reloj (bloques de 30 min, hora de Córdoba, misma semilla para todos). El host es el que fundó primero y, si empatan, el de id menor, como en raid.js.
+- El asalto final es una raid escondida (`RAIDS.asalto`, no enumerable), así entra a `RK` y los amigos se suman con `rjoin` sin aparecer en la lista de raids.
+- El parche de la espalda y las banderas usan el mismo dibujo del tag (`P.bd.tg`, en formato `drawFree`); no hay una textura nueva por cada pared.
+## La nube (nube.js, nube.sql)
+- Seguridad del SQL: las tablas tienen RLS prendido, ninguna política y ningún permiso para `anon`/`authenticated`. Solo se entra por funciones `security definer` con `search_path = ''` y nombres completos (`extensions.crypt`).
+- La clave se guarda con `crypt` y `gen_salt('bf')`. Si el apodo no existe, igual se hace un bcrypt de mentira, así el tiempo no delata nada, y cualquier falla responde `{error:'datos'}`.
+- La sesión es un token al azar de 32 bytes: en la base se guarda solo su sha256. Vence a los 60 días y hay como mucho 10 por cuenta. Cambiar la clave cierra las otras; borrar la cuenta pide la clave y borra todo en cascada.
+- Frenos: 5 fallos por apodo cada 15 minutos, 60 cuentas nuevas por hora, 400 KB por guardado y 1 MB por cuenta. Las claves válidas son `0 1 2 dep`. Las funciones internas no se pueden llamar desde afuera. Todo es `if not exists`/`or replace`, así se puede pegar dos veces.
+- Sube los tres lugares de `docta.v1` y el depósito, cada uno comprimido con gzip (`z`). Fotos, VHS y opciones quedan en cada equipo. Cada lugar se compara contra el hash de la última sincronización (`S.h`), así solo viaja lo que cambió.
+- `rev` es la revisión: si la base no coincide, la función devuelve lo de la nube y se muestran las dos tarjetas por lugar. El lugar que se está jugando cuenta siempre como cambiado: nunca se pisa sin preguntar.
+- Nada local se borra: lo que se reemplaza queda en `docta.nube.resp` (las últimas 6 copias), con un botón Recuperar. Las versiones son los últimos 3 guardados de la nube y, con el guardado de cada minuto, pueden quedar cerca en el tiempo.
+- Al cerrar se manda sin comprimir (`j`), con `fetch` y `keepalive`, porque comprimir es asíncrono. Si no hay internet queda `pend` y se manda con el evento `online` o en el próximo minuto.
+- Si la RPC devuelve 404 es que el SQL no está corrido: se muestra "La nube todavía no está prendida" y se juega como siempre.
+
+## Cuerpos, manos y gestos (forma.js, manos.js, actua.js)
+- `forma.js` deforma las piezas de Blender al leerlas (`Mod.pz`): brazos, piernas, torso y zapatillas. Toda la ropa pasa por ahí, así que una prenda nueva sale con la forma correcta sola. Los largos de brazo (`RY`, `AL`) y los hombros (`CUER`) también se cambian ahí.
+- `manos.js` sale de `manos.py` (siete poses de mano) y `manos_cuerpo.py` (torso y brazo en cuero), con campos de distancia y marching cubes. `Actor.mano('armR','palma')` cambia la mano. `''` vuelve a la de siempre.
+- `top:'pelado'` es en cuero. En las pintas femeninas se ve musculosa. En el jugador lo prende `look.sr`. `look.ded` es el color de las yemas.
+- `actua.js` (Actua): todos los gestos por cuadros clave. Los brazos se escriben con `mano(x,y,z,codo)`, o sea dónde va la mano, y se interpolan como cuaterniones. Los vasos se enderezan contra el mundo.
+- La primera persona usa el mismo motor (`Primera.clip`) y, en los gestos, copia los brazos del personaje.
+- Los pasos suenan apagados y solo los propios. `OPT.pasos=0` los saca.
