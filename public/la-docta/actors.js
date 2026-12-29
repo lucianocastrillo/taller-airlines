@@ -138,7 +138,7 @@ const blow=f=>f>=.2?'crit':f>=.08?'heavy':'light';
 class Actor{
   constructor(look,key){const hu=!look.obj&&!look.dog;if(hu&&look.al&&ALTU[look.al])look={...look,scale:(look.scale||1)*ALTU[look.al][1]};this.look=look;this.key=key;this.root=new THREE.Group();this.body=new THREE.Group();if(hu){this.lift=new THREE.Group();this.lift.position.y=.15;this.root.add(this.lift);this.lift.add(this.body)}else this.root.add(this.body);
     const g=this.g=this.geo(this.dq=OPT.q);this.own=!key;this.parts=[];
-    this.mat=hu?pintura(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:bleGrad,transparent:!!look.ghost,opacity:look.ghost?.75:1})):spray(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:inkGrad,transparent:!!look.ghost,opacity:look.ghost?.75:1}));
+    this.mat=hu?pintura(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:perGrad,transparent:!!look.ghost,opacity:look.ghost?.75:1})):spray(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:inkGrad,transparent:!!look.ghost,opacity:look.ghost?.75:1}));
     const add=(geo,par,x,y,z,k)=>{const p=new THREE.Group();if(k)this.parts.push([p,k]);p.position.set(x,y,z);p.add(Object.assign(new THREE.Mesh(geo,this.mat),{castShadow:true}));if(!look.ghost)p.add(new THREE.Mesh(geo,inkMat));par.add(p);return p};
     const w=this.w=hu?Math.min(1.12,Math.max(1,1+((look.wide||1)-1.15)*.35)):look.wide||1;
     if(look.obj)this.torso=add(g.torso,this.body,0,.15,0);

@@ -6,7 +6,10 @@ const CUER={f:{n:'Flaco',ax:.222,lx:.1},m:{n:'Medio',ax:.252,lx:.112},p:{n:'Panz
 const PATS=['liso','rayas','cuadros','camu','lunares','leopardo','batik','finas','calaveras','llamas'];
 // Lompas: todos los largos caen anchos y rectos desde la cadera, bien oxford, y tapan la zapatilla. Se ensancha el modelo que ya hay
 // hasta el ancho pedido en cada altura, así las costuras y los agujeros van con la tela. W: medio ancho a cada altura (de costado, de frente a atrás)
-const Lompa={Y:[.1,0,-.2,-.4,-.6,-.8,-1,-1.2],R:{},
+const Lompa={
+  // hombro: más bajo y metido hacia el cuerpo, para que la manga nazca del torso y no parezca una bola pegada
+  ho(x,y,z){const e=smo(-.34,-.02,y);return[x*(1-.13*e),y-.035*e-Math.max(0,y)*.35,z*(1-.12*e)]},
+  Y:[.1,0,-.2,-.4,-.6,-.8,-1,-1.2],R:{},
   W:{ancho:[[.08,.105,.135,.145,.155,.17,.19,.215],[.1,.135,.155,.16,.165,.185,.215,.26]],jog:[[.08,.11,.142,.152,.158,.166,.176,.186],[.1,.135,.16,.166,.17,.18,.2,.232]],
     chupin:[[.075,.1,.125,.13,.135,.142,.152,.165],[.095,.125,.145,.146,.148,.158,.176,.205]],roto:[[.08,.105,.132,.138,.144,.154,.168,.185],[.1,.13,.15,.153,.157,.17,.192,.226]],uni:[[.075,.095,.12,.122,.122,.125,.12,.1],[.095,.12,.135,.135,.133,.135,.125,.11]]},
   li(A,y){const Y=this.Y;if(y>=Y[0])return A[0];for(let i=1;i<Y.length;i++)if(y>=Y[i])return A[i]+(A[i-1]-A[i])*(y-Y[i])/(Y[i-1]-Y[i]);return A[Y.length-1]},
@@ -60,9 +63,9 @@ const Mod={buf:null,pc:{},
     for(const k of['armL','armR'])g[k]=this.brazo1(L,k);
     return g},
   // Un brazo con su mano. mp: pose de la mano, si no es la de siempre
-  brazo1(L,k){const m=k=='armL'?1:0,b=this.de(L).cu,col=this.col(L),top=L.uni?'uni':L.top||'buzo',tp=top=='camiseta'?'remera':top=='musculosa'||top=='pelado'&&this.de(L).fem?'musc':top,q=RB.indexOf(k),aw=y=>{const e=smo(-RY.elb-.085,-RY.elb+.085,y);return[q,q+1,e]};return this.junta([[`b_${tp}_${b}`,aw],[`m_${this.mp||(m||!(L.w||L.cls)?'abierta':'puno')}_${b}`,q+2],...L.mun?[['mun_'+b,q+1]]:[]],col,m,Tat.de(L,m?'tbi':'tbd',0,m?0:1))},
+  brazo1(L,k){const m=k=='armL'?1:0,b=this.de(L).cu,col=this.col(L),top=L.uni?'uni':L.top||'buzo',tp=top=='camiseta'?'remera':top=='musculosa'||top=='pelado'&&this.de(L).fem?'musc':top,q=RB.indexOf(k),aw=y=>{const e=smo(-RY.elb-.085,-RY.elb+.085,y);return[q,q+1,e]};return this.junta([[`b_${tp}_${b}`,aw,Lompa.ho],[`m_${this.mp||(m||!(L.w||L.cls)?'abierta':'puno')}_${b}`,q+2],...L.mun?[['mun_'+b,q+1]]:[]],col,m,Tat.de(L,m?'tbi':'tbd',0,m?0:1))},
   // Una cosa suelta hecha con piezas (tabla de skate, ruedas): malla con su tinta
-  cosa(n,col){const g=this.junta([[n,0]],col),m=new THREE.Mesh(g,this.mt||(this.mt=pintura(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:bleGrad}))));m.castShadow=true;m.add(new THREE.Mesh(g,inkCar));return m},
+  cosa(n,col){const g=this.junta([[n,0]],col),m=new THREE.Mesh(g,this.mt||(this.mt=pintura(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:perGrad}))));m.castShadow=true;m.add(new THREE.Mesh(g,inkCar));return m},
   // El gesto va aparte porque cambia: párpados, cejas y boca. Con lentes o barbijo se ve lo que queda libre
   fc:new Map(),
   cara(L,e){const{ca}=this.de(L),k=[ca,e,L.skin,L.hairc,L.cec,L.grill,L.mask?1:0,L.shades?1:0,L.beard||L.must?1:0,L.ojo,L.cej,L.lab,L.la,L.die,L.omb].join();let g=this.fc.get(k);if(g)return g;const col=this.col(L),q0=e=='calma'||e=='guiño',ox=OJOX[ca],ke={g:1.24,c:.8}[L.ojo]||1,kc={f:.5,g:1.55}[L.cej]||1,cy=CAB[0]-.05,
@@ -88,6 +91,8 @@ Mod.mio=()=>Mod.ui({...P.look,cls:P.cls},(k,v)=>`data-cu="${k}:${v}"`)+`<h3>Bigo
 addEventListener('click',e=>{const b=e.target.closest?.('[data-cu]');if(!b||mode!='play')return;const[k,v]=b.dataset.cu.split(':'),o=Mod.OP.find(o=>o[0]==k);if(!['must','sr','ded'].includes(k)&&!(o&&o[2][v]))return;P.look={...P.look,[k]:k=='must'||k=='sr'?+v:k=='ded'?Mod.DED[+v]||0:v};rebuild();puff(me.x,1.2,me.z,'#fff3dc',10,1.6,1.2,.5);AU.fx('ok');save();ui.draw()});
 // Luz de dos tonos con el borde apenas pintado a mano, y tinta que se afina de cerca y no desaparece de lejos
 const bleGrad=(()=>{const n=128,d=new Uint8Array(n*4),A=[104,86,128],B=[255,250,240];for(let i=0;i<n;i++){const x=i/(n-1)*2-1,k=Math.min(1,Math.max(0,(x-.02)/.13)),e=k*k*(3-2*k),l=Math.min(1,Math.max(0,(x+.9)/.9))*.16;for(let q=0;q<3;q++)d[i*4+q]=A[q]*(.86+l)+(B[q]-A[q]*(.86+l))*e;d[i*4+3]=255}const t=new THREE.DataTexture(d,n,1);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t})();
+// La gente tiene su propia luz de dos tonos: sombra dibujada, con borde neto, aunque la ciudad use la luz continua del modo Cine
+const perGrad=(()=>{const n=128,d=new Uint8Array(n*4),A=[62,54,92],B=[255,248,236];for(let i=0;i<n;i++){const x=i/(n-1)*2-1,k=Math.min(1,Math.max(0,(x-.04)/.1)),e=k*k*(3-2*k),l=Math.min(1,Math.max(0,(x+.9)/.9))*.2,t=Math.min(1,Math.max(0,(x-.72)/.06))*.06;for(let q=0;q<3;q++)d[i*4+q]=Math.min(255,(A[q]*(.84+l)+(B[q]-A[q]*(.84+l))*e)*(.94+t));d[i*4+3]=255}const t=new THREE.DataTexture(d,n,1);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t})();
 // Luz de borde (color y si está prendida). La mueve luz.js
 const LZU={uLr:{value:new THREE.Color('#c8a080')},uLo:{value:0}};
 const pintura=m=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,LZU);s.uniforms.tAt={value:Tat.tex()};s.uniforms.tN3={value:PIEL.ruido()};s.uniforms.uMd=PIEL.md;s.uniforms.uH=PIEL.her(m);const v='#include <common>\nvarying vec3 vSp,vNp;varying vec4 vPt;flat varying float vMq;';s.vertexShader=s.vertexShader.replace('#include <common>',v+'\nattribute vec4 pt;attribute float mq;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMq=mq;vSp=position;vNp=normal;vPt=pt.w==1.&&pt.x+pt.y+pt.z==0.?vec4(0.):pt; // lo que no trae tela llega como (0,0,0,1) y salía a rayas\n');
