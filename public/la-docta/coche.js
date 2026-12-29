@@ -27,7 +27,7 @@ const Coche={
     this.tira(V,I,P,p=>wc(p[1])-.012,n=>Math.abs(n[0])>.35?.07:.03,.05,q>0?5:q<0?1:2,q>0?3:1);const z0=Math.min(P[0][0],P[P.length-1][0]),z1=Math.max(P[0][0],P[P.length-1][0]),n=q>0?14:q<0?3:7;
     for(const a of[-1,1])this.red(V,I,Array.from({length:n+1},(_,i)=>{const z=z0+.01+(z1-z0-.02)*i/n,t=top(z)-.02;return[0,.5,1].map(j=>{const y=yb+(t-yb)*j;return[a*(wc(y)-.014),y,z]})}),a<0);const gl=Manejo.smooth(this.geo(V,I),40);
     // techo: la parte alta del perfil, con labio
-    const V2=[],I2=[],R=P.filter(p=>p[1]>yt-(C.cur?.2:.15));this.tira(V2,I2,R.map((p,i)=>[p[0],p[1]+.014]),p=>wc(p[1])+.012,n=>.032,.055,q>0?5:q<0?1:2,q>0?4:q<0?1:2);
+    const V2=[],I2=[],R=P.map((p,i)=>[p[0]+N[i][0]*.02,p[1]+N[i][1]*.02,p[1]]).filter(p=>p[2]>yt-(C.cur?.2:q>0?.15:.11));this.tira(V2,I2,R,p=>wc(p[1])+.012,n=>Math.abs(n[0])>.35?.074:.036,.055,q>0?5:q<0?1:2,q>0?4:q<0?1:2);
     // parantes y marcos, pegados al costado inclinado
     const pan=(L,a)=>this.red(V2,I2,[L.slice(0,2),L.slice(2)].map((f,i)=>f.map(([z,y])=>{if(i){const t=top(z);if(t>0)y=Math.min(y,t-.03)}return[a*(wc(y)+.004),y,z]})),a>0);
     const w=C.win,Af=C.g[0],Ab=C.g[C.g.length-1],T=C.cur?[[.3,yt-.12],[-.95,yt-.18]]:[C.g[1],C.g[C.g.length-2]],mb=(w[0][w[0].length-1][0]+w[1][0][0])/2;for(const a of[-1,1]){pan([[Af[0]-.12,yb],[Af[0]+.0,yb],[T[0][0]-.09,T[0][1]-.03],[T[0][0]+.01,T[0][1]-.01]],a);pan([[mb-.045,yb],[mb+.045,yb],[mb-.04,yt-.05],[mb+.04,yt-.05]],a);const e=w[1][w[1].length-1][0],et=w[1][w[1].length-2][0];pan([[Ab[0],yb],[e+.02,yb],[T[1][0]-.01,T[1][1]-.02],[et-.02,T[1][1]-.02]],a);pan([[Ab[0]+.02,yb-.01],[Af[0]-.02,yb-.01],[Ab[0]+.03,yb+.05],[Af[0]-.06,yb+.05]],a)}
