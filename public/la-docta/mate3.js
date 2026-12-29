@@ -68,7 +68,7 @@ const M3={N:512,K:['centro','brick','casa','deco','colonial','modern','piedra','
   hacer(){const M=W.mats;this.L={};for(const k of this.K){if(!M[k]?.map)continue;const[C,H,V]=this.hoja(k,this.B[k],this.F[k]);M[k].map.dispose();M[k].map=tex(C);if(M[k].emissiveMap){M[k].emissiveMap=tex(V)}this.L[k]=[H,V]}
     const an=t=>(t.anisotropy=8,t),[vc,vh]=this.vereda();M.walk.map=an(tex(vc));M.walk.normalMap=this.nt(this.nor(this.voltea(vh),null,.9),1024);M.walk.normalScale=new THREE.Vector2(.9,.9);
     const[rc,rh]=this.calle();M.road.map=an(tex(rc));M.road.normalMap=this.nt(this.nor(this.voltea(rh),null,.55),1024);M.road.normalScale=new THREE.Vector2(.8,.8);
-    M.grass.map=an(tex(this.pasto()));M.vid=cutout(new THREE.MeshLambertMaterial({vertexColors:true}));
+    M.grass.map=an(tex(this.pasto()));for(const k of['vid','liso','cris'])M[k]=cutout(new THREE.MeshLambertMaterial({vertexColors:true}));
     // charco: agua oscura y quieta que devuelve el cielo
     M.charca=new THREE.MeshPhongMaterial({color:0x14161c,transparent:true,opacity:.5,depthWrite:false,shininess:220,specular:0x8a8a90});M.charca.onBeforeCompile=s=>{s.uniforms.rTop=Luz.u.rTop;s.uniforms.rHor=Luz.u.rHor;s.vertexShader=s.vertexShader.replace('void main() {','varying vec3 vCh;varying vec2 vCu;\nvoid main() {vCu=uv;').replace('#include <project_vertex>','#include <project_vertex>\nvCh=(modelMatrix*vec4(transformed,1.)).xyz;');
       s.fragmentShader=s.fragmentShader.replace('void main() {','uniform vec3 rTop,rHor;varying vec3 vCh;\nvoid main() {').replace('#include <opaque_fragment>','{vec3 v=normalize(cameraPosition-vCh);float f=.12+.7*pow(1.-clamp(v.y,0.,1.),2.2);outgoingLight+=mix(rHor,rTop,clamp(v.y*1.2,0.,1.))*f*.75;diffuseColor.a=clamp(.42+f*.6,0.,.92);}\n#include <opaque_fragment>')}},
@@ -97,9 +97,11 @@ vec3 cuarto(vec2 o,vec3 d,vec3 z,float s,float tp,vec3 co){vec3 iv=1./max(abs(d)
       r('#include <common>','#include <common>\n'+this.GL);r('if(vU.w>3.5)','if(mod(vU.w,8.)>3.5)');
       // el relieve sacado del color ya no hace falta: ahora cada frente trae el suyo
       if(s.fragmentShader.includes('*.07*fd);'))r('*.07*fd);','*.0*fd);');
+      // los carteles, los autos y lo chico van lisos; las paredes, con menos arruga que antes
+      if(s.fragmentShader.includes('?.3:.85;'))r('?.3:.85;','?.3:(vU.w>15.5||vU.x>.5?0.:.42);');
       r('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
 {float kd=mod(vU.w,4.);vec3 a1=dFdx(vUw),a2=dFdy(vUw);vec2 s1=dFdx(vQ),s2=dFdy(vQ);m3N=normalize(cross(a1,a2));if(dot(m3N,cameraPosition-vUw)<0.)m3N=-m3N;float dt=s1.x*s2.y-s2.x*s1.y;
- if(uDe>.5&&vU.x<.5&&kd<.5&&abs(dt)>1e-12){m3T=normalize((a1*s2.y-a2*s1.y)*sign(dt));m3B=normalize((a2*s1.x-a1*s2.x)*sign(dt));vec4 n=textureGrad(tN0,vec3(vQ,vU.y),s1,s2);m3V=mod(floor(vU.w/8.),2.)>.5?1.:n.a;float fd=clamp(1.-length(fwidth(vUw))*4.,0.,1.);vec2 g=(n.rg*2.-1.)*1.25;
+ if(uDe>.5&&vU.x<.5&&kd<.5&&abs(dt)>1e-12){m3T=normalize((a1*s2.y-a2*s1.y)*sign(dt));m3B=normalize((a2*s1.x-a1*s2.x)*sign(dt));vec4 n=textureGrad(tN0,vec3(vQ,vU.y),s1,s2);m3V=mod(floor(vU.w/8.),2.)>.5?1.:vU.w>15.5?0.:n.a;float fd=clamp(1.-length(fwidth(vUw))*4.,0.,1.);vec2 g=(n.rg*2.-1.)*1.25;
   if(vU.y==${'BRK'}&&abs(m3N.y)<.5){vec2 q=vec2(abs(m3N.x)>.5?vUw.z:vUw.x,vUw.y),e=q/vec2(.25,.078);float an=step(uTc.g*1.25,uTc.r)*(1.-m3V),fb=an*clamp(1.4-length(fwidth(e))*1.6,0.,1.),l=floor(e.y);e.x+=mod(l,2.)*.5;vec2 b=fract(e),w=vec2(.045,.13);float j=smoothstep(0.,w.x,min(b.x,1.-b.x))*smoothstep(0.,w.y,min(b.y,1.-b.y)),h=m3h(vec2(floor(e.x),l));
    diffuseColor.rgb*=mix(1.,.72+.5*h,fb*.75);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.31,.28)*dot(vColor.rgb,vec3(.4)),(1.-j)*fb*.72);g+=vec2(smoothstep(w.x,0.,1.-b.x)-smoothstep(w.x,0.,b.x),smoothstep(w.y,0.,1.-b.y)-smoothstep(w.y,0.,b.y))*.5*fb;}
   normal=normalize(normal+(viewMatrix*vec4(m3T*g.x+m3B*g.y,0.)).xyz*fd*(1.-m3V)*(dot(normal,(viewMatrix*vec4(m3N,0.)).xyz)>0.?1.:-1.));
@@ -113,6 +115,9 @@ if(uDe>.5&&m3V>.02&&abs(m3N.y)<.5){bool vd=mod(floor(vU.w/8.),2.)>.5,sh=vU.y==${
  else{float n=max(1.,uCo[int(vU.y+.5)]);vec2 g=vec2(n,4.),c=floor(vQ*g);o=(vQ*g-c)*vec2(10./n,3.);z=vec3(10./n,3.,3.2);s+=c.x*5.+c.y*17.;}
  float tp=vd||sh?1.:0.,x=length(fwidth(vUw)),hs=m3h(vec2(s,1.7));li=tp>.5?.3+.95*uLamp:step(.58,hs)*uLamp*1.1+.1;vec3 c=x<.12?cuarto(o,normalize(d),z,s,tp,vColor.rgb):vec3(.34,.3,.26);c*=tp>.5?vec3(1.06,.97,.84):mix(vec3(1.12,.86,.58),vec3(.78,.93,1.1),step(.8,m3h(vec2(s,4.))));
  float fr=pow(1.-clamp(-dot(w,m3N),0.,1.),3.);vec3 r=reflect(w,m3N);float sk=smoothstep(.12,.2,r.y+.09*m3h(floor(vec2(atan(r.z,r.x)*9.,1.))));m3I=c*li*(1.-fr*.7);m3I+=mix(rHor*.22,mix(rHor,rTop,clamp(r.y*1.4,0.,1.)),sk)*(.13+.62*fr)*(1.-.35*tp);}`);
+      // vidrio de auto: oscuro adentro, con los asientos apenas, y el cielo y las casas de enfrente reflejados
+      r('#include <opaque_fragment>',`if(uDe>.5&&vU.w>31.5){vec3 w=normalize(vUw-cameraPosition),r=reflect(w,m3N);float fr=pow(1.-clamp(-dot(w,m3N),0.,1.),2.5),sk=smoothstep(.16,.24,r.y+.12*m3h(floor(vec2(atan(r.z,r.x)*7.,2.))));vec3 c=vec3(.018,.02,.026)+reflectedLight.indirectDiffuse*.25;c+=mix(rHor*.3,mix(rHor,rTop,clamp(r.y*1.3,0.,1.)),sk)*(.12+.68*fr);outgoingLight=c;}
+#include <opaque_fragment>`);
       r('#include <opaque_fragment>',`if(uDe>.5&&m3V>.02&&abs(m3N.y)<.5)outgoingLight=mix(outgoingLight,m3I,m3V);
 if(uDe>.5&&vU.x<.5&&mod(vU.w,4.)<.5){vec2 q=abs(m3N.y)>.6?vUw.xz:abs(m3N.x)>.5?vUw.zy:vUw.xy;float n=texture2D(tNo,q*.043).b,st=texture2D(tNo,vec2(q.x*.33,q.y*.024)).b,g=1.-.16*(n-.5);if(abs(m3N.y)<.5){g*=1.-.3*smoothstep(.55,.82,st)*(1.-m3V);g*=1.-.42*smoothstep(1.5,0.,vUw.y+(n-.5))*(1.-m3V*.6);}
  // pintura de la calle gastada por las gomas
@@ -122,10 +127,13 @@ if(uDe>.5&&vU.x<.5&&mod(vU.w,4.)<.5){vec2 q=abs(m3N.y)>.6?vUw.xz:abs(m3N.x)>.5?v
       const L=Urbe.S;s.fragmentShader=s.fragmentShader.replace(/vU\.y==BRK/g,`abs(vU.y-${L.brick[3]}.)<.5`).replace(/vU\.y==SHP/g,`abs(vU.y-${L.shop[3]}.)<.5`)};m.customProgramCacheKey=()=>k+'|m3';m.needsUpdate=true},
   // cordón de cemento alrededor de cada vereda de manzana
   cordon(x0,z0,x1,z1,y){const d=DET;DET=0;const a=.26,c='#9c978e',t=y+.012;for(const[p,q,r,s]of[[x0-.04,z0-.04,x1+.04,z0+a],[x0-.04,z1-a,x1+.04,z1+.04],[x0-.04,z0+a,x0+a,z1-a],[x1-a,z0+a,x1+.04,z1-a]])box('flat',p,q,r,s,-.05,t,1,1,c,c);DET=d}};
-Urbe.SZ[0]=M3.N;Urbe.S.shop=[0,90,0];Urbe.S.vid=[0,0,8];
+Urbe.SZ[0]=M3.N;Urbe.S.shop=[0,90,0];Urbe.S.vid=[0,0,8];Urbe.S.liso=[0,0,16];Urbe.S.cris=[0,0,48];
 G.copa=(()=>{const g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=1.06+.1*Math.sin(x*5.1+1)*Math.sin(y*4.3)+.09*Math.sin(z*6.2+y*3);p.setXYZ(i,x*r,y*r,z*r);n.setXYZ(i,x,y,z)}return g})();
 {const g0=geo;geo=function(m,g,x,y,z,c,sx,...r){if(m=='leaf'&&g===G.ico&&sx>.75)g=G.copa;if(m=='water'&&g===G.cha)m='charca';return g0(m,g,x,y,z,c,sx,...r)}}
 {const mm=makeMats;makeMats=function(){mm();try{M3.hacer()}catch(e){console.warn('mate3',e)}};const mk=Urbe.make;Urbe.make=function(){const m=mk.call(this);M3.shader(m);return m}}
 // vidriera con marco de aluminio, zócalo y vidrio: la mercadería la dibuja el cuarto de adentro
 vitrine=function(f,w,p,col,top){const L=2.9,S=(o,y,h,a,d,c,m,q=0)=>{const[x,z]=onFace(f,w,p+q,o);cube(x,y,z,f=='x'?d:a,h,f=='x'?a:d,c,m)};S(.07,.16,.4,L+.1,.16,'#5c5654');S(.05,.55,2.05,L-.2,.04,col,'vid');for(const q of[-1,1])S(.08,.5,2.2,.07,.1,'#3a3c42','flat',q*(L/2-.06));S(.08,.5,.07,L,.1,'#3a3c42');S(.08,2.58,.08,L,.1,'#3a3c42');S(.09,.5,2.1,.045,.07,'#3a3c42','flat',.35);S(.1,2.68,.38,L+.2,.18,top)};
 {const ct=Cielo.tick;Cielo.tick=function(dt){ct.call(this,dt);M3.de.value=OPT.q>0?OPT.cine!==0?1:.7:0}}
+// autos estacionados: chapa y gomas lisas, vidrio de verdad
+{const p=Manejo.poste;Manejo.poste=function(...a){const g0=geo;geo=function(m,g,x,y,z,c,...r){return g0(m=='flat'?c=='#1c2432'?'cris':'liso':m,g,x,y,z,c,...r)};try{return p.apply(this,a)}finally{geo=g0}}}
+{const i=FX.init;FX.init=function(...a){i.apply(this,a);moon.shadow.bias=-.0011;moon.shadow.normalBias=.085}}

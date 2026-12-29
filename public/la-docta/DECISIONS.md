@@ -707,3 +707,7 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `peso.js` (`Peso`): `stepPlayer` ya no mueve de golpe, usa una velocidad que llega a la pedida. Ritmos: arrancar 10, frenar 13, media vuelta 8; 18 con el fierro en la mano y 24 cuando va solo por un camino, para no pasarse de los puntos. De corrida completa frena en unos 35 cm.
 - La inclinación la hace `rig.js` con la aceleración real, por eso alcanza con mover distinto.
 - `Peso.gente`: choque de hombros con la gente de la vereda. La ronda de cada uno no cambia: el empujón es un desvío (`a.sx`, `a.sz`) que vuelve solo.
+
+## Vidrios y chapa (v74)
+- `mate3.js`: `cris` (vidrio de auto) y `liso` (sin relieve) son tipos nuevos de `aU.w` (48 y 16). `Manejo.poste` los usa para los estacionados. Carteles y afiches van sin relieve.
+- El brillito metálico de la pintura (`Manejo.mat`) hacía rayas en caras alineadas con los ejes: se corre un poco según la normal y es más tenue.
