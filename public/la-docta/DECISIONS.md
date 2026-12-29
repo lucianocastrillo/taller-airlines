@@ -711,3 +711,7 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 ## Vidrios y chapa (v74)
 - `mate3.js`: `cris` (vidrio de auto) y `liso` (sin relieve) son tipos nuevos de `aU.w` (48 y 16). `Manejo.poste` los usa para los estacionados. Carteles y afiches van sin relieve.
 - El brillito metálico de la pintura (`Manejo.mat`) hacía rayas en caras alineadas con los ejes: se corre un poco según la normal y es más tenue.
+
+## Lompas anchos (v75)
+- Pedido de Luciano: nada de chupín, todo holgado estilo oxford. `Lompa` (persona.js) ensancha los modelos que ya había hasta un ancho por altura (`W`), para `ancho`, `jog`, `chupin`, `roto` y `uni`. Las claves guardadas no cambian; en las tiendas `chupin` ahora se llama Pantalón recto.
+- El jogging termina más arriba (`y` comprimida abajo) para que el puño no atraviese la zapatilla.

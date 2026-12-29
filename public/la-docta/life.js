@@ -18,7 +18,7 @@ const LIFE={N:{car:[6,14,20],ped:[14,34,50],dog:[3,7,10]},lm:null,
     {const g=merge([[S.box,'#ffe6ad',-.6,.66,2.11,.3,.16,.05],[S.box,'#ffe6ad',.6,.66,2.11,.3,.16,.05],[S.box,'#e2352f',-.6,.66,-2.11,.3,.16,.05],[S.box,'#e2352f',.6,.66,-2.11,.3,.16,.05]]);g.scale(CS,CS,CS);this.lights=mk(g,nc,null,W.mats.glow)}this.lights.instanceMatrix=this.car.instanceMatrix;this.lights.castShadow=false;
     this.torso=mk(merge([[S.cap,'#ffffff',0,1.12,0,.19,.2,.13]]),np,i=>Gente.look(i).hood);
     this.head=mk(merge([[S.sph,'#ffffff',0,1.6,0,.15,.17,.15],[S.sph,'#3a2a22',0,1.68,-.03,.16,.12,.16]]),np,i=>Gente.look(i).skin);
-    this.legs=mk(merge([[S.cyl,'#ffffff',0,-.2,0,.08,.42,.08]]),np*2,i=>Gente.look(i>>1).pants);this.shins=mk(merge([[S.cyl,'#ffffff',0,-.19,0,.068,.42,.068],[S.box,'#2b2631',0,-.4,.05,.13,.08,.24]]),np*2,i=>Gente.look(i>>1).pants);
+    this.legs=mk(merge([[S.cyl,'#ffffff',0,-.2,0,.092,.42,.1]]),np*2,i=>Gente.look(i>>1).pants);this.shins=mk(merge([[S.cyl,'#ffffff',0,-.19,0,.1,.42,.11],[S.box,'#2b2631',0,-.4,.05,.13,.08,.24]]),np*2,i=>Gente.look(i>>1).pants);
     this.arms=mk(merge([[S.cyl,'#ffffff',0,-.12,0,.06,.26,.06],[S.cyl,'#ffffff',0,-.33,.06,.052,.26,.052,-.5]]),np*2,i=>Gente.look(i>>1).hood);
     this.dog=mk(merge([[S.cap,'#ffffff',0,.5,0,.17,.4,.17,1.571],[S.sph,'#ffffff',0,.68,.42,.15,.14,.17],[S.box,'#3a2a22',0,.64,.58,.08,.07,.1],[cone,'#ffffff',-.08,.82,.38,.05,.12,.04],[cone,'#ffffff',.08,.82,.38,.05,.12,.04],[S.cyl,'#ffffff',0,.72,-.42,.035,.34,.035,-.7]]),nd,i=>FUR[i%FUR.length]);
     this.paws=mk(merge([[S.cyl,'#ffffff',0,-.2,0,.05,.4,.05]]),nd*4,i=>FUR[(i>>2)%FUR.length]);
