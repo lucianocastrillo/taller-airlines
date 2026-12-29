@@ -715,3 +715,15 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 ## Lompas anchos (v75)
 - Pedido de Luciano: nada de chupín, todo holgado estilo oxford. `Lompa` (persona.js) ensancha los modelos que ya había hasta un ancho por altura (`W`), para `ancho`, `jog`, `chupin`, `roto` y `uni`. Las claves guardadas no cambian; en las tiendas `chupin` ahora se llama Pantalón recto.
 - El jogging termina más arriba (`y` comprimida abajo) para que el puño no atraviese la zapatilla.
+
+## Materiales de la gente (v77)
+- `piel.js` (`PIEL`): cada vértice trae de qué está hecho (`mq`: material + 16 por parte del cuerpo). `persona.js` lo pega en `junta` y el sombreado lo usa. Ya no se adivina la piel por el color.
+- `n3` sale de una textura (`PIEL.ruido`, una lectura) en vez de ocho cuentas por llamada: con más detalle, la gente cuesta menos que antes.
+- Las rayitas negras de pliegue de la ropa no se dibujan en Cine: ahora hay pliegues en la normal (`plg`), más fuertes en codo, puño, rodilla, ruedo y cintura.
+- El iris trae su centro y su radio en `pt` para dibujar pupila y brillo.
+
+## Carrocerías (v77)
+- `coche.js` (`Coche`): el auto es una cáscara. `tira` sigue el perfil de `CHP` de lado a lado y los costados son una red por columnas, con el pasarruedas incluido. Tres detalles: 1 el que manejás, 0 de cerca, -1 de lejos. Medidas, choques y tuneo no cambian.
+- Los estacionados dejaron de estar pegados a la malla de la ciudad: son instancias por sector (`Coche.planta`) y comparten geometría y material con el tránsito (`Coche.junto`, `Coche.mat`). Van en `Urbe.sec` con `lo` (cerca y lejos).
+- La ciudad guarda normales y colores empaquetados (`Urbe.mesh`). Entre las dos cosas, la ciudad pasó de 7,9 a 6,5 millones de vértices y cada uno pesa menos.
+- `Fis3.abolla`: hundimiento liso; la normal se inclina con la pendiente en vez de recalcular la malla.

@@ -46,3 +46,4 @@ L3.parche();
 {const i0=FX.init;FX.init=function(){i0.call(this);L3.comp()};const ci=Cielo.init;Cielo.init=function(...a){ci.apply(this,a);L3.cielo(this.dome.material)};const ct=Cielo.tick;Cielo.tick=function(dt){ct.call(this,dt);L3.tick()};
   const op=WIN.opts;WIN.opts=function(){const r=op.call(this);r[1]=r[1].replace('<h3>Luz</h3>',()=>`<h3>Dibujo</h3><div class="row"><button class="ch ${OPT.cine!==0?'on':''}" data-cine="1">Cine</button><button class="ch ${OPT.cine!==0?'':'on'}" data-cine="0">Historieta</button></div><p>Cine: luz continua, faroles que alumbran de verdad y línea fina. Historieta: escalones de color, trama de puntos y tinta gruesa.</p><h3>Luz</h3>`);return r}}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-cine]');if(!b)return;OPT.cine=+b.dataset.cine;sOpt();ui.draw()});
+{const t=L3.tick;L3.tick=function(){t.call(this);PIEL.md.value=this.on()?1:0}}

@@ -134,6 +134,4 @@ G.copa=(()=>{const g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position,
 // vidriera con marco de aluminio, zócalo y vidrio: la mercadería la dibuja el cuarto de adentro
 vitrine=function(f,w,p,col,top){const L=2.9,S=(o,y,h,a,d,c,m,q=0)=>{const[x,z]=onFace(f,w,p+q,o);cube(x,y,z,f=='x'?d:a,h,f=='x'?a:d,c,m)};S(.07,.16,.4,L+.1,.16,'#5c5654');S(.05,.55,2.05,L-.2,.04,col,'vid');for(const q of[-1,1])S(.08,.5,2.2,.07,.1,'#3a3c42','flat',q*(L/2-.06));S(.08,.5,.07,L,.1,'#3a3c42');S(.08,2.58,.08,L,.1,'#3a3c42');S(.09,.5,2.1,.045,.07,'#3a3c42','flat',.35);S(.1,2.68,.38,L+.2,.18,top)};
 {const ct=Cielo.tick;Cielo.tick=function(dt){ct.call(this,dt);M3.de.value=OPT.q>0?OPT.cine!==0?1:.7:0}}
-// autos estacionados: chapa y gomas lisas, vidrio de verdad
-{const p=Manejo.poste;Manejo.poste=function(...a){const g0=geo;geo=function(m,g,x,y,z,c,...r){return g0(m=='flat'?c=='#1c2432'?'cris':'liso':m,g,x,y,z,c,...r)};try{return p.apply(this,a)}finally{geo=g0}}}
 {const i=FX.init;FX.init=function(...a){i.apply(this,a);moon.shadow.bias=-.0011;moon.shadow.normalBias=.085}}
