@@ -743,3 +743,4 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - Las rondas de autos fallaban en casi toda la ciudad por los estacionados (31 de 303). Con radio 15,1 y medio ancho 0,88 hay unas 260.
 - `Bondi`: uno solo, sobre la ronda de la parada más cercana. Los autos lo ven porque entra en `Vere.C`; no se ponen autos en las manzanas de al lado. Si se traba 5 s, pasa.
 - No confundir con `calle.js`, que es la calle compartida entre jugadores.
+- v80: las hojas (`vU.w` 3) se recortan hasta 2,4 m más cerca del jugador que el resto, para que la copa no lo tape cuando está justo abajo.
