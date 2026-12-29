@@ -735,3 +735,11 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - Cada interior es una sola malla con el material de la ciudad (`Int3.junta`), que se tira al salir. Tipos nuevos en `aU.w`: 32 madera de mueble, 64 tablas, 128 cerámica. La madera se reconoce por color marrón (`tipo`), también en la ciudad.
 - `cube` con `glow` ahora tiene tapa: oscura si es lámpara colgada, color si no.
 - `luz3.js`: la suma de lámparas se comprime para que varias juntas no laven la imagen.
+
+## La calle viva (v79)
+- `vereda.js` (`Vere`): cada persona de `LIFE.A.ped` puede dejar un rato su ronda (`a.q`, con `k`: banco, charla, pausa, cruza, para, sube, vuelve, agacha, manos) y después vuelve. `LIFE.tick` le pregunta a `Vere.ped` y, si hay respuesta, usa esa posición en vez de la ronda. `Vere.suelta` libera asiento y lugar siempre.
+- `Vere.susto` se llama desde `Armas.show` y `Tiros.explota`: corren (`a.mv`, `a.mt`) o se agachan.
+- `Vere.junta` trae cerca a los que quedaron lejos, donde no se ven: misma cantidad de gente y autos, más densidad.
+- Las rondas de autos fallaban en casi toda la ciudad por los estacionados (31 de 303). Con radio 15,1 y medio ancho 0,88 hay unas 260.
+- `Bondi`: uno solo, sobre la ronda de la parada más cercana. Los autos lo ven porque entra en `Vere.C`; no se ponen autos en las manzanas de al lado. Si se traba 5 s, pasa.
+- No confundir con `calle.js`, que es la calle compartida entre jugadores.
