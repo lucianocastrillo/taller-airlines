@@ -12,7 +12,7 @@ const Lompa={Y:[.1,0,-.2,-.4,-.6,-.8,-1,-1.2],R:{},
   li(A,y){const Y=this.Y;if(y>=Y[0])return A[0];for(let i=1;i<Y.length;i++)if(y>=Y[i])return A[i]+(A[i-1]-A[i])*(y-Y[i])/(Y[i-1]-Y[i]);return A[Y.length-1]},
   // ancho que ya tiene el modelo en cada altura
   base(n){if(this.R[n])return this.R[n];const X=this.Y.map(()=>.02),Z=X.slice();for(const d of Mod.pz(n)||[])for(let i=0;i<d.nv;i++){const y=d.P[i*3+1];this.Y.forEach((q,j)=>{if(Math.abs(y-q)<.075){X[j]=Math.max(X[j],Math.abs(d.P[i*3]));Z[j]=Math.max(Z[j],Math.abs(d.P[i*3+2]))}})}return this.R[n]=[X,Z]},
-  tf(k,b,m){const w=this.W[k];if(!w)return null;const B=this.base(`p_${k}_${b}`),g=b=='g'?1.2:1,s=m?-1:1;return(x,y,z)=>{const kx=clamp(this.li(w[0],y)*g/this.li(B[0],y),1,3.4),kz=clamp(this.li(w[1],y)*g/this.li(B[1],y),1,3.4),c=smo(-.25,-1.2,y),a=Math.atan2(z,x),f=1+.045*c*Math.sin(a*5+m*2)+.02*c*Math.sin(a*9+y*7),X=x*kx*f;
+  tf(k,b,m){const w=this.W[k];if(!w)return null;const B=this.base(`p_${k}_${b}`),g=b=='g'?1.2:1,s=m?-1:1;return(x,y,z)=>{const c=smo(-.25,-1.2,y),h=k=='uni'?1:1+.07*smo(.02,-.3,y)+.13*c,kx=clamp(this.li(w[0],y)*g*h/this.li(B[0],y),1,3.9),kz=clamp(this.li(w[1],y)*g*h/this.li(B[1],y),1,3.9),a=Math.atan2(z,x),f=1+.045*c*Math.sin(a*5+m*2)+.02*c*Math.sin(a*9+y*7),X=x*kx*f;
     // para adentro crece menos, así las piernas no se pisan
     return[X*s<0?X*(1-.2*smo(.1,-.3,y)):X,k=='jog'?y<-1.06?-1.06+(y+1.06)*.45:y:y<-1.05?y-.025*c:y,z*kz*f+.012*c]}}};
 const Mod={buf:null,pc:{},
