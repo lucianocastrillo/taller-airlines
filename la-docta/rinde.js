@@ -13,7 +13,7 @@ const Rinde={
     if(!this.x||this.q||++this.nq%10)return f();const q=gl.createQuery();gl.beginQuery(this.x.TIME_ELAPSED_EXT,q);try{f()}finally{gl.endQuery(this.x.TIME_ELAPSED_EXT);this.q=q}},
   // Cada segundo y medio: si se pierden cuadros o la placa va justa, baja; si sobra bastante, sube. Si subir salió mal, no insiste por un minuto
   ver(t){const n=this.F.length;if(t-this.at<1500||n<20)return;this.at=t;const M=this.meta(),mal=this.F.filter(v=>v>M*1.45).length/n;this.fps=Math.round(1000*n/this.F.reduce((a,b)=>a+b,0));const g=this.G.length?this.G.sort((a,b)=>a-b)[this.G.length>>1]:0;this.gms=g;this.F=[];this.G=[];if(OPT.res||mode!='play'||document.hidden)return;
-    if(g?g>M*.97||mal>.06&&g>M*.6:mal>.12){this.tope=this.r-.04;this.topeT=t+6e4;this.poner(this.r*(g?clamp(Math.sqrt(M*.7/g),.8,.95):.92))}
+    if(g?g>M*.86||mal>.06&&g>M*.6:mal>.12){this.tope=this.r-.04;this.topeT=t+6e4;this.poner(this.r*(g?clamp(Math.sqrt(M*.7/g),.8,.95):.92))}
     else if(mal<.04&&(g?g<M*.62:mal<.01)&&this.r<this.max()){if(t>this.topeT)this.tope=9;const q=this.r+.1;if(q<=this.tope)this.poner(q)}},
   // Los programas de la placa se compilan antes de jugar, no en el medio de una pelea
   calentar(){try{const a=R.getRenderTarget();if(!FX.post)FX.init();if(OPT.q)R.setRenderTarget(FX.rt);(R.compileAsync?R.compileAsync(scene,cam):Promise.resolve(R.compile(scene,cam))).catch(()=>0);R.setRenderTarget(a)}catch(e){console.warn('calentar',e)}},

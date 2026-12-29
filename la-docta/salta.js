@@ -1,7 +1,7 @@
 // Saltos de verdad sobre ruedas: la altura es real, así que un banco, una maceta o un auto se saltan, se pisan y se usan.
 // y es a qué altura están las ruedas, vy la velocidad para arriba. El piso puede ser la calle, la tapa de algo bajo, el capó y el techo de un auto o una rampa.
 // ruedas.js sigue dibujando las piruetas; acá se decide cuánto dura el vuelo y dónde se cae.
-const Salta={y:0,vy:0,air:0,t:0,T0:.8,g:26,ov:[],
+const Salta={yc:0,y:0,vy:0,air:0,t:0,T0:.8,g:26,ov:[],
   H:[0,1.65,1.75,2.2,1.1,1.9],
   on(){return Ruedas.on&&!Ruedas.rs&&mode=='play'&&!T&&!In.r&&!me.dead&&!me.drive&&!me.ride?1:0},
   // perfil de un auto: capó, parabrisas en subida, techo, luneta y baúl. l va de la cola (-) a la trompa (+), en metros del juego
@@ -23,7 +23,8 @@ const Salta={y:0,vy:0,air:0,t:0,T0:.8,g:26,ov:[],
   sube(rp){const h=this.H[Ruedas.on]*(rp?1.75:1)*(Peso.V.k>6.5?1.06:1);this.vy=Math.sqrt(2*this.g*h);this.air=1;this.t=0;this.ov=[];this.T0=2*this.vy/this.g;Ruedas.tT=rp?Math.max(1.05,this.T0):Math.min(.98,this.T0);Ruedas.tr=Ruedas.tT},
   // Lo que falta para tocar el piso
   falta(g){return(this.vy+Math.sqrt(Math.max(0,this.vy*this.vy+2*this.g*(this.y-g))))/this.g},
-  tick(dt){const on=this.on(),A=me.a;if(!on&&!(this.y>0)){if(A?.fis){A.fis=0;A.gh=undefined}this.air=0;return}
+  tick(dt){const on=this.on(),A=me.a;this.yc+=((this.y>0?this.y*.85:0)-this.yc)*Math.min(1,dt*9); // la cámara sube con vos
+    if(!on&&!(this.y>0)){if(A?.fis){A.fis=0;A.gh=undefined}this.air=0;return}
     if(mode!='play'||T||In.r||me.drive||me.ride||me.dead){this.y=this.vy=this.air=0;me.y=0;return}
     A.fis=on;const G=Ruedas.gr;if(G){this.air=this.vy=0;const h=G.h??.75;this.y+=(h-this.y)*Math.min(1,dt*22);A.gh=0;me.y=this.y;return}A.gh=undefined;
     const g=this.piso(me.x,me.z,this.y);

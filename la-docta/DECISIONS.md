@@ -751,3 +751,4 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `salta.js` (`Salta`): altura real sobre ruedas. `mide` lee la altura de cada sólido bajo de lo que está dibujado; `s.car` 1 o 2 es un auto estacionado y usa el perfil `P`. `collide` pasa por `Salta.choca` solo para mí y sobre ruedas. La altura viaja en `yr`.
 - `fluido.js` (`Fluido`): `ensayo` crea escondido uno de cada efecto para que los programas se compilen al entrar y `guarda` impide que three los tire. `Gore.fallen` usa el cuerpo que ya caminaba en vez de armar otro, de a uno por cuadro.
 - Con armas y explosiones no hay congelado (`HS`) ni cámara lenta, salvo jefes.
+- v82: la cámara sigue la altura del salto (`Salta.yc`), `Rinde` baja la resolución un poco antes (86 % del cuadro) para que las peleas no pierdan ritmo en Retina, y el techo de los autos ya no se cruza con el parabrisas.
