@@ -48,7 +48,7 @@ const Rig={live:new Set(),v:Array.from({length:12},()=>new THREE.Vector3()),m:[n
     const cL=Math.cos(P2*ph),mid=Math.cos(P2*2*(ph-du/2)),swa=Math.cos(P2*(ph-du/2));
     // ---- cuerpo: baja, rebota, se hamaca y se inclina con la aceleración
     const g=gw*(FK?0:1),B=A.body,b0y=B.position.y/sc,b0z=B.position.z/sc,bx=B.rotation.x,by=B.rotation.y,bz=mvg?0:B.rotation.z;
-    const lnF=S('lnF',Math.max(-.3,Math.min(.34,az*.011/sc+g*run*.2*uz)),11,.8),lnS=S('lnS',Math.max(-.24,Math.min(.24,-ax*.011/sc-dy*v*.006)),10,.75),bnc=g*mix(.026,-.062,run)*mid,gk=(A.grd||0)*(1-g);
+    const lnF=S('lnF',Math.max(-.36,Math.min(.42,az*.013/sc+g*run*.2*uz)),10,.68),lnS=S('lnS',Math.max(-.3,Math.min(.3,-ax*.014/sc-dy*v*.008)),9,.66),bnc=g*mix(.026,-.062,run)*mid,gk=(A.grd||0)*(1-g);
     R.up=Math.max(0,(R.up||0)-dt);const lev=smo(0,.75,R.up);let py=-.014-g*mix(.015,.05,run)+bnc-lev*.42,px=-g*.05*swa*(1-run*.55),pz=0;
     if(!mvg&&!FK&&!atk){const s=Math.sin(t*.55+(L.seed||0));px+=s*.045*(1-gk);py-=Math.abs(s)*.012}
     // empujón del golpe que recibió: el cuerpo se va y los pies salen a buscar equilibrio
