@@ -38,7 +38,7 @@ const Urbe={
   flush(par){if(!this.mat)this.make();const by={};for(const k in W.buckets){const b=W.buckets[k],s=k.slice(k.lastIndexOf('|')+1),gk=(b.det?'d':'')+s;(by[gk]||(by[gk]={s,det:b.det,L:[]})).L.push(b)}
     for(const gk in by){const{s,det,L}=by[gk],G=new THREE.Group();G.matrixAutoUpdate=false;par.add(G);const box=new THREE.Box3(),J=L.filter(b=>this.S[b.mat]&&W.mats[b.mat]),n=J.reduce((a,b)=>a+b.p.length/3,0);
       if(n){const o={mat:'urbe',det,p:new Float32Array(n*3),n:new Float32Array(n*3),u:new Float32Array(n*2),c:new Float32Array(n*3),a:new Uint8Array(n*4)};let v=0;
-        for(const b of J){const S=this.S[b.mat],k=b.p.length/3;o.p.set(b.p,v*3);o.n.set(b.n,v*3);o.u.set(b.u,v*2);o.c.set(b.c,v*3);for(let i=v*4,e=(v+k)*4;i<e;i+=4){o.a[i]=S[0];o.a[i+1]=S[3];o.a[i+2]=S[1];o.a[i+3]=S[2]}v+=k}
+        for(const b of J){const S=this.S[b.mat],k=b.p.length/3;o.p.set(b.p,v*3);o.n.set(b.n,v*3);o.u.set(b.u,v*2);o.c.set(b.c,v*3);for(let i=v*4,e=(v+k)*4;i<e;i+=4){o.a[i]=S[0];o.a[i+1]=S[3];o.a[i+2]=S[1];o.a[i+3]=S[2]}if(b.mat=='flat'&&typeof Int3!='undefined')Int3.tipo(b,o.a,v,k,0);v+=k}
         box.union(this.mesh(G,o).geometry.boundingBox)}
       for(const b of L)if(!J.includes(b))box.union(this.mesh(G,b).geometry.boundingBox);
       this.sec.push({G,box,det,c:box.getCenter(new THREE.Vector3()),h:box.getSize(new THREE.Vector3()).multiplyScalar(.5)})}
