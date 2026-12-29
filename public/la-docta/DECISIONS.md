@@ -702,3 +702,8 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `aU` va como `flat varying`: interpolado daba 7,9999 en vez de 8 y salían puntitos.
 - `G.copa` reemplaza las bolas grandes de hojas; el borde se recorta en el sombreado. Los charcos usan `charca`, aparte del agua del río.
 - En Baja no corre nada de esto, salvo los dibujos nuevos.
+
+## Cuerpos con peso (v73)
+- `peso.js` (`Peso`): `stepPlayer` ya no mueve de golpe, usa una velocidad que llega a la pedida. Ritmos: arrancar 10, frenar 13, media vuelta 8; 18 con el fierro en la mano y 24 cuando va solo por un camino, para no pasarse de los puntos. De corrida completa frena en unos 35 cm.
+- La inclinación la hace `rig.js` con la aceleración real, por eso alcanza con mover distinto.
+- `Peso.gente`: choque de hombros con la gente de la vereda. La ronda de cada uno no cambia: el empujón es un desvío (`a.sx`, `a.sz`) que vuelve solo.
