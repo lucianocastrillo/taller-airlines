@@ -727,3 +727,11 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - Los estacionados dejaron de estar pegados a la malla de la ciudad: son instancias por sector (`Coche.planta`) y comparten geometría y material con el tránsito (`Coche.junto`, `Coche.mat`). Van en `Urbe.sec` con `lo` (cerca y lejos).
 - La ciudad guarda normales y colores empaquetados (`Urbe.mesh`). Entre las dos cosas, la ciudad pasó de 7,9 a 6,5 millones de vértices y cada uno pesa menos.
 - `Fis3.abolla`: hundimiento liso; la normal se inclina con la pendiente en vez de recalcular la malla.
+
+## Tiros, vidrios e interiores (v78)
+- `golpes3.js` (`Gol3`): `zona` dice qué parte tocó la mira, `da` empuja los resortes del cuerpo, `mancha` guarda hasta tres marcas por persona (`PIEL.her`). Las vidrieras de `mate3.js` van en `W.vit`: se rajan, estallan y se arreglan a los 80 s si estás lejos.
+- El destello de golpe y de mareo va al 30 % en Cine: con la piel nueva dejaba al muñeco blanco.
+- `int3.js` (`Int3`): cada mancha de luz del piso (`pool`) anota una lámpara y las seis más cercanas usan los mismos lugares que los faroles de `L3`. Un ambiente sin manchas recibe lámparas en grilla (`falta`), menos la terraza.
+- Cada interior es una sola malla con el material de la ciudad (`Int3.junta`), que se tira al salir. Tipos nuevos en `aU.w`: 32 madera de mueble, 64 tablas, 128 cerámica. La madera se reconoce por color marrón (`tipo`), también en la ciudad.
+- `cube` con `glow` ahora tiene tapa: oscura si es lámpara colgada, color si no.
+- `luz3.js`: la suma de lámparas se comprime para que varias juntas no laven la imagen.

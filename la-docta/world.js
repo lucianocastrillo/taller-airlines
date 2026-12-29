@@ -124,14 +124,14 @@ function bucket(mat,x,z){const k=(DET?'d|':'')+mat+'|'+Math.floor((x+176)/64)+',
 function quad(mat,a,b,c,d,n,uv,col){const k=bucket(mat,(a[0]+c[0])/2,(a[2]+c[2])/2);tmpC.set(col||'#fff');
   for(const[v,t]of[[a,0],[b,1],[c,2],[a,0],[c,2],[d,3]]){k.p.push(...v);k.n.push(...n);k.u.push(uv[t][0],uv[t][1]);k.c.push(tmpC.r,tmpC.g,tmpC.b)}}
 const flat=(mat,x0,z0,x1,z1,y,s=8,col)=>{if(mat=='walk'&&y>.1&&y<.165&&x1-x0>19&&z1-z0>19&&typeof M3!='undefined')M3.cordon(x0,z0,x1,z1,y);quad(mat,[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],[0,1,0],[[x0/s,-z1/s],[x1/s,-z1/s],[x1/s,-z0/s],[x0/s,-z0/s]],col)};
-const flatUV=(mat,x0,z0,x1,z1,y,col)=>quad(mat,[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],[0,1,0],[[0,0],[1,0],[1,1],[0,1]],col);
+const flatUV=(mat,x0,z0,x1,z1,y,col)=>{if(mat=='pool'&&typeof Int3!='undefined')Int3.luz(x0,z0,x1,z1,col);quad(mat,[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],[0,1,0],[[0,0],[1,0],[1,1],[0,1]],col)};
 function box(mat,x0,z0,x1,z1,y0,y1,us,vs,col,top){const w=x1-x0,d=z1-z0,h=y1-y0,U=w/us,V=h/vs,D=d/us;
   quad(mat,[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],[[0,0],[U,0],[U,V],[0,V]],col);
   quad(mat,[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0],[[0,0],[D,0],[D,V],[0,V]],col);
   quad(mat,[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1],[[0,0],[U,0],[U,V],[0,V]],col);
   quad(mat,[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],[[0,0],[D,0],[D,V],[0,V]],col);
   if(top!==null)flat(w>5?'roof':'flat',x0,z0,x1,z1,y1,5,top||'#4d4650')}
-const cube=(x,y,z,w,h,d,col,mat='flat')=>box(mat,x-w/2,z-d/2,x+w/2,z+d/2,y,y+h,1,1,col,mat=='flat'?col:null);
+const cube=(x,y,z,w,h,d,col,mat='flat')=>{box(mat,x-w/2,z-d/2,x+w/2,z+d/2,y,y+h,1,1,col,mat=='flat'?col:null);if(mat=='glow'&&w*d>.04)flat(y>1.4&&h<Math.min(w,d)?'flat':'glow',x-w/2,z-d/2,x+w/2,z+d/2,y+h,1,y>1.4&&h<Math.min(w,d)?'#26222c':h<.06?dark(col,.42):col)};
 const mtx=new THREE.Matrix4(),eul=new THREE.Euler(),qua=new THREE.Quaternion(),v3=new THREE.Vector3(),nm=new THREE.Matrix3();
 function geo(mat,g,x,y,z,col,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){g=g.index?g.toNonIndexed():g;mtx.compose(new THREE.Vector3(x,y,z),qua.setFromEuler(eul.set(rx,ry,rz)),new THREE.Vector3(sx,sy,sz));nm.getNormalMatrix(mtx);tmpC.set(col);
   const k=bucket(mat,x,z),p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;
@@ -264,12 +264,12 @@ function buildings(cx,cz,zone){
   solid(cx-10,cz-10,cx+10,cz+10);
 }
 // Un ambiente al que se entra. gaps: {s:lado, c:centro, t:'d' puerta | 'w' ventana}
-function room(x0,z0,x1,z1,o){const T0=.3,H=3.3,R0={x0,z0,x1,z1,...o,id:W.rooms.length};W.rooms.push(R0);flat('walk',x0,z0,x1,z1,.17,2.4,o.floor||'#c89a6a');
-  for(const sd of['n','s','w','e']){const hz=sd=='n'||sd=='s',a0=hz?x0:z0,a1=hz?x1:z1,f=sd=='n'?z0:sd=='s'?z1-T0:sd=='w'?x0:x1-T0,B4=(p,q,y0,y1,c)=>hz?box('flat',p,f,q,f+T0,y0,y1,1,1,c||o.col,c||o.col):box('flat',f,p,f+T0,q,y0,y1,1,1,c||o.col,c||o.col),S4=(p,q)=>{const L=hz?{x0:p,z0:f,x1:q,z1:f+T0,h:H+.1}:{x0:f,z0:p,x1:f+T0,z1:q,h:H+.1};W.solids.push(L);return L};
-    let p=a0;for(const g of o.gaps.filter(g=>g.s==sd).sort((a,b)=>a.c-b.c)){const w=g.t=='d'?1.8:1.7,l=g.c-w/2,h=g.c+w/2;B4(p,l,.1,H);S4(p,l);p=h;const X=hz?g.c:f+T0/2,Z=hz?f+T0/2:g.c;
+function room(x0,z0,x1,z1,o){const T0=.3,H=3.3,R0={x0,z0,x1,z1,...o,id:W.rooms.length};W.rooms.push(R0);flat(typeof Int3!='undefined'?Int3.piso(o):'walk',x0,z0,x1,z1,.17,2.4,o.floor||'#c89a6a');
+  for(const sd of['n','s','w','e']){const hz=sd=='n'||sd=='s',a0=hz?x0:z0,a1=hz?x1:z1,f=sd=='n'?z0:sd=='s'?z1-T0:sd=='w'?x0:x1-T0,B4=(p,q,y0,y1,c)=>hz?box('flat',p,f,q,f+T0,y0,y1,1,1,c||o.col,c||o.col):box('flat',f,p,f+T0,q,y0,y1,1,1,c||o.col,c||o.col),Z4=(p,q)=>{if(q-p>.2&&typeof Int3!='undefined')Int3.zocalo(sd,hz,f,p,q,T0,o)},S4=(p,q)=>{const L=hz?{x0:p,z0:f,x1:q,z1:f+T0,h:H+.1}:{x0:f,z0:p,x1:f+T0,z1:q,h:H+.1};W.solids.push(L);return L};
+    let p=a0;for(const g of o.gaps.filter(g=>g.s==sd).sort((a,b)=>a.c-b.c)){const w=g.t=='d'?1.8:1.7,l=g.c-w/2,h=g.c+w/2;B4(p,l,.1,H);Z4(p,l);S4(p,l);p=h;const X=hz?g.c:f+T0/2,Z=hz?f+T0/2:g.c;
       if(g.t=='d'){B4(l,h,2.65,H);const d={x:X,z:Z,hz,open:o.open?1:0,lock:o.lock?1:0,col:o.door||'#6a3f2a',r:R0,i:W.doors.length};d.so=S4(l,h);d.so.off=d.open;W.doors.push(d)}
-      else{B4(l,h,.1,1.15);B4(l,h,2.35,H);S4(l,h);W.glass.push({x:X,z:Z,hz,r:R0,w,lit:o.lit,i:W.glass.length})}}
-    B4(p,a1,.1,H);S4(p,a1)}
+      else{B4(l,h,.1,1.15);Z4(l,h);B4(l,h,2.35,H);S4(l,h);W.glass.push({x:X,z:Z,hz,r:R0,w,lit:o.lit,i:W.glass.length})}}
+    B4(p,a1,.1,H);Z4(p,a1);S4(p,a1)}
   box('roof',x0-.35,z0-.35,x1+.35,z1+.35,H,H+.3,5,5,o.roof||'#b8624a',o.roof||'#b8624a');return R0}
 const stash=(x,z,k,w,h,d,c)=>{cube(x,.17,z,w,h,d,c);solid(x-w/2,z-d/2,x+w/2,z+d/2,1);W.loot.push({x,z,k,id:'l'+Math.round(x*10)+'_'+Math.round(z*10)})};
 function house(x0,z0,door,zone){const x1=x0+9,z1=z0+9,col=pick2(TINT[zone]||TINT.alberdi),lit=RND()<.5;

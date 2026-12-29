@@ -144,7 +144,7 @@ class Actor{
     if(look.obj)this.torso=add(g.torso,this.body,0,.15,0);
     else if(look.dog){this.torso=add(g.torso,this.body,0,.55,0);this.rg={};Rig.live.add(this);this.legL=add(g.legL,this.body,-.15,.52,-.4);this.legR=add(g.legR,this.body,.15,.52,-.4);this.armL=add(g.armL,this.body,-.15,.52,.3);this.armR=add(g.armR,this.body,.15,.52,.3)}
     else{Rig.build(this,g,w);
-      this.fm=new THREE.Mesh(faceGeo(look,this.ex='calma',this.dq),this.fmat=pintura(this.mat.clone()));this.fmat.emissive=this.mat.emissive;this.fm.scale.x=w;this.hd.add(this.fm);if(!look.ghost){this.fi=new THREE.Mesh(this.fm.geometry,inkCar);this.fm.add(this.fi)}
+      this.fm=new THREE.Mesh(faceGeo(look,this.ex='calma',this.dq),this.fmat=pintura(this.mat.clone()));PIEL.uh.set(this.fmat,PIEL.her(this.mat));this.fmat.emissive=this.mat.emissive;this.fm.scale.x=w;this.hd.add(this.fm);if(!look.ghost){this.fi=new THREE.Mesh(this.fm.geometry,inkCar);this.fm.add(this.fi)}
       if(look.grill&&!look.mask){this.gs=new THREE.Sprite(Actor.gsm||(Actor.gsm=new THREE.SpriteMaterial({map:Actor.star(),color:'#fff3c4',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));this.hd.add(this.gs)}
       this.hand=new THREE.Group();this.hand.name='mano';this.hand.position.set(-.05,-.165,.0);this.hand.rotation.x=1.35;this.hand.scale.setScalar(.84);this.wriR.add(this.hand);if(look.w)this.setWeapon(look.w);
       if(look.shield)this.shield=add(weaponGeo('escudo'),this.elbL,0,-.4+RY.elb,.1);if(look.moto)Moto.mk(this)}

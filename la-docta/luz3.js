@@ -9,6 +9,7 @@ const L3={N:6,th:{value:1},on:()=>OPT.cine!==0&&OPT.q>0,
     C.lights_pars_begin+=`\nuniform vec4 l3P[${this.N}];uniform vec4 l3C[${this.N}];uniform vec4 l3X[1];\n`;
     C.lights_fragment_end+=`
 if(l3X[0].x>.01){vec3 l3d=vec3(0.),l3s=vec3(0.),l3u=viewMatrix[1].xyz,l3v=normalize(vViewPosition);for(int i=0;i<${this.N};i++){vec3 q=(viewMatrix*vec4(l3P[i].xyz,1.)).xyz+vViewPosition;float d2=dot(q,q),r2=l3P[i].w*l3P[i].w;if(d2>r2)continue;vec3 l=q*inversesqrt(d2);float w=1.-d2/r2,nl=dot(geometryNormal,l),co=.12+.88*smoothstep(-.1,.62,dot(l,l3u)),at=w*w*co/(1.+d2*.05);l3d+=l3C[i].rgb*at*max(0.,(nl+.25)/1.25);l3s+=l3C[i].rgb*at*pow(max(dot(geometryNormal,normalize(l+l3v)),0.),42.)*step(0.,nl);}
+ l3d/=1.+.13*max(l3d.r,max(l3d.g,l3d.b)); // varias lámparas juntas no lavan la imagen
  reflectedLight.directDiffuse+=material.diffuseColor*l3d;reflectedLight.directSpecular+=l3s*l3X[0].y;}
 `},
   // Rampa de luz de la gente y las paredes: la de cine pasa de sombra a luz de a poco; la otra, de golpe
