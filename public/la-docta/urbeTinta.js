@@ -30,7 +30,7 @@ vec3 urbeTinta(vec3 o,vec3 b,vec3 e,vec3 w,vec3 ld,vec3 li){
  float bt=floor(uTi*4.),sd=dot(ld,vec3(.3,.59,.11))/(dot(ld+li,vec3(.3,.59,.11))+1e-4),sh=1.-smoothstep(.1,.28,sd);
  float fw=clamp(1.-length(fwidth(p))*3.,0.,1.),gr=un(p*2.3+bt*3.1)*.55+un(p*9.+vec2(bt))*.45;
  float hx=(p.x+p.y)*3.4+(un(p*.9+bt*1.7)-.5)*.9,ha=smoothstep(.42,.5,abs(fract(hx)-.5))*fw;
- o*=1.-sh*ha*.32;o*=mix(1.,.9+.16*gr,.7*fw);
+ o*=1.-sh*ha*.07;o*=mix(1.,.94+.1*gr,.6*fw);
  return o+e*.0;}`,
   // el afiche: tinta gruesa que respira, luz en escalones con las tintas de la hora, trama de puntos y grano en sombras y cielo
   COMP:`{float dz=texture2D(tD,vU).r;bool sky=dz>.99999;float bt=floor(uUT*4.);
@@ -56,7 +56,7 @@ Tinta.uT={value:0};
 Tinta.car=function(m){if(!m||m.uTc||m.isMeshBasicMaterial)return m;m.uTc=1;const ob=m.onBeforeCompile,k0=m.customProgramCacheKey();
   m.onBeforeCompile=function(s,r){ob&&ob.call(this,s,r);s.uniforms.uTi=Tinta.uT;
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vUtw;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvUtw=(modelMatrix*q).xyz;}');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uTi;varying vec3 vUtw;\n'+Tinta.GLSL).replace('#include <opaque_fragment>','{float L=dot(outgoingLight,vec3(.3,.59,.11)),q=L<.16?.1:L<.42?.3:L<.78?.6:.92;outgoingLight=mix(outgoingLight,outgoingLight*q/max(L,.002),.55);outgoingLight=urbeTinta(outgoingLight,diffuseColor.rgb,totalEmissiveRadiance,vUtw,reflectedLight.directDiffuse,reflectedLight.indirectDiffuse);}\n#include <opaque_fragment>')};
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uTi;varying vec3 vUtw;\n'+Tinta.GLSL).replace('#include <opaque_fragment>','{float L=dot(outgoingLight,vec3(.3,.59,.11)),q=L<.16?.1:L<.42?.3:L<.78?.6:.92;outgoingLight=mix(outgoingLight,outgoingLight*q/max(L,.002),.16);outgoingLight=urbeTinta(outgoingLight,diffuseColor.rgb,totalEmissiveRadiance,vUtw,reflectedLight.directDiffuse,reflectedLight.indirectDiffuse);}\n#include <opaque_fragment>')};
   m.customProgramCacheKey=()=>k0+'|tc';m.needsUpdate=true;return m};
 {const mm=Manejo.mat;Manejo.mat=function(...a){return Tinta.car(mm.apply(this,a))}}
 {const ms=Manejo.mats;Manejo.mats=function(...a){const f=!this.M,M=ms.apply(this,a);if(f&&M)Tinta.car(M.trim);return M}}

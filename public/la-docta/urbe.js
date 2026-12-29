@@ -21,9 +21,9 @@ const Urbe={
   make(){const T=this.arrays();this.U={tA0:{value:T[0]},tA1:{value:T[1]},tA2:{value:T[2]},uLamp:{value:1},uGlow:{value:1},uTi:{value:0}};
     const m=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:bleGrad,side:THREE.DoubleSide});cutout(m);const f=m.onBeforeCompile;
     m.onBeforeCompile=s=>{f(s);Object.assign(s.uniforms,this.U);
-      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aU;varying vec4 vU;varying vec2 vQ;varying vec3 vUw;')
+      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aU;flat varying vec4 vU;varying vec2 vQ;varying vec3 vUw;')
         .replace('#include <uv_vertex>','#include <uv_vertex>\nvU=aU;vQ=uv;vUw=(modelMatrix*vec4(position,1.)).xyz;');
-      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform highp sampler2DArray tA0,tA1,tA2;uniform float uLamp,uGlow,uTi;varying vec4 vU;varying vec2 vQ;varying vec3 vUw;vec4 uTc;\n'+Urbe.GLSL)
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform highp sampler2DArray tA0,tA1,tA2;uniform float uLamp,uGlow,uTi;flat varying vec4 vU;varying vec2 vQ;varying vec3 vUw;vec4 uTc;\n'+Urbe.GLSL)
         .replace('#include <map_fragment>',`{vec2 q=vQ,dx=dFdx(q),dy=dFdy(q);if(vU.w>3.5)q=clamp(q,.003,.997);vec3 l=vec3(q,vU.y);uTc=vU.x<.5?textureGrad(tA0,l,dx,dy):vU.x<1.5?textureGrad(tA1,l,dx,dy):textureGrad(tA2,l,dx,dy);diffuseColor.rgb*=uTc.rgb;}`)
         .replace('#include <emissivemap_fragment>','totalEmissiveRadiance=uTc.rgb*uTc.a*vU.z*.01*uLamp;')
         .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nif(abs(mod(vU.w,4.)-3.)<.5)normal=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));')

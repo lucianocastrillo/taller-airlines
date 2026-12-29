@@ -123,7 +123,7 @@ const tmpC=new THREE.Color();
 function bucket(mat,x,z){const k=(DET?'d|':'')+mat+'|'+Math.floor((x+176)/64)+','+Math.floor((z+112)/64);return W.buckets[k]||(W.buckets[k]={mat,det:DET,p:[],n:[],u:[],c:[]})}
 function quad(mat,a,b,c,d,n,uv,col){const k=bucket(mat,(a[0]+c[0])/2,(a[2]+c[2])/2);tmpC.set(col||'#fff');
   for(const[v,t]of[[a,0],[b,1],[c,2],[a,0],[c,2],[d,3]]){k.p.push(...v);k.n.push(...n);k.u.push(uv[t][0],uv[t][1]);k.c.push(tmpC.r,tmpC.g,tmpC.b)}}
-const flat=(mat,x0,z0,x1,z1,y,s=8,col)=>quad(mat,[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],[0,1,0],[[x0/s,-z1/s],[x1/s,-z1/s],[x1/s,-z0/s],[x0/s,-z0/s]],col);
+const flat=(mat,x0,z0,x1,z1,y,s=8,col)=>{if(mat=='walk'&&y>.1&&y<.165&&x1-x0>19&&z1-z0>19&&typeof M3!='undefined')M3.cordon(x0,z0,x1,z1,y);quad(mat,[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],[0,1,0],[[x0/s,-z1/s],[x1/s,-z1/s],[x1/s,-z0/s],[x0/s,-z0/s]],col)};
 const flatUV=(mat,x0,z0,x1,z1,y,col)=>quad(mat,[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],[0,1,0],[[0,0],[1,0],[1,1],[0,1]],col);
 function box(mat,x0,z0,x1,z1,y0,y1,us,vs,col,top){const w=x1-x0,d=z1-z0,h=y1-y0,U=w/us,V=h/vs,D=d/us;
   quad(mat,[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],[[0,0],[U,0],[U,V],[0,V]],col);

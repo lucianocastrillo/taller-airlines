@@ -693,3 +693,12 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `susp`: resorte y amortiguador para cabeceo, rolido y altura, para todos los autos con `o.b`.
 - `pares`: cosas contra cosas con la caja que las envuelve (no es exacto si están muy giradas). `b.so` es en qué está apoyada; si eso se mueve, se despierta.
 - Tránsito y estacionados: más detalle en `Manejo.low`; el tránsito usa la pintura con reflejo (`Manejo.mat` ahora sirve para instancias). Bolsas `G.bol` y charcos `G.cha`.
+
+## Luz y materiales (v72)
+- `luz3.js` (`L3`): los seis faroles más cercanos se calculan por píxel dentro de los trozos de sombreado de three (`lights_fragment_end`), así alumbran todo lo que recibe luz sin sumar luces de la escena. Los uniformes son arreglos compartidos. De día valen cero.
+- `OPT.cine` (Opciones, Dibujo): Cine es luz continua, línea fina y bordes suavizados al final (FXAA). Historieta es el dibujo de antes.
+- Sombras de la gente: el reflejo de la calle se dibujaba primero, con la gente escondida, y se quedaba con el pedido de rehacer la sombra. `Manejo.sec` ahora guarda y devuelve `needsUpdate`.
+- `mate3.js` (`M3`): dibuja de nuevo las texturas de frentes, vereda, calle, pasto y azotea, con su relieve. Va después de `urbeTinta.js` y no usa `RND()`, así el mapa sale igual. El material `vid` y las ventanas siguen la mirada adentro de un cuarto (`cuarto`): no hay objetos, es una cuenta por píxel. El ladrillo también.
+- `aU` va como `flat varying`: interpolado daba 7,9999 en vez de 8 y salían puntitos.
+- `G.copa` reemplaza las bolas grandes de hojas; el borde se recorta en el sombreado. Los charcos usan `charca`, aparte del agua del río.
+- En Baja no corre nada de esto, salvo los dibujos nuevos.
