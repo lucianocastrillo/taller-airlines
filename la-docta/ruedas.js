@@ -37,7 +37,7 @@ const Ruedas={on:0,tr:0,tT:.7,cn:0,cp:0,ct:0,tn:0,tk:-1,own(){return P.rd||(P.rd
   // y la tabla se despega de los pies y vuelve. Los resortes (Rig.sp) le dan el peso. hv: qué tan alto va, de 0 a 1, con la curva de un salto de verdad.
   wrap2(A,i){if(A.rui===i)return;if(A.rug){A.rug.userData.f?.forEach(q=>A.rug.add(q));A.rug.parent?.remove(A.rug);A.rug.traverse(o=>o.material&&o.material!=outMat&&o.material.dispose())}A.rui=i;A.rug=i?this.mesh(i):null;A.root.rotation.z=0;A.rk={};if(A.rug){(A.lift||A.root).add(A.rug);if(i==1&&A.footL)A.rug.userData.f.forEach((q,k)=>A[k?'footR':'footL'].add(q))}},
   pose(A,i,o,mv,dt,tr,tk,T=.7){A.hop=0;A.pies=A.manos=null;A.hya=0;this.wrap2(A,i);if(!i||!A.legL)return;if(i==2)return this.skate(A,mv,dt,tr,tk,T);const S=A.rk,sp=(k,t,w,z)=>Rig.sp(S,k,t,w,z,dt),L=A.armL.rotation,R0=A.armR.rotation,l=A.legL.rotation,r=A.legR.rotation,G=A.rug,B=A.body,X=A.torso.rotation,sk=i==2||i==5,big=T>1,ry=A.root.rotation.y,yr=dt>0?clamp(wrap(ry-(S.ry??ry))/dt,-9,9):0;S.ry=ry;
-    const px=A.root.position.x,pz=A.root.position.z,vv=dt>0?Math.min(14,Math.hypot(px-(S.px??px),pz-(S.pz??pz))/dt):0;S.px=px;S.pz=pz;const v=sp('v',vv,9,1),air=tr>0&&tk!=5,gr=tr>0&&tk==5,u=air?1-tr/T:0,pop=.1,q=air?clamp((u-pop)/(1-pop),0,1):0,hv=air&&u>pop?4*q*(1-q):0,H=hv*(big?3.7:sk?1.55:1.4);
+    const px=A.root.position.x,pz=A.root.position.z,vv=dt>0?Math.min(14,Math.hypot(px-(S.px??px),pz-(S.pz??pz))/dt):0;S.px=px;S.pz=pz;const v=sp('v',vv,9,1),air=tr>0&&tk!=5,gr=tr>0&&tk==5,u=air?1-tr/T:0,pop=.1,q=air?clamp((u-pop)/(1-pop),0,1):0,hv=air&&u>pop?4*q*(1-q):0,H=A.fis?0:hv*(big?3.7:sk?1.55:1.4);
     // al despegar y al caer, las rodillas cargan y absorben
     if(air&&!S.air){S.air=1}else if(!air&&S.air){S.air=0;sp('cr',0,9,.5);S.cr.v+=big?11:7.5;S.lt=.5}S.lt=Math.max(0,(S.lt||0)-dt);
     const t=S.t=(S.t||0)+dt,ph=S.ph=(S.ph||0)+dt*(mv?.55+v*.11:0),lean=sp('le',mv&&!air?clamp(-yr*(i==3?.12:.095),-.48,.48):0,8,.62),sl=sp('sl',sk&&mv&&!air&&Math.abs(yr)>4.6&&v>5?Math.sign(yr)*1.15:0,11,.7),base=sk?.58:i==1?.34:0,tuck=air?(u<pop?0:Math.sin(Math.min(1,q*1.15)*3.14)*(big?1.05:.92)):0,cr=clamp(sp('cr',(air&&u<pop?.95:base+Math.abs(lean)*.7+(gr?.55:0))*(air&&u>=pop?.25:1),air?26:13,.55),-.15,1.35),c=clamp(cr+tuck,0,1.55);
@@ -55,7 +55,7 @@ const Ruedas={on:0,tr:0,tT:.7,cn:0,cp:0,ct:0,tn:0,tk:-1,own(){return P.rd||(P.rd
     if(i==4){const s=ph*6.283;X.set(.3+c*.2,0,0);lim(L,-1.35,0,.02);lim(R0,-1.35,0,-.02);if(mv&&!air){lim(l,Math.sin(s)*.7,0,-.06);lim(r,-Math.sin(s)*.7,0,.06)}y=0;gZ=.25;G.rotation.z=Math.sin(t*17)*.012*Math.min(1,v/4)}
     const z0=i==4?.25:0,b0=B.position.y,bZ0=B.position.z;y-=i==3||i==4?0:drop;
     if(gr){ // baranda: tabla cruzada, rodillas flojas y brazos que buscan el equilibrio
-      const w=Math.sin(t*7.5)*.09+Math.sin(t*3.1)*.12;A.hop=.75;y+=.75;gY=.75;if(sk)G.rotation.y=1.571;A.root.rotation.z=w*.8;X.z+=-w*1.7;X.x-=.12;lim(L,-.35,0,-1.35-w*2.4);lim(R0,-.35,0,1.35-w*2.4)}
+      const w=Math.sin(t*7.5)*.09+Math.sin(t*3.1)*.12;const gh=A.gh??.75;A.hop=gh;y+=gh;gY=gh;if(sk)G.rotation.y=1.571;A.root.rotation.z=w*.8;X.z+=-w*1.7;X.x-=.12;lim(L,-.35,0,-1.35-w*2.4);lim(R0,-.35,0,1.35-w*2.4)}
     else if(air){const w=(k,a=0,b=1)=>{const s=clamp((q-a)/(b-a),0,1);return s*s*(3-2*s)*6.283*k},hold=Math.sin(Math.min(1,q)*3.14),C=1.25,spin=(py,pz2,a)=>{B.rotation.x+=a;const p=py-C,k=Math.cos(a),n=Math.sin(a);return[C+p*k-pz2*n,p*n+pz2*k]};A.hop=H;gY=H;by=H;const nose=u<pop?-u/pop*.35:(q<.35?-.75*(1-q/.35)*Math.min(1,q/.07):q>.75?.16*(q-.75)/.25:0),far=sk?hold*.3:0;
       if(sk){G.rotation.x=nose;if(q<.3)R0.x-=.5*hold}
       if(sk&&tk==0){if(big){R0.set(-.45*hold-.3,0,-.15);L.set(-2.6*hold-.4,0,-.5);X.x+=.75*hold;X.y-=.25*hold}by+=.02}
@@ -82,7 +82,7 @@ const Ruedas={on:0,tr:0,tT:.7,cn:0,cp:0,ct:0,tn:0,tk:-1,own(){return P.rd||(P.rd
   // Skate: los pies van clavados a la tabla (o al piso cuando empuja) y la cadera, el torso y los brazos se acomodan arriba.
   // Rig.pisa dobla las piernas hasta esos puntos. Todo en el espacio de A.lift: el piso es 0 y se avanza hacia +z.
   skate(A,mv,dt,tr,tk,T){const S=A.rk,sp=(k,t,w,z)=>Rig.sp(S,k,t,w,z,dt),G=A.rug,B=A.body,X=A.torso.rotation,L=A.armL.rotation,R=A.armR.rotation,sc=A.look.scale||1,big=T>1,C1=(a,b,x)=>smo(a,b,x),rp=A.root.position,ry=A.root.rotation.y,yr=dt>0?clamp(wrap(ry-(S.ry??ry))/dt,-9,9):0;S.ry=ry;
-    const vv=dt>0?Math.min(14,Math.hypot(rp.x-(S.px??rp.x),rp.z-(S.pz??rp.z))/dt):0;S.px=rp.x;S.pz=rp.z;const v=sp('v',vv,9,1),t=S.t=(S.t||0)+dt,air=tr>0&&tk!=5,gr=tr>0&&tk==5,u=air?1-tr/T:0,pop=.13,q=air?clamp((u-pop)/(1-pop),0,1):0,H=4*q*(1-q)*(big?3.5:1.25);
+    const vv=dt>0?Math.min(14,Math.hypot(rp.x-(S.px??rp.x),rp.z-(S.pz??rp.z))/dt):0;S.px=rp.x;S.pz=rp.z;const v=sp('v',vv,9,1),t=S.t=(S.t||0)+dt,air=tr>0&&tk!=5,gr=tr>0&&tk==5,u=air?1-tr/T:0,pop=.13,q=air?clamp((u-pop)/(1-pop),0,1):0,H=A.fis?0:4*q*(1-q)*(big?3.5:1.25);
     if(air)S.air=1;else if(S.air){S.air=0;sp('ab',0,11,.42);S.ab.v+=big?4.4:2.9}const ab=sp('ab',0,11,.42);
     const lean=sp('le',mv&&!air?clamp(-yr*.1,-.5,.5):0,8,.62),sl=sp('sl',mv&&!air&&!gr&&Math.abs(yr)>4.6&&v>5?Math.sign(yr)*1.15:0,10,.7);A.root.rotation.z=lean;
     for(const w of G.userData.wh)w.rotation.x+=v*dt/.062;if(Math.abs(sl)>.35&&dt>0&&Math.random()<dt*40)puff(rp.x,.25,rp.z,'#c8c4cc',1,1.2,.9,.45);
@@ -92,7 +92,7 @@ const Ruedas={on:0,tr:0,tT:.7,cn:0,cp:0,ct:0,tn:0,tk:-1,own(){return P.rd||(P.rd
     const hold=Math.sin(q*3.1416);let gY=H,gx=0,gy=sl,gz=lean*.4,spin=0,deja=0;
     if(air){gx=u<pop?-.62*C1(.05,pop,u):q<.42?-.62*(1-C1(0,.42,q))+.1*C1(.2,.42,q):.1*(1-C1(.42,.9,q));const w=(k,a,b)=>C1(a,b,q)*6.2832*k;
       if(tk==1){gz=w(big?2:1,.14,.72);deja=C1(.08,.2,q)*(1-C1(.68,.82,q));gx*=.55}if(tk==2){gy=-w(big?1:.5,.12,.7);deja=C1(.08,.2,q)*(1-C1(.68,.82,q));gx*=.55}if(tk==3){spin=w(big?1.5:1,.05,.93)/(big?1.5:1);gy=spin}}
-    if(gr){gY=.72;gy=-1.5;const w=Math.sin(t*7.5)*.07+Math.sin(t*3.1)*.1;gz=0;A.root.rotation.z=w*.55;S.w=w}
+    if(gr){gY=A.gh??.72;gy=-1.5;const w=Math.sin(t*7.5)*.07+Math.sin(t*3.1)*.1;gz=0;A.root.rotation.z=w*.55;S.w=w}
     G.position.set(0,gY,0);G.rotation.set(0,0,0);G.quaternion.setFromEuler(Rig.e.set(gx,gy,gz,'YXZ'));Rig.e.order='XYZ';A.hop=gY;
     // en la voltereta la tabla gira sobre su centro, no sobre las ruedas
     if(tk==1&&air){const c=.18;G.position.y+=c-c*Math.cos(gz)*Math.cos(gx);G.position.x+=c*Math.sin(gz)*Math.cos(gy);G.position.z-=c*Math.sin(gx)}

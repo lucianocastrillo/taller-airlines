@@ -19,11 +19,10 @@ const PIEL={md:{value:1},
 float plg(vec3 p,float w){return n3(vec3(p.x*5.+p.y*4.,p.y*15.,p.z*5.+p.y*3.))*.65+n3(vec3(p.x*9.-p.y*7.,p.y*27.,p.z*9.))*.35;}`,
   nor:`mI=mod(vMq+.25,16.);mI=floor(mI);mP=floor((vMq+.25)/16.);mF=clamp(1.-length(fwidth(vSp))*38.,0.,1.);
 if(uMd<.5||vMq<.5){vec3 q=vSp*vec3(13.,9.,13.);normal=normalize(normal+(vec3(n3(q),n3(q+31.),n3(q+57.))-.5)*.26);}
-else if(mI>9.5&&mP<2.5)discard;
 else if(mF>.01){vec3 q=vSp,g=vec3(0.);
  if(mI<1.5){vec3 u=q*150.;g=(vec3(n3(u),n3(u+31.),n3(u+57.))-.5)*.2;u=q*34.;g+=(vec3(n3(u),n3(u+31.),n3(u+57.))-.5)*.16;}
  else if(mI<4.5){float y=q.y,k=mP<.5?.35+.65*(1.-smoothstep(.06,.24,y))+.35*smoothstep(.36,.52,y):mP<1.5?.3+.8*exp(-pow((y+.35)*9.,2.))+.8*smoothstep(-.5,-.62,y):mP<2.5?.3+.8*exp(-pow((y+.62)*6.,2.))+.9*smoothstep(-.92,-1.1,y)+.5*smoothstep(-.2,.0,y):.4;
-  float e=.018,a=plg(q,1.),b=plg(q+vec3(0.,e,0.),1.),c=plg(q+vec3(e,0.,0.),1.);g=vec3((a-c),(a-b),0.)*(mI>3.5?3.6:4.8)*k;
+  float e=.018,a=plg(q,1.),b=plg(q+vec3(0.,e,0.),1.),c=plg(q+vec3(e,0.,0.),1.);g=vec3((a-c),(a-b),0.)*(mI>3.5?2.2:1.7)*k;q*=vec3(13.,9.,13.);g+=(vec3(n3(q),n3(q+31.),n3(q+57.))-.5)*.26;q=vSp;
   if(mI>3.5){vec3 u=q*46.;g+=(vec3(n3(u),n3(u+31.),n3(u+57.))-.5)*.34;}}
  else if(mI<5.5){float an=atan(q.x,q.z+.02);g=vec3(cos(an),0.,-sin(an))*(n3(vec3(an*17.,q.y*3.+q.x*6.,1.))-.5)*1.1;}
  mN=g;normal=normalize(normal+normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]))*0.+(vec4(g,0.)).xyz*mF);}
@@ -38,13 +37,14 @@ else if(mF>.01){vec3 q=vSp,g=vec3(0.);
  if(mI<1.5){ // piel: manchas finas, más roja en nariz, orejas y nudillos, grasa en la frente
   float a=n3(vSp*9.),b=n3(vSp*42.),c=n3(vSp*120.);float ro=mP>3.5?.55:mP>2.5?.7:.2;O*=.93+.1*a+.07*(b-.5)*mF+.1*(c-.5)*mF;O*=mix(vec3(1.),vec3(1.07,.93,.9),ro*smoothstep(.35,.75,a));
   O+=dc*vec3(.42,.09,.04)*smoothstep(-.45,0.,nl)*(1.-smoothstep(0.,.42,nl))*li;O+=dc*vec3(.9,.25,.12)*pow(clamp(dot(-ld,vd),0.,1.),2.)*fr*li;
-  float g=.75+.5*b;O+=lc*so*(pow(nh,14.)*.05+pow(nh,58.)*.13*g);O+=uLr*bo*.2;}
+  float g=.75+.5*b;O+=lc*so*(smoothstep(.5,.62,pow(nh,22.))*.035+pow(nh,70.)*.06*g);O+=uLr*smoothstep(.45,.6,bo)*.14;}
  else if(mI<3.5){ // tela y jean: trama de cerca, pelusa en el borde, casi sin brillo
   vec2 tq=vec2(abs(vNp.x)>.72?vSp.z:vSp.x,vSp.y)*(mI>2.5?190.:150.);float tf=clamp(1.-length(fwidth(tq))*.75,0.,1.),lu=dot(dc,vec3(.33));
   float tr=mI>2.5?abs(fract((tq.x+tq.y)*.42)-.5)*2.-.5+.5*(n3(vec3(tq*.09,1.))-.5):abs(fract(tq.x*.5+.25*mod(floor(tq.y*.5),2.))-.5)+abs(fract(tq.y*.5)-.5)-.5;O*=1.-.26*tf*tr;
-  float a=n3(vSp*6.),b=n3(vSp*27.);O*=(.93+.12*a+.05*(b-.5))*(1.-.12*smoothstep(.45,.95,lu));
+  float a=n3(vSp*6.),b=n3(vSp*27.);O*=(.93+.12*a+.05*(b-.5))*(1.-.16*smoothstep(.45,.95,lu));
+  O*=1.-(mI>2.5?.17:.07)*smoothstep(.5,.56,n3(vSp*vec3(8.,5.,8.)+n3(vSp*31.)*.5)); // parches de pincel
   if(mI>2.5){float de=smoothstep(.25,.8,n3(vSp*vec3(7.,4.,7.)+3.))*.16+.12*exp(-pow((vSp.y+.6)*5.,2.));O=mix(O,O*1.45+li*.012,de);}
-  O+=(dc*.6+.035)*pow(1.-nv,3.)*(.25+.5*li);O+=uLr*bo*.34*(.5+lu);O+=(1.-smoothstep(0.,.13,lu))*(vec3(.06,.07,.1)*smoothstep(.12,.6,fr+.2*bo)+.008);}
+  O+=uLr*smoothstep(.45,.6,bo)*.16*(.5+lu);O+=(1.-smoothstep(0.,.13,lu))*(vec3(.06,.07,.1)*smoothstep(.12,.6,fr+.2*bo)+.008);}
  else if(mI<4.5){float b=n3(vSp*38.),a=n3(vSp*8.);O*=.86+.16*a-.08*b;O+=lc*so*(pow(nh,7.)*.05+pow(nh,26.)*.15*(.5+.8*b));O+=mix(uLr,vec3(.5,.58,.7)*li,.5)*fr*.42;}
  else if(mI<5.5){float an=atan(vSp.x,vSp.z+.02),st=n3(vec3(an*26.,vSp.y*2.2+vSp.x*7.,4.)),t=dot(normal,normalize(h+(st-.5)*.7));O*=.72+.5*st;O+=(dc*.9+.03)*lc*so*pow(max(t,0.),22.)*.5;O+=uLr*bo*.32;}
  else if(mI<7.5){ // ojo mojado: sombra del párpado arriba y un punto de luz que siempre está
@@ -58,4 +58,6 @@ else if(mF>.01){vec3 q=vSp,g=vec3(0.);
  else O=mix(O,O*1.2+vec3(.03,.022,.02),.7);
  // manchas de los tiros: entran en la tela o la piel y se secan en el borde
  for(int i=0;i<3;i++){float w=uH[i].w;if(w<.01)continue;float pa=floor(w/10.+.001),r=w-pa*10.;if(abs((mP>2.5&&mP<3.5?1.:mP)-pa)>.5)continue;float d=length((vSp-uH[i].xyz)*vec3(1.,.8,1.))+.045*(n3(vSp*26.)-.5)+.03*(n3(vSp*70.)-.5),k=smoothstep(r,r*.55,d);if(k>.01){O=mix(O,vec3(.16,.012,.014)*(.35+.9*li)*(1.-.5*smoothstep(r*.4,r*.12,d)),k*.92);O+=lc*so*pow(nh,40.)*.25*k;}}
+ // color más lleno y sombra con cuerpo
+ {float L=dot(O,vec3(.3,.59,.11));O=max(vec3(0.),mix(vec3(L),O,mI<1.5?1.04:1.12));O*=.9+.16*smoothstep(.02,.4,L);}
  outgoingLight=O;`};

@@ -744,3 +744,10 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `Bondi`: uno solo, sobre la ronda de la parada más cercana. Los autos lo ven porque entra en `Vere.C`; no se ponen autos en las manzanas de al lado. Si se traba 5 s, pasa.
 - No confundir con `calle.js`, que es la calle compartida entre jugadores.
 - v80: las hojas (`vU.w` 3) se recortan hasta 2,4 m más cerca del jugador que el resto, para que la copa no lo tape cuando está justo abajo.
+
+## Personajes ilustrados otra vez, saltos y fluidez (v81)
+- El modo Cine les había sacado a las personas la tinta, la sombra neta y las rayas de pliegue, y quedaban como muñecos inflados. Ahora la ciudad sigue en Cine y la gente vuelve a ser ilustración: `perGrad` (dos tonos propios), contorno entero (`L3.th` 1), rayas de pliegue visibles. No volver a suavizarlas.
+- `Lompa.ho` baja y mete el hombro para que la manga nazca del torso.
+- `salta.js` (`Salta`): altura real sobre ruedas. `mide` lee la altura de cada sólido bajo de lo que está dibujado; `s.car` 1 o 2 es un auto estacionado y usa el perfil `P`. `collide` pasa por `Salta.choca` solo para mí y sobre ruedas. La altura viaja en `yr`.
+- `fluido.js` (`Fluido`): `ensayo` crea escondido uno de cada efecto para que los programas se compilen al entrar y `guarda` impide que three los tire. `Gore.fallen` usa el cuerpo que ya caminaba en vez de armar otro, de a uno por cuadro.
+- Con armas y explosiones no hay congelado (`HS`) ni cámara lenta, salvo jefes.
