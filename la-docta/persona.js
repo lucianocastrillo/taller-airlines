@@ -4,6 +4,17 @@
 const CUER={f:{n:'Flaco',ax:.222,lx:.1},m:{n:'Medio',ax:.252,lx:.112},p:{n:'Panzón',ax:.29,lx:.142},g:{n:'Grandote',ax:.318,lx:.15}},
   CARA={larga:'Larga',redonda:'Redonda',cuadrada:'Cuadrada',menuda:'Menuda'},NARI={gancho:'Ganchuda',papa:'De papa',chica:'Chiquita',larga:'Caída'},ALTU={b:['Petiso',.92],n:['Normal',1],a:['Alto',1.07]};
 const PATS=['liso','rayas','cuadros','camu','lunares','leopardo','batik','finas','calaveras','llamas'];
+// Lompas: todos los largos caen anchos y rectos desde la cadera, bien oxford, y tapan la zapatilla. Se ensancha el modelo que ya hay
+// hasta el ancho pedido en cada altura, así las costuras y los agujeros van con la tela. W: medio ancho a cada altura (de costado, de frente a atrás)
+const Lompa={Y:[.1,0,-.2,-.4,-.6,-.8,-1,-1.2],R:{},
+  W:{ancho:[[.08,.105,.135,.145,.155,.17,.19,.215],[.1,.135,.155,.16,.165,.185,.215,.26]],jog:[[.08,.11,.142,.152,.158,.166,.176,.186],[.1,.135,.16,.166,.17,.18,.2,.232]],
+    chupin:[[.075,.1,.125,.13,.135,.142,.152,.165],[.095,.125,.145,.146,.148,.158,.176,.205]],roto:[[.08,.105,.132,.138,.144,.154,.168,.185],[.1,.13,.15,.153,.157,.17,.192,.226]],uni:[[.075,.095,.12,.122,.122,.125,.12,.1],[.095,.12,.135,.135,.133,.135,.125,.11]]},
+  li(A,y){const Y=this.Y;if(y>=Y[0])return A[0];for(let i=1;i<Y.length;i++)if(y>=Y[i])return A[i]+(A[i-1]-A[i])*(y-Y[i])/(Y[i-1]-Y[i]);return A[Y.length-1]},
+  // ancho que ya tiene el modelo en cada altura
+  base(n){if(this.R[n])return this.R[n];const X=this.Y.map(()=>.02),Z=X.slice();for(const d of Mod.pz(n)||[])for(let i=0;i<d.nv;i++){const y=d.P[i*3+1];this.Y.forEach((q,j)=>{if(Math.abs(y-q)<.075){X[j]=Math.max(X[j],Math.abs(d.P[i*3]));Z[j]=Math.max(Z[j],Math.abs(d.P[i*3+2]))}})}return this.R[n]=[X,Z]},
+  tf(k,b,m){const w=this.W[k];if(!w)return null;const B=this.base(`p_${k}_${b}`),g=b=='g'?1.2:1,s=m?-1:1;return(x,y,z)=>{const kx=clamp(this.li(w[0],y)*g/this.li(B[0],y),1,3.4),kz=clamp(this.li(w[1],y)*g/this.li(B[1],y),1,3.4),c=smo(-.25,-1.2,y),a=Math.atan2(z,x),f=1+.045*c*Math.sin(a*5+m*2)+.02*c*Math.sin(a*9+y*7),X=x*kx*f;
+    // para adentro crece menos, así las piernas no se pisan
+    return[X*s<0?X*(1-.2*smo(.1,-.3,y)):X,k=='jog'?y<-1.06?-1.06+(y+1.06)*.45:y:y<-1.05?y-.025*c:y,z*kz*f+.012*c]}}};
 const Mod={buf:null,pc:{},
   hash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>13;h=Math.imul(h,0x5bd1e995);return(h^h>>>15)>>>0},
   // Contextura, cara y nariz de una pinta. Con clase (jugadores) no miran la ropa, que cambia con lo que se pone
@@ -45,7 +56,7 @@ const Mod={buf:null,pc:{},
     let p=L.cresta?'cresta':L.hair||'short';const tapa=on&&h!='vincha'&&h!='corona';if(p!='bald'){if(tapa){if(h!='capucha')rl.push([MODI['pelo_'+p+'_g']?'pelo_'+p+'_g':p=='rapado'?'pelo_rapado':'pelo_g',H])}else rl.push(['pelo_'+p,H])}
     if(on)rl.push(['gorra_'+h,H]);
     {const t=Tat.de(L,'tcu',2,0);g.torso=this.junta(rl,col,0,t&&{...t,p:'cue'})}g.torso.userData.nb=nb;
-    const lg=L.uni?'uni':L.legs=='pollera'?'calza':L.legs||'ancho',ft=L.uni?'borcego':L.feet||'gordas';for(const[k,m]of[['legL',1],['legR',0]]){const q=B(k),kw=y=>{const e=smo(-RY.knee-.1,-RY.knee+.1,y);return[q,q+1,e]};g[k]=this.junta([[`p_${lg}_${pb}`,kw],[`z_${ft}_${pb}`,q+2],...L.uni?[['cana_'+pb,q+1]]:ft=='borce'?[['zcana_'+pb,q+1]]:[]],col,m,Tat.de(L,m?'tpi':'tpd',1,m?0:1))}
+    const lg=L.uni?'uni':L.legs=='pollera'?'calza':L.legs||'ancho',ft=L.uni?'borcego':L.feet||'gordas';for(const[k,m]of[['legL',1],['legR',0]]){const q=B(k),kw=y=>{const e=smo(-RY.knee-.1,-RY.knee+.1,y);return[q,q+1,e]};g[k]=this.junta([[`p_${lg}_${pb}`,kw,Lompa.tf(lg,pb,m)],[`z_${ft}_${pb}`,q+2],...L.uni?[['cana_'+pb,q+1]]:ft=='borce'?[['zcana_'+pb,q+1]]:[]],col,m,Tat.de(L,m?'tpi':'tpd',1,m?0:1))}
     for(const k of['armL','armR'])g[k]=this.brazo1(L,k);
     return g},
   // Un brazo con su mano. mp: pose de la mano, si no es la de siempre
