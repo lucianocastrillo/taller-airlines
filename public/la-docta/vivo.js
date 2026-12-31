@@ -116,7 +116,7 @@ const D_spd=()=>(D?.spd||5.6)*1.02;
   let sh=0;addEventListener('keydown',e=>{if(mode!='play'||ui.cur||e.target.tagName=='INPUT'||e.target.tagName=='TEXTAREA'||e.ctrlKey||e.metaKey)return;const para=()=>{e.preventDefault();e.stopImmediatePropagation()};
     if(Vivo.E&&[' ','Shift','e'].includes(e.key)){para();if(!e.repeat)Vivo.safa();return}
     if(e.key==' '&&!Salta.on()&&!Gua.on){if(e.repeat)return;if(Vivo.aire){const m=closest(3.4);if(m&&!me.safe){para();basic(m)}return}if(Vivo.espacio()&&Vivo.salta())para();return}
-    if(e.key=='Shift'&&!e.repeat&&!Gua.on&&Pelota.tm<0){const n=performance.now();if(n-sh<380&&(me.dv||me.roll||Vivo.i&&Vivo.aire)){sh=0;if(Vivo.desliza()){para();return}}sh=n}},true);
+    },true);
   // en el teléfono: dos toques al botón de rodar deslizan
   let tq=0;addEventListener('click',e=>{if(!e.target.closest?.('[data-roll]')||mode!='play')return;const n=performance.now();if(n-tq<420&&Vivo.desliza()){tq=0;e.stopImmediatePropagation();return}tq=n},true)}
 { // los enemigos
