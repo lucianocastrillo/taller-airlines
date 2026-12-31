@@ -795,3 +795,10 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `puntero.js` es el único que pide y suelta la traba del mouse. Si la suelta el juego, el navegador la vuelve a dar sin cartel; si la suelta Escape, hace falta un click.
 - `choque3.js` reemplaza la grilla por cajas giradas (SAT) con el tamaño dibujado del auto. La grilla sigue para la gente y la inteligencia de la calle.
 - El lago abre su zona de choque y `Agua.prof` dice la profundidad. La superficie es opaca, así que lo que baja queda tapado sin hacer un pozo.
+
+## v90: sin rol, rueda de acciones y dealer
+- `libre.js` deja P.lvl fijo en el máximo en vez de sacar cada control de nivel (hay más de cien). El nivel viejo queda en P.lvO. `calc` usa siempre la cuenta pareja que ya tenía el modo aguante.
+- El equipo se sigue viendo puesto pero no suma. Los precios de fierros y autos suben porque las recompensas ahora son las del nivel máximo.
+- Teclas: `Teclas.NU` traduce las de fábrica a las nuevas. Una función con '' no tiene tecla. Lo que cada uno cambió a mano se respeta.
+- Auto robado: por dentro reemplaza a P.car y guarda el tuyo en P.afa. Se devuelve solo al alejarse o al venderlo.
+- Mercadería, precios y barrios son inventados. No hay nada sobre cómo se hace ni marcas reales.

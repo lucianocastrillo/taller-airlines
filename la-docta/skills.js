@@ -78,6 +78,6 @@ const SKX={tex:{},decals:[],kb:[],slow:0,zoom:0,fired:{},combos:0,
       buff:'Te agrandás '+(b.t||0)+' s: '+[b.dmg&&'+'+pc(b.dmg)+' de daño',b.def&&'+'+pc(b.def)+' de defensa',b.spd&&'+'+pc(b.spd)+' de velocidad',b.as&&'+'+pc(b.as)+' de golpes',b.reg&&'te vas curando'].filter(Boolean).join(', '),
       ult:`La definitiva: pega a todo lo que haya en ${s.r} m`+(s.hl?` y te cura ${pc(s.hl)} de la vida`:'')+(s.b?', y después andás más rápido':'')}[s.k]||'';
     let x=d+(s.stun?`, y lo deja boleado ${String(s.stun).replace('.',',')} s`:'')+(s.push?', y lo revolea lejos':'')+(s.slow?', y lo deja patinando':'')+(s.crit?', con más chance de crítico':'')+'.';
-    if(s.mk){const p=C.find(o=>o.pay?.mk==s.mk);x+=` <b class="cb">Combo:</b> deja al enemigo ${MARKS[s.mk].n}${s.k=='zone'?' (la mancha marca al que la pisa)':''}. Rematalo con ${p.n}.`}
-    if(s.pay){const p=C.find(o=>o.mk==s.pay.mk);x+=` <b class="cb">Combo:</b> si está ${MARKS[s.pay.mk].n} (por ${p.n}, tuya o de un amigo) pega ${Math.round((s.pay.m-1)*100)}% más${s.pay.stun?' y lo deja más boleado':''}${s.pay.push?' y lo revolea':''}: «${s.pay.n}».`}
+    if(s.mk){const p=C.find(o=>o.pay?.mk==s.mk);x+=` <b class="cb">Combo:</b> deja al enemigo ${MARKS[s.mk].n}${s.k=='zone'?' (la mancha marca al que la pisa)':''}. ${p?`Rematalo con ${p.n}.`:''}`}
+    if(s.pay){const p=C.find(o=>o.mk==s.pay.mk);x+=` <b class="cb">Combo:</b> si está ${MARKS[s.pay.mk].n} (por ${p?.n||'otro ataque'}, tuya o de un amigo) pega ${Math.round((s.pay.m-1)*100)}% más${s.pay.stun?' y lo deja más boleado':''}${s.pay.push?' y lo revolea':''}: «${s.pay.n}».`}
     return x}};
