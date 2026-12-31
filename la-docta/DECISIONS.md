@@ -753,3 +753,8 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - Con armas y explosiones no hay congelado (`HS`) ni cámara lenta, salvo jefes.
 - v82: la cámara sigue la altura del salto (`Salta.yc`), `Rinde` baja la resolución un poco antes (86 % del cuadro) para que las peleas no pierdan ritmo en Retina, y el techo de los autos ya no se cruza con el parabrisas.
 - v83: `Salta.junta` arma cada cuadro la lista `V` de vehículos cercanos (estacionados, tránsito, el tuyo, los de otros, policía, bondi, trole) como cajas giradas; `saca` empuja, `alto` da la altura y si estás arriba te lleva. `esp` conserva la velocidad mientras se espera contra el borde subiendo. A pie se usa la misma lista sin tu auto ni los estacionados (esos ya chocan). Los autos y el bondi no frenan por vos si estás en el aire o en un techo.
+
+## Que no caliente (v84)
+- `fresco.js` (`Fresco`): `Rinde` subía la nitidez hasta usar el 86 % del cuadro y prendía los ventiladores. Ahora el techo es 56 % de un cuadro de 60 (`TOPE`) y solo sube por debajo de 36 % (`SUBE`), siempre contra 16,7 ms aunque vaya a 30.
+- `Fresco.lim`: 60 jugando, 30 quieto diez segundos, en el título o con una ventana abierta, 20 sin foco. `frame` recorta el paso a 50 ms, así que no bajar de 20 o el juego va en cámara lenta.
+- El espejo del piso se redibuja uno de cada tres cuadros (dos en auto) y más chico; el reflejo de los autos, tres veces menos a pie.
