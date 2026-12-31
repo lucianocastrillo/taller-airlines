@@ -788,3 +788,10 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `fisica4.js`: el auto estacionado que se mueve sale de la grilla de choques y vuelve a entrar donde frena; al reponerse vuelve a su lugar. Cada jugador lo ve en su máquina, no viaja por la red.
 - El vuelco usa el mismo giro que los saltos de rampa (`Ram.put` y `Ram.seat`), así los ocupantes y la cámara de adentro giran con el auto.
 - El muñeco de trapo tiene piso propio por punto (`R.fl`) y no gana velocidad cuando ese piso aparece de golpe.
+
+## v89: fierros de barrio, manos nuevas, puntero, choques exactos y agua
+- Los diez fierros conservan su nombre interno (lo comprado sigue valiendo) y cambian nombre, modelo y tiro en `turros.js`. Los tiros especiales viejos quedan en `arsenal.js` sin uso.
+- Manos de primera persona: un campo de distancias hecho con cápsulas, mallado con redes de superficie y pegado al fierro. Sin huesos ni cinemática: no se pueden desencajar. Hay una por agarre y se guarda.
+- `puntero.js` es el único que pide y suelta la traba del mouse. Si la suelta el juego, el navegador la vuelve a dar sin cartel; si la suelta Escape, hace falta un click.
+- `choque3.js` reemplaza la grilla por cajas giradas (SAT) con el tamaño dibujado del auto. La grilla sigue para la gente y la inteligencia de la calle.
+- El lago abre su zona de choque y `Agua.prof` dice la profundidad. La superficie es opaca, así que lo que baja queda tapado sin hacer un pozo.

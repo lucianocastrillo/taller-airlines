@@ -78,15 +78,15 @@ const Mira={gente:()=>[me.a,...Net.list().map(a=>a.a),...(Bvb.S?Bvb.S.bots.map(b
   const ra=Rig.all;Rig.all=function(dt){ra.call(this,dt);if(mode=='play')for(const A of Mira.gente())if(A?.mgo&&A.root.visible&&A.chest)A3.agarra(A)};}
 // ---- Entradas. Con el fierro en la mano, los clicks son del fierro. El derecho no se toca: gira la cámara y en primera persona cubre
 {const G0=e=>e.target==GL,st=e=>{if(e.pointerType=='touch')e.preventDefault();e.stopImmediatePropagation()};let rx=null,ry=0,tc=null,sk=0;
-  addEventListener('pointerdown',e=>{if(!G0(e)||mode!='play'||!Mira.on)return;if(e.pointerType=='touch'){st(e);if(!tc)tc={id:e.pointerId,x:e.clientX,y:e.clientY};return}
+  addEventListener('pointerdown',e=>{if(!G0(e)||mode!='play'||!Mira.on)return;if(e.pointerType!='touch'&&Puntero.esc)return st(e);if(e.pointerType=='touch'){st(e);if(!tc)tc={id:e.pointerId,x:e.clientX,y:e.clientY};return}
     if(e.button==0){st(e);window.focus();$('#ch').blur();if(document.pointerLockElement!=GL)Mira.traba();Mira.held=1}else if(!Primera.on||e.button!=2)st(e)},true);
-  addEventListener('mousedown',e=>{if(Mira.on&&G0(e)&&e.button==0)Mira.held=1},true);for(const k of['mouseup','pointerup'])addEventListener(k,e=>{if(e.button==0&&e.pointerType!='touch')Mira.held=0},true);
+  addEventListener('mousedown',e=>{if(Mira.on&&G0(e)&&e.button==0&&!Puntero.esc)Mira.held=1},true);for(const k of['mouseup','pointerup'])addEventListener(k,e=>{if(e.button==0&&e.pointerType!='touch')Mira.held=0},true);
   // Sin traba (o mientras el navegador la da) se mira con la posición del mouse; trabado, con lo que se movió
-  addEventListener('pointermove',e=>{if(tc&&tc.id==e.pointerId){if(Mira.on)Mira.mirar(e.clientX-tc.x,e.clientY-tc.y,.0052);tc.x=e.clientX;tc.y=e.clientY;return}if(e.pointerType=='touch')return;if(Mira.on&&!document.pointerLockElement&&rx!=null&&!(sk>0))Mira.mirar(clamp(e.clientX-rx,-160,160),clamp(e.clientY-ry,-160,160),Raton.v());if(!document.pointerLockElement){if(sk>0)sk--;rx=e.clientX;ry=e.clientY}},true);
-  addEventListener('mousemove',e=>{if(Mira.on&&!Primera.on&&document.pointerLockElement==GL){if(sk>0){sk--;return}Mira.mirar(clamp(e.movementX,-160,160),clamp(e.movementY,-160,160),Raton.v())}},true);
+  addEventListener('pointermove',e=>{if(tc&&tc.id==e.pointerId){if(Mira.on)Mira.mirar(e.clientX-tc.x,e.clientY-tc.y,.0052);tc.x=e.clientX;tc.y=e.clientY;return}if(e.pointerType=='touch')return;if(Mira.on&&!document.pointerLockElement&&!(Puntero.esc)&&rx!=null&&!(sk>0))Mira.mirar(clamp(e.clientX-rx,-160,160),clamp(e.clientY-ry,-160,160),Raton.v());if(!document.pointerLockElement){if(sk>0)sk--;rx=e.clientX;ry=e.clientY}},true);
+  addEventListener('mousemove',e=>{if(0){Mira.mirar(clamp(e.movementX,-160,160),clamp(e.movementY,-160,160),Raton.v())}},true);
   for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{if(tc&&tc.id==e.pointerId)tc=null},true);
   // Con Escape el navegador suelta el mouse: ahí se guarda. tr: si estuvo trabado alguna vez desde que lo sacaste
-  let tr=0;document.addEventListener('pointerlockchange',()=>{sk=1;if(document.pointerLockElement==GL)tr=1;else{if(tr&&Mira.on)Mira.sale();tr=0}});addEventListener('blur',()=>{Mira.held=0});
+  let tr=0;document.addEventListener('pointerlockchange',()=>{sk=1;if(document.pointerLockElement==GL)tr=1;else tr=0});addEventListener('blur',()=>{Mira.held=0});
   // Teléfono: un botón para sacar el fierro y uno grande para tirar
   const mk=(id,l,css,ic)=>{const b=document.createElement('button');b.id=id;b.className='pn';b.setAttribute('aria-label',l);b.style.cssText=css+';border-radius:50%;background:rgba(23,19,28,.72);border:3px solid rgba(255,243,220,.4);color:#fff3dc;padding:9px;touch-action:none;pointer-events:auto';b.innerHTML=`<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="3">${ic}</svg>`;document.body.append(b);return b};
   if(isTouch){const css=document.createElement('style');css.textContent='#mirb.on{background:#c8322f}#firb{display:none}body.mira #firb{display:block}body.mira #mn{display:none}';document.head.append(css);
