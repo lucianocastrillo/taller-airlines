@@ -241,7 +241,7 @@ function stepFx(dt){for(let i=shots.length;i--;){const s=shots[i],p=s.m.position
   for(let i=zonesFx.length;i--;){const z=zonesFx[i];z.t-=dt;z.k-=dt;puff(z.x+rnd(-z.r,z.r)*.7,.3,z.z+rnd(-z.r,z.r)*.7,z.c,1,.4,1.2,.8);if(z.k<=0){z.k=.6;for(const m of near(z.r,z)){hitMob(m,z.m,{area:1,mk:z.mk,zo:1});if(z.slow)m.slow=1.2}}if(z.t<=0)zonesFx.splice(i,1)}
   for(let i=rings.length;i--;){const r=rings[i];r.t-=dt;const k=1-r.t/r.T;if(!r.fill){r.m.scale.setScalar(r.r*(r.inv?1.3-k:.3+.7*k));r.m.material.opacity=.9*(1-k)}else r.m.material.opacity=.22+.14*Math.sin(time*12);if(r.t<=0){scene.remove(r.m);r.m.material.dispose();rings.splice(i,1)}}
   for(let i=0;i<NP;i++){const d=pd[i];if(d.l<=0)continue;d.l-=dt;d.vy-=7*dt;pp[i*3]+=d.vx*dt;pp[i*3+1]=Math.max(.1,pp[i*3+1]+d.vy*dt);pp[i*3+2]+=d.vz*dt;const k=Math.max(0,d.l/d.m);pc[i*3]=d.r*k;pc[i*3+1]=d.g*k;pc[i*3+2]=d.b*k;if(d.l<=0)pp[i*3+1]=-99}pg.attributes.position.needsUpdate=pg.attributes.color.needsUpdate=true;
-  for(let i=drops.length;i--;){const d=drops[i];d.l-=dt;d.m.rotation.y+=dt*2;d.m.position.y=.55+Math.sin(time*3+i)*.1;if(!me.dead&&dist(d,me)<1.7)take(d);else if(d.l<0){scene.remove(d.m);drops.splice(i,1)}}
+  for(let i=drops.length;i--;){const d=drops[i];d.l-=dt;d.m.rotation.y+=dt*2;d.m.position.y=.26+Math.sin(time*3+i)*.05;if(!me.dead&&dist(d,me)<1.7)take(d);else if(d.l<0){scene.remove(d.m);drops.splice(i,1)}}
   SKX.step(dt);PUM.step(dt);
   if(W.fount&&Math.hypot(me.x-W.fount[0],me.z-W.fount[1])<40)for(let i=0;i<2;i++)puff(W.fount[0]+rnd(-3,3),.8,W.fount[1],'#9fe8ff',1,.5,3.4,.9)}
 

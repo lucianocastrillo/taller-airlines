@@ -770,3 +770,13 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `raton.js`: `OPT.ml` 0 (de fábrica) no traba el puntero, porque trabarlo muestra el aviso del navegador y cambiaba la sensibilidad al hacer click.
 - Reposo frío: las poses por clase quietas están en `rig.js` (arms) y `actors.js`.
 - `Olas.sp` ahora es una lista: un parlante por nivel.
+
+## Cómic punk, arsenal y autos que se rompen (v87)
+- `punk.js` (`Punk`, `OPT.pk`): se monta encima de luz3 y sombra. `URB` va en el shader de la ciudad antes del último `<opaque_fragment>`; `comp` cambia números del pase final por el uniforme `uPk`. La bruma y los planos de luz van después de la gradación de `Som`.
+- `tribal.js` (`Trib`): interfaz. El estilo se agrega al final del body porque los de index.html también están en el body y con igual peso ganaban. Los diales usan `--p` registrada con `@property`.
+- `arsenal.js`: `ARM[n].k` sigue siendo la familia (0 a 3) que indexa todo; `x` es el tipo de tiro y `A3.N[n]` el modelo. En la red, el último valor de `ax` es el índice en `AK`. `Suelto`: 40 tirar, 41 levantar. `P.ar.ca` guarda los que están en el piso para devolverlos.
+- Agarres: la izquierda sostiene por abajo (`A3.H[k].l` con y casi horizontal) y la derecha usa la mano `indice`.
+- `chapa.js` (`Chapa`): un auto sano es una instancia; al primer golpe se esconde esa instancia (`Coche.I`) y se pone un doble con chapa propia. `P.cv` es la vida del auto propio.
+- `habitaculo.js` (`Hab`): interior compartido entre la vista de afuera y la primera persona. La carrocería era maciza hasta las ventanas: se le sacan los triángulos de arriba. La cámara se calculaba con el auto del cuadro anterior; ahora se acomoda antes.
+- `correr.js`: `Correr` (mantener Shift) y `Ojos`, que le da a cada movimiento su cámara y sus brazos en primera persona. Todo movimiento nuevo tiene que tener su caso en `Ojos.cual` y `Ojos.cam`.
+- `cosas.js`: lo que cae al piso tiene forma de lo que es.
