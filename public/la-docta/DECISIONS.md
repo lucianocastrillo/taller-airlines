@@ -802,3 +802,8 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - Teclas: `Teclas.NU` traduce las de fábrica a las nuevas. Una función con '' no tiene tecla. Lo que cada uno cambió a mano se respeta.
 - Auto robado: por dentro reemplaza a P.car y guarda el tuyo en P.afa. Se devuelve solo al alejarse o al venderlo.
 - Mercadería, precios y barrios son inventados. No hay nada sobre cómo se hace ni marcas reales.
+
+## v91: ropa rocha, camionetas y calle argentina
+- `rocha.js` hace las piezas nuevas (cuello de chomba, cierre, tiras, resortes) midiendo la prenda que ya existe, así sirven para las cuatro contexturas sin modelos nuevos.
+- La Jailú y La Maroca son diseños propios, sin marca ni escudo. La caja se dibuja encima de la carrocería cerrada.
+- Pasacalles: una sola malla con un atlas de doce telas, dos caras para que se lean de los dos lados.
