@@ -761,3 +761,12 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 
 ## Batería baja (v85)
 - Con menos de 20 % y sin enchufar, Chrome entrega 30 cuadros por segundo a cualquier página. `Rinde.iv` estaba topeado en 17 ms, así que parecía que se perdían todos los cuadros y `Rinde.ver` bajaba la nitidez sin motivo. Ahora `Rinde.ivr` guarda el ritmo real y, si la placa tarda menos de 12 ms, el tope es del navegador: `iv` pasa a 33 y no se castiga la nitidez.
+
+## Combate vivo (v86)
+- `marcas.js` (`Marca`): reemplaza `ring(...,fill)` y `lane` cuando el color es de peligro. Un solo `ShaderMaterial` (redondo, gajo o carril) y un grupo fijo de 30. Si el aviso nace en la posición exacta de un enemigo, es un gajo que lo sigue: el golpe de cerca se zafa corriéndose al costado (`hurtMe` en vivo.js mira el ángulo).
+- `roto.js` (`Roto.de(tipo,...)`): pedazos por material con seis `InstancedMesh`. Las formas nuevas van en `D`.
+- `vivo.js` (`Vivo`): `V` empujón del jugador, `E` estado (hielo, agarre, suelo), `m.ma` maña del enemigo. En la calle entra por `stepMobs` y en las raids por `towerHost`, siempre contra el jugador local. El hielo de raid viaja como `aoe` tipo 2. `Vivo.gt` separa las mañas entre sí: nunca vienen dos juntas.
+- Espacio: pega si hay alguien a tiro y salta si no. En primera persona o con el fierro en la mano siempre salta. El salto a pie usa los perfiles de `Salta`.
+- `raton.js`: `OPT.ml` 0 (de fábrica) no traba el puntero, porque trabarlo muestra el aviso del navegador y cambiaba la sensibilidad al hacer click.
+- Reposo frío: las poses por clase quietas están en `rig.js` (arms) y `actors.js`.
+- `Olas.sp` ahora es una lista: un parlante por nivel.

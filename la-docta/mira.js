@@ -6,14 +6,14 @@ const Mira={gente:()=>[me.a,...Net.list().map(a=>a.a),...(Bvb.S?Bvb.S.bots.map(b
   // La tecla: saca o guarda
   tecla(){if(this.on)return this.sale();if(!Armas.sel()){AU.fx('click');return log('No tenés fierro. Los vende El Cabo, en Güemes.')}if(!this.entra()&&mode=='play')log('Ahora no podés sacar el fierro.')},
   // Traba el mouse en el juego para mirar. Si el navegador no deja, se mira igual moviéndolo
-  traba(){if(isTouch||document.pointerLockElement==GL)return;try{const p=GL.requestPointerLock?.();p?.then?.(()=>{if(!this.on&&!Primera.on)document.exitPointerLock()},()=>{})}catch(_){}},
+  traba(){if(isTouch||!OPT.ml||document.pointerLockElement==GL)return;try{const p=GL.requestPointerLock?.();p?.then?.(()=>{if(!this.on&&!Primera.on)document.exitPointerLock()},()=>{})}catch(_){}},
   // Arranca mirando al que te está peleando; si no, para donde ya mirabas
   entra(x,y){if(this.on||!this.ok()||!Armas.sel())return 0;AU.start();this.traba();this.on=1;this.us=time;me.auto=0;me.path=[];me.tgt=null;me.want=null;me.goal=null;let q0=null;const f=OPT.yaw+Math.PI;if(x!=null){let b=null,bd=60;for(const m of foes()){if(!m.a||m.st=='dead'||dist(m,me)>26)continue;const p=proj(m.x,1.3,m.z),d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;b=m}}const q=b||ray(x,y);if(Math.hypot(q.x-me.x,q.z-me.z)>1.2)q0={x:q.x,z:q.z,y:1.3}}else{const m=closest(16);if(m&&(m.agg||m.rd||m.id))q0={x:m.x,z:m.z,y:1.3}}
     if(!Primera.on)this.hacia(q0||{x:me.x+Math.sin(f)*12,z:me.z+Math.cos(f)*12,y:1.2});this.sp=.6;$('#mirb')?.classList.add('on');{const b=$('#firb'),r=$('#sk')?.getBoundingClientRect();if(b&&r){const al=r.left>VW*.5;b.style.right=(al?VW-r.left+14:22)+'px';b.style.bottom=(al?46:VH-r.top+16)+'px'}}document.body.classList.add('mira');if(!this.dicho){this.dicho=1;log(isTouch?'Arrastrá para apuntar y tocá Fuego para tirar.':`Fierro en mano: mirá con el mouse y tirá con el click izquierdo. ${Teclas.name(Teclas.of('n'))} lo guarda.`)}AU.fx('click');this.mano=0;return 1},
   // Gira para que el centro de la pantalla caiga justo en ese punto (la cámara está corrida al hombro)
   hacia(q){let f=face(me,q);const k=VW<VH?.8:1;for(let i=0;i<4;i++){const cx=me.x-Math.cos(f)*.98*k-Math.sin(f)*3.5,cz=me.z+Math.sin(f)*.98*k-Math.cos(f)*3.5;f=Math.atan2(q.x-cx,q.z-cz)}const d=Math.hypot(q.x-me.x,q.z-me.z)+3.5,h=2.6*(me.a.look.scale||1);OPT.yaw=wrap(f+Math.PI);this.pt=clamp(Math.atan2((q.y??1.3)-h,d),-.75,.6)},
   sale(){if(!this.on)return;this.on=0;FIE.t=0;this.held=0;this.tg=0;this.us=time;$('#mirb')?.classList.remove('on');document.body.classList.remove('mira');if(!Primera.on&&document.pointerLockElement)document.exitPointerLock();sOpt()},
-  mirar(dx,dy,s=.0024){if(Primera.on)return Primera.look(dx,dy,s);const k=this.T?.m?.75:1;OPT.yaw=wrap(OPT.yaw-dx*s*k);this.pt=clamp(this.pt-dy*s*k,-.75,.6)},
+  mirar(dx,dy,s=.0024){if(Primera.on)return Primera.look(dx,dy,s);const k=isTouch&&this.T?.m?.75:1;OPT.yaw=wrap(OPT.yaw-dx*s*k);this.pt=clamp(this.pt-dy*s*k,-.75,.6)},
   // ¿Hay algo sólido en este punto? Los autos y muritos son bajos: se tira por arriba
   tapa(x,y,z){const L=W.hash.get(Math.floor(x/8)*1000+Math.floor(z/8));return L&&L.some(o=>!o.off&&y<(o.low?1.15:o.h||16)&&x>o.x0&&x<o.x1&&z>o.z0&&z<o.z1)},
   // Del arma al blanco. Devuelve null si está libre o dónde pega
@@ -82,8 +82,8 @@ const Mira={gente:()=>[me.a,...Net.list().map(a=>a.a),...(Bvb.S?Bvb.S.bots.map(b
     if(e.button==0){st(e);window.focus();$('#ch').blur();if(document.pointerLockElement!=GL)Mira.traba();Mira.held=1}else if(!Primera.on||e.button!=2)st(e)},true);
   addEventListener('mousedown',e=>{if(Mira.on&&G0(e)&&e.button==0)Mira.held=1},true);for(const k of['mouseup','pointerup'])addEventListener(k,e=>{if(e.button==0&&e.pointerType!='touch')Mira.held=0},true);
   // Sin traba (o mientras el navegador la da) se mira con la posición del mouse; trabado, con lo que se movió
-  addEventListener('pointermove',e=>{if(tc&&tc.id==e.pointerId){if(Mira.on)Mira.mirar(e.clientX-tc.x,e.clientY-tc.y,.0052);tc.x=e.clientX;tc.y=e.clientY;return}if(e.pointerType=='touch')return;if(Mira.on&&!document.pointerLockElement&&rx!=null&&!(sk>0))Mira.mirar(clamp(e.clientX-rx,-160,160),clamp(e.clientY-ry,-160,160),.004);if(!document.pointerLockElement){if(sk>0)sk--;rx=e.clientX;ry=e.clientY}},true);
-  addEventListener('mousemove',e=>{if(Mira.on&&!Primera.on&&document.pointerLockElement==GL){if(sk>0){sk--;return}Mira.mirar(clamp(e.movementX,-160,160),clamp(e.movementY,-160,160))}},true);
+  addEventListener('pointermove',e=>{if(tc&&tc.id==e.pointerId){if(Mira.on)Mira.mirar(e.clientX-tc.x,e.clientY-tc.y,.0052);tc.x=e.clientX;tc.y=e.clientY;return}if(e.pointerType=='touch')return;if(Mira.on&&!document.pointerLockElement&&rx!=null&&!(sk>0))Mira.mirar(clamp(e.clientX-rx,-160,160),clamp(e.clientY-ry,-160,160),Raton.v());if(!document.pointerLockElement){if(sk>0)sk--;rx=e.clientX;ry=e.clientY}},true);
+  addEventListener('mousemove',e=>{if(Mira.on&&!Primera.on&&document.pointerLockElement==GL){if(sk>0){sk--;return}Mira.mirar(clamp(e.movementX,-160,160),clamp(e.movementY,-160,160),Raton.v())}},true);
   for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{if(tc&&tc.id==e.pointerId)tc=null},true);
   // Con Escape el navegador suelta el mouse: ahí se guarda. tr: si estuvo trabado alguna vez desde que lo sacaste
   let tr=0;document.addEventListener('pointerlockchange',()=>{sk=1;if(document.pointerLockElement==GL)tr=1;else{if(tr&&Mira.on)Mira.sale();tr=0}});addEventListener('blur',()=>{Mira.held=0});

@@ -56,6 +56,6 @@ const Urbe={
 Object.assign(G,{cyl:new THREE.CylinderGeometry(1,1,1,7),cone:new THREE.ConeGeometry(1,1,7),ico:new THREE.IcosahedronGeometry(1,0),sph:new THREE.SphereGeometry(1,8,5),dome:new THREE.SphereGeometry(1,10,5,0,6.284,0,1.571),tor:new THREE.TorusGeometry(1,.16,4,12),arc:new THREE.TorusGeometry(1,.14,4,7,Math.PI)});
 {const f0=flush;flush=function(par){return par===scene&&Urbe.ok()?Urbe.flush(par):f0(par)}}
 // la sombra se recalcula un cuadro sí y uno no: lo quieto no cambia y lo que se mueve apenas se atrasa
-{const r=FX.render;FX.render=function(...a){Urbe.cull();if(OPT.q>0&&Urbe.sec.length){R.shadowMap.autoUpdate=false;if(!(Urbe.fr=((Urbe.fr|0)+1)%2))R.shadowMap.needsUpdate=true}else R.shadowMap.autoUpdate=true;if(Urbe.U)Urbe.U.uTi.value=time;return r.apply(this,a)}}
+{const r=FX.render;FX.render=function(...a){Urbe.cull();if(OPT.q>0&&Urbe.sec.length){R.shadowMap.autoUpdate=false;if(!(Urbe.fr=((Urbe.fr|0)+1)%(T?3:2)))R.shadowMap.needsUpdate=true}else R.shadowMap.autoUpdate=true;if(Urbe.U)Urbe.U.uTi.value=time;return r.apply(this,a)}}
 {const s=Manejo.sec;Manejo.sec=function(f){return s.call(this,()=>{if(mode=='play'&&me)Urbe.near(me.x,me.z,60);try{f()}finally{Urbe.cull()}})}}
 {const l=Cielo.lamps;Cielo.lamps=function(k){l.call(this,k);if(Urbe.U){Urbe.U.uLamp.value=.06+.94*k;Urbe.U.uGlow.value=.5+.5*k}}}

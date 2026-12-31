@@ -175,7 +175,7 @@ class Actor{
     if(A.gs){const q=A.cheer>0?(1.2-A.cheer)/.6:(t%2.4)/.6,on=A.dq>0&&!A.cg&&q<1&&(A.ex=='calma'||A.ex=='risa');A.gs.visible=on;if(on){A.gs.position.set(...hp(((A.ex=='risa'?-.1:-.07)+.24*q)*A.w,1.27+(A.ex=='risa'?-.17:-.19),.39));A.gs.scale.setScalar(.2*Math.sin(q*Math.PI));A.gs.material.rotation=t*3}}
     if(A.pose=='dead')return;A.legL.rotation.set(0,0,0);A.legR.rotation.set(0,0,0);A.body.rotation.x=0;A.elb0=null;A.body.position.x=0;const s=mv?Math.sin(t*5.2):0;
     if(A.moto){A.legL.rotation.set(-1,0,-.25);A.legR.rotation.set(-1,0,.25);A.legL.position.y=A.legR.position.y=1.05;A.torso.position.y=1;A.torso.rotation.set(.3,0,0);A.armL.rotation.x=-1.1;A.body.rotation.z=s*.012}
-    else{const[lx,sr,bob,hip,sw]=SWAG[A.look.cls]||SWAG._;A.legL.rotation.x=s*.75;A.legR.rotation.x=-s*.75;A.torso.position.y=HIP-.05+(mv?Math.abs(Math.cos(t*5.2))*bob:Math.sin(t*2.6)*.022);A.torso.rotation.set(mv?lx:.03,s*(mv?.26:.12),mv?s*sr:Math.sin(t*1.3)*.03);A.armL.rotation.set(-s*sw,0,mv?-.38:-.2);A.body.rotation.z=-s*hip;A.legL.rotation.z=-.06;A.legR.rotation.z=.06}
+    else{const[lx,sr,bob,hip,sw]=SWAG[A.look.cls]||SWAG._;A.legL.rotation.x=s*.75;A.legR.rotation.x=-s*.75;A.torso.position.y=HIP-.05+(mv?Math.abs(Math.cos(t*5.2))*bob:0);A.torso.rotation.set(mv?lx:.03,s*(mv?.26:.12),mv?s*sr:0);A.armL.rotation.set(-s*sw,0,mv?-.38:-.2);A.body.rotation.z=-s*hip;A.legL.rotation.z=-.06;A.legR.rotation.z=.06}
     A.body.position.y=0;A.body.position.z=0;let ra=s*.75-.15,rz=mv?.38:.2,ry=0,by=0;
     if(A.roll){const g=Math.sign(A.roll);A.roll=g*Math.max(0,Math.abs(A.roll)-dt/ROLL.t);const q=g*(1-Math.abs(A.roll))*6.283,c=.55;A.body.rotation.x=q;A.body.position.y=c-c*Math.cos(q);A.body.position.z=-c*Math.sin(q);ra=-2.4;rz=.4}
     if(A.duck){A.body.position.y=-.35;A.legL.rotation.x=-1;A.legR.rotation.x=1;A.torso.rotation.x=.3;ra=-1.2}
@@ -183,13 +183,10 @@ class Actor{
     if(A.pose=='dance'){const q=t*5.6;A.torso.rotation.set(.06,Math.sin(q/2)*.35,Math.sin(q)*.14);A.armL.rotation.set(-1.3+Math.sin(q)*.5,0,-.5);ra=-1.4-Math.sin(q)*.6;rz=.5;A.legL.rotation.x=Math.sin(q)*.22;A.legR.rotation.x=-Math.sin(q)*.22;A.body.position.y=Math.abs(Math.sin(q))*.09}
     if(A.pose!=A.pp){A.pp=A.pose;A.prop(A.pose);if(A.pose!='sit'&&A.pose!='floor'&&!A.moto){A.legL.rotation.y=A.legR.rotation.y=0}}
     const st=A.pose=='sit'||A.pose=='floor'||A.seated;if(st){A.legL.rotation.set(-1.5,A.seated=='f'?.5:0,-.08);A.legR.rotation.set(-1.5,A.seated=='f'?-.5:0,.08);A.body.position.y=(A.seated=='f'?-HIP+.15:(A.sh||.5)+.05-HIP)-(A.lift?.13:0);A.torso.rotation.set(-.06+Math.sin(t*1.3)*.02,Math.sin(t*.6)*.12,0);A.armL.rotation.set(-.75,0,.1);ra=-.75;rz=-.1}
-    // Reposo con carácter según la clase: pesado de brazos cruzados inflando el pecho, grafitero agitando la lata y vichando,
-    // MC con el micrófono en la boca cabeceando y marcando con la otra mano, skater cargado en una pierna golpeteando con el pie y la tabla
+    // Reposo frío: parados, el arma baja y quieta, la otra mano en el bolsillo. El pesado, de brazos cruzados
     if(A.pose=='idle'&&!mv&&!st&&!A.roll&&!A.duck){const c=A.look.cls;
-      if(c=='pesado'){A.armL.rotation.set(-.9,0,.9);ra=-.9;rz=-.9;A.legL.rotation.z=-.16;A.legR.rotation.z=.16;A.torso.rotation.x=-.06+Math.sin(t*1.6)*.03;A.torso.rotation.z=Math.sin(t*.8)*.05}
-      if(c=='grafitero'){ra=-.95+Math.sin(t*9)*.14;rz=.1;A.torso.rotation.y=Math.sin(t*.7)*.3}
-      if(c=='mc'){A.torso.rotation.x=.05+Math.abs(Math.sin(t*4.2))*.08;ra=-2.35;rz=.3;A.armL.rotation.set(-.7+Math.sin(t*4.2)*.35,0,-.45)}
-      if(c=='skater'){const k=Math.max(0,Math.sin(t*7));A.torso.rotation.z=.1;A.legR.rotation.z=.22;A.legL.rotation.x=.15-k*.3;ra=-.25+k*.08;rz=.12}}
+      if(c=='pesado'){A.armL.rotation.set(-.9,0,.9);ra=-.9;rz=-.9;A.legL.rotation.z=-.16;A.legR.rotation.z=.16;A.torso.rotation.x=-.06}
+      else if(c){ra=.05;rz=.12;A.armL.rotation.set(.12,.4,-.16);A.legL.rotation.z=-.09;A.legR.rotation.z=.1;if(c=='skater')A.torso.rotation.z=.06}}
     if(A.pose=='laugh'){A.torso.rotation.x=-.22+Math.sin(t*17)*.06;A.armL.rotation.set(-1.1,0,.55);ra=-1.1;rz=-.55}
     if(A.pose=='wave'){ra=-2.8;rz=.35+Math.sin(t*9)*.4}
     if(A.pose=='point'){ra=-1.5;rz=0;A.torso.rotation.y=.12}
