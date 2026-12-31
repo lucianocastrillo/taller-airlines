@@ -9,13 +9,12 @@ const Fis3={hits:0,
     vf=Math.max(vf,-C.v*.4);if(vf>mx)vf=Math.max(mx,vf-C.a*1.4*dt);
     // volante: tarda en llegar y a mucha velocidad dobla menos
     d.sa=(d.sa||0)+(st-(d.sa||0))*Math.min(1,dt*(st?7:11));M.st=d.sa;const sp=Math.abs(vf),dr=clamp(vf/4,-1,1),G=(C.g*2+14)*wet,cw=hb?9:G*1.06/Math.max(1,sp),wT=clamp(d.sa*C.t*dr*(hb?1.45:1.12)/(1+.42*sp/C.v),-cw,cw);d.w=(d.w||0)+(wT-(d.w||0))*Math.min(1,dt*(hb?5:9));
-    const f=wrap(d.f+d.w*dt);if(carFits(me.x,me.z,f,d.k)){d.f=f;const a=d.w*dt,k=Math.cos(a),q=Math.sin(a),L=vl*k-vf*q,F=vf*k+vl*q;vl=L;vf=F}else d.w=0;
+    {d.f=wrap(d.f+d.w*dt);const a=d.w*dt,k=Math.cos(a),q=Math.sin(a),L=vl*k-vf*q,F=vf*k+vl*q;vl=L;vf=F}
     // las gomas aguantan hasta un límite; pasado eso, desliza y raspa velocidad
     const li=G*(hb?.3:th>0&&Math.abs(d.sa)>.7&&sp>C.v*.55?.82:1),q=clamp(vl*C.g*(hb?.35:1.5)*dt,-li*dt,li*dt);vl-=Math.abs(q)>Math.abs(vl)?vl:q;const sk=Math.abs(vl);if(sk>1.5)vf-=Math.sign(vf)*Math.min(Math.abs(vf),sk*.26*dt);
     s=Math.sin(d.f);c=Math.cos(d.f);d.vx=s*vf+c*vl;d.vz=c*vf-s*vl;
-    const n=Math.ceil(Math.hypot(d.vx,d.vz)*dt/.25);for(let i=0;i<n;i++){const x=me.x+d.vx*dt/n,z=me.z+d.vz*dt/n;if(carFits(x,z,d.f,d.k)){me.x=x;me.z=z;continue}
-      const ox=carFits(x,me.z,d.f,d.k),oz=carFits(me.x,z,d.f,d.k);if(ox&&!oz){me.x=x;this.choque(d,0,-Math.sign(d.vz),Math.abs(d.vz));d.vz*=-.24;d.vx*=.985}else if(oz&&!ox){me.z=z;this.choque(d,-Math.sign(d.vx),0,Math.abs(d.vx));d.vx*=-.24;d.vz*=.985}else{const l=Math.hypot(d.vx,d.vz)||1;this.choque(d,-d.vx/l,-d.vz/l,l);d.vx*=-.26;d.vz*=-.26;break}}
-    if(!d.rc)this.transito(d);d.v=d.v3=d.vx*Math.sin(d.f)+d.vz*Math.cos(d.f)},
+    const n=Math.max(1,Math.ceil(Math.hypot(d.vx,d.vz)*dt/.22));for(let i=0;i<n;i++){me.x+=d.vx*dt/n;me.z+=d.vz*dt/n;Cho.resuelve(d)}
+    if(!d.rc)Cho.moviles(d);d.v=d.v3=d.vx*Math.sin(d.f)+d.vz*Math.cos(d.f)},
   // Contra el tránsito: se frenan los dos, el otro queda parado y dolido
   transito(d){for(const a of Autos.near(5)){const dx=me.x-a.x,dz=me.z-a.z,l=Math.hypot(dx,dz);if(l>4.6||(a.ch3||0)>time)continue;const s=Math.sin(d.f),c=Math.cos(d.f);let hit=0,nx=dx/(l||1),nz=dz/(l||1);for(const u of[-1.7,0,1.7])for(const v of[-1.5,0,1.5]){const x=me.x+s*u-(a.x+(a.hx||0)*v),z=me.z+c*u-(a.z+(a.hz||0)*v),q=Math.hypot(x,z);if(q<1.75&&!hit){hit=1;nx=x/(q||1);nz=z/(q||1)}}if(!hit)continue;const go=a.wait>0||a.hide>0?0:1,rv=-(d.vx-(a.hx||0)*5*go)*nx-(d.vz-(a.hz||0)*5*go)*nz;const X=me.x+nx*.12,Z=me.z+nz*.12;if(carFits(X,Z,d.f,d.k)){me.x=X;me.z=Z}if(rv<=0)continue;a.ch3=time+.12;a.wait=Math.max(a.wait||0,rv>5?2.6:.8);const j=rv*.62;d.vx+=nx*j;d.vz+=nz*j;d.w=(d.w||0)+clamp((nx*c-nz*s)*rv*.05,-1.2,1.2);this.choque(d,nx,nz,rv);if(rv>5)Autos.hit(a,Math.min(55,rv*3))}},
   // n: hacia dónde me empuja lo que choqué. v: con cuánta velocidad le di
