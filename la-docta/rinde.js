@@ -19,7 +19,7 @@ const Rinde={
   calentar(){try{const a=R.getRenderTarget();if(!FX.post)FX.init();if(OPT.q)R.setRenderTarget(FX.rt);(R.compileAsync?R.compileAsync(scene,cam):Promise.resolve(R.compile(scene,cam))).catch(()=>0);R.setRenderTarget(a)}catch(e){console.warn('calentar',e)}},
   txt(){const f=this.fps,r=Math.round(this.r/Math.min(devicePixelRatio||1,2)*100);return`Ahora: ${f} cuadros por segundo, ciudad al ${r}% de tu pantalla${this.gms?`, la placa tarda ${this.gms.toFixed(1)} ms de ${this.meta().toFixed(0)}`:''}.`}};
 {const rz=resize;resize=function(){rz.apply(this,arguments);Rinde.r=0;Rinde.poner(OPT.res?OPT.res==1?Rinde.max():Rinde.min():Rinde.ini||Math.min(Rinde.max(),1.3))};
-  let lt=0,lr=0;loop=function(t){requestAnimationFrame(loop);const d=t-lr;lr=t;if(d>2&&d<60){const I=Rinde.I;I.push(d);if(I.length>=80){I.sort((a,b)=>a-b);Rinde.iv=clamp(I[I.length>>2],4,17);Rinde.I=[]}}
+  let lt=0,lr=0;loop=function(t){requestAnimationFrame(loop);const d=t-lr;lr=t;if(d>2&&d<60){const I=Rinde.I;I.push(d);if(I.length>=80){I.sort((a,b)=>a-b);const v=Rinde.ivr=I[I.length>>2];Rinde.iv=clamp(v,4,v>25&&Rinde.gms&&Rinde.gms<12?34:17);Rinde.I=[]}}
     if(window.HOLD)return;const e=t-lt,p=Rinde.paso();if(p>1&&e<Rinde.iv*(p-.5))return;lt=t;if(e<250)Rinde.F.push(e);const dt=Math.min(.05,e/1000||.016);frame(dt);Rinde.ver(t)};
   const fr=FX.render;FX.render=function(...a){const s=OPT.q>1&&(devicePixelRatio||1)<1.3?4:2;if(this.rt&&this.rt.samples!=s){this.rt.dispose();this.rt.samples=s}Rinde.medir(()=>fr.apply(this,a))};
   const en=enter;enter=function(...a){const r=en.apply(this,a);Rinde.calentar();setTimeout(()=>mode=='play'&&Rinde.calentar(),2500);return r};
