@@ -1,6 +1,6 @@
 // Datos y reglas del juego. Todo lo que se balancea vive acá.
 // VER sube con cada publicación, junto con el ?v= de index.html: quien tiene otra versión no comparte enemigos y se le avisa que recargue.
-const VER=87;
+const VER=88;
 const B=32; // tamaño de una manzana con su calle
 // Tamaño de la ciudad en manzanas. Para agrandarla: ampliar estos límites y sumar la zona en zoneAt y ZONES.
 const MAP={i0:-8,i1:12,j0:-7,j1:15};
@@ -235,15 +235,17 @@ const BARS=[
 // Manejo (dr): v velocidad tope, a aceleración, t giro (rad/s), g agarre (cuánto sigue la trompa en vez de patinar),
 // arm daño que recibís adentro. sz: medio largo y medio ancho para los choques.
 const CARS={unito:{n:'El Unito',lv:15,p:4000,c:'#c8322f',s:'Liviano y rápido',d:'Chiquito y cuadrado, lo metés en cualquier lado.',dr:{v:16,a:12,t:2.7,g:5,arm:.85},sz:[2.15,.95]},
-  dunita:{n:'El Dunita',lv:15,p:8000,c:'#2f6fc4',s:'Estable y con un baúl enorme',d:'Una caja con ruedas: entra la banda y el asado.',dr:{v:13,a:8,t:1.9,g:11,arm:.7},sz:[2.6,1.02]},
-  doce:{n:'El Doce',lv:15,p:12000,c:'#4f9a86',s:'Lento pero duro como una piedra',d:'Más viejo que la Cañada y no lo para nadie.',dr:{v:10,a:5,t:1.6,g:8,arm:.45},sz:[2.8,1.04]}};
+  palito:{n:'El Palito',lv:20,p:5500,c:'#8b929e',s:'Gasolero de primera y cinco puertas',d:'El de todos los días: va al súper, a la cancha y al baile.',dr:{v:15,a:10,t:2.4,g:8,arm:.78},sz:[2.25,.98]},
+  corsa2:{n:'El Corsario',lv:25,p:7000,c:'#6a4fd0',s:'Redondito, ágil y el más tuneado del barrio',d:'Nació para ponerle parlantes y bajarlo al piso.',dr:{v:17,a:13,t:2.6,g:7,arm:.76},sz:[2.3,.99]},
+  dunita:{n:'El Dunita',lv:30,p:8000,c:'#2f6fc4',s:'Estable y con un baúl enorme',d:'Una caja con ruedas: entra la banda y el asado.',dr:{v:13,a:8,t:1.9,g:11,arm:.7},sz:[2.6,1.02]},
+  doce:{n:'El Doce',lv:40,p:12000,c:'#4f9a86',s:'Lento pero duro como una piedra',d:'Más viejo que la Cañada y no lo para nadie.',dr:{v:10,a:5,t:1.6,g:8,arm:.45},sz:[2.8,1.04]}};
 // El lote de Don Cacho, en Güemes: los tres en exhibición y el lugar en la vereda donde queda estacionado el tuyo.
-const LOT={x:-128,z:64,show:[['unito',-134,65],['dunita',-128,65],['doce',-122,65]],park:[-123,77.2]};
+const LOT={x:-128,z:64,show:[['unito',-135.4,65],['palito',-131.7,65],['corsa2',-128,65],['dunita',-124.3,65],['doce',-120.5,65]],park:[-123,77.2]};
 // Tuneo en el lote, por auto (P.mods[auto]): pintura, polarizado y calco son índices (0 = de fábrica); bajo y bajos son 0 o 1.
 // Cada cambio se paga; volver a lo de fábrica o sacar algo es gratis.
 const PAINT=['','#17131c','#e8e2d6','#ffd23f','#ff5a8a','#25d0b5','#7a6bff','#ff9a3c'];
 const GLASS=[['Sin polarizar','#1c2230'],['Humo','#060609'],['Violeta','#3a1d5c'],['Espejado','#9aa6bb']];
-const STICK=['Sin calco','Raya','Lunares','Rayo'];
+const STICK=['Sin calco','Raya','Lunares','Rayo','Llamas','Tribal','La Docta','Damero','351','Chorreado','Neón','Culiadazo'];
 const MODP={c:600,t:300,s:400,low:1500,spk:2000};
 const KIOSK={x:-86.4,z:-4,n:'Kiosco La Cañada'};
 const VICES=Object.keys(ITEMS).filter(k=>ITEMS[k].v);

@@ -5,7 +5,7 @@ const BASS=.4;
 const Cars={geo:{},show:null,k:'',km:'',m:null,bv:0,
   // El tuneo del auto que usás, como [pintura, polarizado, calco, bajo, bajos]
   my(){return Tun.vis()},
-  roof:{unito:[1.46,-.45],dunita:[1.49,-.15],doce:[1.56,-.1]},
+  roof:{palito:[1.48,-.5],corsa2:[1.5,-.3],unito:[1.46,-.45],dunita:[1.49,-.15],doce:[1.56,-.1]},
   // Pintura y vidrios van en el modelo; los calcos van a los dos costados, los bajos en el techo; el bajo baja todo menos las ruedas.
   parts(k,m=[0,0,0,0,0]){const c=PAINT[m[0]]||CARS[k].c,L=this.shape(k,c,GLASS[m[1]][1]),[,,,by,,w,h,l]=L[0],X=w/2+.012,sc=new THREE.Color(c).getHSL({}).l>.5?'#17131c':'#fff3dc',R=this.roof[k];
     for(const a of[-1,1]){if(m[2]==1)L.push([S.box,sc,a*X,by+h*.15,0,.02,.1,l*.8]);if(m[2]==2)for(const z of[-l/4,0,l/4])L.push([S.cyl,sc,a*X,by,z,.17,.02,.17,0,0,1.571]);if(m[2]==3)[-.5,0,.5].forEach((z,i)=>L.push([S.box,sc,a*X,by,z,.02,.08,.62,i%2?.6:-.6]));

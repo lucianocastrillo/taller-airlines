@@ -780,3 +780,11 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `habitaculo.js` (`Hab`): interior compartido entre la vista de afuera y la primera persona. La carrocería era maciza hasta las ventanas: se le sacan los triángulos de arriba. La cámara se calculaba con el auto del cuadro anterior; ahora se acomoda antes.
 - `correr.js`: `Correr` (mantener Shift) y `Ojos`, que le da a cada movimiento su cámara y sus brazos en primera persona. Todo movimiento nuevo tiene que tener su caso en `Ojos.cual` y `Ojos.cam`.
 - `cosas.js`: lo que cae al piso tiene forma de lo que es.
+
+## v88: escala, autos nuevos, equipo de sonido y física de choque
+- `alto.js` estira 1.42 todo lo que está arriba de 1 m al armar la malla, así no hay que tocar cada edificio. Los choques son en planta y no cambian.
+- Un solo auto en nivel 15 (el básico). Los demás vuelven a sus niveles y se suman El Palito (20) y El Corsario (25), diseños propios sin marca.
+- `equipo.js`: la radio del auto pasa por una cadena de saturación según el equipo comprado. YouTube no se puede distorsionar porque su reproductor no expone el sonido.
+- `fisica4.js`: el auto estacionado que se mueve sale de la grilla de choques y vuelve a entrar donde frena; al reponerse vuelve a su lugar. Cada jugador lo ve en su máquina, no viaja por la red.
+- El vuelco usa el mismo giro que los saltos de rampa (`Ram.put` y `Ram.seat`), así los ocupantes y la cámara de adentro giran con el auto.
+- El muñeco de trapo tiene piso propio por punto (`R.fl`) y no gana velocidad cuando ese piso aparece de golpe.

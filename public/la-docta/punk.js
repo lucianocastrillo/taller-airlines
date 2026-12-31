@@ -12,7 +12,7 @@ const Punk={u:{uPk:{value:1},uHz:{value:new THREE.Color()},uHk:{value:.3}},on:()
  float mu=smoothstep(.62,.7,n2*.55+n1*.5)*(pa?.34:.2)*ad;outgoingLight*=1.-mu*vec3(.92,.8,.72);
  outgoingLight*=1.-bo*.62;
  // rayado: una dirección en la sombra, dos en lo más oscuro. La separación crece con la distancia para no ensuciar
- float sp=.105*exp2(ceil(max(0.,log2(fw*62.)))),j=(n2-.5)*.7,a=abs(fract((q.x+q.y)*.7071/sp+j)-.5)*2.,b=abs(fract((q.x-q.y)*.7071/sp-j)-.5)*2.,d1=1.-smoothstep(.3,.72,sd),d2=1.-smoothstep(.1,.36,sd),e=.14+fw/sp*2.;
+ float sp=.105*exp2(ceil(clamp(log2(fw*62.),-2.,6.))),j=(n2-.5)*.7,a=abs(fract((q.x+q.y)*.7071/sp+j)-.5)*2.,b=abs(fract((q.x-q.y)*.7071/sp-j)-.5)*2.,d1=1.-smoothstep(.3,.72,sd),d2=1.-smoothstep(.1,.36,sd),e=.14+fw/sp*2.;
  float h1=1.-smoothstep(d1*.46-e,d1*.46,a),h2=1.-smoothstep(d2*.46-e,d2*.46,b);outgoingLight*=1.-.5*max(h1*step(.03,d1),h2*step(.03,d2));}
 #include <opaque_fragment>`,
   urbe(m){const f=m.onBeforeCompile,k=m.customProgramCacheKey();m.onBeforeCompile=s=>{f(s);if(!s.fragmentShader.includes('m3V')||!s.fragmentShader.includes('tNo')){console.warn('punk urbe');return}s.uniforms.uPk=this.u.uPk;s.fragmentShader=s.fragmentShader.replace('#include <common>','uniform float uPk;\n#include <common>');const i=s.fragmentShader.lastIndexOf('#include <opaque_fragment>');s.fragmentShader=s.fragmentShader.slice(0,i)+this.URB+s.fragmentShader.slice(i+26)};m.customProgramCacheKey=()=>k+'|pk';m.needsUpdate=true},
