@@ -758,3 +758,6 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `fresco.js` (`Fresco`): `Rinde` subía la nitidez hasta usar el 86 % del cuadro y prendía los ventiladores. Ahora el techo es 56 % de un cuadro de 60 (`TOPE`) y solo sube por debajo de 36 % (`SUBE`), siempre contra 16,7 ms aunque vaya a 30.
 - `Fresco.lim`: 60 jugando, 30 quieto diez segundos, en el título o con una ventana abierta, 20 sin foco. `frame` recorta el paso a 50 ms, así que no bajar de 20 o el juego va en cámara lenta.
 - El espejo del piso se redibuja uno de cada tres cuadros (dos en auto) y más chico; el reflejo de los autos, tres veces menos a pie.
+
+## Batería baja (v85)
+- Con menos de 20 % y sin enchufar, Chrome entrega 30 cuadros por segundo a cualquier página. `Rinde.iv` estaba topeado en 17 ms, así que parecía que se perdían todos los cuadros y `Rinde.ver` bajaba la nitidez sin motivo. Ahora `Rinde.ivr` guarda el ritmo real y, si la placa tarda menos de 12 ms, el tope es del navegador: `iv` pasa a 33 y no se castiga la nitidez.
