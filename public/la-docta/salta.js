@@ -47,7 +47,7 @@ const Salta={yc:0,y:0,vy:0,air:0,t:0,T0:.8,g:26,ov:[],
   tick(dt){const on=this.on(),A=me.a;this.yc+=((this.y>0?this.y*.85:0)-this.yc)*Math.min(1,dt*9); // la cámara sube con vos
     if(!on&&!(this.y>0)){if(A?.fis){A.fis=0;A.gh=undefined}this.air=0;
       // a pie tampoco se atraviesan los autos que andan
-      if(mode=='play'&&!T&&!In.r&&!me.dead&&!me.drive&&!me.ride&&me.tro==null&&!me.seat&&!me.a.seated&&!me.cine&&!me.job&&!me.room){this.junta(1);if(this.V.length){this.y=0;const x=me.x,z=me.z;this.saca(me,.3);if(me.x!=x||me.z!=z){c0a(me);if(blocked(me.x,me.z)==1&&!blocked(x,z)){me.x=x;me.z=z}}}}return}
+      if(mode=='play'&&!T&&!In.r&&!me.dead&&!me.drive&&!me.ride&&me.tro==null&&!me.seat&&!me.a.seated&&!me.cine&&!me.job&&!me.room&&!(typeof Vivo!='undefined'&&(Vivo.y>.25||Vivo.aire))){this.junta(1);if(this.V.length){this.y=0;const x=me.x,z=me.z;this.saca(me,.3);if(me.x!=x||me.z!=z){c0a(me);if(blocked(me.x,me.z)==1&&!blocked(x,z)){me.x=x;me.z=z}}}}return}
     if(mode!='play'||T||In.r||me.drive||me.ride||me.dead){this.y=this.vy=this.air=0;me.y=0;return}
     this.junta();
     // arriba de algo que anda, se viaja con eso

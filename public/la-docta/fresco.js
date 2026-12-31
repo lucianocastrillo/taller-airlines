@@ -8,7 +8,7 @@ const Fresco={u:0,q:null,
   quieto(){if(OPT.fps===0||performance.now()-this.u<1e4||me.drive||me.ride||Ruedas.on||me.auto||P.auto||T)return 0;for(const k in keys)if(keys[k])return 0;return mobs.some(m=>m.agg&&Math.hypot(m.x-me.x,m.z-me.z)<18)?0:1},
   toca(){Fresco.u=performance.now()}};
 for(const e of['keydown','pointerdown','pointermove','wheel','touchstart'])addEventListener(e,Fresco.toca,{passive:true,capture:true});
-Rinde.max=function(){return Math.min(devicePixelRatio||1,[1,1.15,1.4][OPT.q])};
+Rinde.max=function(){return Math.min(devicePixelRatio||1,[1,1.15,typeof T!='undefined'&&T?1.2:1.4][OPT.q])};
 Rinde.min=function(){return Math.min(devicePixelRatio||1,[.75,.8,.85][OPT.q])};
 Rinde.ini=Math.min(devicePixelRatio||1,1.1);
 Rinde.paso=function(){const l=Fresco.lim();let p=l?Math.max(1,Math.round(1000/this.iv/l)):1;while(p>1&&this.iv*p>51)p--;if(p!==Fresco.p){Fresco.p=p;this.F=[]}return p};

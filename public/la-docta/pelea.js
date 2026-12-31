@@ -23,7 +23,7 @@ const Pelea={jc:0,n:0,
   post(A,dt,mv){if(!A.armL||!A.hand||A.look.dog||A.look.obj)return;const sc=A.look.scale||1;if(A.atk>(A.pa||0)+.01)this.start(A);const was=A.pa||0;A.pa=A.atk;
     // Guardia: rodillas flojas, manos arriba y balanceo
     const G=A.gua>0&&!A.roll&&!A.seated&&A.pose=='idle'&&!A.moto&&!A.stunC&&!(A.spin>0)&&!(A.cheer>0);A.grd=(A.grd||0)+((G?1:0)-(A.grd||0))*Math.min(1,dt*9);A.gua=Math.max(0,(A.gua||0)-dt);
-    if(A.grd>.02&&A.look.w!='fusil'){const e=A.grd*(A.atk>0?0:1),t=A.t*3.4,o=Math.sin(t),L=(o1,p,k=1)=>{o1.x+=(p[0]-o1.x)*e*k;o1.y+=(p[1]-o1.y)*e*k;o1.z+=(p[2]-o1.z)*e*k};L(A.armR.rotation,[GUA.r[0]+o*.07,GUA.r[1],GUA.r[2]]);L(A.armL.rotation,[GUA.l[0]-o*.07,0,GUA.l[2]]);
+    if(A.grd>.02&&A.look.w!='fusil'){const e=A.grd*(A.atk>0?0:1),t=A.t*2.2,o=Math.sin(t)*.28,L=(o1,p,k=1)=>{o1.x+=(p[0]-o1.x)*e*k;o1.y+=(p[1]-o1.y)*e*k;o1.z+=(p[2]-o1.z)*e*k};L(A.armR.rotation,[GUA.r[0]+o*.07,GUA.r[1],GUA.r[2]]);L(A.armL.rotation,[GUA.l[0]-o*.07,0,GUA.l[2]]);
       if(!mv){A.torso.rotation.x+=GUA.t[0]*e;A.torso.rotation.y+=(GUA.t[1]+o*.05)*e;A.legL.rotation.x-=.38*e;A.legR.rotation.x+=.34*e;A.legL.rotation.z-=.1*e;A.legR.rotation.z+=.1*e;A.body.position.y-=(.085+Math.abs(o)*.03)*e*sc}else{A.torso.rotation.x+=.16*e;A.body.position.y-=.03*e*sc}}
     if(!A.mok||!A.mv)return;let k=-1,out=0;if(A.atk>0)k=1-A.atk;else if(was>0){A.fol=A.rap?0:.42}
     if(A.fol>0){A.fol-=dt;k=1;out=1-Math.max(0,A.fol)/.42}if(k<0||A.roll||A.pose=='dead')return;
