@@ -914,3 +914,7 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 ## v110: armas propias, garaje y primera persona sobre ruedas
 
 `orfebre.js` reemplaza los modelos de `propia.js`: contornos redondeados, cuñas para las hojas, materiales por acabado y grabado recortado con la forma de la pieza. `garaje.js` guarda los vehículos que no usás en `P.gar`, cada uno con su lugar y sus golpes. En `primera.js`, sobre ruedas la cámara va en la cabeza del cuerpo real y el ángulo casi no se abre. `dosruedas.js` cierra el puño alrededor del manubrio.
+
+## v111: captura de movimiento y rampas sólidas
+
+`marcha.js` usa tres tomas de la base de captura de movimiento de la Universidad Carnegie Mellon (mocap.cs.cmu.edu, NSF EIA-0196217), de uso libre, recortadas a un ciclo y guardadas como armónicos. `carnal.js` empareja la botamanga. `rampas.js` da altura a las curvas de la plaza y frena al que entra de costado.
