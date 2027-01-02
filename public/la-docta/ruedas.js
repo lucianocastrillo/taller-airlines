@@ -96,6 +96,8 @@ const Ruedas={on:0,tr:0,tT:.7,cn:0,cp:0,ct:0,tn:0,tk:-1,own(){return P.rd||(P.rd
     G.position.set(0,gY,0);G.rotation.set(0,0,0);G.quaternion.setFromEuler(Rig.e.set(gx,gy,gz,'YXZ'));Rig.e.order='XYZ';A.hop=gY;
     // en la voltereta la tabla gira sobre su centro, no sobre las ruedas
     if(tk==1&&air){const c=.18;G.position.y+=c-c*Math.cos(gz)*Math.cos(gx);G.position.x+=c*Math.sin(gz)*Math.cos(gy);G.position.z-=c*Math.sin(gx)}
+    // dejándose llevar no va quieto: carga un canto y el otro, flexiona y estira, y los hombros contestan
+    const ro=sp('ro',mv&&!air&&!gr&&v>1&&pk>=1?1:0,4,1),ca=Math.sin(t*2.05),cb=Math.sin(t*2.05-.9),cc=Math.sin(t*2.05-1.7);A.root.rotation.z+=ca*.05*ro;if(!air&&!gr)G.rotateZ(ca*.07*ro);
     // dónde pisa cada pie: [adelante, atrás]
     const Q=S.Q||(S.Q=[0,1].map(()=>({p:new THREE.Vector3(),q:new THREE.Quaternion()}))),q2=Rig.q[1],v1=Rig.v[10],turn=tk==3||gr||Math.abs(sl)>.01?gy:0,cris=air&&tk==4?hold:0;
     for(let k=0;k<2;k++){const F=Q[k],z=k?mix(-.33,-.12,cris):mix(.3,.1,cris),yw=k?mix(1.5,.1,0):mix(1.12,.22,e),slide=k?0:air?C1(0,.1,q)*(1-C1(.2,.5,q))*.1:0;F.p.set(0,.196+.15,z+slide).applyQuaternion(G.quaternion).add(G.position);F.q.copy(G.quaternion).multiply(q2.setFromEuler(Rig.e.set(0,yw,0)));
@@ -103,11 +105,12 @@ const Ruedas={on:0,tr:0,tT:.7,cn:0,cp:0,ct:0,tn:0,tk:-1,own(){return P.rd||(P.rd
       if(k==1&&pk<1){const a=C1(0,.24,pk),c=C1(.6,1,pk),z1=pk<.24?mix(-.33,.42,a):pk<.6?mix(.42,-.86,(pk-.24)/.36):mix(-.86,-.33,c),y=pk<.24?mix(.346,.15,a)+Math.sin(a*3.1416)*.1:pk<.6?.15+C1(.45,.6,pk)*.1:mix(.25,.346,c)+Math.sin(c*3.1416)*.2,x=.27*(pk<.6?a:1-c);F.p.set(x,y,z1);F.q.setFromEuler(Rig.e.set(pk<.24?-.25*Math.sin(a*3.14):pk<.6?C1(.42,.6,pk)*.75:.75*(1-c),mix(1.5,.05,e),0,'YXZ'));Rig.e.order='XYZ'}}
     A.pies=Q;
     // cadera: entre los dos pies, más baja cuanto más rápido, al doblar, antes de saltar y al caer
-    const load=air&&u<pop?C1(0,.08,u)*(1-C1(.08,pop,u))*.34:0,cr=.17+Math.min(.1,v*.012)+Math.abs(lean)*.3+(gr?.16:0)+Math.max(-.12,ab*.75)+load+st*.05-cris*.2,tuck=air?hold*(big?.62:.4)*(1-cris):0,by=mix(1.22,.32,e)+spin*0+turn+(tk==3&&air?.35*Math.sin(q*6.2832)*(q<.5?-1:0):0);
+    const load=air&&u<pop?C1(0,.08,u)*(1-C1(.08,pop,u))*.34:0,cr=.23+Math.min(.13,v*.016)+(ca*ca-.5)*.07*ro+Math.abs(lean)*.3+(gr?.16:0)+Math.max(-.12,ab*.75)+load+st*.05-cris*.2,tuck=air?hold*(big?.62:.4)*(1-cris):0,by=mix(1.22,.32,e)+spin*0+turn+(tk==3&&air?.35*Math.sin(q*6.2832)*(q<.5?-1:0):0);
     B.rotation.set(0,by,0);const hy=(gr?gY:H)+.196+.15+(1.15-cr-tuck)*sc+(gr?0:0)+(air&&tk==4?.1*hold:0);B.position.set(.02+Math.sin(by)*-.09-lean*.12,hy-HIP*sc,.02+e*.13-Math.cos(by)*.05+(air&&u<pop?-.05:0));
     // torso echado adelante y abierto hacia donde va; la cabeza mira el camino
-    const br=Math.sin(t*2.3)*.03;X.set(.3+cr*.75+e*.22+tuck*.5-cris*.75-(gr?.1:0),-.42*(1-e*.7)-lean*.3,lean*-.45+br*.4);A.hya=-by+turn+.08+(tk==3&&air?spin-gy:0);
-    L.set(-.32-e*.55*Math.cos(pk*6.28)-tuck*.3,0,-.52-Math.abs(lean)*.5-br-(air?.75*hold:0)-ab*.5);R.set(.12+e*.6*Math.cos(pk*6.28)-tuck*.4,0,.6+Math.abs(lean)*.5+br+(air?.7*hold:0)+ab*.5);
+    const br=Math.sin(t*2.3)*.03;X.set(.2+cr*.9+e*.26+tuck*.5-cris*.75-(gr?.1:0),-.5*(1-e*.8)-lean*.3-cb*.2*ro+e*.3*Math.cos(pk*6.28),lean*-.45+br*.4-cb*.07*ro);A.hya=-by+turn+.08+(tk==3&&air?spin-gy:0);
+    // los brazos persiguen la pose con resorte: se pasan un poco y vuelven
+    const sw=Math.cos(pk*6.28-.5),A1=(k,x,w=7,z=.5)=>sp(k,x,w,z);L.set(A1('lx',-.5-e*.75*sw-tuck*.3+cb*.22*ro),0,A1('lz',-.62+e*.3-Math.abs(lean)*.5+lean*.35-cc*.14*ro-(air?.75*hold:0)-ab*.9,air?14:7));R.set(A1('rx',.3+e*.8*sw-tuck*.4-cb*.24*ro),0,A1('rz',.66-e*.28+Math.abs(lean)*.5+lean*.35-cc*.16*ro+(air?.7*hold:0)+ab*.9,air?14:7));A.cdo=[.62+e*.45*(1+sw)*.5-cc*.16*ro-ab*.3,.5+e*.5*(1-sw)*.5+cc*.18*ro-ab*.3];
     if(gr){const w=S.w;L.set(-.25,0,-1.15-w*2.2);R.set(-.2,0,1.15-w*2.2);X.z-=w*1.5}
     if(cris){L.set(-.05,0,-.52-1.05*hold);R.set(-.05,0,.6+1*hold)}else if(air&&big&&tk!=1){R.set(-.5*hold-.2,0,.05);X.x+=.5*hold;L.set(-1.2*hold-.3,0,-.5-.9*hold)}},
   tick(dt){if(mode!='play'){this.on=0;this.rs='';return}this.build();if(this.on){this.park(dt);if(this.tr>0){if(me.last<.12&&this.cn)return this.fall('Te fajaron en el aire');this.tr-=dt;if(this.tr<=0){this.tr=0;puff(me.x,.25,me.z,'#c9b8a0',9,1.8,.9,.4);AU.fx('light');this.ct=1.3;if(this.q)this.jump(this.kind(),0)}}else if(this.cn&&!this.gr&&(this.ct-=dt)<=0)this.pay()}if(this.on&&!this.can())this.off();if(this.on&&me.a.atk>0)this.off();
