@@ -23,7 +23,7 @@ Object.assign(A3,{
   rej(X,f,z,y,n,h,x,d=.017){for(let i=0;i<n;i++)for(const s of[-1,1])f.p.push(X.box(s*x,y,z-i*d,.006,h,d*.5,'#0d0e12'))},
   peli(X,f,z,y,n,w,h=.02){for(let i=0;i<n;i++)f.p.push(X.box(0,y,z-i*.022,w,h,.0115,i%2?'#17181c':'#e5b52c'))},
   hace(k,l=1,col='#ff5a8a',n){const F=n&&this.N[n]||this.P[k],M=n&&this.N[n]?this.mats2():this.mats(),Q={},B=n=>Q[n]||(Q[n]={m:[],p:[],w:[],g:[],e:[]}),X={l,c:'#'+new THREE.Color(col).getHexString(),S:'#8f95a2',D:l>=5?'#6b5326':'#3c3f48',K:'#23242a',Z:l>=5?'#ffc83a':'#c9ccd6'};for(const q of['ext','cyl','box','tub','cap','cab','dis'])X[q]=(...a)=>this[q](...a);F.call(this,B,X);
-    if(n&&l>=3){const f=B(''),[z,y,w,h]=this.SEL[k];f.p.push(X.box(0,y,z,w,h,.034,X.c));if(l>=5)f.e.push(X.box(0,y,z-.032,w,h,.008,'#ffd86a'))}
+    // (acá había un bloque del color del personaje como marca de nivel: pensado para los fierros viejos, en los nuevos quedaba atravesado)
     const G=new THREE.Group(),a=G.userData.a={};for(const n in Q){const o=n?new THREE.Group():G;if(n){a[n]=o;G.add(o)}for(const j in Q[n])if(Q[n][j].length){const m=new THREE.Mesh(this.une(Q[n][j]),M[j]||M.p);m.frustumCulled=false;m.castShadow=j!='e';o.add(m)}}return G},
   // dónde va la franja del color de tu clase
   SEL:[[-.2,.138,.106,.106],[-.2,.075,.105,.12],[-.2,.075,.112,.12],[-.5,.2,.2,.2]]});

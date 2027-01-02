@@ -818,3 +818,13 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - **Equipo de música:** usa el mismo reproductor oficial de YouTube del parlante, siempre a la vista. El nivel (`P.mc.eq`) cambia el volumen y el modelo.
 - **Lámparas y techo de los interiores:** solo se ven desde adentro. De arriba flotaban como conos negros.
 - **Rueda del mouse:** zoom en tercera persona; apuntando o en primera persona, arma. Con Shift siempre es arma.
+
+## v93: zona oscura
+
+- **Cinemáticas (noir.js, noir2.js).** El blanco, negro y rojo es un agregado al último shader de la imagen, no una copia de la escena. Cada toma arma a sus actores en la ciudad de verdad. La red y el guardado siguen usando el lugar donde estaba el jugador. `P.cn` guarda las vistas.
+- **Música de las escenas:** generada en vivo por `Partitura`. No hay grabaciones.
+- **Noche (crudo.js):** mismo shader, `uNd`. Oscurece lo que no tiene luz propia y deja un resto alrededor del jugador. `Cielo.h` alarga la noche a dos tercios del día y sale de la hora del reloj, así todos ven lo mismo.
+- **Emboscada:** hace falta ser de noche, a pie, a más de 11,5 m de un farol y fuera de zona segura, entre 13 y 27 segundos. Descanso de casi tres minutos entre una y otra. Lo robado vuelve si lo bajás.
+- **Nombres:** los de la calle salen de listas inventadas y dependen del enemigo, no del jugador.
+- **Misiones de siempre:** cambian título y descripción, no lo que hay que hacer, para no romper partidas.
+- **Interfaz:** clase `lim` en body. Se apaga en Opciones, igual que la noche oscura.
