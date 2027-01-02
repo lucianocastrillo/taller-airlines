@@ -11,13 +11,15 @@ Object.assign(Forma,{
   de(L){if(this.re.test(L.fo||''))return L.fo;if('cls'in L||L.obj||L.dog||L.lindo)return FON;const h=Mod.hash(`${L.skin}${L.hairc}${L.hood}${L.pants}${L.cap}${L.hair}`);if((L.scale||1)>1.5)return this.azar(h,.35);return h%10<2?FON:this.azar(h,(L.fem??0)||['bun','long','trenzas','colita'].includes(L.hair)&&!L.beard&&!L.bb?.45:.8)},
   // Una forma al azar: parte de alguna de las armadas y le mete ruido. f: qué tan fuerte
   azar(h,f=1){const r=()=>(h=Math.imul(h^h>>>15,0x2c1b3c6d)+0x9e3779b9>>>0,((h^h>>>13)>>>0)/4294967296);r();const b=FEOS[r()*FEOS.length|0][1],o={};for(const[k,,m]of FOR){const q=Math.round(((b[k]||0)*(.55+r()*.5)+(r()+r()-1)*2)*f);o[k]=m?Math.max(0,q):q}return fo(o)},
-  v(L,k){return(+this.de(L)[FOI[k]]-4)/4},
+  // la cara ya no se retuerce: la boca y la mandíbula van derechas, y lo demás exagera menos
+  K:{to:0,md:.4,na:.5,or:.5,cf:.3,cz:.4,jo:.4,cl:.5,ch:.6},
+  v(L,k){return(+this.de(L)[FOI[k]]-4)/4*(this.K[k]??1)},
   nariz(L){const v=this.v(L,'na');if(!v)return 0;const k=v>0?1+v*.95:1+v*.45;return(x,y,z)=>[x*mix(1,k,.75),1.045+(y-1.045)*mix(1,k,.7),.225+(z-.225)*k]},
   oreja(L){const v=this.v(L,'or');return v>0?1+v*.9:1+v*.4},
   // Lo que se le hace a cada punto de la cabeza: mandíbula y torcedura
   cara(P,j,md,to){const y=P[j+1],q=1-smo(.85,1.03,y),f=smo(-.06,.12,P[j+2]);P[j]*=1+(md>0?.42:.3)*md*q;P[j+2]+=.055*md*q*f;P[j+1]-=.035*md*q*f;if(to){P[j+1]+=.26*to*P[j]*f;P[j]+=.3*to*(1.03-y)*f}},
   fin(g){const P=g.attributes.position.array,N=g.attributes.normal.array,K=g.attributes.nk.array;this.norm([{P,N,K,I:g.index.array,nv:P.length/3}]);return g},
-  cuerpoF(L,g){const F=this.de(L);if(F==FON)return g;const V=k=>(+F[FOI[k]]-4)/4,[pz,ho,pc,ca,jo,md,to,pi,ch,zp]=['pz','ho','pc','ca','jo','md','to','pi','ch','zp'].map(V),H=RB.indexOf('head');
+  cuerpoF(L,g){const F=this.de(L);if(F==FON)return g;const V=k=>(+F[FOI[k]]-4)/4*(Forma.K[k]??1),[pz,ho,pc,ca,jo,md,to,pi,ch,zp]=['pz','ho','pc','ca','jo','md','to','pi','ch','zp'].map(V),H=RB.indexOf('head');
     {const pp=Mod.de(L).cu=='p'?.3:1,cl=V('cl'),cz=V('cz'),sk=Forma.cab*(1+(cz>0?.34:.22)*cz),dy=((cl>0?.17*cl:.1*cl)-.07*jo)/sk,G=g.torso,P=G.attributes.position.array,J=G.attributes.skinIndex.array,W=G.attributes.skinWeight.array,n=P.length/3,E=(y,c,w)=>Math.exp(-(((y-c)/w)**2));for(let i=0;i<n;i++){const j=i*3,q=i*4;let hw=0;for(let a=0;a<4;a++)if(J[q+a]==H)hw+=W[q+a];if(hw>.9){if(P[j+1]<.88&&Math.hypot(P[j],P[j+2])<.1){const t=1-smo(.67,.86,P[j+1]);P[j+1]-=dy*t;P[j+2]-=.15*jo/sk*t;continue}this.cara(P,j,md,to);continue}
         const y=P[j+1],b=1-hw,x=P[j],z=P[j+2],r=Math.hypot(x,z)||1,fr=Math.max(0,z/r),at=Math.max(0,-z/r),e=(y>.25?E(y,.25,.17):E(y,.25,.15))*b,dm=Math.sqrt(Math.max(0,1-((y-.25)/(y>.25?.27:.24))**2))*b,pe=E(y,.46,.17)*b,cd=(1-smo(.02,.22,y))*b;let kx=1+(pz>0?.44:.22)*pz*e+.2*pc*pe+(ca>0?.42:.24)*ca*cd+.26*ho*smo(.3,.52,y)*(1-smo(.66,.8,y))*b,kz=1+(pz>0?.3*pp:.24)*pz*e+.34*pc*pe+.3*ca*cd*at;
         P[j]=x*kx;P[j+2]=z*kz+(pz>0?.2*(pp<1?.75:1)*pz*dm*Math.sqrt(fr)-(pp<1?.35*Math.max(0,pz)*Math.max(0,z)*(1-smo(.13,.3,y))*b:0):0)-.26*jo*E(y,.6,.15)*at*b*(1-Math.min(.7,Math.abs(x)*1.6))}this.fin(G)}
