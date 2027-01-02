@@ -146,7 +146,7 @@ class Actor{
     else{Rig.build(this,g,w);
       this.fm=new THREE.Mesh(faceGeo(look,this.ex='calma',this.dq),this.fmat=pintura(this.mat.clone()));PIEL.uh.set(this.fmat,PIEL.her(this.mat));this.fmat.emissive=this.mat.emissive;this.fm.scale.x=w;this.hd.add(this.fm);if(!look.ghost){this.fi=new THREE.Mesh(this.fm.geometry,inkCar);this.fm.add(this.fi)}
       if(look.grill&&!look.mask){this.gs=new THREE.Sprite(Actor.gsm||(Actor.gsm=new THREE.SpriteMaterial({map:Actor.star(),color:'#fff3c4',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));this.hd.add(this.gs)}
-      this.hand=new THREE.Group();this.hand.name='mano';this.hand.position.set(-.05,-.165,.0);this.hand.rotation.x=1.35;this.hand.scale.setScalar(.84);this.wriR.add(this.hand);if(look.w)this.setWeapon(look.w);
+      this.hand=new THREE.Group();this.hand.name='mano';this.hand.position.set(-.036,-.104,.004);this.hand.rotation.x=1.35;this.hand.scale.setScalar(.76);this.wriR.add(this.hand);if(look.w)this.setWeapon(look.w);
       if(look.shield)this.shield=add(weaponGeo('escudo'),this.elbL,0,-.4+RY.elb,.1);if(look.moto)Moto.mk(this)}
     this.body.scale.setScalar(look.scale||1);this.t=Math.random()*9;this.atk=0;this.pose='idle';this.face=0;this.hurt=0;
     const sh=new THREE.Mesh(Actor.shG,Actor.shM);sh.rotation.x=-1.571;sh.position.y=.21;sh.scale.setScalar((look.scale||1)*(look.dog||look.moto?1.25:1));this.root.add(sh)}

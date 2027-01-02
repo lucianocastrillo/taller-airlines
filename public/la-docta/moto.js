@@ -16,7 +16,7 @@ const Moto={g:0,W:.36,F:.8,B:-.74,
     for(const s of[-1,1]){const b=new THREE.Mesh(g.lz,s<0?this.mb:this.mr);b.position.set(s*.09,1.45,-.95);G.add(b)}A.body.add(G);A.moto=1;A.mf=[0,1].map(()=>({p:new THREE.Vector3(),q:new THREE.Quaternion()}));A.mh=[new THREE.Vector3(),new THREE.Vector3()]},
   luz(){const k=Math.floor(time*7)%4;this.mr.color.set(k<2?'#ff3a2a':'#5a1418');this.mb.color.set(k<2?'#142a6a':'#4a8aff')},
   // Después del esqueleto: pies en los estribos y manos en el manubrio. Para pegar suelta la derecha y saca el palo
-  anda(A,dt){const R=A.rg,B=A.body,ry=A.root.rotation.y,v=Math.hypot(R.vx||0,R.vz||0),pg=A.atk>0||A.fol>0;if(!A.mg){A.mg=1;A.mano('armL','puno')}
+  anda(A,dt){const R=A.rg,B=A.body,ry=A.root.rotation.y,v=Math.hypot(R.vx||0,R.vz||0),pg=A.atk>0||A.fol>0;if(!A.mgo){A.mgo=1;A.mano('armL','puno')}
     for(const w of A.mw)w.rotation.x+=Math.min(14,v)*dt/this.W;this.luz();if(A.hand)A.hand.visible=pg;
     B.updateMatrix();for(let i=0;i<2;i++){const s=i?1:-1;A.mf[i].p.set(s*.23,.46,-.12).applyMatrix4(B.matrix);A.mf[i].q.copy(B.quaternion).multiply(Rig.q[1].setFromEuler(Rig.e.set(.12,s*.12,0)));A.mh[i].set(s*.4,1.15,.41).applyMatrix4(B.matrix)}
     A.pies=A.mf;Rig.pisa(A,R,A.look.scale||1);A.pies=null;A.manos=pg?[A.mh[0],null]:A.mh;Rig.agarra(A);A.manos=null;for(const k of pg?['wriL']:['wriL','wriR'])A[k].rotation.set(-.55,0,0)},

@@ -33,7 +33,7 @@ const Fierrazo={
     if(!z.sf&&z.v>.36){z.sf=1;Pelea.strike(A,sc)}},
   // Una mano en el mango. f: por dónde viene el antebrazo; la muñeca queda derecha y el arma se inclina en el puño hasta donde da
   mano1(arm,el,wr,p,d,s,z,key,T){const f=this.v[3].copy(p).sub(arm.position).normalize(),dt=f.dot(d),n=this.v[4].copy(f).addScaledVector(d,-dt),l=n.length();if(z[key])n.addScaledVector(z[key],.22);if(n.lengthSq()<1e-4)n.set(0,-1,0);n.addScaledVector(d,-n.dot(d)).normalize();(z[key]||(z[key]=new THREE.Vector3())).copy(n);
-    const b=clamp(Math.acos(clamp(dt,-1,1)),.62,1.95),o=A3.o;o.p.copy(p);o.y.copy(d).multiplyScalar(Math.cos(b)).addScaledVector(n,Math.sin(b));o.z.copy(d).addScaledVector(o.y,-Math.cos(b)).divideScalar(Math.sin(b));A3.va(arm,el,wr,o,s,[-.05*s,-.165,0],T);return Math.PI-b},
+    const b=clamp(Math.acos(clamp(dt,-1,1)),.62,1.95),o=A3.o;o.p.copy(p);o.y.copy(d).multiplyScalar(Math.cos(b)).addScaledVector(n,Math.sin(b));o.z.copy(d).addScaledVector(o.y,-Math.cos(b)).divideScalar(Math.sin(b));A3.va(arm,el,wr,o,s,[-.036*s,-.104,.004],T);return Math.PI-b},
   pone(z,o,w,M,J,k){const g=this.v[5].set(o[0],o[1],o[2]),d=this.v[6].set(o[3],o[4],o[5]);if(M){g.applyMatrix4(M);d.transformDirection(M)}const Q=this.q,A=[J.R,J.Re,J.Rw,J.L,J.Le,J.Lw];if(w<1)A.forEach((a,i)=>Q[i+2].copy(a.quaternion));
     const th=this.mano1(J.R,J.Re,J.Rw,g,d,1,z,k?'fn':'n',this.v[7].set(.75,-.75,-.3));
     if(z.dos){const p=this.v[8].copy(g).addScaledVector(d,k?.17:.25);if(k)p.lerp(this.v[7].set(-.24,.5,.62),smo(.86,1,g.y));this.mano1(J.L,J.Le,J.Lw,p,d,-1,z,k?'fl':'nl',this.v[7].set(-.75,-.75,-.3))}

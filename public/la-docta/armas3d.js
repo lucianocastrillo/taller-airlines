@@ -44,7 +44,7 @@ const A3={mt:null,env:null,
     const M=this.m2;A.body.updateMatrix();A.torso.updateMatrix();A.chest.updateMatrix();M.copy(A.body.matrix).multiply(A.torso.matrix).multiply(A.chest.matrix);const hx=this.v1.copy(A.armL.position).applyMatrix4(M),rk=A.mgr||0,r2=rk*rk*FIE.P[k].k,cp=Math.cos(pt),sp=Math.sin(pt),oy=b.o[1],oz=b.o[2]-r2*.07;
     g.rotation.order='YXZ';g.rotation.set(pt+r2*.1,Math.PI,0);g.scale.setScalar(1);const cx=k==0?s*.06:hx.x-s*.05-s*b.o[0];g.position.set(cx,hx.y+oy*cp+oz*sp,(k==0?.02:hx.z)+oz*cp-oy*sp);g.updateMatrix();
     const ts=time-(A.mgts??-9),R0=yo&&Armas.rl>0?1-Armas.rl/(ARM[Armas.sel()]||ARM[AK[k]]).rl:-1,dz=this.mueve(g,k,ts,R0),ld=R0>=0&&k!=1?clamp(Math.min(R0,1-R0)*6,0,1):R0>=0?.5+.5*Math.sin(R0*22):0,I=this.m3.copy(M).invert().multiply(g.matrix);if(A.hand)A.hand.visible=false;
-    {const z=this.PZ(k);A.mano?.('armL',z[0]);A.mano?.('armR',z[1])}this.va(A.armL,A.elbL,A.wriL,this.pon(H.r,I),-1,[.05,-.165,0]);this.va(A.armR,A.elbR,A.wriR,this.pon(H.l,I,-ld*(k==1?.05:.28),dz+ld*(k==1?.2:.08)),1,[-.05,-.165,0]);A.a3=1},
+    {const z=this.PZ(k);A.mano?.('armL',z[0]);A.mano?.('armR',z[1])}this.va(A.armL,A.elbL,A.wriL,this.pon(H.r,I),-1,[.036,-.104,.004]);this.va(A.armR,A.elbR,A.wriR,this.pon(H.l,I,-ld*(k==1?.05:.28),dz+ld*(k==1?.2:.08)),1,[-.036,-.104,.004]);A.a3=1},
   suelta(A){if(!A.a3)return;A.a3=0;if(A.hand)A.hand.visible=true;A.mano?.('armL','');A.mano?.('armR','')}};
 {FIE.make=function(k,l,c){return A3.hace(k,l,c)};FIE.E=[1,1,1,1];Object.assign(FIE.P[0],{t:[0,.128,-.3]});Object.assign(FIE.P[1],{t:[0,.096,-.85]});Object.assign(FIE.P[2],{t:[0,.082,-.49]});Object.assign(FIE.P[3],{t:[0,.2,-.82]});
   const sh=Armas.show;Armas.show=function(o,...a){if(o?.a)o.a.mgts=time;return sh.call(this,o,...a)}}
