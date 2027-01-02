@@ -863,3 +863,8 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 ## v99: ambulancia y piñas en primera persona
 - `ambulancia.js` pisa el auto, la camilla y el recorrido de `Ambu` (herida.js). El herido se fija con `A.cam`: los puntos del trapo se escriben en el espacio de la camilla, así cuerpo y camilla son una sola cosa. El centro del cuerpo sale de esos puntos (`Ambu.centro`), no de la raíz, que puede quedar a metros.
 - `pinas1.js`: golpes en primera persona por cuadros clave, con el impacto en .42 igual que el cuerpo. `Pinas.sin` apaga la versión anterior.
+
+## v100: lo tuyo
+- `propia.js`: `P.mia.f` (fierro) y `P.mia.b` (faca o nudillera). `ARM.mia` no entra en `AK` a propósito: así no aparece en venta ni corre los índices que viajan por la red. Los demás jugadores lo ven como una pistola común.
+- El arma de mano usa la pelea a puños (`P.pu`) y cuelga de la muñeca; `Primera.arms` la saca antes de copiar los brazos para que no quede duplicada.
+- Los grabados son dibujos generados con semilla, sin imágenes de nadie.
