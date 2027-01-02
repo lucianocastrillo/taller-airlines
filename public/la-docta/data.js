@@ -1,6 +1,6 @@
 // Datos y reglas del juego. Todo lo que se balancea vive acá.
 // VER sube con cada publicación, junto con el ?v= de index.html: quien tiene otra versión no comparte enemigos y se le avisa que recargue.
-const VER=102;
+const VER=103;
 const B=32; // tamaño de una manzana con su calle
 // Tamaño de la ciudad en manzanas. Para agrandarla: ampliar estos límites y sumar la zona en zoneAt y ZONES.
 const MAP={i0:-8,i1:12,j0:-7,j1:15};
@@ -201,6 +201,10 @@ Object.assign(ITEMS,{
   tabaco:{n:'Tabaco',d:'Para armar puchos.',p:9},flores:{n:'Flores',d:'Para armar un porro.',p:28},
   botella:{n:'Botella de fernet',d:'Con una coca salen 4 vasos.',p:90},coca:{n:'Coca',d:'Para el fernet. Sola, baja 10 de resaca.',p:14},
   caramelo:{n:'Caramelo cósmico',v:1,res:18,d:'La ciudad cambia de color y ves cosas que no están. +20% de flow.',p:85,b:{n:'Viaje',trip:1,reg:.005,t:60}}});
+// Las dos pesadas. Pegan fuerte y cobran después: enganchan, dan abstinencia y te podés ir de mambo (enganche.js)
+Object.assign(ITEMS,{
+  merca:{n:'Merca',v:1,res:24,d:'Acelerado: +22% de velocidad y +35% de ataque rápido. El bajón es feo y engancha.',p:160,b:{n:'Acelerado',spd:.22,as:.35,t:40}},
+  hero:{n:'Heroína',v:1,res:38,d:'No sentís los golpes (+45% de defensa), pero vas planchado y lento. Engancha enseguida y te puede matar.',p:290,b:{n:'Planchado',def:.45,spd:-.35,as:-.25,dmg:-.1,t:50}}});
 // Lo que se arma a mano: qué gasta, qué sale, cuántos y con qué gesto
 const RECIPES=[{n:'Enrolar un tabaco',i:{tabaco:1},o:'pucho',q:1,e:'armar',t:3},{n:'Enrolar un porro',i:{flores:1},o:'porro',q:1,e:'armar',t:4},{n:'Armar una vuelta de fernet',i:{botella:1,coca:1},o:'fernet',q:4,e:'mezclar',t:4}];
 const EM=['','dance','paint','sit','laugh','wave','armar','fumar','brindar','mezclar','point','floor'];

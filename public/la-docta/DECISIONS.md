@@ -879,3 +879,7 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `Carnal.p` achica ojos, ojeras y cejas alrededor de cada ojo y acerca las orejas. Vale para la cabeza y para los gestos.
 - La gente se marca en el canal alfa con .5 (los neones usan 0). El pase final lee esa marca y ahí no escalona la luz, no raya y afina la tinta.
 - Fumar sentado: clip `fumarS`, los mismos brazos con las piernas como estaban.
+
+## v103: balcón y las pesadas
+- `balcon.js`: el balcón se arma en la ciudad real, pegado al frente del edificio (`Balcon.B[i].H` de altura), con su propio mapa de choques y zona segura. `Salta.piso` devuelve esa altura. Si algo te lleva a otro lado, `lejos()` lo desarma.
+- `enganche.js`: `P.eg` guarda cuánto estás enganchado. Ficción, sin mostrar ni explicar consumo: corte a negro o un gesto. Siempre termina costando (bajón, abstinencia, descompensación) y hay salida con Nelly.
