@@ -34,7 +34,7 @@ const Pitada={
     o.m.visible=true;o.m.position.set(x,y,z);Object.assign(o,{vx,vy,vz,s0,s1,a,T,t:T,r:rnd(-.8,.8),w:rnd(0,6)});o.m.material.rotation=rnd(0,6);o.m.scale.setScalar(s0);o.m.material.opacity=0},
   suena(k){if(!AU.on||!AU.c)return;const t=AU.c.currentTime;if(k=='click'){AU.n(t,.025,.35,5200,1.2,'highpass');AU.n(t+.03,.5,.05,900,.6)}else if(k=='pita')AU.n(t,.9,.045,5200,2.2);else AU.n(t,1,.05,1100,.7)},
   // Uno que fuma: r fase, dt. mb: lo lleva en la boca caminando
-  uno(A,r,k,dt,mb,o=A){const yo=A===me.a,ojo=yo&&Primera.on&&!me.drive&&!me.ride&&Primera.vm?.visible,J=this.juego(o,k),V=Primera,c=J.c,e=J.e,q=this.v[0],d=this.v[1];
+  uno(A,r,k,dt,mb,o=A){const yo=!!me&&A===me.a,ojo=yo&&Primera.on&&!me.drive&&!me.ride&&Primera.vm?.visible,J=this.juego(o,k),V=Primera,c=J.c,e=J.e,q=this.v[0],d=this.v[1];
     if(r.no){c.visible=e.visible=false;return}c.visible=true;
     if(ojo){if(r.b){if(c.parent!=V.vm)V.vm.add(c);c.position.set(.012,.845,.4);c.rotation.set(.1,-.1,0);c.scale.setScalar(.8)}else{if(c.parent!=V.Rw)V.Rw.add(c);const s=1.15;c.position.set(-.135*s,-.25*s,.05*s);c.rotation.set(0,-1.571,0);c.rotateX(.18);c.translateZ(-.07);c.scale.setScalar(.9)}}
     else if(r.b){if(c.parent!=A.hd)A.hd.add(c);c.position.set(.03,this.bo(A),.235);c.rotation.set(.16,.12,0);c.scale.setScalar(1.15)}
