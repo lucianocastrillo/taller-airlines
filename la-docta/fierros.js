@@ -15,7 +15,7 @@ const FIE={c:{},
     const G=merge(L);for(const m of[this.m0||(this.m0=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad})),inkMat]){const q=new THREE.Mesh(G,m);q.frustumCulled=false;g.add(q)}return g},
   // En la mano: el caño sigue al antebrazo
   hand(k,l,col){const g=this.make(k,l,col),o=new THREE.Group();g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(-1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(0,1,0)));g.position.set(0,-.02,.12);o.add(g);return o},
-  drop(o){o?.traverse(m=>m.geometry?.dispose())},
+  drop(o){o?.traverse?.(m=>m.geometry?.dispose())},
   // ---- primera persona
   g:null,on:0,u:0,t:0,rk:0,fl:0,sh:[],yaw:0,
   show(s=2.6){this.t=Math.max(this.t,s)},
@@ -35,5 +35,5 @@ const FIE={c:{},
     const px=VW<VH?.45:1;g.position.set(Q.p[0]*px+w*.6,Q.p[1]-e*.34-(Ojos.run||0)*.075-r*.07+sw-Math.abs(w)*.5+rk*.012,Q.p[2]+rk*.075);g.rotation.set(rk*.17-e*.7+r*.28+.02-(Ojos.run||0)*.3,-this.yaw*-1+(VW<VH?.02:.07)+(Ojos.run||0)*.55+(this.rs||0)*rk*.03,r*.55*(A.k==3?.4:1));
     this.f.visible=this.fl>0;if(this.fl>0){for(const m of this.f.children){m.material.rotation=Math.random()*6;m.material.opacity=clamp(this.fl/.04,0,1)}this.f.scale.setScalar([.9,1.5,.8,1.8][A.k])}
     // las dos manos van al fierro; al recargar la izquierda baja a buscar y vuelve
-    const vm=V.vm;vm.visible=true;vm.position.set(0,-.36,-.3);vm.rotation.set(0,Math.PI,0);vm.scale.set(-.38,.38,.38);vm.updateMatrix();g.updateMatrix();this.v0=this.v0||new THREE.Vector3();this.iv=(this.iv||new THREE.Matrix4()).copy(vm.matrix).invert();const inv=this.iv.clone(),I=inv.multiply(g.matrix),H=A3.H[A.k],go=(arm,el,wr,h,s,dy,dz)=>{const o=A3.pon(h,I,dy,dz);arm.position.set(h.p[0],h.p[1]+dy,h.p[2]+dz).applyMatrix4(g.matrix).add(this.v0.set(s*.075,-.15,.19)).applyMatrix4(this.iv);arm.rotation.order='XYZ';A3.va(arm,el,wr,o,s,[-.05*s,-.165,0],this.v0.set(s*.7,-1,-.2))};
+    const vm=V.vm;vm.visible=true;vm.position.set(0,-.36,-.3);vm.rotation.set(0,Math.PI,0);vm.scale.set(-.38,.38,.38);vm.updateMatrix();g.updateMatrix();this.v0=this.v0||new THREE.Vector3();this.iv=(this.iv||new THREE.Matrix4()).copy(vm.matrix).invert();const inv=this.iv.clone(),I=inv.multiply(g.matrix),H=A3.H[A.k],go=(arm,el,wr,h,s,dy,dz)=>{const o=A3.pon(h,I,dy,dz);arm.position.set(h.p[0],h.p[1]+dy,h.p[2]+dz).applyMatrix4(g.matrix).add(this.v0.set(s*.075,-.15,.19)).applyMatrix4(this.iv);arm.rotation.order='XYZ';A3.va(arm,el,wr,o,s,[-.036*s,-.104,.004],this.v0.set(s*.7,-1,-.2))};
     const dz=A3.mueve(g,A.k,time-(me.a.mgts??-9),Armas.rl>0?R0:-1);go(V.R,V.Re,V.Rw,H.r,1,0,0);go(V.L,V.Le,V.Lw,H.l,-1,-r*(.3+.2*Math.sin(R0*12)),dz+r*.1);cam.updateMatrixWorld(true);this.out();return 1}};

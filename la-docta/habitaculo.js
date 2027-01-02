@@ -34,7 +34,7 @@ const Hab={G:{},K:{palito:{a:'#3f4654',b:'#e8742a',t:'#b9b2a6',d:'#2a2c33',w:'#4
       // en el plano del aro: arriba es +y y la izquierda del que maneja es +x
       o.p.set(x0*c-y0*n,x0*n+y0*c,-lift).applyMatrix4(Q);o.z.set(-y0*s,x0*s,0).normalize();{const u=o.z.x,v=o.z.y;o.z.set(u*c-v*n,u*n+v*c,0).transformDirection(Q)}o.y.set(-s*.34,.18,.9);
       if(s<0&&this.gt>0){const q=Math.sin(this.gt/.42*3.14);o.p.lerp(V.set(.03,.72,.17),q);o.z.lerp(V.set(0,1,.1),q).normalize()}
-      o.p.sub(G0).divideScalar(k);A3.va(h.a,h.e,h.w,o,s,[-.05*s,-.165,0],this.J||(this.J=new THREE.Vector3()));}},
+      o.p.sub(G0).divideScalar(k);A3.va(h.a,h.e,h.w,o,s,[-.036*s,-.104,.004],this.J||(this.J=new THREE.Vector3()));}},
   plano(W){this.P=this.P||new THREE.Matrix4();const e=this.E||(this.E=new THREE.Euler());e.set(W.rotation.x,0,0);return this.P.makeRotationFromEuler(e).setPosition(W.position)}};
 {const pa=Manejo.parts;Manejo.parts=function(k){const P=pa.call(this,k),i=P.findIndex(q=>q[1]=='#2b2229'),j=P.findIndex(q=>q[1]=='#17131c'&&q[2]==0&&q[3]==.86);const O=P.filter((q,n)=>!(q[1]=='#2b2229'||n==j||q[0]==S.tor));const C=CHP[k],by=Math.max(...C.b.map(q=>q[1]));O.push(...Hab.piezas(k),[S.tor,'#1a181d',.36,by+.03,C.g[0][0]-.56,.165,.165,.12,.38]);return O};
  const bd=Cabina.build;Cabina.build=function(o){bd.call(this,o);const g=this.g,C=this.C,k=o.k,M=this.mats();M.in.emissive.set('#3c3634');const L=[...Hab.piezas(k)];if(this.seat()<2)for(const a of[-.1,.1])L.push([S.cap,dressed().pants,(this.seat()?-.36:.36)+a,.62,.24,.085,.2,.085,1.45],[S.cap,dressed().pants,(this.seat()?-.36:.36)+a,.5,.5,.07,.16,.07,.35]);const m0=g.children[0];m0.geometry.dispose();m0.geometry=merge(L);

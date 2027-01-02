@@ -926,3 +926,11 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 ## v113: pareja, hijos y cuerpos de acá
 
 `pareja.js` suma tres historias a `CAPS` con final "juntos" o "amigos" y guarda la relación en `P.pa`. Lo íntimo es un fundido a negro. Los chicos solo existen adentro de la casa, nadie los puede atacar y la fiebre siempre termina bien. `cuerpos.js` cambia la base del torso, define siete tipos con su postura y reemplaza las formas de los enemigos.
+
+## v114: personas de MakeHuman
+
+Las cabezas, las manos y el ancho de cada cuerpo salen de MakeHuman (makehumancommunity.org), cuyos modelos se publican con licencia CC0. `carne_d.js` guarda solo los números ya reducidos y `carne.js` reemplaza las piezas en `Mod.pz`: cada prenda se apoya sobre el cuerpo real con su holgura y cada gorra o peinado se corre de la cabeza vieja a la nueva. `dosruedas.js` y `mira.js` usaban el mismo nombre (`A.mg`) para cosas distintas; quedó separado.
+
+## v115: ajuste de ropa sobre los cuerpos nuevos
+
+`Lompa.tf` y `Lompa.ho` ya no abren la botamanga ni la manga cuando la prenda se apoya sobre el cuerpo de MakeHuman.

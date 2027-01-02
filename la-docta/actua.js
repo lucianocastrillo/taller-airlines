@@ -83,9 +83,9 @@ const Actua=(()=>{
       if(!c.sit){const Pp=A.tp||(A.tp=[0,1].map(()=>({p:v3(),q:new THREE.Quaternion()})));['L','R'].forEach((n,j)=>{const f=o[n],q=Pp[j],lp=A.fp||(A.fp=[[...N.L],[...N.R]]),l=lp[j],mo=Math.hypot(f[0]-l[0],f[2]-l[2]);l[4]=(l[4]||0)*.8+Math.min(.09,mo*2.2)*.6;for(let i=0;i<4;i++)l[i]=f[i];const y=Math.max(0,f[1])+Math.min(.1,l[4]),ax=(A.lx||.13)-.13;q.p.set((f[0]+(j?ax:-ax))*sc,(.15+y)*sc,f[2]*sc);q.q.setFromEuler(e3.set(f[1]>.3?-f[1]*.7:y*1.4,f[3],0,'YXZ'));e3.order='XYZ'});A.pies=Pp;
         A.body.position.set(b[0]*sc*w,(b[1]-.03)*sc*w+(A.gz&&A.body.position.y>.3?A.body.position.y:0),0);A.body.rotation.set(0,b[2]*w,b[4]*w)}
       const T=A.torso.rotation;if(c.sit){T.x+=b[3];T.y+=b[5];T.z+=b[4]}else T.set(b[3],b[5],0);if(A.fm&&(c.risa||c.mala))A.setFace(c.risa?'risa':'bronca');return 1},
-    sale(A){if(!A.ak)return;A.ak='';A.pies=null;if(!A.seated)A.body.position.x=0;A.mano('armR','');A.mano('armL','');if(A.hand)A.hand.scale.setScalar(.84)},
+    sale(A){if(!A.ak)return;A.ak='';A.pies=null;if(!A.seated)A.body.position.x=0;A.mano('armR','');A.mano('armL','');if(A.hand)A.hand.scale.setScalar(.76)},
     // Después: brazos, muñecas y cabeza, siguiendo al cuadro con un poquito de retraso para que tengan peso
-    brazos(A,R,dt){const o=A.a_o,k=1-Math.exp(-dt*(A.a_w<1?10:22));A.mano('armR',o.mR);A.mano('armL',o.mL);if(A.hand)A.hand.scale.setScalar(A.gz?.001:.84);
+    brazos(A,R,dt){const o=A.a_o,k=1-Math.exp(-dt*(A.a_w<1?10:22));A.mano('armR',o.mR);A.mano('armL',o.mL);if(A.hand)A.hand.scale.setScalar(A.gz?.001:.76);
       for(const[n,j,s]of[['L','l',-1],['R','r',1]]){const a=A['arm'+n],e=A['elb'+n].rotation,g=o[j],D=o.d[s>0?0:1],q=A['q'+j]||(A['q'+j]={q:a.quaternion.clone(),e:e.x});MZ(g,s);if(D[0]||D[1]||D[2]){e3.set(D[0],D[1]*s,D[2]*s);Q.premultiply(Q2.setFromEuler(e3))}q.q.slerp(Q,k);q.e+=(g[4]+D[3]-q.e)*k;a.quaternion.copy(q.q);e.set(Math.min(.02,q.e),0,0);const w=o[s>0?'w':'v'];A['wri'+n].rotation.set(w[0],w[1]*s,w[2]*s);
         for(const c of['x','y','z']){const S=R['a'+n+c];if(S){S.x=a.rotation[c];S.v=0}}if(R['e'+n]){R['e'+n].x=q.e;R['e'+n].v=0}}
       if(KV[A.pk]&&A.pr2){const q=C[A.ak].inc?.(A.a_c)||[0,0];this.derecho(A,A.pr2,A.pk,q[0],q[1]);if(A.vz2)this.derecho(A,A.vz2,'vaso',0,0)}
