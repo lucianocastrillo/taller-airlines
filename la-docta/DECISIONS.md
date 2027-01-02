@@ -918,3 +918,7 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 ## v111: captura de movimiento y rampas sólidas
 
 `marcha.js` usa tres tomas de la base de captura de movimiento de la Universidad Carnegie Mellon (mocap.cs.cmu.edu, NSF EIA-0196217), de uso libre, recortadas a un ciclo y guardadas como armónicos. `carnal.js` empareja la botamanga. `rampas.js` da altura a las curvas de la plaza y frena al que entra de costado.
+
+## v112: balcón y venta de lo peor
+
+`rig.js` tomaba cualquier altura como estar en el aire; ahora pregunta si hay piso. `balcon.js` sincroniza la altura con `Vivo`, separa la cámara de la pared y limpia la vuelta al departamento. `peores.js` compara mochila y depósito con lo puesto, vende con el precio del kiosco y guarda la última venta para deshacerla.
