@@ -922,3 +922,7 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 ## v112: balcón y venta de lo peor
 
 `rig.js` tomaba cualquier altura como estar en el aire; ahora pregunta si hay piso. `balcon.js` sincroniza la altura con `Vivo`, separa la cámara de la pared y limpia la vuelta al departamento. `peores.js` compara mochila y depósito con lo puesto, vende con el precio del kiosco y guarda la última venta para deshacerla.
+
+## v113: pareja, hijos y cuerpos de acá
+
+`pareja.js` suma tres historias a `CAPS` con final "juntos" o "amigos" y guarda la relación en `P.pa`. Lo íntimo es un fundido a negro. Los chicos solo existen adentro de la casa, nadie los puede atacar y la fiebre siempre termina bien. `cuerpos.js` cambia la base del torso, define siete tipos con su postura y reemplaza las formas de los enemigos.
