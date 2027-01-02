@@ -22,7 +22,7 @@ const Primera={on:0,pt:0,vm:null,k:0,held:0,tc:null,wz:0,mvt:0,sw:0,
   gb(k,p){const L=me.a.look;if(this.gl!=L){for(const g of Object.values(this.gc||{}))g.dispose();this.gl=L;this.gc={}}const c=k+p;if(!this.gc[c]){const cu=Mod.de(L).cu;Mod.mp=p;try{this.gc[c]=Mod.brazo1({...L,cu:cu=='f'?'f':'m',fem:Mod.de(L).fem},k)}finally{Mod.mp=''}}return this.gc[c]},
   // Cómo se paran y pegan los brazos, vistos desde tus ojos. Se escriben igual que los gestos (actua.js)
   clip(){if(this.C)return this.C;const{mano:M,mk}=Actua,D=[1.15,0,0],V=[.8,.6,0];return this.C={
-    calma:mk(4,[[0,{r:M(.4,.7,.66,.55),l:M(.36,.66,.62,.5),w:V,m:['puno','abierta']}],[2,{r:M(.4,.715,.67,.55),l:M(.36,.675,.63,.5)}]],{loop:1}),
+    calma:mk(4,[[0,{r:M(.42,.3,.42,.6),l:M(.42,.12,.3,.6),w:V,m:['puno','abierta']}],[2,{r:M(.42,.31,.43,.6),l:M(.42,.13,.31,.6)}]],{loop:1}),
     guardia:mk(1.6,[[0,{r:M(.33,.78,.7,.5),l:M(.18,.84,.7,.5),w:V,m:'puno'}],[.8,{r:M(.33,.8,.72,.5),l:M(.19,.855,.68,.5)}]],{loop:1}),
     // De derecha a izquierda, vuelve de revés, y de arriba para abajo con las dos manos
     g0:mk(1,[[0,{r:M(.3,.86,.58,.5),l:M(.18,.84,.68,.5),w:V,m:'puno'}],[.2,{r:M(.62,1.02,.5,.7),w:[.2,0,0],l:M(.1,.86,.7,.9)}],[.45,{r:M(-.02,.86,.9,.9),w:D,l:M(.3,.76,.52,1)},'i'],[.62,{r:M(-.3,.7,.7,.9),w:[1.3,0,0]},'o'],[1,{r:M(.33,.78,.7,.5),w:V,l:M(.18,.84,.7,.5)}]]),

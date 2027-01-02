@@ -20,7 +20,7 @@ const Herida={L:[],v:Array.from({length:6},()=>new THREE.Vector3()),
   // ---- Cae ---- Primero aguanta parado, agarrándose; después se le van las piernas
   cae(o,A,bala,p='torso',dx=0,dz=1,m=null){const q={o,A,m,x:o.x,z:o.z,p,bala},n=this.L.filter(l=>!l.fin).length,cab=p=='cabeza';A.hr=null;if(cab&&bala||n>[3,6,9][OPT.q|0]){if(A.lim)A.lim.m=Math.min(A.lim.m,1.1);return}
     const par=Math.random()<(bala?.66:.4)?rnd(.8,2.1):0,ag=Math.random()<(bala?.85:.5)?rnd(13,25):rnd(2,4);A.ago={t:0,T:ag,p,pa:par,dx,dz,s:Math.random()*9,tipo:Math.random()<.4?'arrastra':'aprieta',po:.4,da:rnd(1,2.6)};if(par){A.pose='idle';A.ak='';A.tb=1;if(bala)this.dice(o,p[0]=='p'?'pie':p[0]=='b'?'bra':'torso',2)}else if(A.lim)A.lim.m=Math.min(A.lim.m,1.5);
-    if(m){m.dt=par+ag+8}if(A.hand)A.hand.visible=false;q.d0=A.look.scale||1;this.L.push(q)},
+    if(m&&!m.rd){m.dt=par+ag+60}else if(m)m.dt=par+ag+8;if(A.hand)A.hand.visible=false;q.d0=A.look.scale||1;this.L.push(q)},
   // Huesos mientras aguanta parado o le acaban de dar
   hueso(A,dt){const a=A.ago,sc=A.look.scale||1;if(A.tb&&a){const u=clamp(a.t/a.pa,0,1),R=A.rg,w=Math.sin(a.t*7+a.s)*.05;R.up=Math.max(R.up||0,.16+.5*u*u);A.chest.rotation.x+=.22+.5*u;A.chest.rotation.z+=w;A.head.rotation.x+=-.12+.5*u;A.head.rotation.z+=w*2;return}
     const h=A.hr;if(h){const u=h.t/h.T,k=Math.sin(Math.min(1,u*5)*1.571)*(1-smo(.7,1,u));A.chest.rotation.x+=(h.p[0]=='p'?.5:.28)*k;A.head.rotation.x+=.12*k;A.chest.rotation.z+=Math.sin(h.t*9)*.04*k}},
