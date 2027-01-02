@@ -44,18 +44,18 @@ const Rig={live:new Set(),v:Array.from({length:12},()=>new THREE.Vector3()),m:[n
     const mvg=v>.38&&!st&&!A.moto&&!ch&&!roll&&!air,run=smo(2.2,4.9,v),gw=S('gw',mvg?1:0,16,1),beat=A.pose=='dance'&&!mvg;
     const FK=ch||st||A.moto||roll||air||jump||A.spin>0||Math.abs(A.body.rotation.x)>.7||Math.abs(A.body.rotation.y)>.95||A.body.position.y>.55*sc?1:0;R.ly={L:A.legL.rotation.y,R:A.legR.rotation.y};R.lz={L:A.legL.rotation.z,R:A.legR.rotation.z};R.fk=R.fk===undefined?FK:R.fk+(FK-R.fk)*Math.min(1,dt*(FK?22:12));
     // ---- paso: ph avanza con lo que caminó
-    const du=mix(.62,.3,run),Ls=mix(.6,1.36,run)*Math.min(1,.5+v/2.6),cyc=Ls/du;if(mvg&&dt>0)R.ph=((R.ph||0)+v*dt/cyc)%1;const ph=R.ph||0,P2=6.2832,ux=v>.01?lx/sc/v:0,uz=v>.01?lz/sc/v:1,fwd=uz>-.25?1:-1;
+    const mh=Marcha.de(R,v,gw,dt),du=mh.du,Ls=mh.L,cyc=Ls/du;if(mvg&&dt>0)R.ph=((R.ph||0)+v*dt/cyc)%1;const ph=R.ph||0,P2=6.2832,ux=v>.01?lx/sc/v:0,uz=v>.01?lz/sc/v:1,fwd=uz>-.25?1:-1;
     const cL=Math.cos(P2*ph),mid=Math.cos(P2*2*(ph-du/2)),swa=Math.cos(P2*(ph-du/2));
     // ---- cuerpo: baja, rebota, se hamaca y se inclina con la aceleración
     const g=gw*(FK?0:1),B=A.body,b0y=B.position.y/sc,b0z=B.position.z/sc,bx=B.rotation.x,by=B.rotation.y,bz=mvg?0:B.rotation.z;
-    const lnF=S('lnF',Math.max(-.36,Math.min(.42,az*.013/sc+g*run*.2*uz)),10,.68),lnS=S('lnS',Math.max(-.3,Math.min(.3,-ax*.014/sc-dy*v*.008)),9,.66),bnc=g*mix(.026,-.098,run)*mid,gk=(A.grd||0)*(1-g);
-    R.up=Math.max(0,(R.up||0)-dt);const lev=smo(0,.75,R.up);let py=-.014-g*mix(.015,.05,run)+bnc-lev*.42,px=-g*.05*swa*(1-run*.55),pz=0;
+    const lnF=S('lnF',Math.max(-.36,Math.min(.42,az*.013/sc+g*mh.incl*uz)),10,.68),lnS=S('lnS',Math.max(-.3,Math.min(.3,-ax*.014/sc-dy*v*.008)),9,.66),bnc=g*mh.bob*mid,gk=(A.grd||0)*(1-g);
+    R.up=Math.max(0,(R.up||0)-dt);const lev=smo(0,.75,R.up);let py=-.014-g*mh.baja+bnc-lev*.42,px=-g*mh.px*swa,pz=0;
     if(!mvg&&!FK&&!atk){const s=Math.sin(t*.3+(L.seed||0));px+=s*.012*(1-gk)}
     // empujón del golpe que recibió: el cuerpo se va y los pies salen a buscar equilibrio
     if(A.imp){const[ix,iz]=loc(A.imp.x,A.imp.z),m=A.imp.m;A.imp=0;S('kx',0,9,.7);S('kz',0,9,.7);R.kx.v+=ix*m*2.1;R.kz.v+=iz*m*2.1;for(const[k,a]of[['tx',iz*m*7],['tz',-ix*m*6],['hx',iz*m*-9],['hz',ix*m*7]]){S(k,R[k]?.x||0,1,1);R[k].v+=a}}
     const kx=S('kx',0,8.5,.62),kz=S('kz',0,8.5,.62);px+=kx;pz+=kz;
     if(beat){const q=t*5.6,s=(A.sd??=Math.random()*3|0);py-=.07+Math.abs(Math.sin(q))*.07;px+=Math.sin(q)*(s==1?.13:.09);if(s==2)pz+=Math.sin(q*.5)*.08}
-    const pyw=S('pyw',g*mix(.13,.26,run)*cL*fwd,24,1),prl=S('prl',g*.055*swa*(1-run*.4),24,1);
+    const pyw=S('pyw',g*mh.cad*cL*fwd,24,1),prl=S('prl',g*mh.lad*swa,24,1);
     B.position.set((B.position.x/sc+px)*sc,(b0y+py*(1-R.fk))*sc,(b0z+pz)*sc);B.rotation.set(bx+lnF*(1-R.fk)*.45,by+pyw,bz+prl+lnS*.7);
     // se levanta desde como quedó tirado
     if(R.up>.3&&R.gb?.[0]){const k=smo(0,.5,.8-R.up);B.quaternion.slerp(R.gb[0],1-k);B.position.lerp(R.gb[1],1-k)}
@@ -65,8 +65,8 @@ const Rig={live:new Set(),v:Array.from({length:12},()=>new THREE.Vector3()),m:[n
     if(R.fk>0&&!A.pies){const k=R.fk,F=(n,hx)=>{const lg=A['leg'+n],kn=A['knee'+n],ft=A['foot'+n];let h=hx,f=fl?.55:st||A.moto?1.42:h<0?Math.min(1.95,Math.max(A.kb||.12,-h*1.18+.1)):.18+h*.6;if(roll){h=-1.95;f=2.25}else if(air&&!ch){h=n=='L'?-1.25:-.35;f=n=='L'?1.5:1.1}else if(jump){h=n=='L'?-1.5:-.5;f=n=='L'?1.7:1.3}
         R.lo=Math.min(R.lo,HIP-RY.knee*Math.cos(h)-LL[1]*Math.cos(h+f)-.15);const q=this.q;q[0].setFromEuler(this.e.set(h,R.ly?.[n]||0,R.lz?.[n]||0));if(k<.999&&R.qk){lg.quaternion.slerp(q[0],k);kn.rotation.x=mix(kn.rotation.x,f,k)}else{lg.quaternion.copy(q[0]);kn.rotation.set(f,0,0)}const fp=A.rui==1?Math.max(-.7,Math.min(.5,-h-f)):st&&!fl?-h-f:Math.max(-.5,Math.min(.6,(-h-f)*.35));ft.rotation.set(mix(ft.rotation.x,fp,k),mix(ft.rotation.y,0,k),mix(ft.rotation.z,0,k))};R.lo=9;F('L',TL);F('R',TR);if(!A.rui&&!roll&&!A.moto&&!car&&Math.abs(B.rotation.x)<.5&&B.position.y<-R.lo*sc)B.position.y=mix(B.position.y,-R.lo*sc,k)}
     // ---- torso repartido entre cintura y pecho, contra la cadera
-    const tw=atk||ch?36:mvg?20:13,tz=atk?.95:.72,T0=A.torso.rotation;let ttx=T0.x,tty=T0.y,ttz=T0.z;if(mvg&&!atk){ttx=.05+(A.grd||0)*.08;tty=0;ttz=0}
-    if(roll)ttx=1.05;ttx+=lnF*.75+(beat?Math.sin(t*11.2)*.05:0)+lev*.7;tty+=-pyw*1.15-g*mix(.12,.3,run)*cL*fwd*.6;ttz+=-prl*1.3+lnS*.3+(!mvg&&!st?-px*.7:0);if(!mvg&&!atk)ttx+=Math.sin(t*1.5)*.006-.03*(1-gk);
+    const tw=atk||ch?36:mvg?20:13,tz=atk?.95:.72,T0=A.torso.rotation;let ttx=T0.x,tty=T0.y,ttz=T0.z;if(mvg&&!atk){ttx=.02+(A.grd||0)*.08;tty=0;ttz=0}
+    if(roll)ttx=1.05;ttx+=lnF*.75+(beat?Math.sin(t*11.2)*.05:0)+lev*.7;tty+=-pyw*1.15-g*mh.pecho*cL*fwd;ttz+=-prl*1.3+lnS*.3+(!mvg&&!st?-px*.7:0);if(!mvg&&!atk)ttx+=Math.sin(t*1.5)*.006-.03*(1-gk);
     const X=S('tx',ttx,tw,tz),Y=S('ty',tty,tw,tz),Z=S('tz',ttz,tw,tz);A.torso.position.y=A.moto?1:HIP-.05;A.torso.rotation.set(X*.45,Y*.42,Z*.5);A.chest.rotation.set(X*.55,Y*.58,Z*.5);const br=1+Math.sin(t*1.5)*.007*(1+run);A.chest.scale.set(1,1,br);
     // ---- cabeza: mira al frente aunque el cuerpo gire, y busca con la vista al que tiene cerca
     let hy=-(Y+pyw)*.85+(A.hya||0),hx=-(X+B.rotation.x)*.62,hz=-(Z+B.rotation.z)*.7;if(roll){hx=.6;hy=0}else if(beat)hx+=Math.abs(Math.sin(t*5.6))*.2-.06;
@@ -86,8 +86,8 @@ const Rig={live:new Set(),v:Array.from({length:12},()=>new THREE.Vector3()),m:[n
       if(g<.6){if(f.st>0){f.st=Math.max(0,f.st-dt/f.T);const u=1-f.st,e=smo(0,1,u);const[tx,tz]=[mix(f.a[0],rx,e),mix(f.a[1],rz,e)];ix=tx;iz=tz;iy=Math.sin(u*3.1416)*(atk?.07:.11);ip=Math.sin(u*3.1416)*.3*(1-u);f.yw=mix(f.y0,A.root.rotation.y+fy,e)}
         else if(dt>0){const d=Math.hypot(ix-rx,iz-rz),o=F[1-i],dy=Math.abs(wrp(f.yw-A.root.rotation.y-fy));if((d>(atk?.13:.2)||dy>.62||beat&&d>.06)&&(o.st<.35||d>.55)){f.st=1;f.a=[ix,iz];f.T=atk?.11:beat?.17:d>.5?.16:.25;f.y0=A.root.rotation.y+fy+wrp(f.yw-A.root.rotation.y-fy)}}}else{f.st=0;f.yw=A.root.rotation.y+fy*(1-run*.8)}
       // fase del paso
-      let gx=0,gz=0,gy=0,gp=0;if(g>.01){const u=(ph+(i?.5:0))%1;let off,lat=mix(.8,.42,run);if(u<du){const k=u/du;off=Ls*(.5-k);const h=smo(.6,1,k);gp=-smo(.16,0,k)*mix(.34,.08,run)+h*mix(.62,.85,run);gy=Math.sin(Math.max(0,gp))*.17}else{const k=(u-du)/(1-du),e=smo(-.04,.97,k);off=Ls*(-.5+e)+Math.sin(k*3.1416)*run*(k<.5?-.12:.1);gy=Math.sin(Math.PI*Math.pow(k,.82))*mix(.13,.4,run)+(1-smo(0,.3,k))*mix(.1,.14,run);gp=mix(mix(.62,.95,run),-.3,smo(0,.75,k));if(k>.5)gy*=mix(1,.86,run)}
-        if(uz<-.25)gp*=-.45;gx=s*wx*lat+ux*off;gz=uz*off+(run*.06)*(uz>0?1:0)}
+      let gx=0,gz=0,gy=0,gp=0;if(g>.01){const u=(ph+(i?.5:0))%1;const q=Marcha.pie(R.mh,u),lat=mix(.8,.34,run),off=q[0];gy=q[1];gp=q[2];
+        if(uz<-.25)gp*=-.45;gx=s*wx*lat+ux*off;gz=uz*off}
       const X=mix(ix,gx,g),Z=mix(iz,gz,g),Y=mix(iy,gy,g),P1=mix(ip,gp,g);if(g>.4)[f.x,f.z]=L2W(X*sc,Z*sc);else if(f.st>0)[f.x,f.z]=L2W(ix*sc,iz*sc);tg.push([X*sc,(Y+.15)*sc,Z*sc,P1,wrp(f.yw-A.root.rotation.y),Y])}
     // si un pie quedó lejos, la cadera baja: así se agacha sola en las estocadas y al frenar
     const B=A.body;for(let it=0;it<2;it++){B.updateMatrix();const M=this.m[2].copy(B.matrix).invert();need=0;for(let i=0;i<2;i++){const q=tg[i],d=this.v[6+i].set(q[0],q[1],q[2]).applyMatrix4(M),lg=i?A.legR:A.legL;d.sub(lg.position);if(q[5]<.05){const h=Math.hypot(d.x,d.z),m=Math.sqrt(Math.max(.09,.998*LGT*LGT-h*h));need=Math.max(need,-d.y-m)}}if(it==0){const n=this.sp(R,'nd',Math.min(.34,Math.max(0,need)),26,1,dt);if(n>.001)B.position.y-=n*sc;else break}}
@@ -98,7 +98,7 @@ const Rig={live:new Set(),v:Array.from({length:12},()=>new THREE.Vector3()),m:[n
       else if(fus){if(r){x=atk?-1.05:-.3;y=-.35;z=.12;f=atk?-.65:-1.15}w=atk?34:14}
       else if(roll){x=-1.1;y=-s*.35;z=s*.15;f=-1.7;w=26}
       else if(!same){f=x<-2.3?-.45:x<-1?-.4:-.45;x+=.12;w=22;d=.85}
-      else if(mvg&&(po=='idle'||po=='dead')&&!A.moto){const sw=-s*cL*fwd*(uzs(c.uz)),am=mix(.42,.95,run)*Math.min(1,.35+v/2.2),b=mix(-.02,.12,run);x=b-sw*am-gk*.5;y=-s*run*.22*(sw>0?1:.2);z=s*mix(.17,.2,run);f=mix(-.32,-1.55,run)-Math.max(0,sw)*mix(.35,.25,run)-gk*.5;w=22;d=.8;if(A.grd>.2){x-=.25*A.grd;f-=.25*A.grd}}
+      else if(mvg&&(po=='idle'||po=='dead')&&!A.moto){const q=Marcha.brazo(R.mh,(R.ph||0)+(r?0:.5),c.uz,s,c.lnF,r&&A.hand&&A.hand.visible&&this.carry[A.look.w]);x=q[0]-gk*.5;y=q[1];z=q[2];f=q[3]-gk*.5;w=30;d=.9;if(A.grd>.2){x-=.25*A.grd;f-=.25*A.grd}}
       else if(gk>.05&&po=='idle'){const o=Math.sin(t*2.2+(r?0:.9))*.014;x=mix(x,(r?-.62:-.85)+o,gk);y=mix(y,-s*.28,gk);z=mix(z,s*.2,gk);f=mix(-.35,r?-1.5:-1.65,gk)}
       else if(po=='idle'&&!st&&!A.cheer&&(cls||!A.hand)){if(cls=='pesado'){x=r?-.62:-.5;y=-s*1.02;z=s*.12;f=r?-1.42:-1.5}else if(cls=='curandera'){if(r){x=-.32;y=-.1;z=.14;f=-.95}else{x=.1;y=.3;z=-.15;f=-.55}}else if(cls&&cls!='skater'){if(r){x=.05;y=0;z=.13;f=-.24}else{x=.13;y=.42;z=-.17;f=-.72}}else if(cls=='skater'){f=r?-.5:-.9;if(!r){x=-.25;y=.55;z=-.05}}}
       else if(st){f=this.EL[isFl(A)?'floor':'sit'];x+=.35}

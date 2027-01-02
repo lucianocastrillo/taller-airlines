@@ -165,7 +165,7 @@ class Actor{
   hit(k){const[r,d]=REACT[k];this.hurt=1;this.react=r;this.ouch=this.od=d;const p=this.root.position,f=mode=='play'&&me&&(this==me.a?Rig.foe:me);let x=f?p.x-f.x:0,z=f?p.z-f.z:0,l=Math.hypot(x,z);if(l<.05||l>32){x=-Math.sin(this.face);z=-Math.cos(this.face);l=1}this.imp={x:x/l,z:z/l,m:{light:.45,heavy:.95,crit:1.5}[k]};this.lim={...this.imp,m:.5+this.imp.m}}
   anim(dt,mv){this.t+=dt*(mv?mv:1);const t=this.t,A=this;A.hurt=Math.max(0,A.hurt-dt*5);A.ouch=Math.max(0,(A.ouch||0)-dt);A.mat.emissive.setRGB(A.hurt*.8,A.hurt*.25,A.hurt*.2);if(A.stunC&&A.pose!="dead")A.mat.emissive.setRGB(.09,.07,.24);
     if(A.dq!=OPT.q)A.detail();
-    let d=A.face-A.root.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));A.root.rotation.y+=d*Math.min(1,dt*14);
+    let d=A.face-A.root.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));A.root.rotation.y+=d*Math.min(1,dt*(14-(A.atk>0||A.gu>0||!A.rg?0:6*smo(3,6,Math.hypot(A.rg.vx||0,A.rg.vz||0)))));
     if(A.look.obj)return;A.fr=1;A.fdt=dt;
     if(A.look.dog){A.atk=Math.max(0,A.atk-dt*3);return}
     // Hablando (con globo) abre y cierra la boca

@@ -37,7 +37,7 @@ Object.assign(Forma,{
     const ka=1+.26*ho+.08*pz;A.armL.position.x*=ka;A.armR.position.x*=ka;const kl=1+(ca>0?.36:.2)*ca+.2*pz+.22*Math.max(0,V('pi'));A.legL.position.x*=kl;A.legR.position.x*=kl;A.lx*=kl;
     A.head.position.y+=cl>0?.17*cl:.1*cl;A.head.position.z+=.15*jo;A.head.position.y-=.07*jo;A.head.scale.set(Forma.cab*s*(1+.2*cf),Forma.cab*s*(1-.15*cf),Forma.cab*s*(1+.06*cf))};
   // El jorobado anda encorvado y el panzón con los brazos más separados
-  const o0=Rig.one;Rig.one=function(A,dt){o0.call(this,A,dt);if(!A.chest||A.look.dog||A.pose=='dead')return;if(A.jo>0){A.chest.rotation.x+=.34*A.jo;A.head.rotation.x-=.34*A.jo}if(A.af&&!A.ak&&!(A.atk>0)&&!A.manos){A.armR.rotation.z+=A.af;A.armL.rotation.z-=A.af}};
+  const o0=Rig.one;Rig.one=function(A,dt){o0.call(this,A,dt);if(!A.chest||A.look.dog||A.pose=='dead')return;if(A.jo>0){const q=.34*A.jo*(1-.75*smo(2.5,5,Math.hypot(A.rg?.vx||0,A.rg?.vz||0)));A.chest.rotation.x+=q;A.head.rotation.x-=q}if(A.af&&!A.ak&&!(A.atk>0)&&!A.manos){A.armR.rotation.z+=A.af;A.armL.rotation.z-=A.af}};
   const n0=clean;clean=function(s){const o=n0(s);if(o?.l&&Forma.re.test(s?.l?.fo||''))o.l.fo=s.l.fo;return o};LK.push('fo');
   const u0=Mod.ui;Mod.ui=function(l,at){return u0.call(this,l,at)+Forma.ui(l)};
   // La gente al azar trae su forma; y el personaje que se muestra en el título o el creador es siempre el que se eligió

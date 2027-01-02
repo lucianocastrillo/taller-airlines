@@ -5,8 +5,8 @@ const Peso={V:{x:0,z:0,k:0},t:0,
   va(tx,tz,dt,man,l){const V=this.V;if(time-this.t>.15){const s=me.dash||me.roll?1:0;V.x=tx*s;V.z=tz*s}this.t=time;
     if(this.ro){this.ro=0;V.x=tx;V.z=tz}
     const s0=Math.hypot(V.x,V.z),s1=Math.hypot(tx,tz),co=s0>.5&&s1>.5?(V.x*tx+V.z*tz)/s0/s1:1,ru=Ruedas.on;
-    // ritmo: arrancar 10, frenar 13, media vuelta 8 (se clava y sale). Con el fierro en la mano o yendo solo por un camino, más directo
-    let r=l>.02?co<-.2?8:co<.6?11:10:13;if(ru)r=l>.02?4.5:2.2;if(Mira.on)r=18;if(!man&&l>.02)r=24;if(!man&&me.path&&!me.path.length&&!ru&&l<.02&&s0<2.4)r=20;
+    // ritmo: arrancar 7, frenar 9, media vuelta 6 (se clava y sale); peleando responde más rápido: 10, 13 y 8. Con el fierro en la mano o yendo solo por un camino, más directo
+    const pe=mobs.some(m=>m.agg&&m.a&&m.st!='dead'&&dist(m,me)<7);let r=pe?l>.02?co<-.2?8:co<.6?11:10:13:l>.02?co<-.2?6:co<.6?8:7:9;if(ru)r=l>.02?4.5:2.2;if(Mira.on)r=18;if(!man&&l>.02)r=24;if(!man&&me.path&&!me.path.length&&!ru&&l<.02&&s0<2.4)r=20;
     const e=1-Math.exp(-r*dt);V.x+=(tx-V.x)*e;V.z+=(tz-V.z)*e;V.k=Math.hypot(V.x,V.z);if(l<=.02&&V.k<.12){V.x=V.z=V.k=0}
     // frenada o media vuelta a la carrera: polvo y ruido de suela
     if(!ru&&s0>4.2&&(l<.02||co<-.3)&&(this.fr||0)<time){this.fr=time+.45;puff(me.x+V.x*.05,.2,me.z+V.z*.05,'#b8ac9a',4,.9,.5,.35)}
