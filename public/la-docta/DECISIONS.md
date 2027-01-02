@@ -898,3 +898,7 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 ## v106: aguantadero amueblable y compraventa
 - `guarida.js`: los muebles del aguantadero viven en `P.dq.ag` y adentro `P.mc` apunta ahí (igual que los departamentos). `Hogar.pone` dibuja los muebles en los tres lugares. `Guari.fx` son los choques de lo fijo. Entre los de la banda gana el último que movió algo (hora en `mh[4]`).
 - `compraventa.js`: `P.cos` son las cosas sueltas; precios por día con `Dia.day()`, regateo en `P.cvt`.
+
+## v107: ataques nuevos del grafitero
+
+`aerosol.js` suma tres poderes al final de `CLASSES.grafitero.sk` (al final, porque las mejoras y la barra guardan el índice). El soplete dibuja las llamas con sprites reciclados, hasta 34. Los jefes no quedan ciegos: se frenan dos segundos.
