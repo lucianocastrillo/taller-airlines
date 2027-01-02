@@ -902,3 +902,7 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 ## v107: ataques nuevos del grafitero
 
 `aerosol.js` suma tres poderes al final de `CLASSES.grafitero.sk` (al final, porque las mejoras y la barra guardan el índice). El soplete dibuja las llamas con sprites reciclados, hasta 34. Los jefes no quedan ciegos: se frenan dos segundos.
+
+## v108: la marcha
+
+`marcha.js` reemplaza el paso inventado de `rig.js` por curvas de cadera, rodilla y pie para caminar, trotar y correr, mezcladas según la velocidad. Los brazos estaban en fase con la pierna del mismo lado: corregido. `herida.js` (Corrida), `soltura.js` y `deforme.js` ya no suman inclinación ni braceo encima de la corrida.

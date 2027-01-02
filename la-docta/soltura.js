@@ -14,7 +14,7 @@ const Soltura={
     const dy=dt>0?wrap(yw-(R.yo??yw))/dt:0;R.yo=yw;const c=Math.cos(yw),s=Math.sin(yw),ax=(R.ax||0)*c-(R.az||0)*s,az=(R.ax||0)*s+(R.az||0)*c,gi=this.sp(R,'gi',clamp(dy,-6,6),9,.55,dt),fr=this.sp(R,'fr',clamp(az,-16,16),9,.5,dt),la=this.sp(R,'la',clamp(ax,-14,14),9,.5,dt);
     // ---- parado: el peso va de una pierna a la otra, respira y se acomoda
     const i0=(1-g)*q,w0=Math.sin(t*.42+sd),pe=this.sp(R,'pe',Math.sign(w0)*Math.min(1,Math.abs(w0)*2.4),2.2,.9,dt),re=Math.sin(t*1.55+sd);
-    const cad=Math.cos(ph),sen=Math.sin(ph),m=g*q,am=mix(1,.75,run);
+    const cad=Math.cos(ph),sen=Math.sin(ph),m=g*q,am=mix(.8,.3,run);
     A.torso.rotation.z+=pe*.055*i0-m*sen*.035*am+la*.004*q;A.torso.rotation.y+=pe*.05*i0;A.torso.rotation.x+=.035*i0;
     const ch=A.chest.rotation;ch.z+=-pe*.085*i0+m*sen*.07*am;ch.y+=-pe*.06*i0-m*cad*.09*am;ch.x+=.045*q*(1-run)+re*.012*i0+m*Math.cos(ph*2+.6)*.022-fr*.004*q;
     // la cabeza llega tarde a todo
@@ -22,10 +22,10 @@ const Soltura={
     // ---- brazos: cuelgan del hombro y el codo y la muñeca llegan después
     const libre=(A.pose||'idle')=='idle'&&!A.cheer&&!A.cg,cl=A.look.cls,cruz=!g&&cl&&['pesado','curandera','skater'].includes(cl)&&g<.3;
     for(const[n,sg]of[['L',-1],['R',1]]){const a=A['arm'+n],e=A['elb'+n],w=A['wri'+n],an=a.rotation.x,ve=dt>0?(an-(R['oa'+n]??an))/dt:0;R['oa'+n]=an;const at=this.sp(R,'at'+n,clamp(ve,-9,9),11,.42,dt);
-      if(libre&&!cruz&&!(A.bol>.3)){const z=q*(1-gd*.5);a.rotation.x+=(re*.018*(sg>0?1:-1)+Math.sin(t*.9+sd+sg)*.022)*i0+(-fr*.012)*z;a.rotation.z+=-sg*(A.af?0:.13*(1-run*.6))*z+sg*(.03+Math.max(0,sg*pe)*.05)*i0+(la*.008-gi*.03)*z+sg*m*.03*(1-run);a.rotation.y+=-sg*m*Math.max(0,-sg*cad)*.22*(1-run*.5);
+      if(libre&&!cruz&&!(A.bol>.3)){const z=q*(1-gd*.5);a.rotation.x+=(re*.018*(sg>0?1:-1)+Math.sin(t*.9+sd+sg)*.022)*i0+(-fr*.012)*z;a.rotation.z+=-sg*(A.af?0:.13*(1-g))*z+sg*(.03+Math.max(0,sg*pe)*.05)*i0+(la*.008-gi*.03)*z+sg*m*.03*(1-run);a.rotation.y+=-sg*m*Math.max(0,sg*cad)*.1*(1-run);
         // codo con retraso: se dobla cuando el brazo viene para adelante y se estira cuando se va
-        e.rotation.x+=clamp(-at*.05*(1-run*.5),-.5,.32)*z-.05*i0;if(e.rotation.x>.02)e.rotation.x=.02;
-        w.rotation.x+=clamp(at*.07,-.55,.55)*z+.1*i0;w.rotation.z+=sg*(.08*i0+clamp(gi*.05,-.3,.3)*z)}else w.rotation.x+=clamp(at*.03,-.25,.25)*q}
+        e.rotation.x+=clamp(-at*.045*(1-run),-.4,.25)*z-.05*i0;if(e.rotation.x>.02)e.rotation.x=.02;
+        w.rotation.x+=clamp(at*mix(.07,.025,run),-.4,.4)*z+.1*i0;w.rotation.z+=sg*(.08*i0+clamp(gi*.05,-.3,.3)*z)}else w.rotation.x+=clamp(at*.03,-.25,.25)*q}
     // los hombros suben y bajan con el paso y la respiración
     if(A.armL.y0===undefined){A.armL.y0=A.armL.position.y;A.armR.y0=A.armR.position.y}A.armL.position.y=A.armL.y0+(re*.006*i0+m*sen*.02*am+pe*.012*i0)*q;A.armR.position.y=A.armR.y0+(re*.006*i0-m*sen*.02*am-pe*.012*i0)*q},
   // ---- Primera persona: sin pelea los brazos van abajo y se hamacan con el paso. Se ven apenas, como pasa de verdad
