@@ -44,11 +44,11 @@ const Rig={live:new Set(),v:Array.from({length:12},()=>new THREE.Vector3()),m:[n
     const mvg=v>.38&&!st&&!A.moto&&!ch&&!roll&&!air,run=smo(2.2,4.9,v),gw=S('gw',mvg?1:0,16,1),beat=A.pose=='dance'&&!mvg;
     const FK=ch||st||A.moto||roll||air||jump||A.spin>0||Math.abs(A.body.rotation.x)>.7||Math.abs(A.body.rotation.y)>.95||A.body.position.y>.55*sc?1:0;R.ly={L:A.legL.rotation.y,R:A.legR.rotation.y};R.lz={L:A.legL.rotation.z,R:A.legR.rotation.z};R.fk=R.fk===undefined?FK:R.fk+(FK-R.fk)*Math.min(1,dt*(FK?22:12));
     // ---- paso: ph avanza con lo que caminó
-    const du=mix(.62,.37,run),Ls=mix(.6,1.12,run)*Math.min(1,.5+v/2.6),cyc=Ls/du;if(mvg&&dt>0)R.ph=((R.ph||0)+v*dt/cyc)%1;const ph=R.ph||0,P2=6.2832,ux=v>.01?lx/sc/v:0,uz=v>.01?lz/sc/v:1,fwd=uz>-.25?1:-1;
+    const du=mix(.62,.3,run),Ls=mix(.6,1.36,run)*Math.min(1,.5+v/2.6),cyc=Ls/du;if(mvg&&dt>0)R.ph=((R.ph||0)+v*dt/cyc)%1;const ph=R.ph||0,P2=6.2832,ux=v>.01?lx/sc/v:0,uz=v>.01?lz/sc/v:1,fwd=uz>-.25?1:-1;
     const cL=Math.cos(P2*ph),mid=Math.cos(P2*2*(ph-du/2)),swa=Math.cos(P2*(ph-du/2));
     // ---- cuerpo: baja, rebota, se hamaca y se inclina con la aceleración
     const g=gw*(FK?0:1),B=A.body,b0y=B.position.y/sc,b0z=B.position.z/sc,bx=B.rotation.x,by=B.rotation.y,bz=mvg?0:B.rotation.z;
-    const lnF=S('lnF',Math.max(-.36,Math.min(.42,az*.013/sc+g*run*.2*uz)),10,.68),lnS=S('lnS',Math.max(-.3,Math.min(.3,-ax*.014/sc-dy*v*.008)),9,.66),bnc=g*mix(.026,-.062,run)*mid,gk=(A.grd||0)*(1-g);
+    const lnF=S('lnF',Math.max(-.36,Math.min(.42,az*.013/sc+g*run*.2*uz)),10,.68),lnS=S('lnS',Math.max(-.3,Math.min(.3,-ax*.014/sc-dy*v*.008)),9,.66),bnc=g*mix(.026,-.098,run)*mid,gk=(A.grd||0)*(1-g);
     R.up=Math.max(0,(R.up||0)-dt);const lev=smo(0,.75,R.up);let py=-.014-g*mix(.015,.05,run)+bnc-lev*.42,px=-g*.05*swa*(1-run*.55),pz=0;
     if(!mvg&&!FK&&!atk){const s=Math.sin(t*.3+(L.seed||0));px+=s*.012*(1-gk)}
     // empujón del golpe que recibió: el cuerpo se va y los pies salen a buscar equilibrio

@@ -846,3 +846,10 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - **Sonido de las cinemáticas:** volumen propio; se bajan a cero los canales del juego y el reproductor, y vuelven al terminar.
 - **WIN.club** estaba pisado por el ring. El ring ahora es `WIN.ring`.
 - **Interfaz:** lo que cambia solo (distancias) ya no la hace aparecer. Esc la muestra cuatro segundos.
+
+## v97: a las piñas y tus armas
+
+- **Puños (pinas.js):** cada golpe es el camino de las dos manos más la cadera; el esqueleto resuelve los brazos después (`Rig.agarra`). `P.pu` dice si el arma de mano está guardada. El daño sigue pasando por `hitMob`.
+- **Agarrado de la ropa:** solo enemigos comunes con menos de la mitad de la vida. Dura dos segundos y se corta si rodás o caés.
+- **Corrida:** el ciclo del paso pasó de 3 a 4,5 metros. Los pies siguen pisando donde corresponde porque la fase sale de la distancia recorrida.
+- **Arranque:** `boot.py` prueba la portada con partidas guardadas con arma antes de publicar. El error de v94 (portada con arma equipada) no lo veía ninguna prueba.
