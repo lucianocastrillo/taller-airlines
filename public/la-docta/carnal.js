@@ -3,8 +3,8 @@
 // aunque no hayan elegido una cara dura. 3 Luz: sombra continua en vez de dos tonos, contorno fino y nada de planos ni rayado arriba de la gente.
 // Cada persona deja marcado su lugar en el canal alfa (.5; los carteles de neón usan 0) y el pase final lee esa marca.
 const Carnal={
-  T:{_m:{j:.13,ch:.02,c:.05,b:.012,n:.52,nh:.82,w:.94,e:.74,f:0,cj:.55,bo:1.5,oj:.05},_f:{j:.1,ch:-.004,c:.03,b:0,n:.44,nh:.78,w:.92,e:.84,f:0,cj:.12,bo:1.5,oj:.05}},
-  L(L){if(!L||L.obj||L.dog||L.du)return L;return{...L,du:Mod.de(L).fem?'_f':'_m'}},
+  T:{_ml:{j:.3,ch:.0,c:.02,b:.012,n:.52,nh:.82,w:.96,e:.78,f:0,cj:.5,bo:1.35,oj:.04},_m:{j:.16,ch:.008,c:.03,b:.012,n:.52,nh:.82,w:.94,e:.74,f:0,cj:.55,bo:1.5,oj:.05},_f:{j:.1,ch:-.004,c:.03,b:0,n:.44,nh:.78,w:.92,e:.84,f:0,cj:.12,bo:1.5,oj:.05}},
+  L(L){if(!L||L.obj||L.dog||L.du)return L;return{...L,du:(d=>d.fem?'_f':d.ca=='larga'?'_ml':'_m')(Mod.de(L))}},
   // ojos, ojeras y cejas al tamaño que tienen en una cara: se achica todo alrededor de cada ojo y la piel de al lado acompaña. Orejas más pegadas
   p(P,j){const x=P[j],y=P[j+1],z=P[j+2],ax=Math.abs(x),s=x<0?-1:1;if(z<.05){if(ax>.16&&y<1.2&&y>.84){const e=smo(.16,.19,ax);P[j]=s*(ax-(ax-.16)*.36*e);P[j+1]=mix(y,1.06+(y-1.06)*.76,e)}return}
     const dx=ax-.084,dy=y-1.083,r=Math.hypot(dx,dy*1.05);if(r>.17||r<1e-4)return;const f=(r<.1?r*.7:.07+(r-.1)*1.4286)/r,k=smo(.022,.052,ax)*smo(.05,.1,z);P[j]=s*(.084+dx*mix(1,f,k))-s*.004*k;P[j+1]=1.083+dy*mix(1,f,k);P[j+2]=z-.026*k*(1-smo(.08,.17,r))},
@@ -34,6 +34,8 @@ const Carnal={
     s=s.replace(/gl_FragColor=vec4\(g,1\.\);\}\s*$/,()=>'{float w=smoothstep(.05,.3,g.r-g.b)*pj;float q=dot(g,vec3(.3,.59,.11));g=mix(g,mix(vec3(q),g,.74)*vec3(1.035,.975,1.06),w);}gl_FragColor=vec4(g,1.);}');
     c.fragmentShader=s;c.needsUpdate=true;const b=FX.bright;b.fragmentShader=b.fragmentShader.replace('(1.-c.a)','max(0.,1.-2.*c.a)');b.needsUpdate=true}};
 Object.assign(Rostro.T,Carnal.T);Forma.cab*=.88;
+// sin las dos rayas negras que bajaban por los cachetes
+{const pz=Mod.pz;Mod.pz=function(n){const r=pz.call(this,n);if(!/^h_/.test(n)||!Array.isArray(r))return r;return r.ll||(r.ll=r.filter(d=>d.c!='#1d1517'))}}
 {const p0=Rostro.p;Rostro.p=function(P,j,t){p0.call(this,P,j,t);Carnal.p(P,j)};
  const c0=Mod.cuerpo;Mod.cuerpo=function(L,d){const g=c0.call(this,Carnal.L(L),d);if(g.torso&&!L.obj&&!L.dog){Carnal.torso(g.torso);Forma.fin(g.torso)}return g};
  const f0=Mod.cara;Mod.cara=function(L,e){return f0.call(this,Carnal.L(L),e)};

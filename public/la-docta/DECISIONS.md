@@ -906,3 +906,7 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 ## v108: la marcha
 
 `marcha.js` reemplaza el paso inventado de `rig.js` por curvas de cadera, rodilla y pie para caminar, trotar y correr, mezcladas según la velocidad. Los brazos estaban en fase con la pierna del mismo lado: corregido. `herida.js` (Corrida), `soltura.js` y `deforme.js` ya no suman inclinación ni braceo encima de la corrida.
+
+## v109: motos, caras y brazos
+
+`motos.js` trae el modelo de las cinco (plásticos inflados desde su contorno, caños curvos) y `dosruedas.js` la postura, el cordón, los golpes y la caída. En `fisica3.js` las motos doblan según la inclinación y no derrapan. `deforme.js` baja la exageración de las caras y `marcha.js` mide el torso para que el brazo quede afuera. Se sacó la mano en el bolsillo.

@@ -26,6 +26,7 @@ const Soltura={
         // codo con retraso: se dobla cuando el brazo viene para adelante y se estira cuando se va
         e.rotation.x+=clamp(-at*.045*(1-run),-.4,.25)*z-.05*i0;if(e.rotation.x>.02)e.rotation.x=.02;
         w.rotation.x+=clamp(at*mix(.07,.025,run),-.4,.4)*z+.1*i0;w.rotation.z+=sg*(.08*i0+clamp(gi*.05,-.3,.3)*z)}else w.rotation.x+=clamp(at*.03,-.25,.25)*q}
+    if(libre&&!cruz)Marcha.separa(A,q);
     // los hombros suben y bajan con el paso y la respiración
     if(A.armL.y0===undefined){A.armL.y0=A.armL.position.y;A.armR.y0=A.armR.position.y}A.armL.position.y=A.armL.y0+(re*.006*i0+m*sen*.02*am+pe*.012*i0)*q;A.armR.position.y=A.armR.y0+(re*.006*i0-m*sen*.02*am-pe*.012*i0)*q},
   // ---- Primera persona: sin pelea los brazos van abajo y se hamacan con el paso. Se ven apenas, como pasa de verdad

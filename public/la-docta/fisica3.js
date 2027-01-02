@@ -1,5 +1,7 @@
 // Física con peso. Autos: el agarre es de goma (tiene un límite y después desliza), el cuerpo cuelga de resortes, los choques empujan según de dónde vienen
 // y la chapa se abolla ahí. Cosas: se apilan, se chocan entre ellas según lo que pesan y se rompen en pedazos.
+// las motos no derrapan de costado: doblan lo que les deja la inclinación
+const C0=k=>CARS[k]?.mo?1:0;
 const Fis3={hits:0,
   // d.v es la velocidad hacia la trompa, d.vx y d.vz la de verdad. Si otro archivo cambia d.v (atropellar, pinchar), acá se respeta.
   auto(d,C,th,st,dt){if(dt<=0)return;if(d.v3!==undefined&&d.v!==d.v3){const k=Math.abs(d.v3)>.3?d.v/d.v3:0;if(k>=0&&k<=1.0001){d.vx*=k;d.vz*=k}else{d.vx=Math.sin(d.f)*d.v;d.vz=Math.cos(d.f)*d.v}}
@@ -8,10 +10,10 @@ const Fis3={hits:0,
     if(hb)vf-=Math.sign(vf)*Math.min(Math.abs(vf),C.a*.42*wet*dt);else if(th){const br=vf*th<-.2;vf+=th*C.a*(br?2.3*wet:bo*(1.18-.4*clamp(Math.abs(vf)/mx,0,1)))*dt}else vf-=Math.sign(vf)*Math.min(Math.abs(vf),(C.a*.32+Math.abs(vf)*.16)*dt);
     vf=Math.max(vf,-C.v*.4);if(vf>mx)vf=Math.max(mx,vf-C.a*1.4*dt);
     // volante: tarda en llegar y a mucha velocidad dobla menos
-    d.sa=(d.sa||0)+(st-(d.sa||0))*Math.min(1,dt*(st?7:11));M.st=d.sa;const sp=Math.abs(vf),dr=clamp(vf/4,-1,1),G=(C.g*2+14)*wet,cw=hb?9:G*1.06/Math.max(1,sp),wT=clamp(d.sa*C.t*dr*(hb?1.45:1.12)/(1+.42*sp/C.v),-cw,cw);d.w=(d.w||0)+(wT-(d.w||0))*Math.min(1,dt*(hb?5:9));
+    const mo=C0(d.k);d.sa=(d.sa||0)+(st-(d.sa||0))*Math.min(1,dt*(mo?st?4.6:7:st?7:11));M.st=d.sa;const sp=Math.abs(vf),dr=clamp(vf/4,-1,1),G=(mo?hb?15:22:C.g*2+14)*wet,cw=hb?9:G*1.06/Math.max(1,sp),wT=clamp(d.sa*C.t*dr*(hb?1.45:1.12)/(1+.42*sp/C.v),-cw,cw);d.w=(d.w||0)+(wT-(d.w||0))*Math.min(1,dt*(hb?5:9));
     {d.f=wrap(d.f+d.w*dt);const a=d.w*dt,k=Math.cos(a),q=Math.sin(a),L=vl*k-vf*q,F=vf*k+vl*q;vl=L;vf=F}
     // las gomas aguantan hasta un límite; pasado eso, desliza y raspa velocidad
-    const li=G*(hb?.3:th>0&&Math.abs(d.sa)>.7&&sp>C.v*.55?.82:1),q=clamp(vl*C.g*(hb?.35:1.5)*dt,-li*dt,li*dt);vl-=Math.abs(q)>Math.abs(vl)?vl:q;const sk=Math.abs(vl);if(sk>1.5)vf-=Math.sign(vf)*Math.min(Math.abs(vf),sk*.26*dt);
+    const li=G*(mo?hb?.7:2.2:hb?.3:th>0&&Math.abs(d.sa)>.7&&sp>C.v*.55?.82:1),q=clamp(vl*C.g*(hb?.35:1.5)*dt,-li*dt,li*dt);vl-=Math.abs(q)>Math.abs(vl)?vl:q;const sk=Math.abs(vl);if(sk>1.5)vf-=Math.sign(vf)*Math.min(Math.abs(vf),sk*.26*dt);
     s=Math.sin(d.f);c=Math.cos(d.f);d.vx=s*vf+c*vl;d.vz=c*vf-s*vl;
     const n=Math.max(1,Math.ceil(Math.hypot(d.vx,d.vz)*dt/.22));for(let i=0;i<n;i++){me.x+=d.vx*dt/n;me.z+=d.vz*dt/n;Cho.resuelve(d)}
     if(!d.rc)Cho.moviles(d);d.v=d.v3=d.vx*Math.sin(d.f)+d.vz*Math.cos(d.f)},
