@@ -36,17 +36,30 @@ const Pitada={
   // Uno que fuma: r fase, dt. mb: lo lleva en la boca caminando
   uno(A,r,k,dt,mb,o=A){const yo=!!me&&A===me.a,ojo=yo&&Primera.on&&!me.drive&&!me.ride&&Primera.vm?.visible,J=this.juego(o,k),V=Primera,c=J.c,e=J.e,q=this.v[0],d=this.v[1];
     if(r.no){c.visible=e.visible=false;return}c.visible=true;
-    if(ojo){if(r.b){if(c.parent!=V.vm)V.vm.add(c);c.position.set(.012,.845,.4);c.rotation.set(.1,-.1,0);c.scale.setScalar(.8)}else{if(c.parent!=V.Rw)V.Rw.add(c);const s=1.15;c.position.set(-.135*s,-.25*s,.05*s);c.rotation.set(0,-1.571,0);c.rotateX(.18);c.translateZ(-.07);c.scale.setScalar(.9)}}
-    else if(r.b){if(c.parent!=A.hd)A.hd.add(c);c.position.set(.03,this.bo(A),.235);c.rotation.set(.16,.12,0);c.scale.setScalar(1.15)}
-    else{if(c.parent!=A.wriR)A.wriR.add(c);const s=Forma.MK?.[Mod.de(A.look).cu]||1;c.position.set(-.15*s,-.27*s,.055*s);c.rotation.set(0,-1.571,0);c.rotateX(.18);c.translateZ(-.07);c.scale.setScalar(1.05)}
-    e.visible=r.f>0||r.e;if(e.visible){const L=ojo?V.Lw:A.wriL;if(e.parent!=L)L.add(e);e.position.set(.07,-.2,.16);e.rotation.set(1.45,0,0);e.scale.setScalar(ojo?.8:1.1);const f=e.userData.f,h=1+Math.sin(time*31)*.12+Math.sin(time*53)*.08;f.visible=e.userData.r.visible=r.f>0;f.scale.set(.05*r.f,.11*r.f*h,1);e.userData.r.material.opacity=.55*r.f*h}
+    if(ojo){if(r.b){if(c.parent!=V.vm)V.vm.add(c);c.position.set(.012,.845,.4);c.rotation.set(.1,-.1,0);c.scale.set(.5,.5,.7)}else{if(c.parent!=V.Rw)V.Rw.add(c);this.dedos(c)}}
+    else if(r.b){if(c.parent!=A.hd)A.hd.add(c);const J=this.jb(A);c.position.set(.008,J[0]+.0005,J[1]-.01);c.rotation.set(.1,.08,0);c.scale.set(.6,.6,.84)}
+    else{if(c.parent!=A.wriR)A.wriR.add(c);this.dedos(c)}
+    if(!ojo&&!mb)this.lleva(A,c,e);
+    e.visible=r.f>0||r.e;if(e.visible){const L=ojo?V.Lw:A.wriL;if(e.parent!=L)L.add(e);if(ojo){e.position.set(.07,-.2,.16);e.rotation.set(1.45,0,0);e.scale.setScalar(.6)}else{e.position.set(.038,-.112,.05);e.rotation.set(1.5708,0,0);e.scale.setScalar(.62)}const f=e.userData.f,h=1+Math.sin(time*31)*.12+Math.sin(time*53)*.08;f.visible=e.userData.r.visible=r.f>0;f.scale.set(.05*r.f,.11*r.f*h,1);e.userData.r.material.opacity=.55*r.f*h}
     const u=c.userData,g=.35+.65*r.br;u.b.material.color.setRGB(1,.18+.4*r.br,.05+.12*r.br);u.s.material.opacity=.28+.7*r.br;u.s.scale.setScalar(.07+.1*r.br+Math.sin(time*9)*.004);
     // hilo de humo de la brasa
     if((J.h=(J.h||0)-dt)<=0){J.h=OPT.q?.13:.3;u.b.updateWorldMatrix(true,false);q.setFromMatrixPosition(u.b.matrixWorld);this.humo(q.x,q.y+.01,q.z,rnd(-.03,.03),.34,rnd(-.03,.03),ojo?.02:.035,ojo?.12:.24,ojo?.5:.7,ojo?1.1:1.7)}
     // lo que larga por la boca
     if(r.x>0&&(J.x=(J.x||0)-dt)<=0){J.x=.045;if(ojo){cam.getWorldDirection(d);q.copy(cam.position).addScaledVector(d,.3);q.y-=.13;this.humo(q.x,q.y,q.z,d.x*rnd(.8,1.3)+rnd(-.12,.12),d.y+rnd(.05,.22),d.z*rnd(.8,1.3)+rnd(-.12,.12),.05,rnd(.5,.8),.6*r.x,1.6)}
       else{A.hd.updateWorldMatrix(true,false);q.set(0,this.bo(A),.27).applyMatrix4(A.hd.matrixWorld);d.set(0,.05,1).transformDirection(A.hd.matrixWorld);const s=rnd(.7,1.25);this.humo(q.x,q.y,q.z,d.x*s+rnd(-.1,.1),d.y*s+.12,d.z*s+rnd(-.1,.1),.07,rnd(.55,.95),.85*r.x,2.1)}}},
-  bo(A){return{larga:.885,redonda:.91,cuadrada:.9,menuda:.915}[Mod.de(A.look).ca]||.9},
+  bo(A){return this.jb(A)[0]},
+  // labios de esta cara: alto y cuánto sale
+  jb(A){const J=A.jbo;if(J&&J.l===A.look)return J;const h=CARNE.h[Carne.cabeza(A.look)]||CARNE.h.a0,o=[h[5],h[6]];o.l=A.look;return A.jbo=o},
+  // entre el pulgar y el índice, cerca del filtro
+  PP:[-.092,-.138,.037],
+  dedos(c){const P=this.PP;c.position.set(P[0],P[1],P[2]+.042);c.rotation.set(0,Math.PI,0);c.scale.set(.6,.6,.84)},
+  // Las manos van solas a donde tienen que ir: la derecha agarra el pucho en los labios, la izquierda arrima la llama a la punta
+  lleva(A,c,e){const t=A.a_t,S=(a,b)=>smo(a,b,t);let w=S(.28,.6)*(1-S(.85,1.15));w=Math.max(w,S(2.35,2.62)*(1-S(2.76,3.15)));for(const q of[3.7,9.1])w=Math.max(w,S(q+.12,q+.6)*(1-S(q+2.04,q+2.5)));const l=S(1,1.32)*(1-S(2.32,2.62));if(w<=0&&l<=0)return;
+    const o=this.o||(this.o={p:new THREE.Vector3(),z:new THREE.Vector3(),y:new THREE.Vector3(),q:[0,1,2].map(()=>new THREE.Quaternion()),m:new THREE.Matrix4(),i:new THREE.Matrix4(),b:new THREE.Vector3(),f:new THREE.Vector3(),r:new THREE.Vector3(),u:new THREE.Vector3()}),J=this.jb(A),P=this.PP;
+    A.hd.updateWorldMatrix(true,false);A.chest.updateWorldMatrix(true,false);const M=o.m.copy(A.chest.matrixWorld).invert().multiply(A.hd.matrixWorld),b=o.b.set(.008,J[0],J[1]-.01).applyMatrix4(M),f=o.f.set(.08,-.1,1).transformDirection(M),R=o.r.set(1,0,0).transformDirection(M),U=o.u.set(0,1,0).transformDirection(M);
+    const go=(a,el,wr,s,hp,k,jx)=>{const q=o.q;q[0].copy(a.quaternion);q[1].copy(el.quaternion);q[2].copy(wr.quaternion);A3.va(a,el,wr,o,s,hp,jx);a.quaternion.slerp(q[0],1-k);el.quaternion.slerp(q[1],1-k);wr.quaternion.slerp(q[2],1-k)};
+    if(w>0){o.p.copy(b).addScaledVector(f,.042);o.z.copy(f).negate();o.y.set(0,0,0).addScaledVector(R,-.5).addScaledVector(U,.85);go(A.armR,A.elbR,A.wriR,1,P,w,A3.v6.set(.55,-1,.1))}
+    if(l>0){o.p.copy(b).addScaledVector(f,.142).addScaledVector(U,-.088);o.z.copy(U).addScaledVector(f,.08);o.y.set(0,0,0).addScaledVector(R,.85).addScaledVector(f,-.35);go(A.armL,A.elbL,A.wriL,-1,[.038,-.112,.05],l,A3.v6.set(-.7,-1,.15))}},
   tira(A){const c=A.pi?.c;if(!c)return;const q=this.v[2],f=A.root.rotation.y;c.updateWorldMatrix(true,false);q.setFromMatrixPosition(c.matrixWorld);if(!(q.y>.3))return;const o=this.co||(this.co={m:this.pucho('pucho')});if(!o.m.parent)scene.add(o.m);o.m.position.copy(q);o.m.visible=true;o.t=5;o.vx=Math.sin(f)*3.4+rnd(-.5,.5);o.vz=Math.cos(f)*3.4+rnd(-.5,.5);o.vy=2.2;o.p=0;o.m.userData.s.material.opacity=.5},
   // Arranca. Si estás en algo que no te deja pararte, va a la boca y listo
   prende(k){this.mia={k,t:75,u:0};if(!me.drive&&!me.ride&&!me.job&&!(me.mv>.1)&&!(me.a.atk>0)&&!Mira.on&&!me.dead&&!In.gira){me.path=[];me.a.pose='fumar';me.a.ak='';me.emT=this.T}else this.mia.b=1},

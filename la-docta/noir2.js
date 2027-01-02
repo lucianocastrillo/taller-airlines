@@ -2,14 +2,13 @@
 // l: lugar. m: música (solo, peligro, caida, plata). ti: título que aparece. po: luces de patrullero. tr: rayo.
 Noir.E={
   intro:{n:'La terminal',l:'honda',y:{bag:'#3a332c',bp:1},S:[
-    ['negro',4.4,'Hay un zumbido abajo de la ciudad. De día no se escucha.',{hu:1}],
-    ['lejos',6.6,'Llegué un martes, lloviendo. Después siguió siendo martes.'],
-    ['nadie',6,'En la terminal vacía sonaba un teléfono. Sonó nueve noches. A la décima atendí.',{ro:1,hu:1}],
-    ['cara',6,'Una mujer dijo mi nombre entero, despacio. Después dijo: todavía no. Y cortó.',{pe:1}],
-    ['pies',5.2,'Salí a caminar. A media cuadra, alguien pisaba cada vez que yo pisaba.'],
-    ['ellos',6,'Hay un hombre parado en cada esquina. Ninguno fuma. Ninguno espera el colectivo.',{ro:1,l:'calle',q:['inspector','guardia','inspector','guardia'],mv:0}],
-    ['perfil',6,'En un tercer piso se prendió una luz. Adentro había alguien apoyado en la pared, fumando. Era yo.',{l:'cable'}],
-    ['espalda',7,'',{tr:1,hu:1,ti:['La Docta','ZONA LIBERADA'],tt:1100,l:'norte'}]]},
+    ['negro',4.6,'Mi hermano me llamó a las tres de la mañana. Dijo una dirección de Córdoba y cortó.',{hu:1}],
+    ['lejos',6.2,'Me tomé el primer colectivo. Llegué de noche, lloviendo, con una mochila y nada más.'],
+    ['nadie',5.6,'En la dirección no había nadie. La puerta abierta, la luz prendida, la comida servida.',{ro:1,hu:1}],
+    ['cara',5.6,'Los vecinos dijeron que ahí no vivía nadie. Me lo dijeron mirando para otro lado.',{pe:1}],
+    ['ellos',6,'Acá mandan ellos. La policía les abre la puerta y el barrio baja la persiana.',{ro:1,l:'calle',q:['inspector','guardia','inspector','guardia'],mv:0}],
+    ['perfil',7.2,'Una mujer me paró en la plaza. La Fita. Me dijo: a tu hermano lo vi. Pero eso no se cuenta gratis.',{l:'cable'}],
+    ['espalda',7,'No me vuelvo hasta encontrarlo.',{tr:1,hu:1,ti:['La Docta','ZONA LIBERADA'],tt:1100,l:'norte'}]]},
   // una por misión de La Fita: se ve al arrancarla
   q1:{n:'Dejá tu marca',S:[['arriba',4.4,'Cinco en el piso y todas las persianas bajaron juntas. Como si alguien hubiera contado hasta tres.',{q:'inspector',n:'otro'}],['espalda',4.8,'Me queda media lata. Escribí un nombre en la pared. Ya estaba escrito abajo.',{l:'cable'}]]},
   q2:{n:'Una vuelta',l:'cable',S:[['pies',3.8,'Firmé con un nombre inventado. Al rato alguien me llamó así por la calle.'],['perfil',4.8,'Entré a un bar a secarme. Me sirvieron lo de siempre. Nunca había entrado.',{p:'brindar'}]]},

@@ -944,3 +944,13 @@ Las cabezas, las manos y el ancho de cada cuerpo salen de MakeHuman (makehumanco
 ## v117: cuellos, sisas y tiras
 - `tela.js`: escote y sisa son dos huecos de esquina redonda sin saltos entre frente y espalda; el cuello parado crece del mismo borde del escote; las tiras de mochila y funda se generan sobre la prenda.
 - `carne.js` y `piel.js`: el cuello de la cabeza se afina adelante y comparte tono con el pecho. La postura adelanta menos la cabeza, porque se metía por encima del escote.
+
+## v118: revólver, pitada, corrida, skate y ropa
+- `marcha.js` y `soltura.js`: al correr el codo se abre atrás y se cierra adelante, llega después que el hombro, y el hombro va y viene con el brazo.
+- `ruedas.js`: en el skate la cadera baja más, el peso va de un canto al otro y los brazos siguen la pose con resorte.
+- `carne.js` y `tela.js`: el ruedo se estira en la dirección del muslo; el pantalón que tapa la remera no se dibuja. El cuello parado deja lugar a la nuca.
+- `pitada.js`, `mira.js`, `noir2.js`: cigarrillo de tamaño real en la boca, revólver metido en la cintura e intro reescrita.
+- `pistola.js`: el revólver y la pistola propia se arman por piezas con las herramientas de `orfebre.js`. Se construye una vez por nivel y las demás comparten las formas. Diseño propio, sin marca.
+- `zapas.js`: horma única para todo el calzado. La pierna se corta donde la tapa el zapato y la botamanga ancha cae por encima.
+- `carne.js`: hueso del ruedo, que se corre con el muslo en vez de girar con él. Gesto `mala` (ceño con la boca cerrada) y dientes.
+- `tela.js`: corte de cadera y pierna más abajo de la entrepierna, medias con puño.

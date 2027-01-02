@@ -24,7 +24,9 @@ const Marcha={
   cuerpo(m,u){const x=((u%1+1)%1)*64,i=x|0,f=x-i,j=(i+1)%64,o=this.C;o.fill(0);for(let n=0;n<3;n++){const w=m.w[n];if(!w)continue;const a=this.G[n].cu[i],b=this.G[n].cu[j];for(let c=0;c<11;c++)o[c]+=w*(a[c]+(b[c]-a[c])*f)}return o},
   // hombro [x, y, z] y codo. s: lado. pe: lleva algo pesado en esa mano, así que va más bajo y se mueve menos
   B:[0,0,0,0],
-  brazo(m,u,uz,s,pe){if(uz<-.25)u=.5-u;const c=this.cuerpo(m,u),o=this.B,k=Math.min(1,m.k);o[0]=c[7];o[1]=s*c[8];o[2]=s*c[9];o[3]=c[10];if(pe){const q=1-m.w[0];o[0]=o[0]*(1-.25*q);o[1]*=.5;o[3]*=1-.5*q}return o},
+  // La toma da un brazo compacto de corredor. Acá el brazo viaja más, el codo se abre atrás y se cierra adelante, y llega un poco después que el hombro: eso es lo que se lee como suelto
+  brazo(m,u,uz,s,pe){if(uz<-.25)u=.5-u;const c=this.cuerpo(m,u),o=this.B,rw=1-m.w[0],ru=m.w[2];let a0=0,f0=0,am=.0001;for(let n=0;n<3;n++){const w=m.w[n],F=this.G[n].f;a0+=w*F.ax[0];f0+=w*F.af[0];am+=w*Math.hypot(F.ax[1],F.ax[2])}const x=c[7]-a0,y=c[8],z=c[9],G=1.15+.85*rw,sw=x/am,e=this.cuerpo(m,u-.07)[7]-a0,es=Math.max(-1.3,Math.min(1.3,e/am));
+    o[0]=a0*(1-.35*rw)+x*G;o[1]=s*(y*(1-.3*rw)-.1*rw+Math.max(0,-sw)*.2*rw);o[2]=s*(z+.05*rw+Math.max(0,sw)*.07*rw);o[3]=mix(c[10]*1.15,f0+.22+(es>0?es*.62:es*.36),rw);if(pe){o[0]=o[0]*(1-.12*rw)-.05*rw;o[3]=mix(o[3],o[3]*.72,rw)}return o},
   // ---- El brazo no se mete en el cuerpo: se mide el torso con la ropa puesta y, si el codo o la mano caen adentro, el brazo se abre lo justo
   perfil(g){if(g.userData.pf)return g.userData.pf;const P=g.attributes.position,B=12,y0=-.1,h=.1,o=[];for(let i=0;i<B;i++)o.push([.05,-.05,.05]);for(let i=0;i<P.count;i++){const b=Math.floor((P.getY(i)-y0)/h);if(b<0||b>=B)continue;const q=o[b],x=Math.abs(P.getX(i)),z=P.getZ(i);if(x>q[0])q[0]=x;if(z<q[1])q[1]=z;if(z>q[2])q[2]=z}return g.userData.pf=o},
   // cuánto falta para salir del torso, de costado
