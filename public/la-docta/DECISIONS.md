@@ -934,3 +934,9 @@ Las cabezas, las manos y el ancho de cada cuerpo salen de MakeHuman (makehumanco
 ## v115: ajuste de ropa sobre los cuerpos nuevos
 
 `Lompa.tf` y `Lompa.ho` ya no abren la botamanga ni la manga cuando la prenda se apoya sobre el cuerpo de MakeHuman.
+
+## v116: ropa sacada del cuerpo, caras limpias y cinemáticas
+- `tela.js`: las prendas se recortan de una malla única del cuerpo (brazos y piernas en descanso) y se levantan de la piel. La piel tapada no se dibuja. El esqueleto suma cuatro huesos repetidos medidos desde el torso para que hombro y cadera se doblen bien.
+- `carne.js`: cabeza sin triángulos dados vuelta, costura cerrada entre cara y cráneo, cejas, barbas, bigotes, pelo corto, barbijo, lentes, marcas y piercings ubicados por puntos de cada cara.
+- `noir.js`, `noir2.js`: el personaje real queda oculto durante toda la escena; textos nuevos; luz roja y zumbido.
+- `portada.js`, `index.html`: encuadre vertical y botones táctiles ocultos en el menú.

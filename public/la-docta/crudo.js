@@ -9,7 +9,7 @@ const Crudo={
   // Mezcla un color con la noche. k: cuánto queda del original
   os(c,k=.3,a='#15141a'){if(typeof c!='string'||c[0]!='#')return c;return'#'+new THREE.Color(c).lerp(new THREE.Color(a),1-k).getHexString()},
   // Los ojos: dos puntos pálidos abajo de la capucha. Solo se notan en lo oscuro
-  ojos(A){if(A.look.shades||A.look.dog)return;const g=this.eg||(this.eg=new THREE.SphereGeometry(.0125,8,6)),m=this.em||(this.em=new THREE.MeshBasicMaterial({color:'#cfd6c8'}));const o=new THREE.Group();o.name='ojos';for(const s of[-1,1]){const e=new THREE.Mesh(g,m);e.position.set(s*.062,1.085,.222);e.scale.set(1.25,.7,.6);o.add(e)}A.hd.add(o)},
+  ojos(A){if(A.look.shades||A.look.dog)return;const g=this.eg||(this.eg=new THREE.SphereGeometry(.0125,8,6)),m=this.em||(this.em=new THREE.MeshBasicMaterial({color:'#cfd6c8'}));const o=new THREE.Group();o.name='ojos';for(const s of[-1,1]){const e=new THREE.Mesh(g,m);const j=CARNE.h[Carne.cabeza(A.look)];e.position.set(s*j[0],j[1],j[2]+j[3]-.004);e.scale.set(1.25,.7,.6);o.add(e)}A.hd.add(o)},
   F:[{ho:2,pc:2,cl:-3,md:2,br:1,jo:1,na:-1},{ho:3,pc:3,cl:-4,md:3,br:2,ma:1,pz:1},{ho:1,pc:0,cl:-2,jo:2,pz:-2,br:-1,na:-1},{ho:2,pc:1,cl:-3,md:1,jo:1,pz:-1}],
   BA:['rival','cordobes','sanjuanino','jujeno','sureno','esquina','bbel','btal','bins','contrabandista','punk','metalero','rolinga','trapero','operario','gaucho'],
   MA:['#1a191f','#2a1416','#1d2126','#26231d','#3a1216'],
@@ -152,7 +152,7 @@ Object.assign(Noir.E,{
   h_zanja:{n:'Nadie lo busca',l:'norte',m:'peligro',S:[['ellos',5,'Lo subieron un jueves. Treinta personas miraron para otro lado.',{po:1,q:['urbano','urbano','guardia']}],['nadie',4,'Yo también hubiera mirado para otro lado.']]},f_zanja:{n:'Nadie lo busca, final',l:'plaza',S:[['espalda',5,'Fuimos once.'],['negro',3.2,'Ramón Loza. Treinta y cuatro años.']]},
   h_flaco:{n:'El Flaco',l:'cable',S:[['trato',5,'Lo reconocí por la forma de pararse. Siempre como pidiendo perdón.'],['pies',4,'Hubo un invierno que compartimos las medias.']]},f_flaco:{n:'El Flaco, final',l:'cable',m:'caida',S:[['espalda',5,'Trescientos.'],['perfil',5,'No sé si me dolió lo que hizo o lo poco que cobró.']]}});
 // Cuándo sale cada escena
-Crudo.hitos=function(dt){if((this.ht=(this.ht||0)-dt)>0)return;this.ht=.5;const h=this.H,a=Object.keys(P.ar?.own||{}).length,n={q:P.q,c:!!P.mc,au:(P.cars||[]).length,ar:a,dl:P.dl?.v|0,$:P.$};if(this.Hp!==P){this.Hp=P;this.H=n;if(!P.cn)Noir.pide('intro',{w:.2,big:1});return}
+Crudo.hitos=function(dt){if((this.ht=(this.ht||0)-dt)>0)return;this.ht=.5;const h=this.H,a=Object.keys(P.ar?.own||{}).length,n={q:P.q,c:!!P.mc,au:(P.cars||[]).length,ar:a,dl:P.dl?.v|0,$:P.$};if(this.Hp!==P){this.Hp=P;this.H=n;if(!P.cn?.i116){(P.cn||(P.cn={})).i116=1;Noir.pide('intro',{w:.2,big:1,de:1})}return}
   if(n.q!=h.q)Noir.pide(n.q>=QUESTS.length?'fin':'q'+n.q,{big:1});if(n.c&&!h.c)Noir.pide('casa');if(n.au>h.au)Noir.pide('auto');if(n.ar&&!h.ar)Noir.pide('fierro');if(n.dl&&!h.dl)Noir.pide('transa',{w:3});[1000,10000,100000].forEach((v,i)=>{if(n.$>=v&&h.$<v)Noir.pide('plata'+(i+1),{w:2})});this.H=n;
   for(const c of CAPS){const q=P.his?.[c.k];if(!q||!Noir.E['h_'+c.k])continue;if(q.s>=0&&!q.e)Noir.pide('h_'+c.k,{big:1});if(q.e)Noir.pide('f_'+c.k,{big:1})}};
 {const b=Cana.bust;Cana.bust=function(){const r=b.call(this);Noir.pide('preso',{w:3});return r};
