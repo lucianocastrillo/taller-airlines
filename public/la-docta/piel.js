@@ -36,7 +36,7 @@ else if(mF>.01){vec3 q=vSp,g=vec3(0.);
  // luz del cielo sobre lo que mira para arriba y rebote del piso
  O*=.9+.12*normal.y;
  if(mI<1.5){ // piel: manchas finas, más roja en nariz, orejas y nudillos, grasa en la frente
-  float a=n3(vSp*9.),b=n3(vSp*42.),c=n3(vSp*120.);float ro=mP>3.5?.55:mP>2.5?.7:.2;O*=.93+.1*a+.07*(b-.5)*mF+.1*(c-.5)*mF;O*=mix(vec3(1.),vec3(1.07,.93,.9),ro*smoothstep(.35,.75,a));
+  float a=n3(vSp*9.),b=n3(vSp*42.),c=n3(vSp*120.);float ro=mP>3.5?mix(.2,.55,smoothstep(.86,.97,vSp.y)):mP>2.5?.7:.2;O*=.93+.1*a+.07*(b-.5)*mF+.1*(c-.5)*mF;O*=mix(vec3(1.),vec3(1.07,.93,.9),ro*smoothstep(.35,.75,a));
   O+=dc*vec3(.42,.09,.04)*smoothstep(-.45,0.,nl)*(1.-smoothstep(0.,.42,nl))*li;O+=dc*vec3(.9,.25,.12)*pow(clamp(dot(-ld,vd),0.,1.),2.)*fr*li;
   float g=.75+.5*b;O+=min(lc,vec3(1.))*so*(smoothstep(.5,.62,pow(nh,22.))*.035+pow(nh,70.)*.06*g);O+=uLr*smoothstep(.45,.6,bo)*.14;}
  else if(mI<3.5){ // tela y jean: trama de cerca, pelusa en el borde, casi sin brillo

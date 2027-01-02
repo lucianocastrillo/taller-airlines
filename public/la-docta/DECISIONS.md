@@ -940,3 +940,7 @@ Las cabezas, las manos y el ancho de cada cuerpo salen de MakeHuman (makehumanco
 - `carne.js`: cabeza sin triángulos dados vuelta, costura cerrada entre cara y cráneo, cejas, barbas, bigotes, pelo corto, barbijo, lentes, marcas y piercings ubicados por puntos de cada cara.
 - `noir.js`, `noir2.js`: el personaje real queda oculto durante toda la escena; textos nuevos; luz roja y zumbido.
 - `portada.js`, `index.html`: encuadre vertical y botones táctiles ocultos en el menú.
+
+## v117: cuellos, sisas y tiras
+- `tela.js`: escote y sisa son dos huecos de esquina redonda sin saltos entre frente y espalda; el cuello parado crece del mismo borde del escote; las tiras de mochila y funda se generan sobre la prenda.
+- `carne.js` y `piel.js`: el cuello de la cabeza se afina adelante y comparte tono con el pecho. La postura adelanta menos la cabeza, porque se metía por encima del escote.
