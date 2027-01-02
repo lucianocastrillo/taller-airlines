@@ -1,7 +1,7 @@
 // Las escenas: [toma, segundos, lo que piensa el pibe, opciones]. Sin chistes y sin gloria: lo que cuesta cada paso.
 // l: lugar. m: música (solo, peligro, caida, plata). ti: título que aparece. po: luces de patrullero. tr: rayo.
 Noir.E={
-  intro:{n:'La terminal',l:'honda',S:[
+  intro:{n:'La terminal',l:'honda',y:{bag:'#3a332c',bp:1},S:[
     ['negro',3.2,'Tres de la mañana. Llueve desde el martes.'],
     ['lejos',6.2,'Me fui de casa con una mochila y lo puesto.'],
     ['pies',4.6,'Dormí en la terminal. Después en una obra. Después en un auto sin vidrios.'],

@@ -835,3 +835,14 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - **Portada (portada.js):** busca una pared real de la calle y apoya ahí al personaje. Usa el mismo revelado que las cinemáticas. Al crear personaje entra color para poder elegir.
 - **Autos:** se venden a poco más de la mitad del precio, menos si están chocados. Piden confirmar con un segundo toque.
 - **Menú "Más":** con la pantalla limpia se escondía al bajar el mouse. Queda a la vista mientras esté abierto o el mouse encima.
+
+## v95: consecuencias
+
+- **Heridos (herida.js):** para el juego el enemigo ya está muerto cuando cae (misiones, plata, conteos). Lo que sigue es el cuerpo: el mismo muñeco con peso de `Rig.trapo`, con fuerzas que hacen de músculos y se apagan solas. Así no hay que tocar la pelea ni la red.
+- **Nada se desmembra con tiros.** Solo explosiones (`k==3`).
+- **Caras:** cuatro puntos por persona en el shader de la piel; hinchan o hunden y tiñen de violeta. No se clona ninguna malla.
+- **Ambulancia:** usa las calles de los patrulleros (`Vial`). A los médicos no se les puede pegar. Una por vez.
+- **Civiles:** solo gente adulta sin nombre de la vereda, igual que antes. Los vecinos con nombre y los animales quedan afuera.
+- **Sonido de las cinemáticas:** volumen propio; se bajan a cero los canales del juego y el reproductor, y vuelven al terminar.
+- **WIN.club** estaba pisado por el ring. El ring ahora es `WIN.ring`.
+- **Interfaz:** lo que cambia solo (distancias) ya no la hace aparecer. Esc la muestra cuatro segundos.

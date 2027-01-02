@@ -8,13 +8,14 @@ const PIEL={md:{value:1},
     else if(/^@(chain|metal|grill|hebi)$/.test(c)||['#c9ccd6','#8d9098','#c9ad5a','#b59a4c','#e0b43a'].includes(c))m=M.metal;else if(c=='@hood'&&L.top=='cuero'||c=='@bag'||c=='@cinto'||c=='@shoe'&&['borce','botas'].includes(L.feet)||L.uni&&/^#231d1f$/.test(c))m=M.cuero;
     else if(c=='@pants'&&!L.uni&&['ancho','roto','chupin',undefined].includes(L.legs))m=M.jean;else if(c=='@suela'||c=='@shoe')m=M.goma;else if(c=='#1d1517'||c=='#2c1216'||c=='#120f10')m=M.tinta;return m+16*p},
   // manchas de cada persona, por material. La cara usa las mismas que el cuerpo
+  uc:new WeakMap(),cara(m){let u=this.uc.get(m);if(!u)this.uc.set(m,u={value:[0,0,0,0].map(()=>new THREE.Vector4(0,-9,0,0))});return u},
   uh:new WeakMap(),her(m){let u=this.uh.get(m);if(!u)this.uh.set(m,u={value:[0,0,0].map(()=>new THREE.Vector4(0,-9,0,0)),n:0});return u},
   // centro y radio de cada iris, para dibujarle la pupila y el brillo donde van
   iris(d,P,U,v){for(const sg of[-1,1]){let x=0,y=0,n=0,r=0;for(let i=v;i<v+d.nv;i++)if(P[i*3]*sg>0){x+=P[i*3];y+=P[i*3+1];n++}if(!n)continue;x/=n;y/=n;for(let i=v;i<v+d.nv;i++)if(P[i*3]*sg>0)r=Math.max(r,Math.hypot(P[i*3]-x,P[i*3+1]-y));for(let i=v;i<v+d.nv;i++)if(P[i*3]*sg>0){U[i*4]=x;U[i*4+1]=y;U[i*4+2]=r;U[i*4+3]=0}}},
   // ruido en dos canales: el segundo es el primero corrido (37,17), y así una lectura da ruido de tres dimensiones
   ruido(){if(this.t)return this.t;const n=256,A=new Uint8Array(n*n),D=new Uint8Array(n*n*4);let s=4177;for(let i=0;i<n*n;i++){s=s*16807%2147483647;A[i]=(s>>8)&255}for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,j=(y+17&255)*n+(x+37&255);D[i*4]=A[i];D[i*4+1]=A[j];D[i*4+3]=255}
     const t=new THREE.DataTexture(D,n,n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;return this.t=t},
-  pars:`uniform float uMd;uniform vec4 uH[3];float mI=0.,mP=0.,mF=1.;vec3 mN=vec3(0.);
+  pars:`uniform float uMd;uniform vec4 uH[3];uniform vec4 uFz[4];float mI=0.,mP=0.,mF=1.;vec3 mN=vec3(0.);
 // pliegues: ruido estirado a lo ancho, más fuerte donde la ropa se junta (codo, puño, rodilla, ruedo, cintura)
 float plg(vec3 p,float w){return n3(vec3(p.x*5.+p.y*4.,p.y*15.,p.z*5.+p.y*3.))*.65+n3(vec3(p.x*9.-p.y*7.,p.y*27.,p.z*9.))*.35;}`,
   nor:`mI=mod(vMq+.25,16.);mI=floor(mI);mP=floor((vMq+.25)/16.);mF=clamp(1.-length(fwidth(vSp))*38.,0.,1.);
@@ -58,6 +59,8 @@ else if(mF>.01){vec3 q=vSp,g=vec3(0.);
  else O=mix(O,O*1.2+vec3(.03,.022,.02),.7);
  // manchas de los tiros: entran en la tela o la piel y se secan en el borde
  for(int i=0;i<3;i++){float w=uH[i].w;if(w<.01)continue;float pa=floor(w/10.+.001),r=w-pa*10.;if(abs((mP>2.5&&mP<3.5?1.:mP)-pa)>.5)continue;float d=length((vSp-uH[i].xyz)*vec3(1.,.8,1.))+.045*(n3(vSp*26.)-.5)+.03*(n3(vSp*70.)-.5),k=smoothstep(r,r*.55,d);if(k>.01){O=mix(O,vec3(.16,.012,.014)*(.35+.9*li)*(1.-.5*smoothstep(r*.4,r*.12,d)),k*.92);O+=lc*so*pow(nh,40.)*.25*k;}}
+ // moretones: violeta en el medio, rojo alrededor
+ if(mP>3.5&&mI<1.5)for(int i=0;i<4;i++){float w=abs(uFz[i].w);if(w<.001)continue;float d=length(vSp-uFz[i].xyz)+.02*(n3(vSp*40.)-.5),k=smoothstep(.1,.02,d)*min(1.,w*34.);O=mix(O,mix(vec3(.3,.07,.08),vec3(.12,.05,.13),smoothstep(.07,.02,d))*(.4+.9*li),k*.72);}
  // color más lleno y sombra con cuerpo
  {float L=dot(O,vec3(.3,.59,.11));O=max(vec3(0.),mix(vec3(L),O,mI<1.5?1.04:1.12));O*=.9+.16*smoothstep(.02,.4,L);}
  outgoingLight=O;`};
