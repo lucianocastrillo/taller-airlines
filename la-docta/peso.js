@@ -12,7 +12,7 @@ const Peso={V:{x:0,z:0,k:0},t:0,
     if(!ru&&s0>4.2&&(l<.02||co<-.3)&&(this.fr||0)<time){this.fr=time+.45;puff(me.x+V.x*.05,.2,me.z+V.z*.05,'#b8ac9a',4,.9,.5,.35)}
     return V},
   // contra una pared se pierde la velocidad que iba hacia ella; si venías corriendo, el cuerpo acusa el golpe
-  pared(V,dt){const x=me.x,z=me.z;collide(me);const dx=me.x-x,dz=me.z-z,d=Math.hypot(dx,dz);if(d>1e-4&&dt>0){const nx=dx/d,nz=dz/d,h=V.x*nx+V.z*nz;if(h<0){V.x-=nx*h;V.z-=nz*h;V.k=Math.hypot(V.x,V.z);if(h<-4&&(this.gp||0)<time){this.gp=time+.8;me.a.imp={x:nx,z:nz,m:Math.min(.5,-h*.07)}}}}this.gente(V)},
+  pared(V,dt){const x=me.x,z=me.z;collide(me);if(!T&&!In.r)Ram.muro(me,Math.max(me.y||0,Salta.y||0));const dx=me.x-x,dz=me.z-z,d=Math.hypot(dx,dz);if(d>1e-4&&dt>0){const nx=dx/d,nz=dz/d,h=V.x*nx+V.z*nz;if(h<0){V.x-=nx*h;V.z-=nz*h;V.k=Math.hypot(V.x,V.z);if(h<-4&&(this.gp||0)<time){this.gp=time+.8;me.a.imp={x:nx,z:nz,m:Math.min(.5,-h*.07)}}}}this.gente(V)},
   // hombro con hombro: el que va por la vereda se corre, trastabilla y te lo dice
   D:['¡Eh, mirá por dónde vas!','Tranqui, culiado','¡Permiso se dice!','¿Qué hacés, loco?','Uh, perdón, perdón','Fijate, che'],
   gente(V){if(V.k<1.5||me.y>.4||!LIFE.A)return;for(const a of LIFE.A.ped){if(!a.act?.root.visible||(a.pc||0)>time||a.hide>0)continue;const dx=a.x-me.x,dz=a.z-me.z,d=Math.hypot(dx,dz);if(d>.62||d<.01||(dx*V.x+dz*V.z)<0)continue;const nx=dx/d,nz=dz/d,f=Math.min(1,V.k/6);a.pc=time+1.6;a.wait=.5+f*.6;a.act.imp={x:nx,z:nz,m:.35+.5*f};me.a.imp={x:-nx,z:-nz,m:.16+.2*f};
