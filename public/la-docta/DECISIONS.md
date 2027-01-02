@@ -883,3 +883,8 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 ## v103: balcón y las pesadas
 - `balcon.js`: el balcón se arma en la ciudad real, pegado al frente del edificio (`Balcon.B[i].H` de altura), con su propio mapa de choques y zona segura. `Salta.piso` devuelve esa altura. Si algo te lleva a otro lado, `lejos()` lo desarma.
 - `enganche.js`: `P.eg` guarda cuánto estás enganchado. Ficción, sin mostrar ni explicar consumo: corte a negro o un gesto. Siempre termina costando (bajón, abstinencia, descompensación) y hay salida con Nelly.
+
+## v104: motos
+- `dosruedas.js`: cinco motos en `CARS` con `mo`, mismo manejo que los autos (`Fis3.auto`) y caja de choque angosta. `CHP[k]` lleva medidas mínimas para cámaras y marcas.
+- El modelo va entero en `o.b`; `Dos.monta` copia esa inclinación al cuerpo y lleva manos y pies a su lugar. `Dos.ojos` es la cámara de adentro: esconde solo la cabeza.
+- No usan el taller de tuneo; se pintan desde la ventana de Don Cacho.
