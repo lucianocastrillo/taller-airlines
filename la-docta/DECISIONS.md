@@ -888,3 +888,9 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `dosruedas.js`: cinco motos en `CARS` con `mo`, mismo manejo que los autos (`Fis3.auto`) y caja de choque angosta. `CHP[k]` lleva medidas mínimas para cámaras y marcas.
 - El modelo va entero en `o.b`; `Dos.monta` copia esa inclinación al cuerpo y lleva manos y pies a su lugar. `Dos.ojos` es la cámara de adentro: esconde solo la cabeza.
 - No usan el taller de tuneo; se pintan desde la ventana de Don Cacho.
+
+## v105: changas de barrio y Villa El Charco
+- `villa.js`: la manzana -5,6 del mapa. Pasillos de 1,7 con el centro en medio de celda, así `findPath` también pasa. `Villa.P` son los lugares con nombre.
+- `changas.js`: todo lo que se logra es un bit de `S.b`. Viaja en `cg` y se suma entre los de la banda, así nadie pisa lo del otro. Los campanas se mueven por el reloj.
+- El vehículo ajeno usa `me.drive.rc=2` con `cg:1`: no toca los autos propios. `v` guarda dónde quedó y `vs` quién lo movió último.
+- El Charco tiene vecinos y comedor: los que afanan son cuatro, no el barrio.
