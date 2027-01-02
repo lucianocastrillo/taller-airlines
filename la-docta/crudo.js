@@ -56,7 +56,7 @@ body.lim #lg div{color:#cfcbc2!important;font-weight:500}body.lim #lg .q{color:#
 @media(pointer:coarse){#cy{bottom:42vh}#cr{display:none}body.lim #mn{opacity:.55}body.lim #qt{opacity:.75}body.lim #bot,body.lim #joy{opacity:.6}body.lim #mm{opacity:.6}body.lim #joy{filter:grayscale(1)}}`;document.head.append(s)},
   sale(id,t){const e=$(id);if(!e)return;e.classList.add('sal');(this.sa||(this.sa={}))[id]=time+t},
   pantalla(dt){const b=document.body.classList,on=this.on()&&mode=='play';b.toggle('lim',on);let c=$('#cr');if(!on){if(c)c.className='';return}if(!c){c=document.createElement('div');c.id='cr';c.innerHTML='<span></span><i></i>';document.body.append(c)}
-    const ver=!isTouch&&(Mue.py<74&&!Puntero.L&&Mue.mv||Puntero.esc||!!ui.cur||document.activeElement?.id=='ch');b.toggle('ver',!!ver);for(const k in this.sa||{})if(this.sa[k]<time){$(k)?.classList.remove('sal');delete this.sa[k]}
+    if(!isTouch&&!Puntero.L&&Mue.mv&&(Mue.py<74||$('#mn').classList.contains('ab')||$('#mn').matches(':hover')))this.vt=time+1.6;const ver=!isTouch&&(this.vt>time||Puntero.esc||!!ui.cur||document.activeElement?.id=='ch');b.toggle('ver',!!ver);for(const k in this.sa||{})if(this.sa[k]<time){$(k)?.classList.remove('sal');delete this.sa[k]}
     const q=$('#qt')?.textContent;if(q!==this.q0){if(this.q0!==undefined)this.sale('#qt',7);this.q0=q}const l=LOG.at(-1);if(l!==this.l0){if(this.l0)this.sale('#lg',6);this.l0=l}if(P.$!==this.m0){if(this.m0!==undefined)this.sale('#me',4);this.m0=P.$}const w=Libre.cual();if(w!==this.w0){if(this.w0!==undefined)this.sale('#arm',2.2);this.w0=w}
     const v=clamp(P.hp/D.mhp,0,1),A=ARM[w],pel=me.last<5||v<.995||Mira.on||w&&time-(this.wa||0)<4,n=w?Armas.rl>0?'...':Armas.am[w]??A.mag:'',t=w?`${A.n}  ${n}`:'';if(w&&n!==this.n0){this.wa=time;this.n0=n}const s=c.firstChild;if(s.textContent!=t)s.textContent=t;c.style.setProperty('--v',v.toFixed(3));c.className=(pel&&!me.cine&&!me.dead?'on':'')+(v<.3?' mal':'')},
   // ---- La noche ----
@@ -79,7 +79,7 @@ body.lim #lg div{color:#cfcbc2!important;font-weight:500}body.lim #lg .q{color:#
     if(ok){m.stun=1.5;m.x-=Math.sin(f)*1;m.z-=Math.cos(f)*1;me.a.face=f+3.1416;me.inv=.8;PUM.hit?.(m,'heavy');AU.fx('crit');m.hp*=.8}
     else{const q=Math.min(900,Math.round(P.$*.12));m.rob=q;P.$-=q;me.inv=0;P.hp=Math.max(1,P.hp-D.mhp*.38);me.a.hit?.('heavy');AU.fx('hurt');if(OPT.shake)me.shake=.35;m.cd=.9;if(q)log(`Te sacó ${money(q)}. Lo tiene encima.`,'w')}
     Noir.pide('callejon',{w:3})}});
-{const ce=cineEnd;cineEnd=function(){if(me.cine?.nr)return Noir.salta();return ce()};const cc=cineCam;cineCam=function(dt){return me.cine?.nr?Noir.frame(dt):cc(dt)};
+{const ce=cineEnd;cineEnd=function(){if(me.cine?.nr)return;return ce()};const cc=cineCam;cineCam=function(dt){return me.cine?.nr?Noir.frame(dt):cc(dt)};
   const ct=Cielo.tick;Cielo.tick=function(dt){const c=me?.cine;if(c?.nr)me.cine=null;ct.call(this,dt);if(c?.nr)me.cine=c};
   const sp=stepPlayer;stepPlayer=function(dt){if(Crudo.G){me.acd=.3;return Crudo.forcejeo(dt)}return sp(dt)};
   const km=killMob;killMob=function(m){const r=km(m);if(m.st=='dead'){Crudo.cayo(m);if(m.rob){P.$+=m.rob;log(`Recuperaste ${money(m.rob)}.`,'q');m.rob=0}}return r};
@@ -87,7 +87,8 @@ body.lim #lg div{color:#cfcbc2!important;font-weight:500}body.lim #lg .q{color:#
   // la red y el guardado usan el lugar de verdad, no el de la escena
   const real=f=>function(...a){const S=Noir.S;if(!S)return f.apply(this,a);const x=me.x,z=me.z;me.x=S.x;me.z=S.z;try{return f.apply(this,a)}finally{me.x=x;me.z=z}};Net.tick=real(Net.tick);save=real(save);
   const mt=Mus.tick;Mus.tick=function(dt){const r=AU.radio;if(Noir.S)AU.radio=1;mt.call(this,dt);AU.radio=r};const at=AU.tick;AU.tick=function(){if(Noir.S){this.next=this.c.currentTime+.2;return}return at.call(this)};
-  addEventListener('keydown',e=>{if(Noir.S){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)Noir.salta();return}if(Crudo.G&&mode=='play'){if(['Space','KeyE','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat)Crudo.zafa()}e.stopImmediatePropagation()}},true);
+  addEventListener('keydown',e=>{if(Noir.S){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)Noir.salta(e.code=='Escape'?1:0);return}if(Crudo.G&&mode=='play'){if(['Space','KeyE','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat)Crudo.zafa()}e.stopImmediatePropagation()}},true);
+  addEventListener('keyup',e=>{if(Noir.S&&e.code=='Escape')Noir.S.hk=0},true);
   addEventListener('pointerdown',e=>{if(Crudo.G&&mode=='play'){e.stopImmediatePropagation();Crudo.zafa()}},true);
   const de=ui.dead;ui.dead=function(n){de.call(this,n);const h=$('#dead h2');if(h)h.textContent=pick(['Nadie llamó a nadie','La vereda está fría','Te dejaron tirado','No fue la primera vez','Todavía respirás'])};
   // noches más largas y más lluvia. Sale de la hora del reloj, así todos ven lo mismo

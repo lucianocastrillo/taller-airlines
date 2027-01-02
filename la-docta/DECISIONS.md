@@ -828,3 +828,10 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - **Nombres:** los de la calle salen de listas inventadas y dependen del enemigo, no del jugador.
 - **Misiones de siempre:** cambian título y descripción, no lo que hay que hacer, para no romper partidas.
 - **Interfaz:** clase `lim` en body. Se apaga en Opciones, igual que la noche oscura.
+
+## v94: portada, manos en el volante y autos usados
+
+- **Manos en el volante (tablero.js):** el brazo copiado del personaje doblaba mal la muñeca. Ahora cada mano es una pieza rígida cerrada sobre el aro, hecha con `Mano1`, y el antebrazo es otra que busca el codo. A los 80 grados suelta y vuelve a tomar.
+- **Portada (portada.js):** busca una pared real de la calle y apoya ahí al personaje. Usa el mismo revelado que las cinemáticas. Al crear personaje entra color para poder elegir.
+- **Autos:** se venden a poco más de la mitad del precio, menos si están chocados. Piden confirmar con un segundo toque.
+- **Menú "Más":** con la pantalla limpia se escondía al bajar el mouse. Queda a la vista mientras esté abierto o el mouse encima.
