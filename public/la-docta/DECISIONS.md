@@ -853,3 +853,9 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - **Agarrado de la ropa:** solo enemigos comunes con menos de la mitad de la vida. Dura dos segundos y se corta si rodás o caés.
 - **Corrida:** el ciclo del paso pasó de 3 a 4,5 metros. Los pies siguen pisando donde corresponde porque la fase sale de la distancia recorrida.
 - **Arranque:** `boot.py` prueba la portada con partidas guardadas con arma antes de publicar. El error de v94 (portada con arma equipada) no lo veía ninguna prueba.
+
+## v98: alquileres, perros bravos y remera suelta
+- `alquiler.js`: cuatro edificios al final de `EDI` (el índice viaja por la red, no reordenar). El departamento reusa la casa: `P.mc` apunta a `P.dq[i].c` mientras estás adentro y `P.mc0` guarda la casa propia. `Alq.suelta()` corre cada cuadro afuera, así una partida cerrada adentro se ordena sola al cargar.
+- La semana corre en tiempo real. Si vence no se pierden los muebles: se paga y se vuelve a entrar.
+- `bravos.js`: el perro de la calle mantiene su Actor para la pelea y muestra un `Bicho` adentro. Colmillos y pinches se ubican midiendo el modelo.
+- La estampa por defecto (una X) se dejó de dibujar. `P.rem` decide si la remera va adentro (`look.mt`).

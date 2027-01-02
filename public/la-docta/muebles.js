@@ -107,7 +107,7 @@ Object.assign(Hogar,{
   sy(e){const m=MUE[e[0]],y=e[4]??.17;return m.nu?y+m.sup:Alto.f(.17+m.sup)},
   build(){const r=In.r,D0=this.dat(r),mine=this.mine(),X=IX,Z=IZ,z0=Z-6;this.js=JSON.stringify([D0.w,D0.f,D0.m,D0.eq]);Mue.lv=D0.eq||1;Mue.din=[];Mue.tel=[];
     cube(X+6.5,.17,z0+.35,2,2.6,.15,'#4a2f3a');cube(X+6.5,.17,z0+.44,1.7,2.45,.04,'#8a5a36');cube(X+7.15,1.2,z0+.48,.08,.08,.06,'#ffd23f');cube(X+6.5,2.8,z0+.4,1.4,.35,.1,'#5af58a','glow');In.at(6.5,-4.7,'Salir a la calle',()=>In.exit());for(const a of[-5.6,0,5.6])for(const b of[-2.7,2.9])flatUV('pool',X+a-3.4,Z+b-3.3,X+a+3.4,Z+b+3.1,.205,'#ffd0a0');
-    for(const x of[-5,-1,3]){cube(X+x,1.3,z0+.33,1.7,1.2,.06,'#33507a','glow');cube(X+x,1.2,z0+.38,1.9,.1,.12,'#e8e2d6');cube(X+x,1.3,z0+.4,.07,1.2,.05,'#e8e2d6');for(const s of[-1,1])cube(X+x+s*.98,1.15,z0+.4,.26,1.5,.08,'#c84a4a')}
+    for(const x of(r.q!=null&&mine?[]:[-5,-1,3])){cube(X+x,1.3,z0+.33,1.7,1.2,.06,'#33507a','glow');cube(X+x,1.2,z0+.38,1.9,.1,.12,'#e8e2d6');cube(X+x,1.3,z0+.4,.07,1.2,.05,'#e8e2d6');cube(X+x,2.72,z0+.42,2.7,.05,.05,'#3a2a22');for(const s of[-1,1]){cube(X+x+s*1.33,2.69,z0+.42,.1,.11,.11,'#3a2a22');cube(X+x+s*1.3,2.6,z0+.37,.05,.2,.14,'#3a2a22');for(let k=0;k<4;k++)cube(X+x+s*(.84+k*.12),.75,z0+.38+(k&1)*.035,.125,1.97,.06,k&1?'#7a2a2e':'#8f3438')}}
     D0.m.forEach((e,i)=>{const[k,x,z,q]=e,m=MUE[k];if(!m)return;const y0=e[4]??.17,v=e[5]||0,n0={},R=(a,b)=>this.rot(a,b,q);if(m.nu)for(const b in W.buckets)n0[b]=W.buckets[b].p.length;
       this.piezas(k,q,v,(t,mt,g,a,y,b,c,w,h,d,rx,ry,rz)=>t=='L'?cube(X+x+a,y0+y,Z+z+b,w,h,d,c,mt):geo(mt,g,X+x+a,y0+y,Z+z+b,c,w,h,d,rx,ry,rz));
       if(m.nu)for(const b in W.buckets){const p=W.buckets[b].p;for(let j=(n0[b]||0)+1;j<p.length;j+=3)if(p[j]>1)p[j]=1+(p[j]-1)/Alto.K}
