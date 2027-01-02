@@ -910,3 +910,7 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 ## v109: motos, caras y brazos
 
 `motos.js` trae el modelo de las cinco (plásticos inflados desde su contorno, caños curvos) y `dosruedas.js` la postura, el cordón, los golpes y la caída. En `fisica3.js` las motos doblan según la inclinación y no derrapan. `deforme.js` baja la exageración de las caras y `marcha.js` mide el torso para que el brazo quede afuera. Se sacó la mano en el bolsillo.
+
+## v110: armas propias, garaje y primera persona sobre ruedas
+
+`orfebre.js` reemplaza los modelos de `propia.js`: contornos redondeados, cuñas para las hojas, materiales por acabado y grabado recortado con la forma de la pieza. `garaje.js` guarda los vehículos que no usás en `P.gar`, cada uno con su lugar y sus golpes. En `primera.js`, sobre ruedas la cámara va en la cabeza del cuerpo real y el ángulo casi no se abre. `dosruedas.js` cierra el puño alrededor del manubrio.

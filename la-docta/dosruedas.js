@@ -4,12 +4,12 @@
 // Todo va adentro de o.b: se inclina la moto entera y el que maneja copia esa misma inclinación.
 const Dos={
   // y: alto del asiento, s: dónde se sienta, g: puños (ancho, alto, adelante), ho: punta de la horquilla (alto, adelante), pe: pedalinas, ta: luz de atrás
-  M:{tripa:{t:'cub',r:.4,F:.9,B:-.82,y:1.0,s:-.4,g:[.36,1.27,.42],ho:[1.12,.53],pe:[.24,.38,.02],ta:[.95,-1.13],c:'#c8322f',c2:'#e8e2d6',por:1},
+  M:{tripa:{t:'cub',r:.4,F:.9,B:-.82,y:1.0,s:-.4,g:[.36,1.27,.42],ho:[1.12,.53],pe:[.24,.38,.02],ta:[.95,-1.13],c:'#c8322f',c2:'#e8e2d6'},
     zanelita:{t:'cub',r:.4,F:.9,B:-.82,y:1.0,s:-.4,g:[.36,1.27,.42],ho:[1.12,.53],pe:[.24,.38,.02],ta:[.95,-1.13],c:'#2f5fb4',c2:'#d8d4ca',can:1},
     equis:{t:'end',r:.45,F:1.04,B:-.86,y:1.13,s:-.4,g:[.42,1.43,.48],ho:[1.34,.6],pe:[.25,.46,.0],ta:[1.06,-1.38],c:'#e8e2d6',c2:'#a92a22'},
     titana:{t:'cal',r:.41,F:.97,B:-.84,y:1.05,s:-.42,g:[.39,1.35,.44],ho:[1.24,.57],pe:[.25,.4,.0],ta:[1.05,-1.14],c:'#23262e',c2:'#c9ccd6'},
     tornada:{t:'end',r:.48,F:1.1,B:-.9,y:1.21,s:-.4,g:[.43,1.51,.5],ho:[1.42,.64],pe:[.26,.5,.0],ta:[1.14,-1.38],c:'#b8242a',c2:'#17131c',g2:1}},
-  C:{tripa:{n:'La Tripa 110',lv:1,p:4500,s:'La del delivery, la del primo, la de todos',d:'Gasta nada, va a todos lados y con el escape libre se la escucha de tres cuadras.',mo:2,hz:88,dr:{v:13.5,a:6.5,t:2.5,g:9,arm:1.15},sz:[1.3,.52]},
+  C:{tripa:{n:'La Tripa 110',lv:1,p:4500,s:'La del primo, la del vecino, la de todos',d:'Gasta nada, va a todos lados y con el escape libre se la escucha de tres cuadras.',mo:2,hz:88,dr:{v:13.5,a:6.5,t:2.5,g:9,arm:1.15},sz:[1.3,.52]},
     zanelita:{n:'La Zanelita 110',lv:1,p:3600,s:'Con canasto, para los mandados',d:'La de la tía. Entra un kilo de pan, la garrafa y tu prima.',mo:1,hz:82,dr:{v:12.5,a:5.6,t:2.5,g:9,arm:1.15},sz:[1.3,.52]},
     equis:{n:'La Equis 125',lv:3,p:8200,s:'Finita, alta y de tierra',d:'Sube cordones, pasa baldíos y se mete por donde no hay calle.',mo:1,hz:76,dr:{v:15.5,a:8,t:2.5,g:8,arm:1.1},sz:[1.4,.52]},
     titana:{n:'La Titana 150',lv:5,p:9800,s:'La de calle que no falla',d:'Tanque lleno un lunes y todavía sobra el domingo.',mo:1,hz:70,dr:{v:17,a:8.6,t:2.3,g:11,arm:1.05},sz:[1.38,.54]},
@@ -33,9 +33,16 @@ const Dos={
     B.rotation.set(0,0,0);B.position.x=-la*.05;B.position.z=-.03*ac*5;B.position.y+=su*.7;A.torso.rotation.set((i?.06:D.t=='cub'?.1:.16)+.2*q-ac+re,(o.st||0)*.3,-la*.22);if(A.chest)A.chest.rotation.set(.1+.08*q-ac*.4+su,(o.st||0)*.35,-la*.14);A.head.rotation.set(-.16-.24*q+ac*.9-su*1.5,clamp((o.st||0)*1.1+lz*-.35,-.7,.7)+(i?.25:0),-la*.5);
     B.updateMatrix();const[pw,py,pz]=D.pe,Z=i?pz-.52:pz,Y=i?py+.07:py;for(let k=0;k<2;k++){const s=k?1:-1,g=!k?po:0,ro=Math.max(0,s*-la)*.5;A.mf[k].p.set(s*(pw+.02+g*.2),mix(Y+.145,.15,g),mix(Z-.07,D.s+.16,g)-z);A.mf[k].q.setFromEuler(Rig.e.set(mix(.1,0,g),s*(.12+ro*1.4+g*.2),0))}A.pies=A.mf;Rig.pisa(A,R,A.look.scale||1);A.pies=null;
     // manos en los puños, aunque el manubrio esté doblado
-    if(!i){const[gw,gy,gz]=D.g;for(let k=0;k<2;k++){const s=k?1:-1;w.set(s*gw,gy-D.r,gz-.02-D.F).applyQuaternion(o.hq.quaternion);A.mh[k].set(w.x+s*.005,w.y+D.r+.05,w.z+D.F-.12-z)}}else for(let k=0;k<2;k++)A.mh[k].set((k?1:-1)*.19,D.y+.36,.36);
-    A.mj=1;A.manos=A.mh;Rig.agarra(A);A.manos=null;A.mj=0;const th=clamp((o.ac||0)*.05,-.1,.35);for(const k of['wriL','wriR'])A[k].rotation.set(i?-.2:-.12-(k=='wriR'?th:0),0,0);A.root.updateMatrixWorld(true)},
-  baja(A){if(!A?.dos)return;A.dos=null;if(A.lift)A.lift.position.y=.15;A.root.rotation.set(0,A.root.rotation.y,0,'XYZ');A.mano?.('armL','');A.mano?.('armR','');if(A.h0s){A.head.scale.copy(A.h0s);A.h0s=null}A.root.visible=true},
+    if(!i){const[gw,gy,gz]=D.g;for(let k=0;k<2;k++){const s=k?1:-1;w.set(s*gw,gy-D.r,gz-.02-D.F).applyQuaternion(o.hq.quaternion);A.mh[k].set(w.x,w.y+D.r+.002,w.z+D.F-z)}}else for(let k=0;k<2;k++)A.mh[k].set((k?1:-1)*.19,D.y+.36,.36);
+    const th=clamp((o.ac||0)*.05,-.1,.35);this.puno(A,i?null:th)},
+  // Cierra la mano alrededor del puño: palma para abajo, nudillos arriba y adelante, y el caño justo por el hueco. A.mh es dónde tiene que quedar el centro de la mano, no la muñeca:
+  // se prueba, se mide cuánto le erró y se corrige
+  puno(A,th){const M=this.mm||(this.mm=[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Vector3(),new THREE.Quaternion(),new THREE.Vector3(0,1,0)]),[a,b,v,q,Y]=M,T=A.mg||(A.mg=[new THREE.Vector3(),new THREE.Vector3()]);T[0].copy(A.mh[0]);T[1].copy(A.mh[1]);for(const n of['body','torso','chest'])A[n].updateMatrix();a.copy(A.body.matrix).multiply(A.torso.matrix).multiply(A.chest.matrix);A.mj=1;
+    for(let it=0;it<3;it++){A.manos=T;Rig.agarra(A);A.manos=null;for(let k=0;k<2;k++){const s=k?1:-1,n=k?'R':'L',ar=A['arm'+n],el=A['elb'+n],w=A['wri'+n],gi=th==null?.5:1.2;el.quaternion.multiply(q.setFromAxisAngle(Y,-s*gi*.4));w.rotation.set(th==null?-.2:-.6-(k?th:0),-s*gi*.6,0,'YXZ');if(it==2)continue;ar.updateMatrix();el.updateMatrix();w.updateMatrix();b.copy(a).multiply(ar.matrix).multiply(el.matrix).multiply(w.matrix);v.copy(this.HU);v.x*=s;v.applyMatrix4(b);T[k].add(A.mh[k]).sub(v)}}
+    A.mj=0;A.root.updateMatrixWorld(true)},
+  // el hueco del puño cerrado, desde la muñeca
+  HU:new THREE.Vector3(-.052,-.128,.004),
+  baja(A){if(!A?.dos)return;A.dos=null;for(const k of['wriL','wriR'])A[k]?.rotation.set(0,0,0,'XYZ');if(A.lift)A.lift.position.y=.15;A.root.rotation.set(0,A.root.rotation.y,0,'XYZ');A.mano?.('armL','');A.mano?.('armR','');if(A.h0s){A.head.scale.copy(A.h0s);A.h0s=null}A.root.visible=true},
   // En primera persona se ve el manubrio, tus brazos y las rodillas: se esconde solo la cabeza
   ojos(o,dt){const A=me.a;if(!A.dos)return;this.lug(A);if(!A.h0s){A.h0s=A.head.scale.clone()}A.head.scale.setScalar(.001);A.root.visible=true;const D=this.M[o.k],f=o.rotation.y,i=A.dos.i,q=Math.min(1,Math.abs(o.v||0)/14),v=this.v1||(this.v1=new THREE.Vector3());v.set(0,D.y+.86-.05*q,.2+.12*q-i*.1);A.root.updateMatrixWorld(true);A.root.localToWorld(v);const e=wrap(OPT.yaw-f-Math.PI),df=clamp(e,-2.3,2.3);if(Math.abs(e)>2.3)OPT.yaw=wrap(f+Math.PI+df);const a=f+df+(o.st||0)*.25,p=-.27-(o.b.rotation.x||0)*.7,sk=shk()*Math.sin(time*37)*(me.shake+.006*q);cam.fov=72+10*q+(Manejo.tb?6:0);cam.near=.04;cam.far=190;cam.position.set(v.x,v.y+sk*.3,v.z);cam.up.set(0,1,0);cam.lookAt(v.x+Math.sin(a)*Math.cos(p),v.y+sk*.3+Math.sin(p),v.z+Math.cos(a)*Math.cos(p));cam.rotateZ((o.lz||0)*-.55);cam.updateProjectionMatrix()},
   // Te la ponés: vos volás para adelante y la moto se acuesta, patina largando chispas y queda tirada hasta que la levantás

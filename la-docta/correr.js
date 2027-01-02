@@ -36,7 +36,7 @@ const Ojos={run:0,s:{h:0,p:0,z:0,b:0,f:0,l:0},g:0,
     if((me.a.ouch||0)>(this.o0||0)+.05){const m=mobs.filter(m=>m.a&&m.st!='dead'&&dist(m,me)<5).sort((a,b)=>dist(a,me)-dist(b,me))[0];this.og=m?Math.sin(face(me,m)-f):rnd(-1,1)}this.o0=me.a.ouch||0;if(this.o0>0)hz+=(this.og||0)*-.1*Math.min(1,this.o0*2);
     const k=Math.min(1,dt*v);for(const j in S)S[j]+=(T0[j]-S[j])*k;const mvt=Primera.mvt,run=this.run*(Vivo.aire?.2:1);
     cam.position.y=Math.max(.22+(me.y||0),cam.position.y+S.h+hh+Math.abs(Math.cos(mvt))*.045*run);cam.position.x-=Math.sin(f)*S.b;cam.position.z-=Math.cos(f)*S.b;if(blocked(cam.position.x,cam.position.z)){cam.position.x+=Math.sin(f)*S.b;cam.position.z+=Math.cos(f)*S.b}
-    cam.rotateX(S.p+hp-run*.012*Math.abs(Math.sin(mvt)));cam.rotateZ(S.z+hz+Math.sin(mvt)*.013*run);const F=Primera.fov()+S.f+(VW<VH?6:16)*(Primera.rk||0);if(Math.abs(cam.fov-F)>.05){cam.fov=F;cam.updateProjectionMatrix()}cam.updateMatrixWorld();
+    cam.rotateX(S.p+hp-run*.012*Math.abs(Math.sin(mvt)));cam.rotateZ(S.z+hz+Math.sin(mvt)*.013*run);const F=Primera.fov()+S.f+(VW<VH?2:4)*(Primera.rk||0);if(Math.abs(cam.fov-F)>.05){cam.fov=F;cam.updateProjectionMatrix()}cam.updateMatrixWorld();
     // las piernas estiradas adelante cuando te deslizás
     if(S.l>.2){const A=me.a;if(A.legL){A.legL.visible=A.legR.visible=true;const e=S.l;A.legL.rotation.set(-.2*e,0,-.16);A.legR.rotation.set(-.5*e,0,.16);A.kneeL?.rotation.set(.12,0,0);A.kneeR?.rotation.set(.5*e,0,0)}}
     this.frio(E?.k=='hielo')},
