@@ -1,7 +1,7 @@
 // El tono del juego: gente que da miedo en vez de gracia, noches negras, callejones donde te agarran y una pantalla sin carteles.
 const Crudo={
   // ---- Cuerpos ---- Menos caricatura para todos: cabeza un poco más grande, cuello corto, nariz más chica
-  cuerpos(){Forma.cab=.93;const rb=Rig.build;Rig.build=function(A,g,w){rb.call(this,A,g,w);A.head.position.y-=.075;A.head.position.z+=.02;if(A.look.sn){A.head.position.y-=.03;A.head.position.z+=.05;Crudo.ojos(A)}};
+  cuerpos(){Forma.cab=.93;const rb=Rig.build;Rig.build=function(A,g,w){rb.call(this,A,g,w);A.head.position.y-=.05;if(A.look.sn){A.head.position.y-=.03;A.head.position.z+=.05;Crudo.ojos(A)}};
     Forma.nariz=function(L){const v=this.v(L,'na')-.42,k=v>0?1+v*.95:1+v*.45;return(x,y,z)=>[x*mix(1,k,.75),1.045+(y-1.045)*mix(1,k,.7),.225+(z-.225)*k*.7]};
     // los vecinos siguen siendo distintos entre sí, pero ya no son dibujitos
     const az=Forma.azar;Forma.azar=function(h,f=1){return az.call(this,h,f*.42)};
