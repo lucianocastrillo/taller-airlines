@@ -1,0 +1,12 @@
+// Vender de un toque todo lo que es peor que lo puesto: mira la mochila y el depósito juntos y compara cada pieza con la que tenés en ese lugar del cuerpo.
+// Los legendarios quedan afuera salvo que se pida, y la última venta se puede deshacer entera mientras la plata alcance.
+const Peor={leg:0,u:null,
+  es(g){const w=P.eq[g.slot];return w&&g.slot!='alas'&&(g.q<3||this.leg)&&itemVal(g)<itemVal(w)},
+  ve(){const d=Dep.d||Dep.load(),a=P.inv.filter(g=>this.es(g)),b=d.g.filter(g=>this.es(g));return{a,b,n:a.length+b.length,$:[...a,...b].reduce((s,g)=>s+sellV(g),0)}},
+  caja(){const v=this.ve(),u=this.u?.p==P?this.u:null,b=(k,t,c='',x='')=>`<button class="b ${c}" data-peor="${k}" ${x}>${t}</button>`;
+    return`<div class="box" style="margin-bottom:10px"><b>Lo peor que lo puesto</b><div style="margin:3px 0 8px">${v.n?`${v.n} ${v.n==1?'pieza':'piezas'} con menos daño o defensa que lo que llevás: ${v.a.length} en la mochila y ${v.b.length} en el depósito.`:'No tenés nada que sea peor que lo que llevás puesto.'}</div><div class="row">${v.n?b('ya',`Vender ${v.n==1?'la pieza':'las '+v.n} por ${money(v.$)}`,'g'):''}${u?b('un',`Deshacer la venta de ${u.a.length+u.b.length}`,'',P.$<u.$?'disabled':''):''}<button class="ch ${this.leg?'on':''}" data-peor="leg">Incluir legendarios: ${this.leg?'sí':'no'}</button></div></div>`},
+  vende(){if(Trueque.S)return log('Terminá el intercambio primero.','w');Dep.load();const v=this.ve();if(!v.n)return;const A=new Set(v.a),B=new Set(v.b);P.inv=P.inv.filter(g=>!A.has(g));Dep.d.g=Dep.d.g.filter(g=>!B.has(g));P.$+=v.$;
+    if(!Dep.keep()){P.inv.push(...v.a);Dep.d.g.push(...v.b);P.$-=v.$;return}this.u={p:P,a:v.a,b:v.b,$:v.$};ui.sel=Dep.sel='';AU.fx('coin');log(`Vendiste ${v.n} ${v.n==1?'pieza':'piezas'} por ${money(v.$)}.`,'q');ui.dirty=1},
+  vuelve(){const u=this.u;if(u?.p!=P||P.$<u.$)return;Dep.load();P.$-=u.$;const m=[...u.a,...u.b],L=30-P.inv.length;P.inv.push(...u.a.slice(0,Math.max(0,L)));Dep.d.g.push(...m.filter(g=>!P.inv.includes(g)));this.u=null;Dep.keep();AU.fx('ok');log('Venta deshecha. Está todo de vuelta.','q');ui.dirty=1}};
+{for(const k of['inv','deposito','tienda']){const f=WIN[k];if(f)WIN[k]=function(){const r=f.apply(this,arguments);if(r&&r[1]!=null)r[1]=Peor.caja()+r[1];return r}}
+ addEventListener('click',e=>{const b=e.target.closest?.('[data-peor]');if(!b||b.disabled||mode!='play')return;const k=b.dataset.peor;if(k=='ya')Peor.vende();if(k=='un')Peor.vuelve();if(k=='leg'){Peor.leg=Peor.leg?0:1;AU.fx('click')}ui.draw()})}

@@ -40,7 +40,7 @@ const Rig={live:new Set(),v:Array.from({length:12},()=>new THREE.Vector3()),m:[n
     if(L.dog)return this.dog(A,R,dt,v);
     if(A.pose=='dead')return this.trapo(A,R,dt,sc);
     if(R.pt){R.pt=null;R.up=.8;R.gb=[R.lq,R.lp];for(const k of['bx','bz','by','bpx','bpz'])delete R[k]}
-    const S=(k,x,w,z)=>this.sp(R,k,x,w,z,dt),atk=A.atk>0||A.fol>0,lk=A.l0,ch=lk&&(Math.abs(lk[0]-A.legL.rotation.x)+Math.abs(lk[1]-A.legR.rotation.x)+Math.abs(lk[2]-A.legL.rotation.z)+Math.abs(lk[3]-A.legR.rotation.z)>.004),st=A.seated||A.pose=='sit'||A.pose=='floor'||car,fl=isFl(A),air=p.y>.4&&A===me?.a&&me.y>.3||A.hop>.3,kick=atk&&A.mv=='patada'&&A.atk>0&&A.legR.rotation.x<-.5,jump=atk&&A.mv=='salto'&&A.body.position.y>.25*sc,roll=!!A.roll;
+    const S=(k,x,w,z)=>this.sp(R,k,x,w,z,dt),atk=A.atk>0||A.fol>0,lk=A.l0,ch=lk&&(Math.abs(lk[0]-A.legL.rotation.x)+Math.abs(lk[1]-A.legR.rotation.x)+Math.abs(lk[2]-A.legL.rotation.z)+Math.abs(lk[3]-A.legR.rotation.z)>.004),st=A.seated||A.pose=='sit'||A.pose=='floor'||car,fl=isFl(A),air=p.y>.4&&A===me?.a&&me.y>.3&&!(Balcon.on&&!Vivo.aire||Vivo.y>.3&&!Vivo.aire||Salta.on()&&!Salta.air)||A.hop>.3,kick=atk&&A.mv=='patada'&&A.atk>0&&A.legR.rotation.x<-.5,jump=atk&&A.mv=='salto'&&A.body.position.y>.25*sc,roll=!!A.roll;
     const mvg=v>.38&&!st&&!A.moto&&!ch&&!roll&&!air,run=smo(2.2,4.9,v),gw=S('gw',mvg?1:0,16,1),beat=A.pose=='dance'&&!mvg;
     const FK=ch||st||A.moto||roll||air||jump||A.spin>0||Math.abs(A.body.rotation.x)>.7||Math.abs(A.body.rotation.y)>.95||A.body.position.y>.55*sc?1:0;R.ly={L:A.legL.rotation.y,R:A.legR.rotation.y};R.lz={L:A.legL.rotation.z,R:A.legR.rotation.z};R.fk=R.fk===undefined?FK:R.fk+(FK-R.fk)*Math.min(1,dt*(FK?22:12));
     // ---- paso: ph avanza con lo que caminó
