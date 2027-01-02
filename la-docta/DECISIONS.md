@@ -868,3 +868,8 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `propia.js`: `P.mia.f` (fierro) y `P.mia.b` (faca o nudillera). `ARM.mia` no entra en `AK` a propósito: así no aparece en venta ni corre los índices que viajan por la red. Los demás jugadores lo ven como una pistola común.
 - El arma de mano usa la pelea a puños (`P.pu`) y cuelga de la muñeca; `Primera.arms` la saca antes de copiar los brazos para que no quede duplicada.
 - Los grabados son dibujos generados con semilla, sin imágenes de nadie.
+
+## v101: soltura
+- `soltura.js` es la última capa de `Rig.one`: resortes por actor en `A.rg.so`. No toca piernas (los pies ya están clavados) y se apaga en golpes, asientos, motos y heridos. En el skate usa `tabla`.
+- El agarre se dibuja en `Crudo.poseG`, llamado desde esa última capa. Antes se pisaba con la animación común y los brazos saltaban.
+- Los cuerpos duran 70 segundos en la calle y 14 en las raids. Se van antes si te alejás.
