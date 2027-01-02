@@ -24,7 +24,7 @@ const MUE=[
   {n:'Mesada y cocina',$:280,w:3,d:.8,h:1,f(L){L(0,0,0,3,.92,.75,'#e8e2d6');L(0,.92,0,3.06,.08,.8,'#5a5560');L(-.9,1,0,.7,.02,.5,'#17131c');for(const[a,b]of[[-1.08,-.12],[-.72,-.12],[-1.08,.14],[-.72,.14]])L(a,1.02,b,.2,.02,.16,'#ff5a3a','glow');L(.8,.96,0,.8,.06,.5,'#b8c0cc')},a:['Cocinar un guiso',()=>In.every('mgui',12,()=>{P.hp=D.mhp;me.buff({n:'Guiso de lentejas',def:.1,reg:.006,t:420});AU.fx('drink');say(me,'¡Qué guiso, por favor!',2.4)})]},
   {n:'Neón con tu nombre',$:350,w:2.6,d:.3,h:2.4,f(L){L(0,1.4,0,2.6,.9,.08,'#17131c')},neon:1}];
 const Hogar={h:null,sel:null,cp:null,
-  mine(){return In.r?.k=='m'&&In.r.o==this.id()},id:()=>String(Net.id||'yo').slice(0,20),
+  cas:()=>In.r?.k=='m'||In.r?.k=='c',mine(){return In.r?.k=='c'?Guari.mia():In.r?.k=='m'&&In.r.o==this.id()},id:()=>String(Net.id||'yo').slice(0,20),
   dat(r){if(r.o==this.id())return P.mc||(P.mc={w:0,f:0,m:[],b:[]});const a=Net.list().find(a=>String(a.id).slice(0,20)==r.o),m=a?.s.mh;if(m)this.cp=m;return this.cp?{w:this.cp[0],f:this.cp[1],m:this.cp[2]}:{w:0,f:0,m:[]}},
   mh(){return this.mine()&&P.mc?[P.mc.w,P.mc.f,P.mc.m]:null},
   clean(m){return Array.isArray(m)&&Array.isArray(m[2])?[clamp(m[0]|0,0,5),clamp(m[1]|0,0,5),m[2].slice(0,26).filter(e=>Array.isArray(e)&&MUE[e[0]]&&Number.isFinite(e[1])&&Number.isFinite(e[2])).map(e=>[e[0]|0,clamp(e[1],-9,9),clamp(e[2],-6,6),e[3]&3])]:null},

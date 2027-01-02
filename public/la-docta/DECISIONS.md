@@ -894,3 +894,7 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `changas.js`: todo lo que se logra es un bit de `S.b`. Viaja en `cg` y se suma entre los de la banda, así nadie pisa lo del otro. Los campanas se mueven por el reloj.
 - El vehículo ajeno usa `me.drive.rc=2` con `cg:1`: no toca los autos propios. `v` guarda dónde quedó y `vs` quién lo movió último.
 - El Charco tiene vecinos y comedor: los que afanan son cuatro, no el barrio.
+
+## v106: aguantadero amueblable y compraventa
+- `guarida.js`: los muebles del aguantadero viven en `P.dq.ag` y adentro `P.mc` apunta ahí (igual que los departamentos). `Hogar.pone` dibuja los muebles en los tres lugares. `Guari.fx` son los choques de lo fijo. Entre los de la banda gana el último que movió algo (hora en `mh[4]`).
+- `compraventa.js`: `P.cos` son las cosas sueltas; precios por día con `Dia.day()`, regateo en `P.cvt`.
