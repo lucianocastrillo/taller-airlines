@@ -807,3 +807,14 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `rocha.js` hace las piezas nuevas (cuello de chomba, cierre, tiras, resortes) midiendo la prenda que ya existe, así sirven para las cuatro contexturas sin modelos nuevos.
 - La Jailú y La Maroca son diseños propios, sin marca ni escudo. La caja se dibuja encima de la carrocería cerrada.
 - Pasacalles: una sola malla con un atlas de doce telas, dos caras para que se lean de los dos lados.
+
+## v92: casa, fumar, golpes de mano, rueda del mouse y guiño
+
+- **Golpes con arma de mano (palazo.js).** Antes se animaba el brazo y el arma iba clavada en el puño. Ahora cada golpe es el camino del mango y de la punta, y los brazos lo siguen con IK. Arranca desde donde estaba el arma, así los golpes se encadenan. Primera persona tiene sus propios caminos, pensados para que el arma cruce la pantalla y la mano no la tape. El daño y los tiempos no cambiaron: el impacto cae en .46 del golpe.
+- **La estela** sale de por dónde pasó la punta. Reemplaza al arco dibujado en los golpes cortos.
+- **Fumar (pitada.js).** `use('pucho')` no ponía la pose, por eso no se veía nada. Ahora todo uso pasa por `Pitada.prende`. Caminando, manejando o sentado, el pucho queda en la boca. Primera persona usa el clip `fumar1`.
+- **Casa (muebles.js).** `P.mc.m` pasó de `[cuál, x, z, giro]` a `[cuál, x, z, giro, altura, variante]`; lo viejo sigue sirviendo. Los muebles nuevos van al final de `MUE`: el índice se guarda en la partida, no reordenar. `nu:1` son medidas reales; los de antes se estiran con alto.js.
+- **Colgá tu imagen:** queda en `docta.cuadros`, en ese navegador. No se manda a nadie; los amigos ven una pintura del juego en su lugar.
+- **Equipo de música:** usa el mismo reproductor oficial de YouTube del parlante, siempre a la vista. El nivel (`P.mc.eq`) cambia el volumen y el modelo.
+- **Lámparas y techo de los interiores:** solo se ven desde adentro. De arriba flotaban como conos negros.
+- **Rueda del mouse:** zoom en tercera persona; apuntando o en primera persona, arma. Con Shift siempre es arma.
