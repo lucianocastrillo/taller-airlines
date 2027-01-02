@@ -22,7 +22,7 @@ const Soltura={
     // ---- brazos: cuelgan del hombro y el codo y la muñeca llegan después
     const libre=(A.pose||'idle')=='idle'&&!A.cheer&&!A.cg,cl=A.look.cls,cruz=!g&&cl&&['pesado','curandera','skater'].includes(cl)&&g<.3;
     for(const[n,sg]of[['L',-1],['R',1]]){const a=A['arm'+n],e=A['elb'+n],w=A['wri'+n],an=a.rotation.x,ve=dt>0?(an-(R['oa'+n]??an))/dt:0;R['oa'+n]=an;const at=this.sp(R,'at'+n,clamp(ve,-9,9),11,.42,dt);
-      if(libre&&!cruz&&!(A.bol>.3)){const z=q*(1-gd*.5);a.rotation.x+=(re*.018*(sg>0?1:-1)+Math.sin(t*.9+sd+sg)*.022)*i0+(-fr*.012)*z;a.rotation.z+=sg*(.03+Math.max(0,sg*pe)*.05)*i0+(la*.008-gi*.03)*z+sg*m*.03*(1-run);a.rotation.y+=-sg*m*Math.max(0,-sg*cad)*.22*(1-run*.5);
+      if(libre&&!cruz&&!(A.bol>.3)){const z=q*(1-gd*.5);a.rotation.x+=(re*.018*(sg>0?1:-1)+Math.sin(t*.9+sd+sg)*.022)*i0+(-fr*.012)*z;a.rotation.z+=-sg*(A.af?0:.13*(1-run*.6))*z+sg*(.03+Math.max(0,sg*pe)*.05)*i0+(la*.008-gi*.03)*z+sg*m*.03*(1-run);a.rotation.y+=-sg*m*Math.max(0,-sg*cad)*.22*(1-run*.5);
         // codo con retraso: se dobla cuando el brazo viene para adelante y se estira cuando se va
         e.rotation.x+=clamp(-at*.05*(1-run*.5),-.5,.32)*z-.05*i0;if(e.rotation.x>.02)e.rotation.x=.02;
         w.rotation.x+=clamp(at*.07,-.55,.55)*z+.1*i0;w.rotation.z+=sg*(.08*i0+clamp(gi*.05,-.3,.3)*z)}else w.rotation.x+=clamp(at*.03,-.25,.25)*q}

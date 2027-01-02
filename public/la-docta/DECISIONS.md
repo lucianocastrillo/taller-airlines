@@ -873,3 +873,9 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - `soltura.js` es la última capa de `Rig.one`: resortes por actor en `A.rg.so`. No toca piernas (los pies ya están clavados) y se apaga en golpes, asientos, motos y heridos. En el skate usa `tabla`.
 - El agarre se dibuja en `Crudo.poseG`, llamado desde esa última capa. Antes se pisaba con la animación común y los brazos saltaban.
 - Los cuerpos duran 70 segundos en la calle y 14 en las raids. Se van antes si te alejás.
+
+## v102: gente de verdad
+- `carnal.js` va última. Achica la cabeza (`Forma.cab*=.88`), las manos y el hombro, ensancha el cuello y da una talla de base (`_m`, `_f` en `Rostro.T`) a quien no eligió una cara dura.
+- `Carnal.p` achica ojos, ojeras y cejas alrededor de cada ojo y acerca las orejas. Vale para la cabeza y para los gestos.
+- La gente se marca en el canal alfa con .5 (los neones usan 0). El pase final lee esa marca y ahí no escalona la luz, no raya y afina la tinta.
+- Fumar sentado: clip `fumarS`, los mismos brazos con las piernas como estaban.

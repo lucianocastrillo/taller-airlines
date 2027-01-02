@@ -1,5 +1,5 @@
 // Fumar. Se ve siempre que fumás: con la tecla, desde la mochila, en la Junta o en la rueda de la X. Saca el pucho, lo prende con el encendedor, da dos pitadas largas,
-// larga el humo, tira la ceniza y al final lo revolea. Si caminás, manejás o estás sentado queda en la boca, prendido. En primera persona la mano sube hasta tus ojos.
+// larga el humo, tira la ceniza y al final lo revolea. Sentado (banco, sillón o piso) hace lo mismo sin pararse. Si caminás o manejás queda en la boca, prendido. En primera persona la mano sube hasta tus ojos.
 const Pitada={
   T:15.6,H:[],mia:null,g:null,v:Array.from({length:4},()=>new THREE.Vector3()),
   // En qué anda a cada momento: b lo tiene en la boca, f llama, br brasa, x humo que larga, no: ya no está
@@ -49,18 +49,19 @@ const Pitada={
   bo(A){return{larga:.885,redonda:.91,cuadrada:.9,menuda:.915}[Mod.de(A.look).ca]||.9},
   tira(A){const c=A.pi?.c;if(!c)return;const q=this.v[2],f=A.root.rotation.y;c.updateWorldMatrix(true,false);q.setFromMatrixPosition(c.matrixWorld);if(!(q.y>.3))return;const o=this.co||(this.co={m:this.pucho('pucho')});if(!o.m.parent)scene.add(o.m);o.m.position.copy(q);o.m.visible=true;o.t=5;o.vx=Math.sin(f)*3.4+rnd(-.5,.5);o.vz=Math.cos(f)*3.4+rnd(-.5,.5);o.vy=2.2;o.p=0;o.m.userData.s.material.opacity=.5},
   // Arranca. Si estás en algo que no te deja pararte, va a la boca y listo
-  prende(k){this.mia={k,t:75,u:0};if(!me.a.seated&&!me.drive&&!me.ride&&!me.job&&!(me.mv>.1)&&!(me.a.atk>0)&&!Mira.on&&!me.dead&&!In.gira){me.path=[];me.a.pose='fumar';me.a.ak='';me.emT=this.T}else this.mia.b=1},
+  prende(k){this.mia={k,t:75,u:0};if(!me.drive&&!me.ride&&!me.job&&!(me.mv>.1)&&!(me.a.atk>0)&&!Mira.on&&!me.dead&&!In.gira){me.path=[];me.a.pose='fumar';me.a.ak='';me.emT=this.T}else this.mia.b=1},
   tick(dt){for(const o of this.H){if(o.t<=0)continue;o.t-=dt;const u=1-o.t/o.T,p=o.m.position;if(o.t<=0){o.m.visible=false;continue}const f=Math.exp(-dt*1.9);o.vx*=f;o.vz*=f;o.vy+=(.32-o.vy)*Math.min(1,dt*1.6);p.x+=(o.vx+Math.sin(o.w+u*5)*.07)*dt;p.y+=o.vy*dt;p.z+=(o.vz+Math.cos(o.w+u*4)*.07)*dt;o.m.scale.setScalar(o.s0+(o.s1-o.s0)*(1-(1-u)**2));o.m.material.opacity=o.a*Math.min(1,u*9)*(1-u)**1.2;o.m.material.rotation+=o.r*dt}
     const c=this.co;if(c&&c.t>0){c.t-=dt;const p=c.m.position;if(c.p<3){c.vy-=9.8*dt;p.x+=c.vx*dt;p.y+=c.vy*dt;p.z+=c.vz*dt;c.m.rotation.x+=dt*(14-c.p*5);if(p.y<.19){p.y=.19;c.p++;c.vy*=-.35;c.vx*=.5;c.vz*=.5;if(c.p>2)c.m.rotation.x=0;else PUM.sparks?.(p.x,.25,p.z,['#ffb040'],4,2,0,0,.8)}}c.m.visible=c.t>0;c.m.userData.s.material.opacity=Math.min(.5,c.t*.2)}
     if(mode!='play'){this.mia=null;return}const yo=me.a,cp=cam.position;
-    for(const A of Rig.live){const f=A.ak=='fumar';if(!f){if(A.pi&&A!==yo)this.saca(A);continue}if(A.pr2)A.pr2.visible=false;const q=A.root.position;if((q.x-cp.x)**2+(q.z-cp.z)**2>1600)continue;if(A!==yo&&A.a_t>14)A.a_t=3.7;const t=A.a_t,r=this.fase(t);r.e=t>1&&t<2.45;const k=A===yo?this.mia?.k||'pucho':'pucho',b=A.pit||0;A.pit=t;this.uno(A,r,k,dt,0);
+    for(const A of Rig.live){const f=A.ak=='fumar'||A.ak=='fumarS';if(!f){if(A.pi&&A!==yo)this.saca(A);continue}if(A.pr2)A.pr2.visible=false;const q=A.root.position;if((q.x-cp.x)**2+(q.z-cp.z)**2>1600)continue;if(A!==yo&&A.a_t>14)A.a_t=3.7;const t=A.a_t,r=this.fase(t);r.e=t>1&&t<2.45;const k=A===yo?this.mia?.k||'pucho':'pucho',b=A.pit||0;A.pit=t;this.uno(A,r,k,dt,0);
       if(A===yo){if(b<1.32&&t>=1.32)this.suena('click');for(const x of[1.75,4.6,10])if(b<x&&t>=x)this.suena('pita');for(const x of[3.05,6.05,11.45])if(b<x&&t>=x)this.suena('sale')}if(b<14.7&&t>=14.7){this.tira(A);if(A===yo)this.mia=null}}
-    const m=this.mia;if(m&&yo.ak!='fumar'){m.t-=dt;if(m.t<=0||me.dead||yo.ag){this.mia=null;this.saca(yo);return}if(me.a.pose=='fumar')return;m.u=(m.u+dt)%6.5;const u=m.u,r={b:1,f:0,br:u>4&&u<5?Math.sin((u-4)*3.14):0,x:u>5.4&&u<6.1?.8:0};if(me.drive&&Primera.on)return void(yo.pi&&(yo.pi.c.visible=yo.pi.e.visible=false));this.uno(yo,r,m.k,dt,1)}else if(!m&&yo.pi&&yo.ak!='fumar')this.saca(yo)}};
-{ const[a,b]=Pitada.clips();Actua.C.fumar=a;
+    const m=this.mia;if(m&&yo.ak!='fumar'&&yo.ak!='fumarS'){m.t-=dt;if(m.t<=0||me.dead||yo.ag){this.mia=null;this.saca(yo);return}if(me.a.pose=='fumar')return;m.u=(m.u+dt)%6.5;const u=m.u,r={b:1,f:0,br:u>4&&u<5?Math.sin((u-4)*3.14):0,x:u>5.4&&u<6.1?.8:0};if(me.drive&&Primera.on)return void(yo.pi&&(yo.pi.c.visible=yo.pi.e.visible=false));this.uno(yo,r,m.k,dt,1)}else if(!m&&yo.pi&&yo.ak!='fumar'&&yo.ak!='fumarS')this.saca(yo)}};
+{ const[a,b]=Pitada.clips();Actua.C.fumar=a;Actua.C.fumarS={...a,sit:1}; // sentado: los mismos brazos, con las piernas como estaban
+
   const oc=Ojos.clips;Ojos.clips=function(){return{...oc.call(this),fumar1:b}};Primera.C=null;
-  const cu=Ojos.cual;Ojos.cual=function(){return me.a.ak=='fumar'?['fumar1',me.a.a_t]:cu.call(this)};
+  const cu=Ojos.cual;Ojos.cual=function(){return me.a.ak=='fumar'||me.a.ak=='fumarS'?['fumar1',me.a.a_t]:cu.call(this)};
   const us=use;use=function(k){const n=P.it[k]||0,r=us(k);if((k=='pucho'||k=='porro')&&(P.it[k]||0)<n)Pitada.prende(k);return r};
-  const pc=Primera.cam;Primera.cam=function(dt){pc.call(this,dt);if(me.a.ak=='fumar'&&this.p1)this.p1.visible=false};
+  const pc=Primera.cam;Primera.cam=function(dt){pc.call(this,dt);if((me.a.ak=='fumar'||me.a.ak=='fumarS')&&this.p1)this.p1.visible=false};
   const tk=Tiros.tick;Tiros.tick=function(dt){tk.call(this,dt);Pitada.tick(dt)};
   // los brazos de primera persona son una copia: que no se copie también el pucho
   const ar=Primera.arms;Primera.arms=function(){const p=me.a.pi,L=[];if(p&&p.c.parent===me.a.wriR){me.a.wriR.remove(p.c);L.push([me.a.wriR,p.c])}if(p&&p.e.parent===me.a.wriL){me.a.wriL.remove(p.e);L.push([me.a.wriL,p.e])}const r=ar.call(this);for(const[a,b]of L)a.add(b);return r};
