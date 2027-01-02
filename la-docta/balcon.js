@@ -48,6 +48,6 @@ const Balcon={on:0,i:-1,g:null,sp:[],r0:null,
  const q0=Salta.piso;Salta.piso=function(x,z,y){if(!Balcon.on)return q0.call(this,x,z,y);this.so=null;return Balcon.B[Balcon.i].H};
  const r0=FX.render;FX.render=function(...a){const B=Balcon;if(B.on&&mode=='play'){if(B.lejos())B.fuera();else{const H=B.B[B.i].H;if(Math.abs(me.y-H)>3)me.y=Salta.y=H;me.a.root.position.y=Math.max(H,me.a.root.position.y);if(!Primera.on&&!me.cine)B.cam();W.cut.value.w=-1e3;for(const v of Net.list())if(v.a)v.a.root.position.y=H}}return r0.apply(this,a)};
  // las escenas de la historia esperan a que bajes
- const c0=Noir.calma;Noir.calma=function(){return !Balcon.on&&c0.call(this)};
+ const c0=Noir.calma;Noir.calma=function(){return !Balcon.on&&!Vivo.E&&c0.call(this)};
  // los autos y la gente de abajo no te tocan
  const t0=Hogar.tick;Hogar.tick=function(dt){if(Balcon.on)me.inv=Math.max(me.inv,.5);return t0.call(this,dt)}}
