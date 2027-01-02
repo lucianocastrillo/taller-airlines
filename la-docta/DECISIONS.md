@@ -859,3 +859,7 @@ Pedido de Luciano: que todos los personajes tengan un estilo dibujado propio, he
 - La semana corre en tiempo real. Si vence no se pierden los muebles: se paga y se vuelve a entrar.
 - `bravos.js`: el perro de la calle mantiene su Actor para la pelea y muestra un `Bicho` adentro. Colmillos y pinches se ubican midiendo el modelo.
 - La estampa por defecto (una X) se dejó de dibujar. `P.rem` decide si la remera va adentro (`look.mt`).
+
+## v99: ambulancia y piñas en primera persona
+- `ambulancia.js` pisa el auto, la camilla y el recorrido de `Ambu` (herida.js). El herido se fija con `A.cam`: los puntos del trapo se escriben en el espacio de la camilla, así cuerpo y camilla son una sola cosa. El centro del cuerpo sale de esos puntos (`Ambu.centro`), no de la raíz, que puede quedar a metros.
+- `pinas1.js`: golpes en primera persona por cuadros clave, con el impacto en .42 igual que el cuerpo. `Pinas.sin` apaga la versión anterior.
