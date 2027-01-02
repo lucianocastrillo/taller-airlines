@@ -43,7 +43,7 @@ const Primera={on:0,pt:0,vm:null,k:0,held:0,tc:null,wz:0,mvt:0,sw:0,
     // Pesan: se quedan un poco atrás cuando girás y acompañan el paso
     const dy=dt>0?clamp(wrap(OPT.yaw-(this.y0??OPT.yaw))/dt,-6,6):0,dp=dt>0?clamp((this.pt-(this.p0??this.pt))/dt,-6,6):0;this.y0=OPT.yaw;this.p0=this.pt;const q1=Math.min(1,dt*9);this.sx=(this.sx||0)+(dy*.011-(this.sx||0))*q1;this.sy=(this.sy||0)+(-dp*.009-(this.sy||0))*q1;
     this.gp=(this.gp||0)+((ge?1:0)-(this.gp||0))*Math.min(1,dt*7);const ax=.27,an=clamp((VW/VH-.45)/1.1,0,1),X=ax*mix(.8,1,an),lej=1-an,K=.5,bx=Math.sin(this.mvt)*.022*mv,by=Math.abs(Math.cos(this.mvt))*-.018*mv;this.R.position.set(X,.6,0);this.L.position.set(-X,.6,0);
-    g.scale.set(-K,K,K);g.rotation.set(0,Math.PI,0);g.position.set((bx+this.sx)*K*2,(-1.0+by+this.sy*2-(A.hurt||0)*.06+(this.gp||0)*.18-lej*.2)*K,(.17-(this.gp||0)*.4-lej*.4)*K);g.rotation.z=this.sx*.6;g.visible=!A.seated&&!rd;
+    g.scale.set(-K,K,K);g.rotation.set(0,Math.PI,0);g.position.set((bx+this.sx)*K*2,(-1.0+by+this.sy*2-(A.hurt||0)*.06+(this.gp||0)*.18-lej*.2)*K,(.17-(this.gp||0)*.4-lej*.4)*K);g.rotation.z=this.sx*.6;g.visible=(!A.seated||A.ak=='fumarS')&&!rd;
     const fu=FIE.cam(this,dt,bx,rl);if(fu<1)g.position.y-=fu*.4;if(FIE.rk>0)cam.rotateX(FIE.rk*FIE.rk*.012*(FIE.P[ARM[Armas.sel()]?.k]?.k||0));
     // la mira avisa si el que mirás está a tiro
     if((this.at=(this.at||0)-dt)<=0){this.at=.1;const k=Armas.sel(),m=k&&!me.safe&&Armas.ok()&&Armas.aim(ARM[k].r).m;$('#fpx').style.background=m?'#ff3a2a':'#fff3dc'}},

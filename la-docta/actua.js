@@ -75,7 +75,7 @@ const Actua=(()=>{
     sacar(A){if(A.pr2){A.pr2.parent?.remove(A.pr2);A.pr2=null}if(A.vz2){A.vz2.parent?.remove(A.vz2);A.vz2=null}},
     // Medios tiempos del tema que suena; si no suena nada, 96 por minuto
     u(t){const c=Mus.on&&!Mus.mal?Mus.ch[2]?.v>.35?Mus.ch[2]:Mus.now:null,b=c&&c.id&&!c.e.paused&&!AU.own&&!AU.radio&&TBPM[c.id];return b?c.e.currentTime*b/30:t*96/30},
-    cual(A){if(A.gz)return A.gz;const p=A.pose;if(A.seated||p=='floor'||p=='sit')return p=='dead'?'':A.seated=='f'||p=='floor'?'floor':p=='sit'||p=='idle'?'sit':'';if(p=='dance')return A===me?.a||A.jug?'poder':'baile';return C[p]&&!C[p].sit&&p!='idle'?p:''},
+    cual(A){if(A.gz)return A.gz;const p=A.pose;if(A.seated&&p=='fumar')return'fumarS';if(A.seated||p=='floor'||p=='sit')return p=='dead'?'':A.seated=='f'||p=='floor'?'floor':p=='sit'||p=='idle'?'sit':'';if(p=='dance')return A===me?.a||A.jug?'poder':'baile';return C[p]&&!C[p].sit&&p!='idle'?p:''},
     // Antes de armar el esqueleto: pone cuerpo, torso y pies del cuadro que toca
     pone(A,dt){const R=A.rg,L=A.look,k=L.dog||L.obj||A.moto||A.rui||A.atk>0||A.roll||A.spin>0||A.pose=='dead'||A.manos||A.root.scale.x<.8||A.ouch>0||A.cg||A.gu>0||!A.wriR?'':this.cual(A),c=C[k];if(!c||!c.sit&&!c.mv&&Math.hypot(R.vx||0,R.vz||0)>.55&&!A.gz){this.sale(A);return 0}
       if(A.ak!=k){A.ak=k;A.a_t=0;A.a_o=A.a_o||Object.fromEntries(CH.map(c=>[c,[...N[c]]]));A.a_w=0;A.a_i=-1;A.qr=A.ql=null}else A.a_t+=dt;A.a_w=Math.min(1,(A.a_w||0)+dt*5);
@@ -99,7 +99,7 @@ const Actua=(()=>{
     suena(A,r){const q=A.root.position,o=A===me?.a?{}:{x:q.x,z:q.z};Son.p('aire',{v:.55,r,...o});if(AU.on&&(A===me?.a||dist({x:q.x,z:q.z},me)<9)){const t=AU.c.currentTime;AU.o(260*r,t,.32,.05,'triangle',1300*r);AU.o(520*r,t+.03,.4,.03,'sine',2100*r)}},
     // Los vecinos que están adelante se la comen (de mentira: no saca vida)
     pega(A,fx,fz,l){if(A!==me?.a)return;for(const n of npcs){if(!n.a?.root.visible||n.st)continue;const dx=n.x-me.x,dz=n.z-me.z,d=Math.hypot(dx,dz);if(d<l&&(!fx&&!fz||(dx*fx+dz*fz)/d>.86))setTimeout(()=>{n.a.hit?.('heavy');if(Math.random()<.6)say(n,pick(['¡Uh, me dio!','¡Pará, loco!','¡Qué poder, culiado!','¡Aaah, me quemo!','¡Me la comí toda!']),2)},d*60)}}}})();
-{const o0=Rig.one;Rig.one=function(A,dt){if(!Actua.pone(A,dt))return o0.call(this,A,dt);const p=A.pose,s=Actua.C[A.ak].sit;if(!s)A.pose='actua';try{o0.call(this,A,dt)}finally{A.pose=p;A.pies=null;A.gz=''}};
+{const o0=Rig.one;Rig.one=function(A,dt){if(!Actua.pone(A,dt))return o0.call(this,A,dt);const p=A.pose,s=Actua.C[A.ak].sit;if(!s)A.pose='actua';else if(p=='fumar')A.pose=A.seated=='f'?'floor':'sit';try{o0.call(this,A,dt)}finally{A.pose=p;A.pies=null;A.gz=''}};
   const r0=Rig.arms;Rig.arms=function(A,R,S,dt,c){r0.call(this,A,R,S,dt,c);if(A.ak)Actua.brazos(A,R,dt)};
   const p0=Actor.prototype.prop;Actor.prototype.prop=function(p){Actua.sacar(this);p0.call(this,p)};
   // Los gestos de a dos usan los mismos clips. A upa y el que recibe el calzón chino quedan con su pose
